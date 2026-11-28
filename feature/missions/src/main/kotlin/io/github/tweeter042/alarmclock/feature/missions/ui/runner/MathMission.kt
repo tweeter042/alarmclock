@@ -217,7 +217,8 @@ internal fun MathMissionContent(state: MathMissionState, events: MissionEvents, 
             Spacer(Modifier.weight(1f))
             AppCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = problemDescription }) {
                 Text(
-                    text = state.problem.display(number) + " =",
+                    // The no-break space keeps "=" on the line of the last number.
+                    text = state.problem.display(number) + "\u00A0=",
                     style = tokens.typography.displaySmall,
                     color = tokens.colors.onCard,
                     textAlign = TextAlign.Center,
