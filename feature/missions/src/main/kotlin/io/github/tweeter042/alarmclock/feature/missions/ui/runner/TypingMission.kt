@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -36,13 +35,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCardVariant
-import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -212,7 +209,7 @@ internal fun TypingMissionContent(
         val sentenceDescription = stringResource(R.string.mission_typing_sentence_description, state.sentence)
         AppCard(Modifier.fillMaxWidth().semantics { contentDescription = sentenceDescription }) {
             Text(
-                text = highlighted(state.sentence, state.correctPrefix, state.hasTypo, readableAccent(), tokens.colors),
+                text = highlighted(state.sentence, state.correctPrefix, state.hasTypo, tokens.colors),
                 style = tokens.typography.headlineSmall,
                 color = tokens.colors.onCard,
             )
@@ -255,13 +252,13 @@ internal fun TypingMissionContent(
 
 /** The sentence with the correctly typed part in the accent colour and the next letter underlined. */
 /**
- * The sentence with the correctly typed part in the accent colour (bold), the next letter
- * underlined (red after a typo) and the rest dimmed, so progress shows in every theme, also where
- * the accent is as dark as the text.
+ * The sentence with the correctly typed part highlighted (container colours, so it reads in every
+ * theme and the text never reflows while typing), the next letter underlined (red after a typo)
+ * and the rest in the secondary text colour.
  */
-private fun highlighted(sentence: String, correct: Int, typo: Boolean, accent: Color, c: AppColors): AnnotatedString = buildAnnotatedString {
+private fun highlighted(sentence: String, correct: Int, typo: Boolean, c: AppColors): AnnotatedString = buildAnnotatedString {
     val done = correct.coerceIn(0, sentence.length)
-    withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(sentence.substring(0, done)) }
+    withStyle(SpanStyle(color = c.onPrimaryContainer, background = c.primaryContainer)) { append(sentence.substring(0, done)) }
     if (done < sentence.length) {
         val next = sentence.substring(done, done + 1)
         // Thai is not underlined: the line would run through the vowels below the letters.
