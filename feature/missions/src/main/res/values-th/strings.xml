@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mission_language_tag">th</string>
+
+    <!-- ประเภทภารกิจ -->
+    <string name="mission_type_math">โจทย์เลข</string>
+    <string name="mission_type_shake">เขย่าเครื่อง</string>
+    <string name="mission_type_barcode">สแกนคิวอาร์โค้ดหรือบาร์โค้ด</string>
+    <string name="mission_type_photo">ถ่ายรูปวัตถุ</string>
+    <string name="mission_type_steps">เดินให้ครบก้าว</string>
+    <string name="mission_type_typing">พิมพ์ประโยค</string>
+    <string name="mission_type_memory">เกมความจำ</string>
+    <string name="mission_type_handwriting">เขียนด้วย S Pen</string>
+    <string name="mission_type_math_desc">แก้โจทย์คณิตศาสตร์ด้วยแป้นตัวเลขขนาดใหญ่</string>
+    <string name="mission_type_shake_desc">เขย่าโทรศัพท์จนวงแหวนเต็ม</string>
+    <string name="mission_type_barcode_desc">ลุกไปสแกนโค้ดที่ลงทะเบียนไว้ เช่น คิวอาร์โค้ดที่แปะไว้ในห้องน้ำ</string>
+    <string name="mission_type_photo_desc">ถ่ายรูปวัตถุที่ลงทะเบียนไว้ เช่น กาต้มน้ำในครัว</string>
+    <string name="mission_type_steps_desc">ลุกขึ้นเดินไปมาจนครบจำนวนก้าว</string>
+    <string name="mission_type_typing_desc">พิมพ์ประโยคยามเช้าให้ตรงตามที่แสดงทุกตัวอักษร</string>
+    <string name="mission_type_memory_desc">ดูช่องที่สว่างขึ้นทีละช่อง แล้วแตะตามลำดับเดิม</string>
+    <string name="mission_type_handwriting_desc">เขียนคำที่แสดงด้วยลายมือ ใช้ S Pen หรือนิ้วก็ได้</string>
+    <string name="mission_requires_camera">ใช้กล้อง</string>
+    <string name="mission_requires_activity">นับก้าวได้แม่นที่สุดเมื่ออนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
+    <string name="mission_requires_ink_model">ต้องดาวน์โหลดระบบอ่านลายมือครั้งเดียว (ประมาณ 20 MB)</string>
+
+    <!-- ระดับความยาก -->
+    <string name="mission_difficulty_easy">ง่าย</string>
+    <string name="mission_difficulty_medium">ปานกลาง</string>
+    <string name="mission_difficulty_hard">ยาก</string>
+    <string name="mission_difficulty_expert">ยากมาก</string>
+    <string name="mission_level_math_easy">บวกลบเลขไม่เกิน %1$s</string>
+    <string name="mission_level_math_medium">บวกลบเลขสองหลัก และสูตรคูณ</string>
+    <string name="mission_level_math_hard">คูณเลขสองหลักสองตัว แล้วบวกอีกหนึ่งจำนวน</string>
+    <string name="mission_level_math_expert">คูณสองชุดที่มีเลขสามหลัก แล้วนำผลมาบวกกัน</string>
+    <string name="mission_level_shake_easy">เขย่าเบา ๆ ก็นับ</string>
+    <string name="mission_level_shake_medium">เขย่าตามปกติก็นับ</string>
+    <string name="mission_level_shake_hard">ต้องเขย่าแรง ๆ จึงจะนับ</string>
+    <string name="mission_level_shake_expert">ต้องเขย่าสุดแรงจึงจะนับ</string>
+    <string name="mission_level_barcode">สแกนโค้ดใดก็ได้ที่เลือกไว้ ระดับความยากไม่มีผลกับภารกิจนี้</string>
+    <string name="mission_level_photo_easy">คล้ายกันพอประมาณก็ผ่าน</string>
+    <string name="mission_level_photo_medium">รูปต้องดูคล้ายกันพอสมควร</string>
+    <string name="mission_level_photo_hard">รูปต้องดูเหมือนกันมาก</string>
+    <string name="mission_level_photo_expert">ต้องถ่ายให้มุมเดียวกับรูปต้นแบบ</string>
+    <string name="mission_level_steps">ระดับความยากไม่เปลี่ยนวิธีนับก้าว แต่ถ้าตั้งให้ภารกิจยากขึ้นหลังเลื่อนปลุก ทุกระดับที่เพิ่มจะเพิ่มจำนวนก้าวอีกครึ่งหนึ่ง</string>
+    <string name="mission_level_typing_easy">วลีสั้น ๆ</string>
+    <string name="mission_level_typing_medium">ประโยคความยาวปานกลาง</string>
+    <string name="mission_level_typing_hard">ประโยคยาว</string>
+    <string name="mission_level_typing_expert">ประโยคยาวมาก หลายช่วงความ</string>
+    <string name="mission_level_memory">กระดาน %1$s × %1$s รอบแรกแสดง %2$s ช่อง แล้วเพิ่มรอบละหนึ่งช่อง</string>
+    <string name="mission_level_memory_fast">กระดาน %1$s × %1$s รอบแรกแสดง %2$s ช่อง แล้วเพิ่มรอบละหนึ่งช่อง และกะพริบเร็ว</string>
+    <string name="mission_level_ink_easy">คำสั้น ๆ</string>
+    <string name="mission_level_ink_medium">คำสองถึงสามพยางค์</string>
+    <string name="mission_level_ink_hard">คำที่ยาวขึ้น</string>
+    <string name="mission_level_ink_expert">คำยาวและวลีสั้น ๆ</string>
+
+    <!-- จำนวน -->
+    <plurals name="mission_count_problems">
+        <item quantity="other">%1$s ข้อ</item>
+    </plurals>
+    <plurals name="mission_count_shakes">
+        <item quantity="other">%1$s ครั้ง</item>
+    </plurals>
+    <plurals name="mission_count_steps">
+        <item quantity="other">%1$s ก้าว</item>
+    </plurals>
+    <plurals name="mission_count_sentences">
+        <item quantity="other">%1$s ประโยค</item>
+    </plurals>
+    <plurals name="mission_count_rounds">
+        <item quantity="other">%1$s รอบ</item>
+    </plurals>
+    <plurals name="mission_count_words">
+        <item quantity="other">%1$s คำ</item>
+    </plurals>
+
+    <!-- สรุปบนการ์ดภารกิจ -->
+    <string name="mission_summary_any_code">คิวอาร์โค้ดหรือบาร์โค้ดใดก็ได้</string>
+    <string name="mission_summary_any_object">วัตถุใดก็ได้ที่ลงทะเบียนไว้</string>
+    <plurals name="mission_summary_codes">
+        <item quantity="other">โค้ดใดก็ได้จาก %1$s โค้ด</item>
+    </plurals>
+    <plurals name="mission_summary_objects">
+        <item quantity="other">วัตถุใดก็ได้จาก %1$s ชิ้น</item>
+    </plurals>
+    <string name="mission_summary_grid">กระดาน %1$s × %1$s</string>
+    <string name="mission_summary_stylus_only">ใช้ S Pen เท่านั้น</string>
+    <string name="mission_code_unnamed">โค้ดไม่มีชื่อ</string>
+    <string name="mission_object_unnamed">วัตถุไม่มีชื่อ</string>
+
+    <!-- ตัวแก้ไขภารกิจ -->
+    <string name="mission_editor_empty_title">ยังไม่มีภารกิจ</string>
+    <string name="mission_editor_empty_body">แตะครั้งเดียวก็ปิดปลุกได้ เพิ่มภารกิจเพื่อให้แน่ใจว่าคุณตื่นจริง ๆ</string>
+    <string name="mission_editor_add">เพิ่มภารกิจ</string>
+    <plurals name="mission_editor_limit">
+        <item quantity="other">ภารกิจจะเริ่มตามลำดับนี้ เพิ่มได้สูงสุด %1$s ภารกิจ</item>
+    </plurals>
+    <string name="mission_editor_limit_reached">ภารกิจครบจำนวนสูงสุดแล้ว ลบออกหนึ่งภารกิจก่อนจึงจะเพิ่มใหม่ได้</string>
+    <string name="mission_editor_position">ภารกิจที่ %1$s</string>
+    <string name="mission_editor_open_settings">เปลี่ยนการตั้งค่า</string>
+    <string name="mission_editor_move_up">เลื่อน%1$sขึ้น</string>
+    <string name="mission_editor_move_down">เลื่อน%1$sลง</string>
+    <string name="mission_add_title">เพิ่มภารกิจ</string>
+    <string name="mission_warning_camera">ไม่ได้อนุญาตให้ใช้กล้อง ภารกิจนี้จึงจะให้แก้โจทย์เลขแทน</string>
+    <string name="mission_warning_no_objects">ยังไม่ได้ลงทะเบียนวัตถุ ถ่ายรูปไว้ก่อนสักชิ้น</string>
+    <string name="mission_warning_activity">ไม่ได้อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหวแทน</string>
+    <string name="mission_warning_ink_model">ยังไม่ได้ดาวน์โหลดระบบอ่านลายมือ ระหว่างนี้ภารกิจจะให้พิมพ์แทน</string>
+    <string name="mission_warning_ink_downloading">กำลังดาวน์โหลดระบบอ่านลายมือ…</string>
+    <string name="mission_action_allow">อนุญาต</string>
+    <string name="mission_action_download">ดาวน์โหลด</string>
+    <string name="mission_action_register">ลงทะเบียน</string>
+    <string name="mission_permission_camera_title">อนุญาตให้ใช้กล้อง</string>
+    <string name="mission_permission_camera_message">ภารกิจสแกนโค้ดและถ่ายรูปใช้กล้องเพื่อเช็กว่าคุณลุกจากเตียงแล้ว รูปจะถูกตรวจในเครื่องเท่านั้น ไม่ถูกส่งออกไปไหน</string>
+    <string name="mission_permission_activity_title">อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
+    <string name="mission_permission_activity_message">ภารกิจเดินใช้ตัวนับก้าวของโทรศัพท์ ถ้าไม่อนุญาต จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหวซึ่งแม่นยำน้อยกว่าเล็กน้อย</string>
+
+    <!-- แผ่นตั้งค่าภารกิจ -->
+    <string name="mission_settings_difficulty">ระดับความยาก</string>
+    <string name="mission_settings_count">จำนวน</string>
+    <string name="mission_settings_codes">โค้ดที่ต้องสแกน</string>
+    <string name="mission_settings_codes_empty">ยังไม่ได้ลงทะเบียนโค้ด ลงทะเบียนคิวอาร์โค้ดหรือบาร์โค้ดก่อน ระหว่างนี้สแกนโค้ดใดก็ได้</string>
+    <string name="mission_settings_codes_none">ไม่ได้เลือกไว้: สแกนคิวอาร์โค้ดหรือบาร์โค้ดใดก็ได้</string>
+    <string name="mission_settings_manage_codes">ลงทะเบียนหรือจัดการโค้ด</string>
+    <string name="mission_settings_objects">วัตถุที่ต้องถ่ายรูป</string>
+    <string name="mission_settings_objects_empty">ยังไม่ได้ลงทะเบียนวัตถุ ถ่ายรูปไว้ก่อนสักชิ้น เช่น อ่างล้างหน้าในห้องน้ำ</string>
+    <string name="mission_settings_objects_none">ไม่ได้เลือกไว้: ใช้วัตถุใดก็ได้ที่ลงทะเบียนไว้</string>
+    <string name="mission_settings_manage_objects">ลงทะเบียนหรือจัดการวัตถุ</string>
+    <string name="mission_settings_input">การเขียน</string>
+    <string name="mission_settings_stylus_only">ใช้ S Pen เท่านั้น</string>
+    <string name="mission_settings_stylus_only_summary">ไม่รับการแตะด้วยนิ้ว คุณจะต้องดึง S Pen ออกมาเขียน</string>
+    <string name="mission_settings_ink_model">ระบบอ่านลายมือ</string>
+    <string name="mission_settings_ink_ready">ดาวน์โหลดแล้ว พร้อมใช้งาน</string>
+    <string name="mission_settings_ink_missing">ยังไม่ได้ดาวน์โหลด ระหว่างนี้จะใช้การพิมพ์แทน</string>
+    <string name="mission_settings_ink_downloading">กำลังดาวน์โหลด…</string>
+    <string name="mission_settings_ink_checking">กำลังตรวจสอบ…</string>
+    <string name="mission_settings_ink_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="mission_settings_camera_off">ไม่ได้อนุญาตให้ใช้กล้อง</string>
+    <string name="mission_settings_activity_off">ไม่ได้อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
+    <string name="mission_settings_try">ลองเล่น</string>
+    <string name="mission_settings_done">เสร็จสิ้น</string>
+    <string name="mission_settings_remove">ลบภารกิจ</string>
+
+    <!-- หน้าภารกิจ: ทั่วไป -->
+    <string name="mission_solved">สำเร็จ!</string>
+    <string name="mission_escape_stuck">ใช้เวลานานไปหน่อยใช่ไหม เปลี่ยนเป็นโจทย์เลขแทนได้นะ</string>
+    <string name="mission_escape_switch">เปลี่ยนเป็นโจทย์เลข</string>
+    <string name="mission_escape_switch_short">เปลี่ยน</string>
+    <string name="mission_counter_description">%1$s จาก %2$s</string>
+    <string name="mission_problem_sensor_title">โทรศัพท์เครื่องนี้ไม่มีเซ็นเซอร์การเคลื่อนไหว</string>
+    <string name="mission_problem_sensor_message">ภารกิจนี้ต้องใช้เซ็นเซอร์การเคลื่อนไหว แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
+    <string name="mission_problem_no_camera_title">ไม่พบกล้อง</string>
+    <string name="mission_problem_no_camera_message">ภารกิจนี้ต้องใช้กล้อง แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
+    <string name="mission_problem_locked_title">ปลดล็อกโทรศัพท์ก่อน</string>
+    <string name="mission_problem_locked_message">โทรศัพท์รีสตาร์ตและยังไม่ได้ปลดล็อกเลย ภารกิจที่ใช้กล้องจึงยังเริ่มไม่ได้ ปลดล็อกเครื่อง หรือแก้โจทย์เลขแทนก็ได้</string>
+    <string name="mission_problem_camera_permission_title">ไม่ได้อนุญาตให้ใช้กล้อง</string>
+    <string name="mission_problem_camera_permission_message">ภารกิจนี้ต้องใช้กล้องเพื่อมองหาโค้ดหรือวัตถุ อนุญาตให้ใช้กล้อง หรือแก้โจทย์เลขแทนก็ได้</string>
+    <string name="mission_problem_camera_error_title">กล้องใช้งานไม่ได้</string>
+    <string name="mission_problem_camera_error_message">เปิดกล้องไม่ได้ อาจมีแอปอื่นใช้กล้องอยู่</string>
+    <string name="mission_problem_no_objects_title">ยังไม่ได้ลงทะเบียนวัตถุ</string>
+    <string name="mission_problem_no_objects_message">ไม่มีวัตถุที่ลงทะเบียนไว้ให้ถ่ายรูป แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
+    <string name="mission_allow_camera">อนุญาตให้ใช้กล้อง</string>
+    <string name="mission_torch_on">เปิดไฟฉาย</string>
+    <string name="mission_torch_off">ปิดไฟฉาย</string>
+
+    <!-- หน้าภารกิจ: โจทย์เลข -->
+    <plurals name="mission_math_title">
+        <item quantity="other">แก้โจทย์ %1$s ข้อ</item>
+    </plurals>
+    <string name="mission_math_progress">ข้อที่ %1$s จาก %2$s</string>
+    <string name="mission_math_submit">ตกลง</string>
+    <string name="mission_math_backspace">ลบตัวเลข</string>
+    <string name="mission_math_clear">ล้างคำตอบ</string>
+    <string name="mission_math_correct">ถูกต้อง!</string>
+    <string name="mission_math_wrong">ยังไม่ถูก ลองข้อใหม่นี้ดู</string>
+    <string name="mission_math_plus">บวก</string>
+    <string name="mission_math_minus">ลบ</string>
+    <string name="mission_math_times">คูณ</string>
+    <string name="mission_math_problem_description">%1$s เท่ากับเท่าไร</string>
+    <string name="mission_math_answer_description">คำตอบของคุณ: %1$s</string>
+    <string name="mission_math_answer_empty">คำตอบของคุณ: ยังไม่ได้พิมพ์</string>
+
+    <!-- หน้าภารกิจ: เขย่าและเดิน -->
+    <plurals name="mission_shake_title">
+        <item quantity="other">เขย่าโทรศัพท์ %1$s ครั้ง</item>
+    </plurals>
+    <string name="mission_shake_progress">เขย่าแล้ว %1$s จาก %2$s ครั้ง</string>
+    <plurals name="mission_shake_unit">
+        <item quantity="other">จาก %1$s ครั้ง</item>
+    </plurals>
+    <string name="mission_shake_hint_easy">เขย่าเบา ๆ</string>
+    <string name="mission_shake_hint_medium">เขย่าต่อไปเลย!</string>
+    <string name="mission_shake_hint_hard">เขย่าแรง ๆ</string>
+    <string name="mission_shake_hint_expert">เขย่าให้สุดแรง</string>
+    <plurals name="mission_steps_title">
+        <item quantity="other">เดินให้ครบ %1$s ก้าว</item>
+    </plurals>
+    <string name="mission_steps_progress">%1$s จาก %2$s ก้าว</string>
+    <plurals name="mission_steps_unit">
+        <item quantity="other">จาก %1$s ก้าว</item>
+    </plurals>
+    <string name="mission_steps_hint_counter">ลุกขึ้นเดินไปมา จะถือโทรศัพท์ไว้หรือใส่กระเป๋าก็ได้</string>
+    <string name="mission_steps_hint_motion">ลุกขึ้นเดินไปมาโดยถือโทรศัพท์ไว้ จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหว</string>
+
+    <!-- หน้าภารกิจ: สแกนโค้ด -->
+    <string name="mission_barcode_title">สแกนโค้ดของคุณ</string>
+    <string name="mission_barcode_any">คิวอาร์โค้ดหรือบาร์โค้ดใดก็ได้</string>
+    <string name="mission_barcode_find">ไปหา: %1$s</string>
+    <string name="mission_barcode_find_any_of">ไปหาอย่างใดอย่างหนึ่ง: %1$s</string>
+    <string name="mission_barcode_hint">หันกล้องไปที่โค้ด</string>
+    <string name="mission_barcode_wrong">โค้ดนี้ไม่ใช่โค้ดที่ลงทะเบียนไว้</string>
+
+    <!-- หน้าภารกิจ: ถ่ายรูป -->
+    <string name="mission_photo_title_one">ถ่ายรูป: %1$s</string>
+    <string name="mission_photo_title_any">ถ่ายรูปวัตถุชิ้นใดก็ได้ที่ลงทะเบียนไว้</string>
+    <string name="mission_photo_hint">ถ่ายให้คล้ายกับรูปต้นแบบ</string>
+    <string name="mission_photo_capture">ถ่ายรูป</string>
+    <string name="mission_photo_checking">กำลังตรวจรูป…</string>
+    <string name="mission_photo_mismatch">ยังไม่ใช่ ลองอีกครั้ง ในรูปเห็น: %1$s</string>
+    <string name="mission_photo_mismatch_nothing">ยังไม่ใช่ ลองอีกครั้ง เปิดไฟหรือเข้าไปใกล้อีกหน่อย</string>
+    <string name="mission_photo_failed">ตรวจรูปไม่สำเร็จ ลองอีกครั้ง</string>
+
+    <!-- หน้าภารกิจ: พิมพ์ -->
+    <plurals name="mission_typing_title">
+        <item quantity="other">พิมพ์ %1$s ประโยค</item>
+    </plurals>
+    <string name="mission_typing_progress">ประโยคที่ %1$s จาก %2$s</string>
+    <string name="mission_typing_instruction">พิมพ์ให้ตรงตามนี้:</string>
+    <string name="mission_typing_sentence_description">ประโยคที่ต้องพิมพ์: %1$s</string>
+    <string name="mission_typing_field">ข้อความของคุณ</string>
+    <string name="mission_typing_placeholder">เริ่มพิมพ์ได้เลย…</string>
+    <string name="mission_typing_typo">มีตัวอักษรผิด ดูตัวที่ไฮไลต์ไว้</string>
+    <string name="mission_typing_next">เยี่ยม! ประโยคต่อไป</string>
+    <string name="mission_typing_paste_blocked">วางข้อความไม่ได้ ต้องพิมพ์เอง</string>
+
+    <!-- หน้าภารกิจ: เกมความจำ -->
+    <string name="mission_memory_title">แตะตามลำดับที่เห็น</string>
+    <string name="mission_memory_progress">รอบที่ %1$s จาก %2$s</string>
+    <string name="mission_memory_watch">ดูให้ดีนะ…</string>
+    <plurals name="mission_memory_your_turn">
+        <item quantity="other">ตาคุณแล้ว: เหลืออีก %1$s ช่อง</item>
+    </plurals>
+    <string name="mission_memory_wrong">แตะผิดช่อง ดูใหม่อีกรอบ</string>
+    <string name="mission_memory_round_done">เก่งมาก!</string>
+    <string name="mission_memory_replay">ดูอีกครั้ง</string>
+    <string name="mission_memory_tile">ช่องแถวที่ %1$s คอลัมน์ที่ %2$s</string>
+
+    <!-- หน้าภารกิจ: เขียนลายมือ -->
+    <plurals name="mission_ink_title">
+        <item quantity="other">เขียน %1$s คำ</item>
+    </plurals>
+    <string name="mission_ink_progress">คำที่ %1$s จาก %2$s</string>
+    <string name="mission_ink_write">เขียนคำนี้:</string>
+    <string name="mission_ink_write_pen">เขียนคำนี้ด้วย S Pen:</string>
+    <string name="mission_ink_word_description">คำที่ต้องเขียน: %1$s</string>
+    <string name="mission_ink_canvas">พื้นที่เขียน</string>
+    <string name="mission_ink_canvas_hint">เขียนที่นี่</string>
+    <string name="mission_ink_canvas_hint_pen">ใช้ S Pen เขียนที่นี่</string>
+    <string name="mission_ink_checking">กำลังเตรียมระบบอ่านลายมือ…</string>
+    <string name="mission_ink_reading">กำลังอ่านลายมือ…</string>
+    <string name="mission_ink_misread">อ่านได้ว่า “%1$s” ลองเขียนใหม่</string>
+    <string name="mission_ink_unreadable">อ่านไม่ออก ลองเขียนให้ใหญ่ขึ้นอีกหน่อย</string>
+    <string name="mission_ink_pen_only">ปลุกนี้ไม่รับการเขียนด้วยนิ้ว ใช้ S Pen นะ</string>
+    <string name="mission_ink_undo">ย้อนกลับ</string>
+    <string name="mission_ink_clear">ล้าง</string>
+    <string name="mission_ink_check">ตรวจ</string>
+    <string name="mission_ink_fallback_model">ยังไม่ได้ดาวน์โหลดระบบอ่านลายมือในเครื่องนี้ พิมพ์แทนนะ</string>
+    <string name="mission_ink_fallback_locked">โทรศัพท์รีสตาร์ตและยังไม่ได้ปลดล็อก จึงใช้ระบบอ่านลายมือไม่ได้ พิมพ์แทนนะ</string>
+    <string name="mission_ink_fallback_error">ตอนนี้ระบบอ่านลายมือใช้งานไม่ได้ พิมพ์แทนนะ</string>
+
+    <!-- โค้ดและวัตถุที่ลงทะเบียน -->
+    <string name="mission_assets_title">โค้ดและวัตถุ</string>
+    <string name="mission_assets_subtitle">สำหรับภารกิจสแกนโค้ดและถ่ายรูป</string>
+    <string name="mission_assets_tips_title">เคล็ดลับ</string>
+    <string name="mission_assets_tip_qr">พิมพ์คิวอาร์โค้ดไปแปะไว้ในห้องน้ำหรือในครัว จะได้ต้องลุกจากเตียงไปสแกน</string>
+    <string name="mission_assets_tip_barcode">บาร์โค้ดก็ใช้ได้ เช่น บาร์โค้ดบนหลอดยาสีฟันหรือถุงกาแฟ</string>
+    <string name="mission_assets_tip_photo">ถ้าใช้รูปถ่าย ให้เลือกของที่ไม่ถูกย้ายไปไหน เช่น อ่างล้างหน้าหรือประตูหน้าบ้าน และถ่ายในแสงแบบเดียวกับตอนเช้า</string>
+    <string name="mission_assets_codes">คิวอาร์โค้ดและบาร์โค้ด</string>
+    <string name="mission_assets_codes_empty">ยังไม่มีโค้ด สแกนโค้ดที่ต้องลุกจากเตียงไปถึงจะเจอ</string>
+    <string name="mission_assets_objects">วัตถุสำหรับถ่ายรูป</string>
+    <string name="mission_assets_objects_empty">ยังไม่มีวัตถุ ถ่ายรูปของบางอย่างที่อยู่นอกห้องนอน</string>
+    <string name="mission_assets_add">เพิ่ม</string>
+    <string name="mission_assets_scan">สแกนโค้ด</string>
+    <string name="mission_assets_scan_summary">ลงทะเบียนคิวอาร์โค้ดหรือบาร์โค้ด</string>
+    <string name="mission_assets_photograph">ถ่ายรูปวัตถุ</string>
+    <string name="mission_assets_photograph_summary">ลงทะเบียนของที่จะใช้ถ่ายรูป</string>
+    <string name="mission_assets_scan_hint">หันกล้องไปที่คิวอาร์โค้ดหรือบาร์โค้ด</string>
+    <string name="mission_assets_photo_hint">ถ่ายให้วัตถุเต็มกรอบ</string>
+    <string name="mission_assets_name_code">ตั้งชื่อโค้ดนี้</string>
+    <string name="mission_assets_name_object">ตั้งชื่อวัตถุนี้</string>
+    <string name="mission_assets_name_label">ชื่อ</string>
+    <string name="mission_assets_code_name_placeholder">เช่น กระจกห้องน้ำ</string>
+    <string name="mission_assets_code_name_supporting">ชื่อนี้จะแสดงตอนปลุกดัง จะได้รู้ว่าต้องไปที่ไหน</string>
+    <string name="mission_assets_object_name_placeholder">เช่น กาต้มน้ำ</string>
+    <string name="mission_assets_object_name_supporting">ชื่อนี้จะแสดงพร้อมรูปตอนปลุกดัง</string>
+    <string name="mission_assets_place_bathroom">ห้องน้ำ</string>
+    <string name="mission_assets_place_kitchen">ห้องครัว</string>
+    <string name="mission_assets_place_front_door">ประตูหน้าบ้าน</string>
+    <string name="mission_assets_place_desk">โต๊ะทำงาน</string>
+    <string name="mission_assets_photo_description">รูปที่คุณถ่าย</string>
+    <string name="mission_assets_labeling">กำลังดูว่าในรูปมีอะไร…</string>
+    <string name="mission_assets_seen">โทรศัพท์มองเห็น:</string>
+    <string name="mission_assets_nothing_found">มองไม่เห็นอะไรชัดเจนในรูปนี้ ลองใหม่ในที่ที่สว่างขึ้นและถอยออกมาอีกนิด</string>
+    <string name="mission_assets_label_failed">ตรวจรูปไม่สำเร็จ ลองอีกครั้ง</string>
+    <string name="mission_assets_no_labels">ไม่มีป้ายกำกับ จึงใช้ไม่ได้</string>
+    <string name="mission_assets_cancel">ยกเลิก</string>
+    <string name="mission_assets_retake">ถ่ายใหม่</string>
+    <string name="mission_assets_save">บันทึก</string>
+    <string name="mission_assets_close">ปิด</string>
+    <string name="mission_assets_delete">ลบ</string>
+    <string name="mission_assets_delete_named">ลบ %1$s</string>
+    <string name="mission_assets_delete_code_title">ลบโค้ดนี้ไหม</string>
+    <string name="mission_assets_delete_code_message">“%1$s” จะถูกลบ ปลุกที่เลือกโค้ดนี้ไว้อย่างเดียวจะรับโค้ดใดก็ได้แทน</string>
+    <string name="mission_assets_delete_object_title">ลบวัตถุนี้ไหม</string>
+    <string name="mission_assets_delete_object_message">“%1$s” และรูปจะถูกลบ ปลุกที่เลือกวัตถุนี้ไว้อย่างเดียวจะรับวัตถุชิ้นใดก็ได้ที่ลงทะเบียนไว้แทน</string>
+    <string name="mission_assets_code_format">ประเภท: %1$s</string>
+    <string name="mission_assets_code_saved">บันทึก “%1$s” แล้ว</string>
+    <string name="mission_assets_object_saved">บันทึก “%1$s” แล้ว</string>
+    <string name="mission_assets_deleted">ลบ “%1$s” แล้ว</string>
+    <string name="mission_assets_duplicate">โค้ดนี้ลงทะเบียนไว้แล้วในชื่อ “%1$s”</string>
+    <string name="mission_assets_save_failed">ทำไม่สำเร็จ ลองอีกครั้ง</string>
+
+    <!-- รูปแบบโค้ด -->
+    <string name="mission_format_qr">คิวอาร์โค้ด</string>
+    <string name="mission_format_barcode">บาร์โค้ด</string>
+
+    <!-- ลองเล่น -->
+    <string name="mission_preview_title">ลองเล่น: %1$s</string>
+    <string name="mission_preview_title_generic">ลองเล่น</string>
+    <string name="mission_preview_banner">โหมดลองเล่น ไม่มีปลุกดังอยู่</string>
+    <string name="mission_preview_success_title">ทำภารกิจสำเร็จ!</string>
+    <string name="mission_preview_success_body">ตอนปลุกนี้ดัง คุณจะต้องทำแบบนี้</string>
+    <string name="mission_preview_success_note">เมื่อปลุกดัง ทำภารกิจของปลุกนั้นให้ครบเพื่อปิดเสียง</string>
+    <string name="mission_preview_again">ลองอีกครั้ง</string>
+    <string name="mission_preview_done">เสร็จสิ้น</string>
+    <string name="mission_preview_error_title">เปิดภารกิจนี้ไม่ได้</string>
+    <string name="mission_preview_error_message">กลับไปแล้วลองเปิดจากหน้าตั้งปลุกอีกครั้ง</string>
+
+    <!-- ระบบอ่านลายมือ -->
+    <string name="mission_ink_models_title">ระบบอ่านลายมือ</string>
+    <string name="mission_ink_models_subtitle">สำหรับภารกิจเขียนด้วย S Pen</string>
+    <string name="mission_ink_models_about">ภารกิจ S Pen อ่านลายมือของคุณในเครื่องด้วย Google ML Kit แต่ละภาษาต้องดาวน์โหลดครั้งเดียวประมาณ 20 MB หลังจากนั้นใช้ได้โดยไม่ต้องต่อเน็ต</string>
+    <string name="mission_ink_models_wifi">ถ้าเป็นไปได้ให้ต่อ Wi-Fi การดาวน์โหลดจะทำต่อแม้จะออกจากหน้านี้</string>
+    <string name="mission_ink_models_fallback">ถ้าตอนปลุกดังยังไม่มีระบบอ่านลายมือของภาษาที่ใช้ในแอป หรือโทรศัพท์ยังไม่ได้ปลดล็อกหลังรีสตาร์ต ภารกิจจะให้พิมพ์แทน คุณจึงปิดปลุกได้เสมอ</string>
+    <string name="mission_ink_language_en">ภาษาอังกฤษ</string>
+    <string name="mission_ink_language_th">ภาษาไทย</string>
+    <string name="mission_ink_status_checking">กำลังตรวจสอบ…</string>
+    <string name="mission_ink_status_downloaded">ดาวน์โหลดแล้ว ใช้ได้แบบออฟไลน์</string>
+    <string name="mission_ink_status_missing">ยังไม่ได้ดาวน์โหลด</string>
+    <string name="mission_ink_status_downloading">กำลังดาวน์โหลด…</string>
+    <string name="mission_ink_status_deleting">กำลังลบ…</string>
+    <string name="mission_ink_status_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อ</string>
+    <string name="mission_ink_models_download">ดาวน์โหลด</string>
+    <string name="mission_ink_models_retry">ลองอีกครั้ง</string>
+    <string name="mission_ink_models_delete">ลบ</string>
+    <string name="mission_ink_models_delete_title">ลบระบบอ่านลายมือ%1$sไหม</string>
+    <string name="mission_ink_models_delete_message">ภารกิจ S Pen ในภาษานี้จะให้พิมพ์แทน จนกว่าจะดาวน์โหลดใหม่</string>
+</resources>

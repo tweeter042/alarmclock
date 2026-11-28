@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language of mission content (typing sentences, handwriting words). -->
+    <string name="mission_language_tag">en</string>
+    <string name="mission_summary_separator" translatable="false">" · "</string>
+    <string name="mission_list_separator" translatable="false">", "</string>
+
+    <!-- Mission types -->
+    <string name="mission_type_math">Math</string>
+    <string name="mission_type_shake">Shake</string>
+    <string name="mission_type_barcode">QR code or barcode</string>
+    <string name="mission_type_photo">Photo</string>
+    <string name="mission_type_steps">Steps</string>
+    <string name="mission_type_typing">Typing</string>
+    <string name="mission_type_memory">Memory</string>
+    <string name="mission_type_handwriting">S Pen handwriting</string>
+    <string name="mission_type_math_desc">Solve arithmetic problems on a big keypad.</string>
+    <string name="mission_type_shake_desc">Shake your phone until the ring fills up.</string>
+    <string name="mission_type_barcode_desc">Get up and scan a code you registered, like a QR code stuck in the bathroom.</string>
+    <string name="mission_type_photo_desc">Take a photo of an object you registered, like the kitchen kettle.</string>
+    <string name="mission_type_steps_desc">Walk around until you reach the step count.</string>
+    <string name="mission_type_typing_desc">Type a cheerful morning sentence exactly as shown.</string>
+    <string name="mission_type_memory_desc">Watch the tiles light up, then tap them in the same order.</string>
+    <string name="mission_type_handwriting_desc">Write the word shown by hand, with the S Pen or a finger.</string>
+    <string name="mission_requires_camera">Uses the camera</string>
+    <string name="mission_requires_activity">Counts steps most accurately with physical activity access</string>
+    <string name="mission_requires_ink_model">Needs a one-time handwriting download (about 20 MB)</string>
+
+    <!-- Difficulty -->
+    <string name="mission_difficulty_easy">Easy</string>
+    <string name="mission_difficulty_medium">Medium</string>
+    <string name="mission_difficulty_hard">Hard</string>
+    <string name="mission_difficulty_expert">Expert</string>
+    <string name="mission_level_math_easy">Adding and subtracting numbers up to %1$s.</string>
+    <string name="mission_level_math_medium">Two-digit sums and differences, and the times tables.</string>
+    <string name="mission_level_math_hard">Multiply two two-digit numbers, then add one more.</string>
+    <string name="mission_level_math_expert">Two multiplications with three-digit numbers, added together.</string>
+    <string name="mission_level_shake_easy">Gentle shakes count.</string>
+    <string name="mission_level_shake_medium">Normal shakes count.</string>
+    <string name="mission_level_shake_hard">Only firm shakes count.</string>
+    <string name="mission_level_shake_expert">Only really vigorous shakes count.</string>
+    <string name="mission_level_barcode">Scan any of the chosen codes. Difficulty does not change this mission.</string>
+    <string name="mission_level_photo_easy">A rough match is enough.</string>
+    <string name="mission_level_photo_medium">The photo has to look fairly similar.</string>
+    <string name="mission_level_photo_hard">The photo has to look much the same.</string>
+    <string name="mission_level_photo_expert">Frame it just like the reference photo.</string>
+    <string name="mission_level_steps">Difficulty does not change how steps are counted. If missions get harder after each snooze, every extra level adds half of the steps again.</string>
+    <string name="mission_level_typing_easy">Short phrases of three to five words.</string>
+    <string name="mission_level_typing_medium">Sentences of six to eight words.</string>
+    <string name="mission_level_typing_hard">Sentences of nine to twelve words.</string>
+    <string name="mission_level_typing_expert">Long sentences of thirteen words or more.</string>
+    <string name="mission_level_memory">%1$s × %1$s board. The first round shows %2$s tiles, then one more each round.</string>
+    <string name="mission_level_memory_fast">%1$s × %1$s board. The first round shows %2$s tiles, then one more each round, and they flash quickly.</string>
+    <string name="mission_level_ink_easy">Short words of three or four letters.</string>
+    <string name="mission_level_ink_medium">Words of five or six letters.</string>
+    <string name="mission_level_ink_hard">Longer words of seven or eight letters.</string>
+    <string name="mission_level_ink_expert">Long words and short phrases.</string>
+
+    <!-- Counts -->
+    <plurals name="mission_count_problems">
+        <item quantity="one">%1$s problem</item>
+        <item quantity="other">%1$s problems</item>
+    </plurals>
+    <plurals name="mission_count_shakes">
+        <item quantity="one">%1$s shake</item>
+        <item quantity="other">%1$s shakes</item>
+    </plurals>
+    <plurals name="mission_count_steps">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <plurals name="mission_count_sentences">
+        <item quantity="one">%1$s sentence</item>
+        <item quantity="other">%1$s sentences</item>
+    </plurals>
+    <plurals name="mission_count_rounds">
+        <item quantity="one">%1$s round</item>
+        <item quantity="other">%1$s rounds</item>
+    </plurals>
+    <plurals name="mission_count_words">
+        <item quantity="one">%1$s word</item>
+        <item quantity="other">%1$s words</item>
+    </plurals>
+
+    <!-- Summaries on the mission cards -->
+    <string name="mission_summary_any_code">Any QR code or barcode</string>
+    <string name="mission_summary_any_object">Any registered object</string>
+    <plurals name="mission_summary_codes">
+        <item quantity="one">%1$s code</item>
+        <item quantity="other">Any of %1$s codes</item>
+    </plurals>
+    <plurals name="mission_summary_objects">
+        <item quantity="one">%1$s object</item>
+        <item quantity="other">Any of %1$s objects</item>
+    </plurals>
+    <string name="mission_summary_grid">%1$s × %1$s board</string>
+    <string name="mission_summary_stylus_only">S Pen only</string>
+    <string name="mission_code_unnamed">Unnamed code</string>
+    <string name="mission_object_unnamed">Unnamed object</string>
+
+    <!-- Editor -->
+    <string name="mission_editor_empty_title">No missions</string>
+    <string name="mission_editor_empty_body">One tap stops the alarm. Add a mission to make sure you are really awake.</string>
+    <string name="mission_editor_add">Add mission</string>
+    <plurals name="mission_editor_limit">
+        <item quantity="one">Missions run in this order. You can add up to %1$s.</item>
+        <item quantity="other">Missions run in this order. You can add up to %1$s.</item>
+    </plurals>
+    <string name="mission_editor_limit_reached">That is the maximum number of missions. Remove one to add another.</string>
+    <string name="mission_editor_position">Mission %1$s</string>
+    <string name="mission_editor_open_settings">Change settings</string>
+    <string name="mission_editor_move_up">Move %1$s up</string>
+    <string name="mission_editor_move_down">Move %1$s down</string>
+    <string name="mission_add_title">Add a mission</string>
+    <string name="mission_warning_camera">Camera access is off, so this mission will offer math instead.</string>
+    <string name="mission_warning_no_objects">No objects registered yet. Photograph one first.</string>
+    <string name="mission_warning_activity">Physical activity access is off. Steps will be counted with the motion sensor.</string>
+    <string name="mission_warning_ink_model">Handwriting is not downloaded yet. Until it is, this mission asks you to type.</string>
+    <string name="mission_warning_ink_downloading">Downloading handwriting recognition…</string>
+    <string name="mission_action_allow">Allow</string>
+    <string name="mission_action_download">Download</string>
+    <string name="mission_action_register">Register</string>
+    <string name="mission_permission_camera_title">Allow the camera</string>
+    <string name="mission_permission_camera_message">QR code and photo missions use the camera to check that you are up. Pictures are checked on your phone and never leave it.</string>
+    <string name="mission_permission_activity_title">Allow physical activity</string>
+    <string name="mission_permission_activity_message">The steps mission uses your phone\'s step counter. Without it, steps are counted with the motion sensor, which is a little less accurate.</string>
+
+    <!-- Mission settings sheet -->
+    <string name="mission_settings_difficulty">Difficulty</string>
+    <string name="mission_settings_count">How many</string>
+    <string name="mission_settings_codes">Codes to scan</string>
+    <string name="mission_settings_codes_empty">No codes registered yet. Register a QR code or barcode first. Until then, any code will do.</string>
+    <string name="mission_settings_codes_none">Nothing chosen: any QR code or barcode works.</string>
+    <string name="mission_settings_manage_codes">Register or manage codes</string>
+    <string name="mission_settings_objects">Objects to photograph</string>
+    <string name="mission_settings_objects_empty">No objects registered yet. Photograph one first, for example the bathroom sink.</string>
+    <string name="mission_settings_objects_none">Nothing chosen: any of your objects works.</string>
+    <string name="mission_settings_manage_objects">Register or manage objects</string>
+    <string name="mission_settings_input">Input</string>
+    <string name="mission_settings_stylus_only">S Pen only</string>
+    <string name="mission_settings_stylus_only_summary">Ignore finger touches, so you have to take out the S Pen</string>
+    <string name="mission_settings_ink_model">Handwriting recognition</string>
+    <string name="mission_settings_ink_ready">Downloaded and ready</string>
+    <string name="mission_settings_ink_missing">Not downloaded yet. Typing is used until it is.</string>
+    <string name="mission_settings_ink_downloading">Downloading…</string>
+    <string name="mission_settings_ink_checking">Checking…</string>
+    <string name="mission_settings_ink_failed">The download failed. Check your connection and try again.</string>
+    <string name="mission_settings_camera_off">Camera access is off</string>
+    <string name="mission_settings_activity_off">Physical activity access is off</string>
+    <string name="mission_settings_try">Try it</string>
+    <string name="mission_settings_done">Done</string>
+    <string name="mission_settings_remove">Remove mission</string>
+
+    <!-- Runner: shared -->
+    <string name="mission_solved">Done!</string>
+    <string name="mission_escape_stuck">Taking a while? You can switch to a math mission instead.</string>
+    <string name="mission_escape_switch">Switch to a math mission</string>
+    <string name="mission_escape_switch_short">Switch</string>
+    <string name="mission_counter_description">%1$s of %2$s</string>
+    <string name="mission_problem_sensor_title">This phone has no motion sensor</string>
+    <string name="mission_problem_sensor_message">This mission needs the motion sensor. Solve a math mission to stop the alarm instead.</string>
+    <string name="mission_problem_no_camera_title">No camera found</string>
+    <string name="mission_problem_no_camera_message">This mission needs a camera. Solve a math mission to stop the alarm instead.</string>
+    <string name="mission_problem_locked_title">Unlock your phone first</string>
+    <string name="mission_problem_locked_message">Your phone restarted and has not been unlocked since, so the camera mission cannot start yet. Unlock it, or solve a math mission instead.</string>
+    <string name="mission_problem_camera_permission_title">Camera access is off</string>
+    <string name="mission_problem_camera_permission_message">This mission needs the camera to see the code or object. Allow it, or solve a math mission instead.</string>
+    <string name="mission_problem_camera_error_title">The camera is not working</string>
+    <string name="mission_problem_camera_error_message">The camera could not start. Another app may be using it.</string>
+    <string name="mission_problem_no_objects_title">No objects registered</string>
+    <string name="mission_problem_no_objects_message">There is no registered object to photograph. Solve a math mission to stop the alarm instead.</string>
+    <string name="mission_allow_camera">Allow camera</string>
+    <string name="mission_torch_on">Turn on light</string>
+    <string name="mission_torch_off">Turn off light</string>
+
+    <!-- Runner: math -->
+    <plurals name="mission_math_title">
+        <item quantity="one">Solve %1$s problem</item>
+        <item quantity="other">Solve %1$s problems</item>
+    </plurals>
+    <string name="mission_math_progress">Problem %1$s of %2$s</string>
+    <string name="mission_math_submit">OK</string>
+    <string name="mission_math_backspace">Delete digit</string>
+    <string name="mission_math_clear">Clear answer</string>
+    <string name="mission_math_correct">Correct!</string>
+    <string name="mission_math_wrong">Not quite. Here is a new one.</string>
+    <string name="mission_math_plus">plus</string>
+    <string name="mission_math_minus">minus</string>
+    <string name="mission_math_times">times</string>
+    <string name="mission_math_problem_description">What is %1$s?</string>
+    <string name="mission_math_answer_description">Your answer: %1$s</string>
+    <string name="mission_math_answer_empty">Your answer: nothing typed yet</string>
+
+    <!-- Runner: shake and steps -->
+    <plurals name="mission_shake_title">
+        <item quantity="one">Shake your phone %1$s time</item>
+        <item quantity="other">Shake your phone %1$s times</item>
+    </plurals>
+    <string name="mission_shake_progress">%1$s of %2$s shakes</string>
+    <plurals name="mission_shake_unit">
+        <item quantity="one">of %1$s shake</item>
+        <item quantity="other">of %1$s shakes</item>
+    </plurals>
+    <string name="mission_shake_hint_easy">Give it a gentle shake</string>
+    <string name="mission_shake_hint_medium">Keep shaking!</string>
+    <string name="mission_shake_hint_hard">Shake it firmly</string>
+    <string name="mission_shake_hint_expert">Shake as hard as you can</string>
+    <plurals name="mission_steps_title">
+        <item quantity="one">Walk %1$s step</item>
+        <item quantity="other">Walk %1$s steps</item>
+    </plurals>
+    <string name="mission_steps_progress">%1$s of %2$s steps</string>
+    <plurals name="mission_steps_unit">
+        <item quantity="one">of %1$s step</item>
+        <item quantity="other">of %1$s steps</item>
+    </plurals>
+    <string name="mission_steps_hint_counter">Get up and walk around, with the phone in your hand or pocket.</string>
+    <string name="mission_steps_hint_motion">Get up and walk around holding the phone. Steps are counted with the motion sensor.</string>
+
+    <!-- Runner: QR code / barcode -->
+    <string name="mission_barcode_title">Scan your code</string>
+    <string name="mission_barcode_any">Any QR code or barcode works</string>
+    <string name="mission_barcode_find">Find: %1$s</string>
+    <string name="mission_barcode_find_any_of">Find one of: %1$s</string>
+    <string name="mission_barcode_hint">Point the camera at the code</string>
+    <string name="mission_barcode_wrong">That is not one of your codes</string>
+
+    <!-- Runner: photo -->
+    <string name="mission_photo_title_one">Take a photo of: %1$s</string>
+    <string name="mission_photo_title_any">Take a photo of one of your objects</string>
+    <string name="mission_photo_hint">Frame it like the reference photo</string>
+    <string name="mission_photo_capture">Take photo</string>
+    <string name="mission_photo_checking">Checking the photo…</string>
+    <string name="mission_photo_mismatch">Not quite, try again. I can see: %1$s</string>
+    <string name="mission_photo_mismatch_nothing">Not quite, try again. Turn on the light or move closer.</string>
+    <string name="mission_photo_failed">The photo could not be checked. Try again.</string>
+
+    <!-- Runner: typing -->
+    <plurals name="mission_typing_title">
+        <item quantity="one">Type %1$s sentence</item>
+        <item quantity="other">Type %1$s sentences</item>
+    </plurals>
+    <string name="mission_typing_progress">Sentence %1$s of %2$s</string>
+    <string name="mission_typing_instruction">Type this exactly:</string>
+    <string name="mission_typing_sentence_description">Sentence to type: %1$s</string>
+    <string name="mission_typing_field">Your text</string>
+    <string name="mission_typing_placeholder">Start typing…</string>
+    <string name="mission_typing_typo">There is a typo. Check the highlighted letter.</string>
+    <string name="mission_typing_next">Nice! Here is the next one.</string>
+    <string name="mission_typing_paste_blocked">Pasting is turned off. Type it out.</string>
+
+    <!-- Runner: memory -->
+    <string name="mission_memory_title">Repeat the pattern</string>
+    <string name="mission_memory_progress">Round %1$s of %2$s</string>
+    <string name="mission_memory_watch">Watch closely…</string>
+    <plurals name="mission_memory_your_turn">
+        <item quantity="one">Your turn: %1$s more tile</item>
+        <item quantity="other">Your turn: %1$s more tiles</item>
+    </plurals>
+    <string name="mission_memory_wrong">Oops, wrong tile. Watch again.</string>
+    <string name="mission_memory_round_done">Well done!</string>
+    <string name="mission_memory_replay">Show again</string>
+    <string name="mission_memory_tile">Tile, row %1$s, column %2$s</string>
+
+    <!-- Runner: handwriting -->
+    <plurals name="mission_ink_title">
+        <item quantity="one">Write %1$s word</item>
+        <item quantity="other">Write %1$s words</item>
+    </plurals>
+    <string name="mission_ink_progress">Word %1$s of %2$s</string>
+    <string name="mission_ink_write">Write this word:</string>
+    <string name="mission_ink_write_pen">Write this word with the S Pen:</string>
+    <string name="mission_ink_word_description">Word to write: %1$s</string>
+    <string name="mission_ink_canvas">Writing area</string>
+    <string name="mission_ink_canvas_hint">Write here</string>
+    <string name="mission_ink_canvas_hint_pen">Write here with the S Pen</string>
+    <string name="mission_ink_checking">Getting handwriting ready…</string>
+    <string name="mission_ink_reading">Reading your handwriting…</string>
+    <string name="mission_ink_misread">I read “%1$s”. Try again.</string>
+    <string name="mission_ink_unreadable">I could not read that. Try writing a bit bigger.</string>
+    <string name="mission_ink_pen_only">Finger touches are off for this alarm. Use the S Pen.</string>
+    <string name="mission_ink_undo">Undo</string>
+    <string name="mission_ink_clear">Clear</string>
+    <string name="mission_ink_check">Check</string>
+    <string name="mission_ink_fallback_model">Handwriting recognition is not downloaded on this phone, so type instead.</string>
+    <string name="mission_ink_fallback_locked">Your phone restarted and has not been unlocked since, so handwriting is not available. Type instead.</string>
+    <string name="mission_ink_fallback_error">Handwriting recognition is not working right now, so type instead.</string>
+
+    <!-- Registered codes and objects -->
+    <string name="mission_assets_title">Codes and objects</string>
+    <string name="mission_assets_subtitle">For QR code and photo missions</string>
+    <string name="mission_assets_tips_title">Tips</string>
+    <string name="mission_assets_tip_qr">Stick a printed QR code in the bathroom or kitchen, so you have to get out of bed to scan it.</string>
+    <string name="mission_assets_tip_barcode">Any barcode works too, such as the one on your toothpaste or coffee.</string>
+    <string name="mission_assets_tip_photo">For photos, pick something that never moves, like the sink or the front door, and take the photo in the light you have in the morning.</string>
+    <string name="mission_assets_codes">QR codes and barcodes</string>
+    <string name="mission_assets_codes_empty">No codes yet. Scan one you can only reach by getting up.</string>
+    <string name="mission_assets_objects">Photo objects</string>
+    <string name="mission_assets_objects_empty">No objects yet. Photograph something outside your bedroom.</string>
+    <string name="mission_assets_add">Add</string>
+    <string name="mission_assets_scan">Scan a code</string>
+    <string name="mission_assets_scan_summary">Register a QR code or barcode</string>
+    <string name="mission_assets_photograph">Photograph an object</string>
+    <string name="mission_assets_photograph_summary">Register something to take a picture of</string>
+    <string name="mission_assets_scan_hint">Point the camera at a QR code or barcode</string>
+    <string name="mission_assets_photo_hint">Fill the frame with the object</string>
+    <string name="mission_assets_name_code">Name this code</string>
+    <string name="mission_assets_name_object">Name this object</string>
+    <string name="mission_assets_name_label">Name</string>
+    <string name="mission_assets_code_name_placeholder">For example: Bathroom mirror</string>
+    <string name="mission_assets_code_name_supporting">Shown on the alarm screen, so you know where to go.</string>
+    <string name="mission_assets_object_name_placeholder">For example: Kettle</string>
+    <string name="mission_assets_object_name_supporting">Shown on the alarm screen with the photo.</string>
+    <string name="mission_assets_place_bathroom">Bathroom</string>
+    <string name="mission_assets_place_kitchen">Kitchen</string>
+    <string name="mission_assets_place_front_door">Front door</string>
+    <string name="mission_assets_place_desk">Desk</string>
+    <string name="mission_assets_photo_description">The photo you took</string>
+    <string name="mission_assets_labeling">Looking at the photo…</string>
+    <string name="mission_assets_seen">The phone can see:</string>
+    <string name="mission_assets_nothing_found">Nothing recognisable in this photo. Try again with more light, a little further away.</string>
+    <string name="mission_assets_label_failed">The photo could not be checked. Try again.</string>
+    <string name="mission_assets_no_labels">No labels, so it cannot be used</string>
+    <string name="mission_assets_cancel">Cancel</string>
+    <string name="mission_assets_retake">Retake</string>
+    <string name="mission_assets_save">Save</string>
+    <string name="mission_assets_close">Close</string>
+    <string name="mission_assets_delete">Delete</string>
+    <string name="mission_assets_delete_named">Delete %1$s</string>
+    <string name="mission_assets_delete_code_title">Delete this code?</string>
+    <string name="mission_assets_delete_code_message">“%1$s” will be removed. Alarms that use only this code will then accept any code.</string>
+    <string name="mission_assets_delete_object_title">Delete this object?</string>
+    <string name="mission_assets_delete_object_message">“%1$s” and its photo will be removed. Alarms that use only this object will then accept any of your objects.</string>
+    <string name="mission_assets_code_format">Type: %1$s</string>
+    <string name="mission_assets_code_saved">Saved “%1$s”</string>
+    <string name="mission_assets_object_saved">Saved “%1$s”</string>
+    <string name="mission_assets_deleted">Deleted “%1$s”</string>
+    <string name="mission_assets_duplicate">This code is already registered as “%1$s”</string>
+    <string name="mission_assets_save_failed">That did not work. Try again.</string>
+
+    <!-- Barcode formats -->
+    <string name="mission_format_qr">QR code</string>
+    <string name="mission_format_barcode">Barcode</string>
+    <string name="mission_format_data_matrix" translatable="false">Data Matrix</string>
+    <string name="mission_format_aztec" translatable="false">Aztec</string>
+    <string name="mission_format_pdf417" translatable="false">PDF417</string>
+    <string name="mission_format_ean13" translatable="false">EAN-13</string>
+    <string name="mission_format_ean8" translatable="false">EAN-8</string>
+    <string name="mission_format_upca" translatable="false">UPC-A</string>
+    <string name="mission_format_upce" translatable="false">UPC-E</string>
+    <string name="mission_format_code128" translatable="false">Code 128</string>
+    <string name="mission_format_code39" translatable="false">Code 39</string>
+    <string name="mission_format_code93" translatable="false">Code 93</string>
+    <string name="mission_format_codabar" translatable="false">Codabar</string>
+    <string name="mission_format_itf" translatable="false">ITF</string>
+
+    <!-- Practice -->
+    <string name="mission_preview_title">Practice: %1$s</string>
+    <string name="mission_preview_title_generic">Practice</string>
+    <string name="mission_preview_banner">Practice run. No alarm is ringing.</string>
+    <string name="mission_preview_success_title">Mission complete!</string>
+    <string name="mission_preview_success_body">That is what you will do when this alarm rings.</string>
+    <string name="mission_preview_success_note">When an alarm rings, finishing all of its missions stops it.</string>
+    <string name="mission_preview_again">Try again</string>
+    <string name="mission_preview_done">Done</string>
+    <string name="mission_preview_error_title">This mission cannot be opened</string>
+    <string name="mission_preview_error_message">Go back and try again from the alarm.</string>
+
+    <!-- Handwriting models -->
+    <string name="mission_ink_models_title">Handwriting recognition</string>
+    <string name="mission_ink_models_subtitle">For the S Pen mission</string>
+    <string name="mission_ink_models_about">The S Pen mission reads your handwriting on the phone with Google ML Kit. Each language needs a one-time download of about 20 MB, after which it works offline.</string>
+    <string name="mission_ink_models_wifi">Use Wi-Fi if you can. The download carries on if you leave this screen.</string>
+    <string name="mission_ink_models_fallback">If the model for the app language is missing when an alarm rings, or the phone has not been unlocked since it restarted, the mission asks you to type instead. You can always stop the alarm.</string>
+    <string name="mission_ink_language_en">English</string>
+    <string name="mission_ink_language_th">Thai</string>
+    <string name="mission_ink_status_checking">Checking…</string>
+    <string name="mission_ink_status_downloaded">Downloaded, works offline</string>
+    <string name="mission_ink_status_missing">Not downloaded</string>
+    <string name="mission_ink_status_downloading">Downloading…</string>
+    <string name="mission_ink_status_deleting">Deleting…</string>
+    <string name="mission_ink_status_failed">Download failed. Check your connection.</string>
+    <string name="mission_ink_models_download">Download</string>
+    <string name="mission_ink_models_retry">Try again</string>
+    <string name="mission_ink_models_delete">Delete</string>
+    <string name="mission_ink_models_delete_title">Delete %1$s handwriting?</string>
+    <string name="mission_ink_models_delete_message">The S Pen mission will ask you to type in this language until you download it again.</string>
+</resources>
