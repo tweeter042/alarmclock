@@ -204,13 +204,9 @@ internal class MissionAssetsViewModel(
         }
     }
 
-    /** Thumbnail of a registered object (null when the file is missing, e.g. after a restore). */
-    suspend fun thumbnail(target: PhotoTarget): Bitmap? = runCatching { photos.load(target.imagePath, THUMBNAIL_PX) }.getOrNull()
-
     private companion object {
         const val TAG = "AlarmClock/Missions"
         const val STOP_TIMEOUT_MILLIS = 5_000L
-        const val THUMBNAIL_PX = 256
         const val DUPLICATE_QUIET_MILLIS = 3_000L
     }
 }

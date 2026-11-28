@@ -41,11 +41,6 @@ class ShakeDetector(
         return false
     }
 
-    fun reset() {
-        armed = true
-        lastShakeAt = Long.MIN_VALUE / 2
-    }
-
     companion object {
         /** m/s² above (or below) gravity needed per shake: gentle for EASY, vigorous for EXPERT. */
         fun thresholdFor(difficulty: MissionDifficulty): Float = when (difficulty) {

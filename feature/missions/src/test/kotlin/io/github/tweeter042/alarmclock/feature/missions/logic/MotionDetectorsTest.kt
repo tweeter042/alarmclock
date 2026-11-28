@@ -89,12 +89,13 @@ class MotionDetectorsTest {
     }
 
     @Test
-    fun resetForgetsTheLastShake() {
+    fun aSecondShakeNeedsTheSignalToCalmDownFirst() {
         val detector = ShakeDetector.forDifficulty(MissionDifficulty.EASY)
         assertTrue(detector.onSample(MotionSample(0f, 0f, GRAVITY + 10f, 0)))
-        assertFalse(detector.onSample(MotionSample(0f, 0f, GRAVITY + 10f, 40)))
-        detector.reset()
-        assertTrue(detector.onSample(MotionSample(0f, 0f, GRAVITY + 10f, 60)))
+        // Still shaking hard 300 ms later: the same peak, not a new shake.
+        assertFalse(detector.onSample(MotionSample(0f, 0f, GRAVITY + 10f, 300)))
+        assertFalse(detector.onSample(MotionSample(0f, 0f, GRAVITY, 320)))
+        assertTrue(detector.onSample(MotionSample(0f, 0f, GRAVITY + 10f, 600)))
     }
 
     @Test

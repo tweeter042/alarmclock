@@ -134,12 +134,11 @@ internal fun MissionsEditorContent(
     onTryMission: (MissionConfig) -> Unit,
     onAdded: (MissionType) -> Unit,
     modifier: Modifier = Modifier,
-    initialSheet: EditorSheet? = null,
 ) {
     val tokens = AppTheme.tokens
     val formatters = rememberUiFormatters()
     val haptics = rememberAppHaptics()
-    var sheet by rememberSaveable { mutableStateOf(initialSheet) }
+    var sheet by rememberSaveable { mutableStateOf<EditorSheet?>(null) }
     fun dispatch(action: MissionListAction): List<MissionConfig> {
         val next = MissionListReducer.reduce(missions, action)
         if (next != missions) onChange(next)
@@ -254,14 +253,18 @@ internal data class MissionWarning(val text: String, val actionLabel: String?, v
 @Composable
 private fun warningFor(mission: MissionConfig, photos: List<PhotoTarget>, env: EditorEnvironment): MissionWarning? = when (mission.type) {
     MissionType.BARCODE ->
-        if (!env.cameraGranted) MissionWarning(stringResource(R.string.mission_warning_camera), stringResource(R.string.mission_action_allow), true) else null
+        if (!env.cameraGranted) cameraWarning(mission.type) else null
     MissionType.PHOTO -> when {
-        !env.cameraGranted -> MissionWarning(stringResource(R.string.mission_warning_camera), stringResource(R.string.mission_action_allow), true)
+        !env.cameraGranted -> cameraWarning(mission.type)
         photos.none { it.labels.isNotEmpty() } -> MissionWarning(stringResource(R.string.mission_warning_no_objects), stringResource(R.string.mission_action_register), true)
         else -> null
     }
-    MissionType.STEPS ->
-        if (!env.activityGranted) MissionWarning(stringResource(R.string.mission_warning_activity), stringResource(R.string.mission_action_allow), false) else null
+    MissionType.STEPS -> if (!env.activityGranted) {
+        // Steps still work without it (accelerometer), so this is a hint, not an error.
+        MissionWarning(stringResource(R.string.mission_warning_activity), stringResource(R.string.mission_action_allow), MissionRules.permissionIsEssential(mission.type))
+    } else {
+        null
+    }
     MissionType.HANDWRITING -> when (env.inkStatus) {
         InkModelStatus.NOT_DOWNLOADED, InkModelStatus.FAILED ->
             MissionWarning(stringResource(R.string.mission_warning_ink_model), stringResource(R.string.mission_action_download), false)
@@ -270,6 +273,13 @@ private fun warningFor(mission: MissionConfig, photos: List<PhotoTarget>, env: E
     }
     else -> null
 }
+
+@Composable
+private fun cameraWarning(type: MissionType) = MissionWarning(
+    text = stringResource(R.string.mission_warning_camera),
+    actionLabel = stringResource(R.string.mission_action_allow),
+    isError = MissionRules.permissionIsEssential(type),
+)
 
 private fun fixFor(mission: MissionConfig, env: EditorEnvironment, fixes: EditorFixes, onOpenSettings: () -> Unit): () -> Unit = when (mission.type) {
     MissionType.BARCODE, MissionType.PHOTO -> if (!env.cameraGranted) fixes.requestCamera else onOpenSettings
