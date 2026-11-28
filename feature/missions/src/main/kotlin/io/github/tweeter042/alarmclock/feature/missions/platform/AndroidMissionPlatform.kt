@@ -11,7 +11,6 @@ import android.hardware.SensorManager
 import android.os.UserManager
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.google.mlkit.common.MlKit
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.common.model.RemoteModelManager
 import com.google.mlkit.vision.common.InputImage
@@ -45,34 +44,21 @@ internal object AndroidMissionPlatform {
             sensors = AndroidMotionSensors(app),
             device = AndroidDeviceState(app),
             camera = CameraXMissionCamera,
-            labeler = MlKitPhotoLabeler(app),
+            labeler = MlKitPhotoLabeler(),
             photos = FilePhotoStore(app),
-            handwriting = MlKitHandwriting(app),
+            handwriting = MlKitHandwriting(),
         )
     }
 }
 
-/**
- * ML Kit normally starts from a content provider, which does not run in Direct Boot. Calling this
- * first makes ML Kit usable in every case; it is a no-op when ML Kit is already initialised.
+/*
+ * ML Kit is initialised by its own content provider (MlKitInitProvider). That provider is not
+ * direct-boot aware: in a process started before the first unlock it is only installed once the
+ * user unlocks. ML Kit must never be initialised here as well: the provider would then fail with
+ * "already initialized" and take the (ringing) process down. So ML Kit is only used once the user
+ * is unlocked, and every call copes with "not initialised yet" (the camera retries, the missions
+ * fall back to math or typing).
  */
-internal object MlKitInit {
-    @Volatile
-    private var initialized = false
-
-    fun ensure(context: Context) {
-        if (initialized) return
-        synchronized(this) {
-            if (initialized) return
-            try {
-                MlKit.initialize(context.applicationContext ?: context)
-            } catch (e: IllegalStateException) {
-                // Already initialised by MlKitInitProvider.
-            }
-            initialized = true
-        }
-    }
-}
 
 internal class AndroidMotionSensors(context: Context) : MotionSensors {
     private val manager: SensorManager? = context.getSystemService(SensorManager::class.java)
@@ -137,9 +123,8 @@ internal class AndroidDeviceState(private val context: Context) : DeviceState {
 }
 
 /** ML Kit image labeling with the bundled default model. */
-internal class MlKitPhotoLabeler(private val context: Context) : PhotoLabeler {
+internal class MlKitPhotoLabeler : PhotoLabeler {
     override suspend fun label(bitmap: Bitmap): Map<String, Float> = withContext(Dispatchers.Default) {
-        MlKitInit.ensure(context)
         val labeler = ImageLabeling.getClient(ImageLabelerOptions.Builder().setConfidenceThreshold(LABEL_CONFIDENCE).build())
         try {
             labeler.process(InputImage.fromBitmap(bitmap, 0)).await()
@@ -193,12 +178,9 @@ internal class FilePhotoStore(context: Context) : PhotoStore {
 }
 
 /** ML Kit Digital Ink Recognition. Models are downloaded on demand. */
-internal class MlKitHandwriting(private val context: Context) : HandwritingRecognition {
+internal class MlKitHandwriting : HandwritingRecognition {
 
-    private fun manager(): RemoteModelManager {
-        MlKitInit.ensure(context)
-        return RemoteModelManager.getInstance()
-    }
+    private fun manager(): RemoteModelManager = RemoteModelManager.getInstance()
 
     private fun model(language: InkLanguage): DigitalInkRecognitionModel {
         val id = DigitalInkRecognitionModelIdentifier.fromLanguageTag(language.tag)
@@ -218,7 +200,6 @@ internal class MlKitHandwriting(private val context: Context) : HandwritingRecog
     }
 
     override fun openRecognizer(language: InkLanguage): InkRecognizerSession {
-        MlKitInit.ensure(context)
         val recognizer = DigitalInkRecognition.getClient(DigitalInkRecognizerOptions.builder(model(language)).build())
         return object : InkRecognizerSession {
             override suspend fun recognize(strokes: List<InkStroke>, areaWidth: Float, areaHeight: Float): List<String> {

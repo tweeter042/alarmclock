@@ -33,8 +33,8 @@ class HandwritingWordsTest {
         assertTrue(HandwritingWords.matches(listOf("Good  Morning"), "good morning"))
         assertFalse(HandwritingWords.matches(listOf("sunrlse", "sunrice"), "sunrise"))
         assertFalse(HandwritingWords.matches(emptyList(), "sun"))
-        assertTrue(HandwritingWords.matches(listOf("อรุณ​สวัสดิ์"), "อรุณสวัสดิ์"))
-        assertTrue(HandwritingWords.matches(listOf("ท่ี"), "ที่"))
+        assertTrue(HandwritingWords.matches(listOf("อรุณ\u200Bสวัสดิ์"), "อรุณสวัสดิ์"))
+        assertTrue(HandwritingWords.matches(listOf("ท\u0E48\u0E35"), "ที่"))
     }
 
     @Test

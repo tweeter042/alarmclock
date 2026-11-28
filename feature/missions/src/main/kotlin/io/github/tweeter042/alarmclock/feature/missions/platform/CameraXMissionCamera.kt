@@ -1,6 +1,5 @@
 package io.github.tweeter042.alarmclock.feature.missions.platform
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.util.Log
@@ -18,6 +17,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
@@ -30,14 +31,18 @@ import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
+import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.max
 
 private const val TAG = "AlarmClock/Camera"
+private const val SCANNER_ATTEMPTS = 5
+private const val SCANNER_RETRY_MILLIS = 1_000L
 
 /** CameraX previews (PreviewView in an AndroidView) with ML Kit barcode scanning. */
 internal object CameraXMissionCamera : MissionCamera {
@@ -50,21 +55,27 @@ internal object CameraXMissionCamera : MissionCamera {
         onError: (Throwable) -> Unit,
         modifier: Modifier,
     ) {
-        val context = LocalContext.current
         val currentOnCodes by rememberUpdatedState(onCodes)
         val currentOnError by rememberUpdatedState(onError)
-        val scanner = remember {
-            runCatching {
-                MlKitInit.ensure(context)
-                BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build())
-            }.onFailure { Log.w(TAG, "Barcode scanner unavailable (${it.javaClass.simpleName})") }.getOrNull()
+        // Right after the first unlock following a restart, ML Kit may still be starting up:
+        // try a few times before reporting the scanner as unavailable.
+        var scanner by remember { mutableStateOf<BarcodeScanner?>(null) }
+        LaunchedEffect(Unit) {
+            repeat(SCANNER_ATTEMPTS) { attempt ->
+                val client = runCatching {
+                    BarcodeScanning.getClient(BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build())
+                }.onFailure { Log.w(TAG, "Barcode scanner not ready (${it.javaClass.simpleName}), attempt ${attempt + 1}") }.getOrNull()
+                if (client != null) {
+                    scanner = client
+                    return@LaunchedEffect
+                }
+                delay(SCANNER_RETRY_MILLIS)
+            }
+            currentOnError(IllegalStateException("Barcode scanner unavailable"))
         }
-        if (scanner == null) {
-            LaunchedEffect(Unit) { currentOnError(IllegalStateException("Barcode scanner unavailable")) }
-            return
-        }
-        DisposableEffect(scanner) { onDispose { runCatching { scanner.close() } } }
-        val analyzer = remember(scanner) { BarcodeAnalyzer(scanner) { codes -> currentOnCodes(codes) } }
+        val ready = scanner ?: return
+        DisposableEffect(ready) { onDispose { runCatching { ready.close() } } }
+        val analyzer = remember(ready) { BarcodeAnalyzer(ready) { codes -> currentOnCodes(codes) } }
         CameraXPreview(
             useCase = CameraController.IMAGE_ANALYSIS,
             torchOn = torchOn,
@@ -111,7 +122,8 @@ private fun CameraXPreview(
     val currentOnError by rememberUpdatedState(onError)
     val currentOnTorch by rememberUpdatedState(onTorchAvailable)
     val controller = remember { LifecycleCameraController(context) }
-    val worker = remember { Executors.newSingleThreadExecutor() }
+    // A shared pool that is never shut down, so a late camera callback can never be rejected.
+    val worker = remember { Dispatchers.Default.asExecutor() }
 
     DisposableEffect(controller, lifecycleOwner) {
         val main = ContextCompat.getMainExecutor(context)
@@ -147,7 +159,6 @@ private fun CameraXPreview(
             runCatching { controller.unbind() }
         }
     }
-    DisposableEffect(worker) { onDispose { worker.shutdown() } }
 
     LaunchedEffect(controller, torchOn) {
         runCatching { controller.enableTorch(torchOn) }
@@ -155,7 +166,7 @@ private fun CameraXPreview(
 
     if (captureState != null) {
         DisposableEffect(captureState, controller) {
-            captureState.taker = { controller.takePhoto(context, worker) }
+            captureState.taker = { controller.takePhoto(worker) }
             onDispose { captureState.taker = null }
         }
     }
@@ -202,7 +213,7 @@ private class BarcodeAnalyzer(
 }
 
 /** Takes one picture, upright and scaled to at most [MAX_PHOTO_DIMENSION] px. */
-private suspend fun LifecycleCameraController.takePhoto(context: Context, worker: ExecutorService): Bitmap =
+private suspend fun LifecycleCameraController.takePhoto(worker: Executor): Bitmap =
     suspendCancellableCoroutine { continuation ->
         try {
             takePicture(worker, object : ImageCapture.OnImageCapturedCallback() {

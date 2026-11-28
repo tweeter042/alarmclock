@@ -131,14 +131,20 @@ internal fun MissionAssetsScreen(onBack: () -> Unit) {
     }
 
     pending?.let { code ->
-        AppBottomSheet(onDismissRequest = viewModel::cancelCode, title = stringResource(R.string.mission_assets_name_code)) {
+        // Cancelling goes back to the list: the camera would otherwise see the same code again
+        // and reopen this sheet straight away.
+        val cancel = {
+            viewModel.cancelCode()
+            mode = AssetMode.LIST
+        }
+        AppBottomSheet(onDismissRequest = cancel, title = stringResource(R.string.mission_assets_name_code)) {
             NameCodeContent(
                 code = code,
                 onSave = { label ->
                     viewModel.saveCode(label)
                     mode = AssetMode.LIST
                 },
-                onCancel = viewModel::cancelCode,
+                onCancel = cancel,
             )
         }
     }

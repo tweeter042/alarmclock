@@ -7,8 +7,8 @@ import kotlin.random.Random
 enum class MathOp(val symbol: String) {
     PLUS("+"),
     /** Shown with the real minus sign (U+2212), not a hyphen. */
-    MINUS("−"),
-    TIMES("×"),
+    MINUS("\u2212"),
+    TIMES("\u00D7"),
 }
 
 /** One token of a displayed problem: "(23 × 14) + 92" is Open, 23, ×, 14, Close, +, 92. */
@@ -31,7 +31,7 @@ data class MathProblem(val tokens: List<MathToken>, val answer: Int) {
             when (token) {
                 is MathToken.Num -> append(number(token.value))
                 // At large font sizes the line may only wrap after + or −, never inside "23 × 14".
-                is MathToken.Op -> append(' ').append(token.op.symbol).append(if (token.op == MathOp.TIMES) ' ' else ' ')
+                is MathToken.Op -> append('\u00A0').append(token.op.symbol).append(if (token.op == MathOp.TIMES) '\u00A0' else ' ')
                 MathToken.Open -> append('(')
                 MathToken.Close -> append(')')
             }

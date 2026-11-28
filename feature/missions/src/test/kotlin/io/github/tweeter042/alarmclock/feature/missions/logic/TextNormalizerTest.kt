@@ -10,14 +10,14 @@ class TextNormalizerTest {
     @Test
     fun whitespaceAndCaseDoNotMatter() {
         assertTrue(TextNormalizer.matches("  good   MORNING\tsunshine ", "Good morning sunshine"))
-        assertTrue(TextNormalizer.matches("good morning", "Good morning"))
+        assertTrue(TextNormalizer.matches("good\u00A0morning", "Good morning"))
         assertFalse(TextNormalizer.matches("goodmorning", "Good morning"))
         assertFalse(TextNormalizer.matches("Good mornin", "Good morning"))
     }
 
     @Test
     fun decomposedAccentsEqualComposedOnes() {
-        assertTrue(TextNormalizer.matches("café", "café"))
+        assertTrue(TextNormalizer.matches("cafe\u0301", "café"))
     }
 
     @Test
@@ -27,24 +27,24 @@ class TextNormalizerTest {
 
     @Test
     fun zeroWidthCharactersAreIgnored() {
-        assertTrue(TextNormalizer.matches("อรุณ​สวัสดิ์", "อรุณสวัสดิ์"))
-        assertTrue(TextNormalizer.matches("﻿สวัสดี‌‍", "สวัสดี"))
-        assertTrue(TextNormalizer.matches("wake­up", "wakeup"))
+        assertTrue(TextNormalizer.matches("อรุณ\u200Bสวัสดิ์", "อรุณสวัสดิ์"))
+        assertTrue(TextNormalizer.matches("\uFEFFสวัสดี\u200C\u200D", "สวัสดี"))
+        assertTrue(TextNormalizer.matches("wake\u00ADup", "wakeup"))
     }
 
     @Test
     fun thaiSaraAmWrittenAsTwoCharactersMatches() {
-        // น + ้ + ํ + า  and  น + ํ + ้ + า  both mean "น้ำ" (น + ้ + ำ).
-        assertTrue(TextNormalizer.matches("น้ํา", "น้ำ"))
-        assertTrue(TextNormalizer.matches("นํ้า", "น้ำ"))
-        assertTrue(TextNormalizer.matches("ทำ", "ทํา"))
+        // น + ้ + \u0E4D + า  and  น + \u0E4D + ้ + า  both mean "น้ำ" (น + ้ + ำ).
+        assertTrue(TextNormalizer.matches("น้\u0E4D\u0E32", "น้ำ"))
+        assertTrue(TextNormalizer.matches("น\u0E4D\u0E49\u0E32", "น้ำ"))
+        assertTrue(TextNormalizer.matches("ทำ", "ท\u0E4D\u0E32"))
     }
 
     @Test
     fun thaiToneMarkTypedBeforeTheVowelMatches() {
         // "ที่" is ท + ี + ่ ; a keyboard may produce ท + ่ + ี.
-        assertTrue(TextNormalizer.matches("ท่ี", "ที่"))
-        assertTrue(TextNormalizer.matches("วันใหม่ที่ีสดใส".replace("ที่ี", "ท่ี"), "วันใหม่ที่สดใส"))
+        assertTrue(TextNormalizer.matches("ท\u0E48\u0E35", "ที่"))
+        assertTrue(TextNormalizer.matches("วันใหม่ท\u0E48\u0E35สดใส", "วันใหม่ที่สดใส"))
         // Different tone marks are still different words.
         assertFalse(TextNormalizer.matches("ที้", "ที่"))
     }

@@ -33,7 +33,7 @@
     <string name="mission_difficulty_expert">Expert</string>
     <string name="mission_level_math_easy">Adding and subtracting numbers up to %1$s.</string>
     <string name="mission_level_math_medium">Two-digit sums and differences, and the times tables.</string>
-    <string name="mission_level_math_hard">Multiply two two-digit numbers, then add one more.</string>
+    <string name="mission_level_math_hard">Multiply a pair of two-digit numbers, then add one more.</string>
     <string name="mission_level_math_expert">Two multiplications with three-digit numbers, added together.</string>
     <string name="mission_level_shake_easy">Gentle shakes count.</string>
     <string name="mission_level_shake_medium">Normal shakes count.</string>

@@ -20,7 +20,7 @@
     <string name="mission_type_memory_desc">ดูช่องที่สว่างขึ้นทีละช่อง แล้วแตะตามลำดับเดิม</string>
     <string name="mission_type_handwriting_desc">เขียนคำที่แสดงด้วยลายมือ ใช้ S Pen หรือนิ้วก็ได้</string>
     <string name="mission_requires_camera">ใช้กล้อง</string>
-    <string name="mission_requires_activity">นับก้าวได้แม่นที่สุดเมื่ออนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
+    <string name="mission_requires_activity">นับก้าวได้แม่นยำที่สุดเมื่ออนุญาตสิทธิ์การเคลื่อนไหวร่างกาย</string>
     <string name="mission_requires_ink_model">ต้องดาวน์โหลดระบบอ่านลายมือครั้งเดียว (ประมาณ 20 MB)</string>
 
     <!-- ระดับความยาก -->
@@ -102,7 +102,7 @@
     <string name="mission_add_title">เพิ่มภารกิจ</string>
     <string name="mission_warning_camera">ไม่ได้อนุญาตให้ใช้กล้อง ภารกิจนี้จึงจะให้แก้โจทย์เลขแทน</string>
     <string name="mission_warning_no_objects">ยังไม่ได้ลงทะเบียนวัตถุ ถ่ายรูปไว้ก่อนสักชิ้น</string>
-    <string name="mission_warning_activity">ไม่ได้อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหวแทน</string>
+    <string name="mission_warning_activity">ไม่ได้อนุญาตสิทธิ์การเคลื่อนไหวร่างกาย จะนับก้าวด้วยเซ็นเซอร์ตรวจจับการเคลื่อนไหวแทน</string>
     <string name="mission_warning_ink_model">ยังไม่ได้ดาวน์โหลดระบบอ่านลายมือ ระหว่างนี้ภารกิจจะให้พิมพ์แทน</string>
     <string name="mission_warning_ink_downloading">กำลังดาวน์โหลดระบบอ่านลายมือ…</string>
     <string name="mission_action_allow">อนุญาต</string>
@@ -110,8 +110,8 @@
     <string name="mission_action_register">ลงทะเบียน</string>
     <string name="mission_permission_camera_title">อนุญาตให้ใช้กล้อง</string>
     <string name="mission_permission_camera_message">ภารกิจสแกนโค้ดและถ่ายรูปใช้กล้องเพื่อเช็กว่าคุณลุกจากเตียงแล้ว รูปจะถูกตรวจในเครื่องเท่านั้น ไม่ถูกส่งออกไปไหน</string>
-    <string name="mission_permission_activity_title">อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
-    <string name="mission_permission_activity_message">ภารกิจเดินใช้ตัวนับก้าวของโทรศัพท์ ถ้าไม่อนุญาต จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหวซึ่งแม่นยำน้อยกว่าเล็กน้อย</string>
+    <string name="mission_permission_activity_title">อนุญาตสิทธิ์การเคลื่อนไหวร่างกาย</string>
+    <string name="mission_permission_activity_message">ภารกิจเดินใช้ตัวนับก้าวของโทรศัพท์ ถ้าไม่อนุญาต จะนับก้าวด้วยเซ็นเซอร์ตรวจจับการเคลื่อนไหวแทน ซึ่งแม่นยำน้อยกว่าเล็กน้อย</string>
 
     <!-- แผ่นตั้งค่าภารกิจ -->
     <string name="mission_settings_difficulty">ระดับความยาก</string>
@@ -134,7 +134,7 @@
     <string name="mission_settings_ink_checking">กำลังตรวจสอบ…</string>
     <string name="mission_settings_ink_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
     <string name="mission_settings_camera_off">ไม่ได้อนุญาตให้ใช้กล้อง</string>
-    <string name="mission_settings_activity_off">ไม่ได้อนุญาตการเข้าถึงกิจกรรมการเคลื่อนไหว</string>
+    <string name="mission_settings_activity_off">ไม่ได้อนุญาตสิทธิ์การเคลื่อนไหวร่างกาย</string>
     <string name="mission_settings_try">ลองเล่น</string>
     <string name="mission_settings_done">เสร็จสิ้น</string>
     <string name="mission_settings_remove">ลบภารกิจ</string>
@@ -145,8 +145,8 @@
     <string name="mission_escape_switch">เปลี่ยนเป็นโจทย์เลข</string>
     <string name="mission_escape_switch_short">เปลี่ยน</string>
     <string name="mission_counter_description">%1$s จาก %2$s</string>
-    <string name="mission_problem_sensor_title">โทรศัพท์เครื่องนี้ไม่มีเซ็นเซอร์การเคลื่อนไหว</string>
-    <string name="mission_problem_sensor_message">ภารกิจนี้ต้องใช้เซ็นเซอร์การเคลื่อนไหว แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
+    <string name="mission_problem_sensor_title">โทรศัพท์เครื่องนี้ไม่มีเซ็นเซอร์ตรวจจับการเคลื่อนไหว</string>
+    <string name="mission_problem_sensor_message">ภารกิจนี้ต้องใช้เซ็นเซอร์ตรวจจับการเคลื่อนไหว แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
     <string name="mission_problem_no_camera_title">ไม่พบกล้อง</string>
     <string name="mission_problem_no_camera_message">ภารกิจนี้ต้องใช้กล้อง แก้โจทย์เลขเพื่อปิดปลุกแทนได้</string>
     <string name="mission_problem_locked_title">ปลดล็อกโทรศัพท์ก่อน</string>
@@ -198,7 +198,7 @@
         <item quantity="other">จาก %1$s ก้าว</item>
     </plurals>
     <string name="mission_steps_hint_counter">ลุกขึ้นเดินไปมา จะถือโทรศัพท์ไว้หรือใส่กระเป๋าก็ได้</string>
-    <string name="mission_steps_hint_motion">ลุกขึ้นเดินไปมาโดยถือโทรศัพท์ไว้ จะนับก้าวด้วยเซ็นเซอร์การเคลื่อนไหว</string>
+    <string name="mission_steps_hint_motion">ลุกขึ้นเดินไปมาโดยถือโทรศัพท์ไว้ จะนับก้าวด้วยเซ็นเซอร์ตรวจจับการเคลื่อนไหว</string>
 
     <!-- หน้าภารกิจ: สแกนโค้ด -->
     <string name="mission_barcode_title">สแกนโค้ดของคุณ</string>

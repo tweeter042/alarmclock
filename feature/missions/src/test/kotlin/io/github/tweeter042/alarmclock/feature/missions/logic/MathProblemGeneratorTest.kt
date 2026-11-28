@@ -107,8 +107,8 @@ class MathProblemGeneratorTest {
             ),
             414,
         )
-        assertEquals("(23 × 14) + 92", p.display())
-        assertEquals("(๒๓ × ๑๔) + ๙๒", p.display { n -> n.toString().map { '๐' + (it - '0') }.joinToString("") })
+        assertEquals("(23\u00A0×\u00A014)\u00A0+ 92", p.display())
+        assertEquals("(๒๓\u00A0×\u00A0๑๔)\u00A0+ ๙๒", p.display { n -> n.toString().map { '๐' + (it - '0') }.joinToString("") })
         assertEquals("23 times 14 plus 92", p.spoken({ if (it == MathOp.TIMES) "times" else "plus" }).replace("  ", " "))
         assertEquals("−", MathOp.MINUS.symbol)
     }

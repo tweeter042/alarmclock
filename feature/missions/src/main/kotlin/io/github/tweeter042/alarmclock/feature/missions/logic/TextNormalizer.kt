@@ -20,7 +20,7 @@ import java.util.Locale
  */
 object TextNormalizer {
 
-    private val zeroWidth = setOf('​', '‌', '‍', '⁠', '﻿', '­')
+    private val zeroWidth = setOf('\u200B', '\u200C', '\u200D', '\u2060', '\uFEFF', '\u00AD')
 
     fun normalize(text: String): String {
         val composed = Normalizer.normalize(text, Normalizer.Form.NFC)
@@ -28,8 +28,8 @@ object TextNormalizer {
         for (ch in composed) {
             when {
                 ch in zeroWidth -> Unit
-                ch == '’' || ch == '‘' || ch == 'ʼ' -> cleaned.append('\'')
-                ch == '“' || ch == '”' -> cleaned.append('"')
+                ch == '\u2019' || ch == '\u2018' || ch == '\u02BC' -> cleaned.append('\'')
+                ch == '\u201C' || ch == '\u201D' -> cleaned.append('"')
                 else -> cleaned.append(ch)
             }
         }
@@ -59,7 +59,7 @@ object TextNormalizer {
         val out = StringBuilder(text.length)
         var pendingSpace = false
         for (ch in text) {
-            if (ch.isWhitespace() || ch == ' ' || ch == ' ' || ch == ' ') {
+            if (ch.isWhitespace() || ch == '\u00A0' || ch == '\u2007' || ch == '\u202F') {
                 pendingSpace = out.isNotEmpty()
             } else {
                 if (pendingSpace) out.append(' ')
@@ -73,22 +73,22 @@ object TextNormalizer {
 
 /** Thai-specific clean-up used by [TextNormalizer]. */
 internal object ThaiText {
-    private const val NIKHAHIT = 'ํ'
-    private const val SARA_AA = 'า'
-    private const val SARA_AM = 'ำ'
+    private const val NIKHAHIT = '\u0E4D'
+    private const val SARA_AA = '\u0E32'
+    private const val SARA_AM = '\u0E33'
 
     /** Thai combining marks that sit above or below a consonant. */
-    fun isMark(ch: Char): Boolean = ch == 'ั' || ch in 'ิ'..'ฺ' || ch in '็'..'๎'
+    fun isMark(ch: Char): Boolean = ch == '\u0E31' || ch in '\u0E34'..'\u0E3A' || ch in '\u0E47'..'\u0E4E'
 
     /** Sort key of a mark: vowels first, then tone marks, then the remaining signs. */
     private fun markOrder(ch: Char): Int = when (ch) {
-        in '่'..'๋' -> 1
-        in '์'..'๎' -> 2
+        in '\u0E48'..'\u0E4B' -> 1
+        in '\u0E4C'..'\u0E4E' -> 2
         else -> 0
     }
 
     fun canonical(text: String): String {
-        if (text.none { it in '฀'..'๿' }) return text
+        if (text.none { it in '\u0E00'..'\u0E7F' }) return text
         // NIKHAHIT (+ tone mark) + SARA AA → (tone mark +) SARA AM.
         val am = StringBuilder(text.length)
         var i = 0
@@ -97,7 +97,7 @@ internal object ThaiText {
             if (ch == NIKHAHIT) {
                 var j = i + 1
                 val tones = StringBuilder()
-                while (j < text.length && text[j] in '่'..'๋') {
+                while (j < text.length && text[j] in '\u0E48'..'\u0E4B') {
                     tones.append(text[j]); j++
                 }
                 if (j < text.length && text[j] == SARA_AA) {

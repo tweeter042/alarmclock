@@ -40,7 +40,7 @@ class TypingMissionStateTest {
         val state = TypingMissionState(MissionLanguage.THAI, MissionDifficulty.MEDIUM, total = 1, random = Random(2))
         val sentence = state.sentence
         // A zero-width space between words and the tone mark typed before its vowel.
-        val typed = sentence.replace("ที่", "ท่ี").let { it.substring(0, 2) + "​" + it.substring(2) }
+        val typed = sentence.replace("ที่", "ท\u0E48\u0E35").let { it.substring(0, 2) + "\u200B" + it.substring(2) }
         assertEquals(TypingResult.COMPLETE, state.onTyped(typed))
     }
 

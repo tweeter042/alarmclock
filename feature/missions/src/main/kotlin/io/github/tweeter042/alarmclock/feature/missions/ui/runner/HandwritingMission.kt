@@ -287,11 +287,11 @@ private fun HandwritingReady(
         }
     }
 
-    // Reads the word by itself once the user pauses.
+    // Reads the word by itself once the user pauses (not while a new stroke is being drawn).
     LaunchedEffect(state.strokeVersion) {
         if (state.isEmpty || state.isDrawing) return@LaunchedEffect
         delay(AUTO_CHECK_MILLIS)
-        check()
+        if (!state.isDrawing) check()
     }
 
     HandwritingMissionContent(
@@ -407,8 +407,10 @@ internal fun HandwritingMissionContent(
 }
 
 /**
- * The writing surface. Pen input (S Pen = [PointerType.Stylus] / [PointerType.Eraser]) is always
- * accepted; finger input only without [stylusOnly].
+ * The writing surface. Pen input — the S Pen, reported by Android as `MotionEvent.TOOL_TYPE_STYLUS`
+ * (or `TOOL_TYPE_ERASER` with the button held), which Compose exposes as [PointerType.Stylus] /
+ * [PointerType.Eraser] — is always accepted; finger input only without [stylusOnly]. Historical
+ * points are kept so fast strokes stay smooth for the recognizer.
  */
 @Composable
 internal fun InkCanvas(state: HandwritingMissionState, stylusOnly: Boolean, onInteraction: () -> Unit, modifier: Modifier = Modifier) {
