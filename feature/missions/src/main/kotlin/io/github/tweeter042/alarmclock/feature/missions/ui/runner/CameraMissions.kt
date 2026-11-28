@@ -431,20 +431,28 @@ internal fun CameraFrame(modifier: Modifier = Modifier, content: @Composable Box
     }
 }
 
+/**
+ * Viewfinder corners. A camera image can be dark or bright, so the accent stroke sits on a wider
+ * halo in the surface colour: one of the two always stands out.
+ */
 @Composable
 private fun Viewfinder(modifier: Modifier) {
-    val color = AppTheme.colors.primary
+    val c = AppTheme.colors
+    val accent = c.primary
+    val halo = c.surface
     Canvas(modifier) {
         val len = minOf(size.width, size.height) * 0.16f
-        val w = 4.dp.toPx()
         val r = size.width
         val b = size.height
-        listOf(
+        val corners = listOf(
             Offset(0f, 0f) to listOf(Offset(len, 0f), Offset(0f, len)),
             Offset(r, 0f) to listOf(Offset(r - len, 0f), Offset(r, len)),
             Offset(0f, b) to listOf(Offset(len, b), Offset(0f, b - len)),
             Offset(r, b) to listOf(Offset(r - len, b), Offset(r, b - len)),
-        ).forEach { (corner, ends) -> ends.forEach { drawLine(color, corner, it, w, cap = StrokeCap.Round) } }
+        )
+        listOf(halo to 8.dp.toPx(), accent to 4.dp.toPx()).forEach { (color, width) ->
+            corners.forEach { (corner, ends) -> ends.forEach { drawLine(color, corner, it, width, cap = StrokeCap.Round) } }
+        }
     }
 }
 

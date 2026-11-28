@@ -1,6 +1,11 @@
 package io.github.tweeter042.alarmclock.feature.missions.ui.editor
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
+import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
+import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,19 +70,40 @@ internal fun AddMissionSheet(onPick: (MissionType) -> Unit, onDismiss: () -> Uni
 
 @Composable
 internal fun AddMissionSheetContent(onPick: (MissionType) -> Unit, modifier: Modifier = Modifier) {
-    val tokens = AppTheme.tokens
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        MissionType.entries.forEach { type ->
-            val requirement = type.requirementRes?.let { stringResource(it) }
-            val description = stringResource(type.descriptionRes)
-            AppListItem(
-                headline = stringResource(type.nameRes),
-                supporting = if (requirement != null) description + "\n" + requirement else description,
-                leadingIcon = type.icon,
-                onClick = { onPick(type) },
-                trailing = { Icon(AppIcons.Add, contentDescription = null, tint = tokens.colors.primary) },
-            )
+        MissionType.entries.forEach { type -> AddMissionRow(type, onClick = { onPick(type) }) }
+    }
+}
+
+/** One mission type: name, what it does and (highlighted) what it needs from the phone. */
+@Composable
+private fun AddMissionRow(type: MissionType, onClick: () -> Unit) {
+    val tokens = AppTheme.tokens
+    val c = tokens.colors
+    val requirement = type.requirementRes?.let { stringResource(it) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = tokens.spacing.lg, vertical = tokens.spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LeadingIcon(type.icon)
+        Spacer(Modifier.width(tokens.spacing.lg))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(type.nameRes), style = tokens.typography.titleMedium, color = c.onSurface)
+            Text(stringResource(type.descriptionRes), style = tokens.typography.bodyMedium, color = c.onSurfaceVariant)
+            if (requirement != null) {
+                Spacer(Modifier.height(tokens.spacing.xxs))
+                Row(verticalAlignment = Alignment.Top) {
+                    Icon(AppIcons.Info, contentDescription = null, tint = readableAccent(), modifier = Modifier.padding(top = tokens.spacing.xxs).size(16.dp))
+                    Spacer(Modifier.width(tokens.spacing.xs))
+                    Text(requirement, style = tokens.typography.bodySmall, color = readableAccent())
+                }
+            }
         }
+        Spacer(Modifier.width(tokens.spacing.md))
+        Icon(AppIcons.Add, contentDescription = null, tint = c.primary)
     }
 }
 

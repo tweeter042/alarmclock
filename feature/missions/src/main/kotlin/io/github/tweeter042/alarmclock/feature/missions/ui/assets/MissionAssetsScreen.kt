@@ -196,7 +196,9 @@ internal fun MissionAssetsContent(
             ),
             verticalArrangement = Arrangement.spacedBy(tokens.spacing.gutter),
         ) {
-            item(key = "tips") { TipsCard() }
+            // Tips first while nothing is registered, after the lists once there is something.
+            val hasItems = !codes.isNullOrEmpty() || !objects.isNullOrEmpty()
+            if (!hasItems) item(key = "tips") { TipsCard() }
             item(key = "codes_header") { SectionHeader(stringResource(R.string.mission_assets_codes)) }
             when {
                 codes == null -> item(key = "codes_loading") { LoadingState() }
@@ -236,6 +238,10 @@ internal fun MissionAssetsContent(
                         }
                     }
                 }
+            }
+            if (hasItems) {
+                item(key = "tips_spacer") { Spacer(Modifier.height(tokens.spacing.sm)) }
+                item(key = "tips") { TipsCard() }
             }
         }
     }

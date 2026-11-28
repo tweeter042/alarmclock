@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -253,15 +254,20 @@ internal fun TypingMissionContent(
 }
 
 /** The sentence with the correctly typed part in the accent colour and the next letter underlined. */
+/**
+ * The sentence with the correctly typed part in the accent colour (bold), the next letter
+ * underlined (red after a typo) and the rest dimmed, so progress shows in every theme, also where
+ * the accent is as dark as the text.
+ */
 private fun highlighted(sentence: String, correct: Int, typo: Boolean, accent: Color, c: AppColors): AnnotatedString = buildAnnotatedString {
     val done = correct.coerceIn(0, sentence.length)
-    withStyle(SpanStyle(color = accent)) { append(sentence.substring(0, done)) }
+    withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) { append(sentence.substring(0, done)) }
     if (done < sentence.length) {
         val next = sentence.substring(done, done + 1)
         // Thai is not underlined: the line would run through the vowels below the letters.
         val thai = next[0] in '\u0E00'..'\u0E7F'
         withStyle(SpanStyle(textDecoration = if (thai) null else TextDecoration.Underline, color = if (typo) c.error else c.onCard)) { append(next) }
-        append(sentence.substring(done + 1))
+        withStyle(SpanStyle(color = c.onSurfaceVariant)) { append(sentence.substring(done + 1)) }
     }
 }
 

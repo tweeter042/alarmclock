@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -72,7 +73,8 @@ internal fun NumericKeypad(
                 enabled = submitEnabled,
                 variant = AppButtonVariant.Primary,
                 size = keySize,
-                leadingIcon = AppIcons.Check,
+                // With very large text the check mark would push the label off the key.
+                leadingIcon = if (LocalDensity.current.fontScale < LARGE_FONT_SCALE) AppIcons.Check else null,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -141,3 +143,6 @@ private fun backspaceIcon(style: IconStyle): ImageVector = when (style) {
     IconStyle.Outlined -> Icons.AutoMirrored.Outlined.Backspace
     IconStyle.Sharp -> Icons.AutoMirrored.Sharp.Backspace
 }
+
+/** From this font scale on, the submit key shows only its label. */
+private const val LARGE_FONT_SCALE = 1.5f
