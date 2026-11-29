@@ -8,6 +8,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarm
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.wear.data.WatchState
 import io.github.tweeter042.alarmclock.wear.ring.RingBook
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
@@ -157,6 +158,11 @@ class FakeHosts : EngineHosts {
     val smartWakes = mutableListOf<SmartWakeTarget>()
     var surfaceRefreshes = 0
     val languages = mutableListOf<String>()
+    val tests = mutableListOf<Pair<WearTestVibration, String>>()
+
+    override fun testVibration(test: WearTestVibration, language: String) {
+        tests += test to language
+    }
 
     override fun ringsChanged(book: RingBook) {
         ringing = book

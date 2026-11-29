@@ -16,6 +16,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import io.github.tweeter042.alarmclock.shared.wear.WearMission
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
@@ -361,6 +362,24 @@ class WatchEngineTest {
         engine.autoTimeout(ring.seq)
         assertTrue(store.value.rings.active.isEmpty())
         assertEquals(HandledBy.AUTO_SILENCE, store.value.rings.handled.single().by)
+    }
+
+    @Test
+    fun `the test vibration buzzes without a ring, but never over a ringing alarm`() = runTest {
+        val test = WearTestVibration(label = "ทดสอบการปลุก", sentAt = Fixtures.NOW)
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L), language = "th"))))
+        sync.onMessage(WearPaths.MSG_TEST_VIBRATION, WearCodec.encode(WearTestVibration.serializer(), test))
+        assertEquals(listOf(test to "th"), hosts.tests)
+        assertTrue(store.value.rings.active.isEmpty())
+        assertTrue(phone.paths.isEmpty())
+
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        sync.onMessage(WearPaths.MSG_TEST_VIBRATION, WearCodec.encode(WearTestVibration.serializer(), test))
+        assertEquals(1, hosts.tests.size)
+        // Malformed: ignored.
+        sync.onMessage(WearPaths.MSG_TEST_VIBRATION, byteArrayOf(9))
+        assertEquals(1, hosts.tests.size)
     }
 
     @Test

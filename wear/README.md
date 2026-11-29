@@ -9,7 +9,7 @@ language follow the phone app. Protocol: `shared:wearprotocol` (phone side: `fea
 
 ```
 phone ── DataClient ALARMS / APPEARANCE ──► WatchDataListenerService ─► WatchSync ─┐
-      ── RING_STARTED / SNOOZED / STOPPED / SMART_WAKE_START messages ─────────────┤
+      ── RING_STARTED / SNOOZED / STOPPED / SMART_WAKE_START / TEST_VIBRATION ─────┤
                                                                                    ▼
 AlarmManager ─► WatchAlarmReceiver ─────────────────────────────────────────► WatchEngine
 BootReceiver (boot, Direct Boot, update, time/zone change) ───────────────────► (one lock)
@@ -19,7 +19,7 @@ Ring screen / notification buttons / tile / screens ─────────�
                                                                                    │
    WatchStore (DataStore JSON, device-protected) ◄── state + AlarmManager plan ─────┤
    AlarmRegistrar (setAlarmClock / exact idle) ◄────────────────────────────────────┤
-   EngineHosts: WatchRingService, SmartWakeService, tile, complication, ongoing ◄───┤
+   EngineHosts: ring + smart-wake services, test vibration, tile, complication ◄────┤
    PhoneLink: MSG_WATCH_RINGING / SNOOZE / DISMISS, SMART_WAKE_TRIGGER ◄─────────────┘
 ```
 
@@ -30,21 +30,44 @@ refreshed.
 
 ## Alarm ownership and rings
 
-- The phone computes occurrences. Every alarm with `watchMode != PHONE_ONLY`, enabled, with a
-  `nextOccurrenceAt`, is registered on the watch with `setAlarmClock` (`SchedulePlanner`), so it
-  rings with the phone away or flat. Re-planned on every ALARMS item, ring change and at boot; an
-  owned occurrence missed by up to 10 minutes (watch off) rings at once.
+- The phone computes occurrences. Every alarm with `watchMode != PHONE_ONLY`, enabled, is
+  registered on the watch with `setAlarmClock` (`SchedulePlanner`) for each of its upcoming
+  occurrences (`upcomingOccurrences`, about a week; only `nextOccurrenceAt` from older phones, or
+  when the next one is more than two weeks away), each its own PendingIntent, so a repeating alarm
+  keeps ringing on the watch for days with the phone away or flat. Past occurrences are dropped,
+  every ALARMS item replaces the set (at most 150 at a time, the soonest first); re-planned on
+  every ALARMS item, ring change and at boot; an owned occurrence missed by up to 10 minutes
+  (watch off) rings at once. Registrations of the former one-per-alarm format are cancelled once.
 - `RingDecisions` correlates the watch's own ring and the phone's RING_STARTED by ring id, else by
-  (kind, alarm id, occurrence): one occurrence rings once. RING_SNOOZED / RING_STOPPED end it. A
-  RING_STARTED right after the watch's own snooze/dismiss (within 90 s) is the phone catching up:
-  the watch repeats its answer with the phone's ring id. Later RING_STARTEDs ring again (awake
-  check, the phone's re-ring).
-- Snooze on the watch re-rings from the watch's own alarm; unanswered rings snooze themselves (up to
-  3 times, when snoozing is allowed) a minute after the alarm's ring duration, then go quiet.
-- Missions: math and shake run on the watch (`WATCH_SUPPORTED_MISSIONS`); others show "Finish the
-  mission on your phone" and the watch keeps going until the phone reports the stop. If the phone
-  cannot be reached, the watch asks for its own missions instead (math when none apply), so a
-  ring is never impossible to stop.
+  (kind, alarm id, occurrence): one occurrence rings once, and one the phone already rang or
+  stopped (RING_STARTED / RING_STOPPED, kept 24 h) is never registered or rung again by the watch.
+  RING_SNOOZED / RING_STOPPED end a ring. A RING_STARTED right after the watch's own snooze/dismiss
+  (within 90 s) is the phone catching up: the watch repeats its answer with the phone's ring id.
+  Later RING_STARTEDs ring again (awake check, the phone's re-ring). Phone rings take over the
+  watch's own ring of the occurrence (label, missions, snooze rules).
+- Whenever a ring starts sounding on the watch — its own schedule, snooze or smart wake (ring id
+  null until the phone's is known) or a phone RING_STARTED it rings (with the phone's ring id) —
+  the watch sends MSG_WATCH_RINGING, and only then (not when it repeats a snooze or dismiss): the
+  phone keeps a WATCH_ONLY alarm silent on that confirmation alone.
+- Unanswered rings do what the phone would (`RingPolicy`: the alarm's `autoAction` and snooze
+  settings with SnoozePolicy) a minute after the ring duration (the phone's own action normally
+  arrives first): snooze (shorter each time with DECREASING) while `snoozeMaxCount` allows —
+  counted over every snooze of the ring, by hand or automatic — else go quiet. Snooze by hand
+  follows the same limit and lengths. Rings without synced settings (phone naps, calendar and
+  location alarms) snooze like the phone's defaults (at most 3 times); timers go quiet; rings
+  stored by older versions keep the former rule.
+- Missions: math and shake run on the watch (`WATCH_SUPPORTED_MISSIONS`) with the difficulty and
+  count set on the phone (`missionConfigs`; MissionDefaults only when absent), harder after each
+  snooze with SnoozeMode.HARDER_EACH_TIME (a phone ring's are already raised for its snoozes).
+  Math by difficulty: sums to 20, two-digit sums / small products, "23 × 7 + 45",
+  "27 × 18 + 92" (multiple choice); shake: the shake strength rises with the difficulty. Others show
+  "Finish the mission on your phone" and the watch keeps going until the phone reports the stop.
+  If the phone cannot be reached, the watch asks for its own missions instead (math when none
+  apply), so a ring is never impossible to stop.
+- Test vibration (MSG_TEST_VIBRATION from the phone's watch screen): the alarm vibration for a few
+  seconds and a brief "Test" screen (notification with a full-screen intent,
+  `TestVibrationActivity`); no ring, nothing stored, skipped while an alarm rings. A phone TEST
+  ring (the phone's "test alarm") is an ordinary phone ring on the watch.
 - Ring path components are `directBootAware`; state is in device-protected storage.
 - `WatchRingService` (foreground `systemExempted`, falls back to `mediaPlayback`): USAGE_ALARM
   vibration in the alarm's pattern (`VibrationWaveforms`), optional tone (default alarm sound,
@@ -73,7 +96,8 @@ it never confirmed within 30 s); a nap goes to the phone, or becomes a watch nap
 
 Home (next alarm, switches, shortcuts, Nap edge button), Nap (5/10/20/30), Timers (swipe to delete,
 tap to pause), new timer (hours/minutes/seconds picker), Stopwatch (laps), Watch & sync, the ring
-screen with the math and shake missions. `WearTheme` maps the synced `PaletteColors` to the Wear
+screen with the math and shake missions, the test vibration screen. The next alarm (home, tile,
+complication) is an alarm's first upcoming occurrence that has not rung yet. `WearTheme` maps the synced `PaletteColors` to the Wear
 colour scheme (`PaletteMapper`: black screen, containers lifted to read on black, every text pair
 ≥ 4.5:1). Squarer shapes and monospace digits for Brutal/Pixel/Terminal/Retro LCD.
 
@@ -83,7 +107,8 @@ pushed when the next alarm changes.
 
 ## Tests
 
-`./gradlew :wear:testDebugUnitTest` — pure logic (ring decisions, plan, payloads, detector on
-synthetic data, timers, stopwatch, missions, palette contrast for every theme, tile and
-complication texts), the engine end to end with fakes, Robolectric for AlarmManager, DataStore and
+`./gradlew :wear:testDebugUnitTest` — pure logic (ring decisions incl. confirmations, automatic
+action and mission settings, the plan of a week of occurrences, payloads, detector on synthetic
+data, timers, stopwatch, missions by difficulty, test waveform, palette contrast for every theme,
+tile and complication texts), the engine end to end with fakes, Robolectric for AlarmManager, DataStore and
 the tile layout, and Roborazzi screenshots on a round screen (`build/screenshots-out/wear_*.png`).

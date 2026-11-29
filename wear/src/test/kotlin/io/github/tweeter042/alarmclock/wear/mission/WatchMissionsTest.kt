@@ -90,6 +90,22 @@ class WatchMissionsTest {
     }
 
     @Test
+    fun `the test vibration plays the pattern once for its duration`() {
+        VibrationPattern.entries.forEach { pattern ->
+            val waveform = VibrationWaveforms.finite(pattern, 6_000L)
+            assertEquals(pattern.name, -1, waveform.repeatIndex)
+            assertEquals(pattern.name, 6_000L, waveform.totalMillis)
+            assertEquals(pattern.name, waveform.timings.size, waveform.amplitudes.size)
+            assertTrue(pattern.name, waveform.timings.all { it > 0 })
+            assertTrue(pattern.name, waveform.amplitudes.first() > 0)
+        }
+        // The rhythm is the alarm's: BASIC is 900 ms on, 600 ms off, again and again.
+        val basic = VibrationWaveforms.finite(VibrationPattern.BASIC, 4_000L)
+        assertEquals(listOf(900L, 600L, 900L, 600L, 900L, 100L), basic.timings.toList())
+        assertEquals(listOf(255, 0, 255, 0, 255, 0), basic.amplitudes.toList())
+    }
+
+    @Test
     fun `every vibration pattern is a valid repeating waveform`() {
         VibrationPattern.entries.forEach { pattern ->
             val waveform = VibrationWaveforms.of(pattern)

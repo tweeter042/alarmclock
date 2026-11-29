@@ -89,6 +89,18 @@
             android:turnScreenOn="true"
             tools:ignore="WearRecents" />
 
+        <!-- The phone's "Test vibration on watch": a brief screen while the watch buzzes. -->
+        <activity
+            android:name=".ring.TestVibrationActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:taskAffinity=".test"
+            android:turnScreenOn="true"
+            tools:ignore="WearRecents" />
+
         <service
             android:name=".ring.WatchRingService"
             android:directBootAware="true"

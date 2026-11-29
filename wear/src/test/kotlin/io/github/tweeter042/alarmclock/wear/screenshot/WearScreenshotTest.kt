@@ -24,6 +24,7 @@ import io.github.tweeter042.alarmclock.wear.ring.DismissMode
 import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
 import io.github.tweeter042.alarmclock.wear.ring.RingScreen
+import io.github.tweeter042.alarmclock.wear.ring.TestVibrationScreen
 import io.github.tweeter042.alarmclock.wear.ring.WatchRing
 import io.github.tweeter042.alarmclock.wear.sync.ShownAlarm
 import io.github.tweeter042.alarmclock.wear.ui.HomeUiState
@@ -186,6 +187,28 @@ class WearScreenshotTest {
     @Config(fontScale = 2.0f)
     fun mathMissionHardLargeText() = compose.shoot("wear_mission_math_hard_large_text", ThemeId.MINIMAL) {
         MathMissionContent(MathProblem(23, MathOp.TIMES, 7, 206, listOf(206, 216, 205, 602), plus = 45), step = 1, count = 4, wrong = false, onAnswer = {})
+    }
+
+    @Test
+    fun testVibration() = compose.shoot("wear_test_vibration", ThemeId.MINIMAL) {
+        TestVibrationScreen(title = "Test alarm", onStop = {})
+    }
+
+    @Test
+    fun testVibrationNeon() = compose.shoot("wear_test_vibration_neon", ThemeId.NEON) {
+        TestVibrationScreen(title = "", onStop = {})
+    }
+
+    @Test
+    @Config(qualifiers = ROUND_THAI)
+    fun testVibrationThai() = compose.shoot("wear_test_vibration_thai", ThemeId.MINIMAL, language = "th") {
+        TestVibrationScreen(title = "ทดสอบการปลุก", onStop = {})
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun testVibrationLargeText() = compose.shoot("wear_test_vibration_large_text", ThemeId.MINIMAL) {
+        TestVibrationScreen(title = "Test alarm", onStop = {})
     }
 
     @Test

@@ -6,7 +6,9 @@ import androidx.core.content.ContextCompat
 import io.github.tweeter042.alarmclock.wear.data.WatchState
 import io.github.tweeter042.alarmclock.wear.ongoing.OngoingNotifier
 import io.github.tweeter042.alarmclock.wear.ongoing.WatchNotifications
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.wear.ring.RingBook
+import io.github.tweeter042.alarmclock.wear.ring.TestVibration
 import io.github.tweeter042.alarmclock.wear.ring.WatchRingService
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
 import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
@@ -28,6 +30,7 @@ class AndroidEngineHosts(
 ) : EngineHosts {
     private val appContext = context.applicationContext ?: context
     private val ongoing = OngoingNotifier(appContext)
+    private val testVibration by lazy { TestVibration(appContext) }
 
     @Volatile private var lastKickAt = 0L
 
@@ -43,6 +46,10 @@ class AndroidEngineHosts(
     override fun surfacesChanged(state: WatchState) {
         Surfaces.refresh(appContext, state)
         ongoing.refresh(state)
+    }
+
+    override fun testVibration(test: WearTestVibration, language: String) {
+        testVibration.play(test, language)
     }
 
     override fun languageChanged(language: String) {

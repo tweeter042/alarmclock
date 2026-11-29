@@ -21,6 +21,7 @@ object WatchNotifications {
     const val ID_STOPWATCH = 4104
     const val ID_SNOOZED = 4105
     const val ID_NAP = 4106
+    const val ID_TEST = 4107
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

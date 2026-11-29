@@ -13,6 +13,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchLogic
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchState
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
@@ -58,6 +59,9 @@ interface EngineHosts {
 
     /** The phone app's language arrived ("en" / "th"). */
     fun languageChanged(language: String)
+
+    /** "Test vibration on watch": vibrate for a moment and say so on the screen (in [language]); no ring. */
+    fun testVibration(test: WearTestVibration, language: String)
 }
 
 /**
@@ -128,6 +132,20 @@ class WatchEngine(
     /** SMART_WAKE_START from the phone (the window opened there). */
     fun smartWakeRequested(request: WearSmartWakeRequest) {
         hosts.startSmartWake(SmartWakeTarget(request.alarmId, request.occurrenceAt, request.windowStartAt))
+    }
+
+    /**
+     * MSG_TEST_VIBRATION: a short vibration and a "Test" screen, no ring and no change to the
+     * state. Skipped while an alarm rings here (its vibration must not be cut short by a test).
+     */
+    suspend fun testVibration(test: WearTestVibration) {
+        val state = store.current()
+        if (state.rings.anyRinging) {
+            WatchLog.ring.i("Test vibration skipped: an alarm is ringing")
+            return
+        }
+        WatchLog.ring.i("Test vibration from the phone")
+        runCatching { hosts.testVibration(test, state.language) }.onFailure { WatchLog.ring.w("Test vibration failed", it) }
     }
 
     // --- AlarmManager --------------------------------------------------------------------------------
