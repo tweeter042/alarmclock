@@ -12,6 +12,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.MorningRoutineItem
 import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
@@ -36,13 +37,20 @@ import kotlin.coroutines.cancellation.CancellationException
  * contents). Secrets are never written. Photo targets are backed up as metadata only; their
  * reference image files are not part of the backup.
  *
+ * Holidays: the user's own (CUSTOM) and imported (CALENDAR) rows, and the built-in holidays the
+ * user switched off. Built-in holidays are generated, never stored, so switching one off stores an
+ * override row (BUILT_IN, enabled = false, one per date): without it a restored "skip holidays"
+ * alarm would skip that working day again.
+ *
  * Restore modes:
- * - `replace = true`: in ONE database transaction, wipes the backed-up tables (BUILT_IN holidays are
- *   kept, they are generated) and restores every item with its original id; then replaces the
- *   settings, keeping this device's own state (see [keepingDeviceStateOf]).
+ * - `replace = true`: in ONE database transaction, wipes the backed-up tables (with the built-in
+ *   overrides, unless the backup predates them: then this device's are kept) and restores every
+ *   item with its original id; then replaces the settings, keeping this device's own state (see
+ *   [keepingDeviceStateOf]).
  * - `replace = false`: merges in ONE transaction: every item is inserted as a new row, appended
  *   after the existing items, with group ids and mission target ids (QR codes / photo targets)
- *   remapped to the new rows. Settings are left untouched.
+ *   remapped to the new rows. A built-in override is added only for a date this device has none
+ *   for. Settings are left untouched.
  *
  * In both modes references that point nowhere (deleted groups, unknown mission targets) are dropped,
  * and timers are restored as IDLE. The input is fully validated before anything is changed, so a
@@ -114,7 +122,8 @@ internal class JsonBackupManager(
                 settings = currentSettings,
                 alarms = db.alarms().getAll().mapNotNull { it.toModel() },
                 groups = db.groups().getAll().mapNotNull { it.toModel() },
-                holidays = db.holidays().bySources(BACKED_UP_HOLIDAY_SOURCES).mapNotNull { it.toModel() },
+                holidays = db.holidays().bySources(BACKED_UP_HOLIDAY_SOURCES).mapNotNull { it.toModel() } + builtInOverrides(),
+                builtInOverridesIncluded = true,
                 timers = db.timers().getAll().mapNotNull { it.toModel()?.asIdle() },
                 timerPresets = db.timerPresets().getAll().mapNotNull { it.toModel() },
                 worldClocks = db.worldClocks().getAll().mapNotNull { it.toModel() },
@@ -127,6 +136,10 @@ internal class JsonBackupManager(
         }
     }
 
+    /** This device's switched-off built-in holidays (BUILT_IN rows with enabled = false), one per date. */
+    private suspend fun builtInOverrides(): List<Holiday> =
+        db.holidays().bySources(BUILT_IN_SOURCE).mapNotNull { it.toModel() }.filter { !it.enabled }.distinctBy { it.date }
+
     private fun write(document: BackupDocument, out: OutputStream) {
         out.write(BackupCodec.encode(document).encodeToByteArray())
         out.flush()
@@ -135,9 +148,11 @@ internal class JsonBackupManager(
     // --- import ------------------------------------------------------------------------------
 
     private suspend fun restoreReplacing(doc: BackupDocument): BackupSummary {
-        val holidays = doc.holidays.filter { it.source != HolidaySource.BUILT_IN }
+        // An older backup has no overrides, which says nothing about the user's: keep this device's.
+        val overrides = if (doc.builtInOverridesIncluded) doc.builtInOverrides() else emptyList()
+        val holidays = doc.ownHolidays() + overrides
         val references = db.withTransaction {
-            wipeBackedUpData()
+            wipeBackedUpData(withBuiltInOverrides = doc.builtInOverridesIncluded)
             val groupIds = insertTracked(doc.groups, AlarmGroup::id) { db.groups().insert(it.toEntity()) }
             val codeIds = insertTracked(doc.registeredCodes, { it.id }) { db.registeredCodes().insert(it.toEntity()) }
             val photoIds = insertTracked(doc.photoTargets, { it.id }) { db.photoTargets().insert(it.toEntity()) }
@@ -145,7 +160,7 @@ internal class JsonBackupManager(
 
             doc.alarms.forEach { db.alarms().insert(refs.alarm(it).toEntity()) }
             holidays.forEach { holiday ->
-                // Ids are kept unless a (kept) BUILT_IN holiday already uses them; nothing references holiday ids.
+                // Ids are kept unless a kept override already uses them; nothing references holiday ids.
                 val keepId = holiday.id > 0L && !db.holidays().exists(holiday.id)
                 db.holidays().insert(holiday.copy(id = if (keepId) holiday.id else 0L).toEntity())
             }
@@ -165,9 +180,11 @@ internal class JsonBackupManager(
     }
 
     private suspend fun restoreMerging(doc: BackupDocument): BackupSummary {
-        val holidays = doc.holidays.filter { it.source != HolidaySource.BUILT_IN }
         val now = clock()
-        db.withTransaction {
+        val holidays = db.withTransaction {
+            // One built-in override per date: one this device already has wins.
+            val overridden = db.holidays().bySources(BUILT_IN_SOURCE).mapNotNull { it.toModel() }.mapTo(HashSet()) { it.date }
+            val holidays = doc.ownHolidays() + doc.builtInOverrides().filter { it.date !in overridden }
             val groupBase = nextSortOrder(db.groups().maxSortOrder())
             val groupIds = HashMap<Long, Long>()
             doc.groups.sortedWith(compareBy<AlarmGroup>({ it.sortOrder }, { it.id })).forEachIndexed { index, group ->
@@ -210,14 +227,15 @@ internal class JsonBackupManager(
             doc.locationAlarms.forEach { location ->
                 db.locationAlarms().insert(location.copy(id = 0L, template = refs.alarm(location.template)).toEntity())
             }
+            holidays
         }
         return doc.copy(holidays = holidays).summary()
     }
 
-    private suspend fun wipeBackedUpData() {
+    private suspend fun wipeBackedUpData(withBuiltInOverrides: Boolean) {
         db.alarms().deleteAll()
         db.groups().deleteAll()
-        db.holidays().deleteSources(BACKED_UP_HOLIDAY_SOURCES)
+        db.holidays().deleteSources(if (withBuiltInOverrides) BACKED_UP_HOLIDAY_SOURCES + BUILT_IN_SOURCE else BACKED_UP_HOLIDAY_SOURCES)
         db.timers().deleteAll()
         db.timerPresets().deleteAll()
         db.worldClocks().deleteAll()
@@ -274,7 +292,9 @@ internal class JsonBackupManager(
     }
 
     private companion object {
+        /** Sources whose every row is backed up (BUILT_IN: only the overrides of switched-off holidays). */
         val BACKED_UP_HOLIDAY_SOURCES = listOf(HolidaySource.CUSTOM.name, HolidaySource.CALENDAR.name)
+        val BUILT_IN_SOURCE = listOf(HolidaySource.BUILT_IN.name)
 
         fun nextSortOrder(currentMax: Int?): Int = (currentMax ?: -1) + 1
     }

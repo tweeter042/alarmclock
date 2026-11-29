@@ -144,6 +144,12 @@ class BackupManagerTest {
 
     private class Ids(val work: Long, val weekend: Long, val qr: Long, val barcode: Long, val mug: Long, val workAlarm: Long)
 
+    private val fathersDayOff =
+        Holiday(date = LocalDate.parse("2026-12-05"), nameEn = "Father's Day", nameTh = "วันพ่อแห่งชาติ", source = HolidaySource.BUILT_IN, enabled = false)
+
+    /** The switched-off built-in holidays of [holidays] (no ids). */
+    private fun List<Holiday>.overrides() = filter { it.source == HolidaySource.BUILT_IN }.map { it.copy(id = 0L) }
+
     private suspend fun populate(db: AlarmClockDatabase = this.db): Ids {
         val alarms = RoomAlarmRepository(db, clock)
         val assets = RoomMissionAssetRepository(db, clock)
@@ -162,10 +168,9 @@ class BackupManagerTest {
         alarms.upsert(alarm(9, 0, "Weekend", groupId = weekend))
         alarms.upsert(alarm(22, 0, "Loose").copy(skippedOccurrenceAt = 123L))
 
-        holidays.replaceSource(
-            HolidaySource.BUILT_IN,
-            listOf(Holiday(date = LocalDate.parse("2026-12-05"), nameEn = "Father's Day", nameTh = "วันพ่อแห่งชาติ", source = HolidaySource.BUILT_IN)),
-        )
+        // The user works on Father's Day: the built-in holiday is switched off (an override row,
+        // as feature:integrations stores it; built-in holidays themselves are never stored).
+        holidays.upsert(fathersDayOff)
         holidays.upsert(Holiday(date = LocalDate.parse("2026-12-24"), nameEn = "Christmas Eve off", source = HolidaySource.CUSTOM))
         holidays.replaceSource(
             HolidaySource.CALENDAR,
@@ -224,15 +229,19 @@ class BackupManagerTest {
             "registeredCodes", "photoTargets", "calendarRules", "locationAlarms",
         ).forEach { assertTrue("section $it", json.getValue(it).jsonArray.isNotEmpty()) }
 
-        assertEquals(BackupSummary(alarms = 3, groups = 2, timers = 2, worldClocks = 2, holidays = 2, other = 7 + 2 + 2 + 1 + 1 + 1, createdAt = clock.now, appVersion = "1.0.0"), summary)
+        assertEquals(BackupSummary(alarms = 3, groups = 2, timers = 2, worldClocks = 2, holidays = 3, other = 7 + 2 + 2 + 1 + 1 + 1, createdAt = clock.now, appVersion = "1.0.0"), summary)
     }
 
     @Test
-    fun exportSkipsBuiltInHolidaysAndStoresTimersAsIdle() = runTest {
+    fun exportKeepsSwitchedOffBuiltInHolidaysAndStoresTimersAsIdle() = runTest {
         populate()
+        // A stray enabled built-in row (never stored by the app) is not the user's choice.
+        RoomHolidayRepository(db).upsert(Holiday(date = LocalDate.parse("2026-04-06"), nameEn = "Chakri Day", source = HolidaySource.BUILT_IN))
         val document = BackupCodec.decode(exportBytes().decodeToString())
 
-        assertEquals(setOf(HolidaySource.CUSTOM, HolidaySource.CALENDAR), document.holidays.map { it.source }.toSet())
+        assertEquals(setOf(HolidaySource.CUSTOM, HolidaySource.CALENDAR, HolidaySource.BUILT_IN), document.holidays.map { it.source }.toSet())
+        assertEquals("only the switched-off built-in holiday", listOf(fathersDayOff), document.holidays.overrides())
+        assertTrue(document.builtInOverridesIncluded)
         assertTrue(document.timers.all { it.state == TimerState.IDLE && it.endAt == null && it.remainingMs == it.durationMs })
         assertEquals(listOf("Tea", "Pasta"), document.timers.map { it.label })
         assertEquals("metadata only: the image path is kept, no image bytes", "/data/photos/mug.jpg", document.photoTargets.single().imagePath)
@@ -274,7 +283,7 @@ class BackupManagerTest {
 
         assertEquals(expected, snapshot(db))
         assertEquals(3, summary.alarms)
-        assertEquals(2, summary.holidays)
+        assertEquals(3, summary.holidays)
         assertEquals(ThemeId.RETRO_LCD, settings.current().appearance.themeId)
     }
 
@@ -306,17 +315,14 @@ class BackupManagerTest {
     }
 
     @Test
-    fun replaceIntoAFreshInstallKeepsBuiltInHolidaysAndResolvesIdClashes() = runTest {
+    fun replaceIntoAFreshInstallRestoresSwitchedOffBuiltInHolidays() = runTest {
         populate()
         val bytes = exportBytes()
 
         val fresh = freshDatabase()
         val freshSettings = FakeSettingsRepository()
-        // The new install already generated built-in holidays, occupying low ids.
-        RoomHolidayRepository(fresh).replaceSource(
-            HolidaySource.BUILT_IN,
-            (1..5).map { Holiday(date = LocalDate.of(2026, 1, it), nameEn = "Built-in $it", source = HolidaySource.BUILT_IN) },
-        )
+        // On the new phone the user had already switched off another built-in holiday.
+        RoomHolidayRepository(fresh).upsert(fathersDayOff.copy(date = LocalDate.parse("2026-01-01"), nameEn = "New Year's Day"))
 
         import(bytes, replace = true, manager = managerFor(fresh, freshSettings)).getOrThrow()
 
@@ -326,15 +332,35 @@ class BackupManagerTest {
         assertEquals(source.groups, restored.groups)
         assertEquals(source.codes, restored.codes)
         assertEquals("seeded presets are replaced by the backup's", source.presets, restored.presets)
-        assertEquals(5, restored.holidays.count { it.source == HolidaySource.BUILT_IN })
-        val restoredOwn = restored.holidays.filter { it.source != HolidaySource.BUILT_IN }
-        assertEquals(source.holidays.filter { it.source != HolidaySource.BUILT_IN }.map { it.copy(id = 0) }, restoredOwn.map { it.copy(id = 0) })
+        assertEquals("the backup's holidays, the switched-off Father's Day included", source.holidays, restored.holidays)
+        assertEquals(listOf(fathersDayOff), restored.holidays.overrides())
         assertEquals(restored.holidays.size, restored.holidays.map { it.id }.toSet().size)
         assertEquals(ThemeId.RETRO_LCD, freshSettings.current().appearance.themeId)
 
         // New rows after a restore never collide with restored ids.
         val next = RoomAlarmRepository(fresh).upsert(alarm(4, 0, "after restore"))
         assertTrue(next > source.alarms.maxOf { it.id })
+    }
+
+    @Test
+    fun replaceWithABackupFromBeforeOverridesKeepsThisDevicesAndResolvesIdClashes() = runTest {
+        populate()
+        // A backup of an app version that did not back up the switched-off built-in holidays.
+        val current = BackupCodec.decode(exportBytes().decodeToString())
+        val older = current.copy(holidays = current.ownHolidays(), builtInOverridesIncluded = false)
+
+        val fresh = freshDatabase()
+        // This device's switched-off built-in holidays occupy the low ids.
+        val deviceOverrides = (1..5).map { fathersDayOff.copy(date = LocalDate.of(2026, 1, it), nameEn = "Built-in $it") }
+        deviceOverrides.forEach { RoomHolidayRepository(fresh).upsert(it) }
+
+        import(BackupCodec.encode(older).encodeToByteArray(), replace = true, manager = managerFor(fresh, FakeSettingsRepository())).getOrThrow()
+
+        val restored = snapshot(fresh).holidays
+        assertEquals("nothing in the file says they were switched on again", deviceOverrides, restored.overrides())
+        val restoredOwn = restored.filter { it.source != HolidaySource.BUILT_IN }
+        assertEquals(older.holidays.map { it.copy(id = 0) }, restoredOwn.map { it.copy(id = 0) })
+        assertEquals(restored.size, restored.map { it.id }.toSet().size)
     }
 
     @Test
@@ -398,6 +424,22 @@ class BackupManagerTest {
         assertEquals("QR-BATH", after.codes.single { it.id == ruleCopy.template.missions.single().targetIds.single() }.value)
         val locationCopy = after.locationAlarms.single { it.id != before.locationAlarms.single().id }
         assertEquals(listOf(newMug.id), locationCopy.template.missions.single().targetIds)
+    }
+
+    @Test
+    fun mergeAddsSwitchedOffBuiltInHolidaysOnlyForDatesWithoutOne() = runTest {
+        populate()
+        val bytes = exportBytes()
+
+        val other = freshDatabase()
+        val newYearOff = fathersDayOff.copy(date = LocalDate.parse("2026-01-01"), nameEn = "New Year's Day")
+        RoomHolidayRepository(other).upsert(newYearOff)
+        import(bytes, replace = false, manager = managerFor(other, FakeSettingsRepository())).getOrThrow()
+        assertEquals(listOf(newYearOff, fathersDayOff), snapshot(other).holidays.overrides())
+
+        // Merging the same backup again adds no second override for the same date.
+        import(bytes, replace = false, manager = managerFor(other, FakeSettingsRepository())).getOrThrow()
+        assertEquals(listOf(newYearOff, fathersDayOff), snapshot(other).holidays.overrides())
     }
 
     @Test
