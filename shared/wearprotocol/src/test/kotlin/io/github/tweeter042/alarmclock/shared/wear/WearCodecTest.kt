@@ -230,6 +230,7 @@ class WearCodecTest {
             WearPaths.MSG_RING_STARTED, WearPaths.MSG_RING_SNOOZED, WearPaths.MSG_RING_STOPPED, WearPaths.MSG_SMART_WAKE_START,
             WearPaths.MSG_TEST_VIBRATION, WearPaths.MSG_WATCH_SNOOZE, WearPaths.MSG_WATCH_DISMISS, WearPaths.MSG_WATCH_RINGING,
             WearPaths.MSG_SMART_WAKE_TRIGGER, WearPaths.MSG_REQUEST_SYNC, WearPaths.MSG_TOGGLE_ALARM, WearPaths.MSG_NAP,
+            WearPaths.MSG_TIMER_COMMAND,
         )
         assertEquals("every message path is unique", paths.size, paths.toSet().size)
         assertEquals(WearTestVibration.MAX_DURATION_MILLIS, WearTestVibration(durationMillis = 3_600_000).safeDurationMillis)

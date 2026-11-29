@@ -9,7 +9,13 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngineHooks
 import io.github.tweeter042.alarmclock.core.model.engine.IntegrityReport
+import io.github.tweeter042.alarmclock.core.model.entity.StopwatchState
+import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
+import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.service.Briefing
+import io.github.tweeter042.alarmclock.core.model.service.PhoneClockControl
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
@@ -57,6 +63,22 @@ class ContractAdditionsTest {
         assertEquals(60, BedtimeSettings(fallAsleepMinutes = 500).validFallAsleepMinutes)
         assertEquals(0, BedtimeSettings(fallAsleepMinutes = -5).validFallAsleepMinutes)
         assertEquals(30, BedtimeSettings(fallAsleepMinutes = 30).validFallAsleepMinutes)
+    }
+
+    @Test fun aStopwatchStoredByAnOlderBuildHasNoChangeTime() {
+        val old = ModelJson.decodeFromString(StopwatchState.serializer(), """{"running":true,"startedAt":5,"accumulatedMs":10,"laps":[3]}""")
+        assertEquals(StopwatchState(running = true, startedAt = 5, accumulatedMs = 10, laps = listOf(3), updatedAt = 0L), old)
+        val saved = old.copy(updatedAt = 99)
+        assertEquals(saved, ModelJson.decodeFromString(StopwatchState.serializer(), ModelJson.encodeToString(StopwatchState.serializer(), saved)))
+    }
+
+    @Test fun aWatchTimerLongPastItsEndIsStale() {
+        val running = TimerModel(id = 1, durationMs = 60_000, state = TimerState.RUNNING, endAt = 1_000_000)
+        assertFalse(WatchTimers.isStale(running, now = 1_000_000 + WatchTimers.STALE_AFTER_END_MILLIS))
+        assertTrue(WatchTimers.isStale(running, now = 1_000_001 + WatchTimers.STALE_AFTER_END_MILLIS))
+        assertFalse("ringing is what the watch said", WatchTimers.isStale(running.copy(state = TimerState.RINGING), now = 9_000_000))
+        assertFalse(WatchTimers.isStale(running.copy(state = TimerState.PAUSED, endAt = null), now = 9_000_000))
+        assertFalse(WatchTimers().connected)
     }
 
     @Test fun briefingsSayWhetherTheCalendarWasReadable() {
@@ -133,5 +155,14 @@ class ContractAdditionsTest {
         }
         assertFalse(bridge.confirmsRinging)
         assertEquals(emptyList<String>(), bridge.watchRinging().toList())
+        // No watch timers and nobody to ask.
+        assertEquals(listOf(WatchTimers()), bridge.watchTimers().toList())
+        assertFalse(bridge.sendWatchTimerAction(timerId = 1, action = RemoteTimerAction.PAUSE))
+    }
+
+    @Test fun withoutTheClockFeatureTheWatchChangesNothingOnThePhone() = runTest {
+        RemoteTimerAction.entries.forEach { assertFalse(PhoneClockControl.None.applyTimerAction(1, it)) }
+        assertFalse(PhoneClockControl.None.adoptStopwatch(StopwatchState(running = true, startedAt = 1, updatedAt = 2)))
+        assertFalse(object : PhoneClockControl {}.adoptStopwatch(StopwatchState()))
     }
 }

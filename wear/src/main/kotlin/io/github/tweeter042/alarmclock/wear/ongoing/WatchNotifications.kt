@@ -15,6 +15,12 @@ object WatchNotifications {
     const val CHANNEL_STATUS = "wear_status"
     const val CHANNEL_SMART_WAKE = "wear_smart_wake"
 
+    /** A phone timer is up: shown with one short vibration (the phone rings it). */
+    const val CHANNEL_PHONE_TIMERS = "wear_phone_timers"
+
+    /** Tag of the phone-timer notifications (id = the phone's timer id). */
+    const val TAG_PHONE_TIMER = "wear_phone_timer"
+
     const val ID_RING = 4101
     const val ID_SMART_WAKE = 4102
     const val ID_TIMERS = 4103
@@ -44,9 +50,20 @@ object WatchNotifications {
                 setSound(null, null)
                 enableVibration(false)
             }
-            manager.createNotificationChannels(listOf(ring, status, smartWake))
+            val phoneTimers = NotificationChannel(CHANNEL_PHONE_TIMERS, context.getString(R.string.wear_channel_phone_timers), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = context.getString(R.string.wear_channel_phone_timers_description)
+                // The phone rings its timer; the wrist feels one short buzz (posted once per ring).
+                setSound(null, null)
+                enableVibration(true)
+                vibrationPattern = PHONE_TIMER_VIBRATION
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannels(listOf(ring, status, smartWake, phoneTimers))
         }.onFailure { WatchLog.ring.w("Notification channels not created", it) }
     }
+
+    /** One short buzz (off, on) for a phone timer that is up. */
+    val PHONE_TIMER_VIBRATION = longArrayOf(0L, 600L)
 
     /** Opens the app on [route] (null = home). */
     fun openApp(context: Context, route: String?, requestCode: Int): PendingIntent {

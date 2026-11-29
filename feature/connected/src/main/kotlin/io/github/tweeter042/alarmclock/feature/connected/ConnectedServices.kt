@@ -20,9 +20,12 @@ import io.github.tweeter042.alarmclock.core.model.repository.EventLogRepository
 import io.github.tweeter042.alarmclock.core.model.repository.HolidayRepository
 import io.github.tweeter042.alarmclock.core.model.repository.SecretStore
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
+import io.github.tweeter042.alarmclock.core.model.repository.StopwatchRepository
+import io.github.tweeter042.alarmclock.core.model.repository.TimerRepository
 import io.github.tweeter042.alarmclock.core.model.service.HealthSleepSource
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
+import io.github.tweeter042.alarmclock.core.model.service.PhoneClockControl
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
@@ -45,6 +48,7 @@ import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.smartTh
 import io.github.tweeter042.alarmclock.feature.connected.sunrise.SmartThingsSunriseBackend
 import io.github.tweeter042.alarmclock.feature.connected.sunrise.SunriseLights
 import io.github.tweeter042.alarmclock.feature.connected.wear.GmsWearDataLayer
+import io.github.tweeter042.alarmclock.feature.connected.wear.PhoneClockSync
 import io.github.tweeter042.alarmclock.feature.connected.wear.PhoneWearBridge
 import io.github.tweeter042.alarmclock.feature.connected.wear.PrefsWearSyncStore
 import io.github.tweeter042.alarmclock.feature.connected.wear.WatchMessageHandler
@@ -67,6 +71,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  *   [ConnectedServices.hooks]), so it is passed as a provider; it may return null while not ready.
  * @property holidayProvider holiday dates (feature:integrations); when null the enabled holidays of
  *   [holidays] are used, like the engine does.
+ * @property timers the phone's timers, published for the watch; null = the watch sees none.
+ * @property stopwatch the phone's stopwatch, shared with the watch; null = not shared.
+ * @property clock applies the watch's requests for phone timers and takes over the watch's
+ *   stopwatch (feature:clock's ClockRemoteControl); the default changes nothing.
  */
 class ConnectedDependencies(
     val settings: SettingsRepository,
@@ -76,6 +84,9 @@ class ConnectedDependencies(
     val holidays: HolidayRepository,
     val holidayProvider: HolidayProvider? = null,
     val engine: () -> AlarmEngine?,
+    val timers: TimerRepository? = null,
+    val stopwatch: StopwatchRepository? = null,
+    val clock: PhoneClockControl = PhoneClockControl.None,
 )
 
 /** Implemented by the Application so this module's services and activities find [ConnectedServices]. */
@@ -136,11 +147,26 @@ class ConnectedServices(
             syncStore = PrefsWearSyncStore(appContext),
             scope = appScope,
             engine = deps.engine,
+            clocks = { clockSync },
         )
     }
 
     internal val wearSync: WearSync by lazy {
         WearSync(wearBridge, deps.settings, appScope) { wearDataLayer.watchChanges() }
+    }
+
+    /** Timers and the stopwatch shared with the watch. */
+    internal val clockSync: PhoneClockSync by lazy {
+        PhoneClockSync(
+            dataLayer = wearDataLayer,
+            settings = deps.settings,
+            timers = deps.timers,
+            stopwatch = deps.stopwatch,
+            control = { deps.clock },
+            watchNodes = { wearBridge.nodes },
+            refreshNodes = { wearBridge.refreshNodes() },
+            scope = appScope,
+        )
     }
 
     internal val watchMessages: WatchMessageHandler by lazy {
@@ -150,6 +176,7 @@ class ConnectedServices(
             syncEverything = { wearSync.syncEverything() },
             reportRinging = wearBridge::watchReportedRinging,
             scope = appScope,
+            timerAction = { id, action -> clockSync.applyWatchRequest(id, action) },
         )
     }
 
@@ -177,8 +204,9 @@ class ConnectedServices(
 
     /**
      * Starts the background parts: notification channels, watch sync (alarms after every
-     * reschedule, appearance on theme changes) and the SmartThings token keep-alive. Call once after
-     * the user unlocked the phone (it does nothing before). Idempotent.
+     * reschedule, appearance on theme changes, timers and the stopwatch after every change) and the
+     * SmartThings token keep-alive. Call once after the user unlocked the phone (it does nothing
+     * before). Idempotent.
      */
     fun start() {
         if (!appContext.isUserUnlockedSafe()) {
@@ -193,6 +221,7 @@ class ConnectedServices(
                 .collect { settingsState.value = it }
         }
         wearSync.start()
+        clockSync.start()
         scheduleTokenKeepAlive()
     }
 

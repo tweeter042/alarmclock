@@ -9,6 +9,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.feature.connected.testing.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.connected.testing.FakeAlarmRepository
 import io.github.tweeter042.alarmclock.shared.wear.WearCodec
@@ -16,6 +17,8 @@ import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerAction
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -244,6 +247,28 @@ class WatchMessagesTest {
         withTimeout(3_000L) { while (reports.isEmpty()) kotlinx.coroutines.delay(10) }
         assertEquals(listOf("ring-1"), reports.toList())
         waits.cancel()
+    }
+
+    @Test
+    fun `a timer request from the watch goes to the phone's timers, nothing else`() = runBlocking {
+        val engine = FakeAlarmEngine(ring)
+        val requests = CopyOnWriteArrayList<Pair<Long, RemoteTimerAction>>()
+        val handler = WatchMessageHandler({ engine }, FakeAlarmRepository(listOf(alarm)), syncEverything = {}, reportRinging = {}, scope = CoroutineScope(Dispatchers.Unconfined), clock = { now }) { id, action ->
+            requests += id to action
+            true
+        }
+        WearTimerAction.entries.forEach { action ->
+            handler.handle(WearPaths.MSG_TIMER_COMMAND, WearCodec.encode(WearTimerCommand.serializer(), WearTimerCommand(7, action, now)))
+        }
+        handler.handle(WearPaths.MSG_TIMER_COMMAND, WearCodec.encode(WearTimerCommand.serializer(), WearTimerCommand(0, WearTimerAction.DELETE, now)))
+        handler.handle(WearPaths.MSG_TIMER_COMMAND, """{"timerId":7,"action":"EXPLODE"}""".encodeToByteArray())
+        assertEquals(
+            listOf(RemoteTimerAction.PAUSE, RemoteTimerAction.RESUME, RemoteTimerAction.ADD_MINUTE, RemoteTimerAction.RESET, RemoteTimerAction.DELETE, RemoteTimerAction.STOP).map { 7L to it },
+            requests.toList(),
+        )
+        // Timers are not rings: the engine's rings are left alone.
+        assertTrue(engine.calls.isEmpty())
+        assertEquals(WatchDecision.Ignore("unknown timer"), WatchMessages.timerCommand(WearTimerCommand(-1, WearTimerAction.STOP)))
     }
 
     @Test

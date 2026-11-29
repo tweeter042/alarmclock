@@ -3,6 +3,8 @@ package io.github.tweeter042.alarmclock.wear.sync
 import io.github.tweeter042.alarmclock.shared.wear.WearCodec
 import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerAction
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import io.github.tweeter042.alarmclock.wear.WatchEngine
 
@@ -16,9 +18,9 @@ sealed interface NapResult {
 }
 
 /**
- * The watch's requests to the phone (switch an alarm, nap, sync, open the app), with the watch's
- * fallbacks: switches are shown flipped at once (optimistic) and snap back when the phone cannot be
- * reached; a nap becomes a watch nap when the phone is away.
+ * The watch's requests to the phone (switch an alarm, nap, sync, open the app, a phone timer's
+ * buttons), with the watch's fallbacks: switches are shown flipped at once (optimistic) and snap
+ * back when the phone cannot be reached; a nap becomes a watch nap when the phone is away.
  */
 class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLink) {
 
@@ -48,6 +50,17 @@ class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLin
     }
 
     suspend fun openOnPhone(): Boolean = phone.openOnPhone()
+
+    /**
+     * A button for phone timer [timerId] ("On phone", its notification): the phone applies [action]
+     * like its own timer screen and publishes the result. Returns false when no phone got it.
+     */
+    suspend fun phoneTimer(timerId: Long, action: WearTimerAction): Boolean {
+        val command = WearTimerCommand(timerId, action, engine.now())
+        val delivered = phone.send(WearPaths.MSG_TIMER_COMMAND, WearCodec.encode(WearTimerCommand.serializer(), command))
+        engine.recordPhone(reachable = delivered, name = null)
+        return delivered
+    }
 
     /** Checks whether a phone with the app is in reach (and remembers its name). */
     suspend fun checkPhone(): Boolean {

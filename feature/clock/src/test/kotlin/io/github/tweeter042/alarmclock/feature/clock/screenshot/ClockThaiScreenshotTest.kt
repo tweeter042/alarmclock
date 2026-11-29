@@ -84,6 +84,12 @@ class ClockThaiScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "+h1500dp")
+    fun timerOnWatch() = capture("timer_on_watch") {
+        TimerScreen(Samples.withWatch, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })
+    }
+
+    @Test
     fun timersThaiNumerals() = capture("timer_several_numerals", thaiDigits) {
         TimerScreen(Samples.threeTimers, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })
     }

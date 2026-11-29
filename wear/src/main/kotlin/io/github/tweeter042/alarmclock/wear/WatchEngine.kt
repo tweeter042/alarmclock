@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.wear
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.shared.wear.StopwatchSync
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearAppearancePayload
 import io.github.tweeter042.alarmclock.shared.wear.WearCodec
@@ -13,7 +14,11 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearStopwatchPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerAction
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
+import io.github.tweeter042.alarmclock.shared.wear.WearTimersPayload
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchLogic
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchState
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
@@ -33,6 +38,7 @@ import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
 import io.github.tweeter042.alarmclock.wear.ring.RingPolicy
 import io.github.tweeter042.alarmclock.wear.ring.RingResult
 import io.github.tweeter042.alarmclock.wear.ring.RingSpec
+import io.github.tweeter042.alarmclock.wear.ring.WatchRing
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
 import io.github.tweeter042.alarmclock.wear.schedule.SchedulePlanner
 import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
@@ -69,7 +75,8 @@ interface EngineHosts {
  * (phone data and messages, AlarmManager triggers, buttons, sensors). Each change is decided by the
  * pure parts ([PayloadReducer], [RingDecisions], [SchedulePlanner], [TimerLogic]), stored
  * atomically under one lock together with the AlarmManager plan, and then carried out: alarms
- * registered, due rings started, messages sent to the phone, tile and complication refreshed.
+ * registered, due rings started, messages sent to the phone, tile and complication refreshed, and
+ * the watch's timers and stopwatch published for the phone when they changed ([publishClocks]).
  */
 class WatchEngine(
     private val store: WatchStore,
@@ -83,6 +90,16 @@ class WatchEngine(
     val state get() = store.state
 
     suspend fun current(): WatchState = store.current()
+
+    /** The wall clock (epoch millis). */
+    fun now(): Long = clock.now()
+
+    /** Serializes [publishClocks]: the item written last is always the latest state. */
+    private val publishLock = Mutex()
+
+    @Volatile private var publishedTimers: WearTimersPayload? = null
+
+    @Volatile private var publishedStopwatch: WearStopwatchPayload? = null
 
     // --- phone state ---------------------------------------------------------------------------------
 
@@ -98,13 +115,42 @@ class WatchEngine(
         change("appearance") { state, now -> Change(PayloadReducer.applyAppearance(state, payload, now)) }
     }
 
+    /**
+     * PHONE_TIMERS: the phone's own timers for "On phone" (null: removed, watch sync off). An item
+     * older than the one the watch has (read back after a newer event) is ignored.
+     */
+    suspend fun applyPhoneTimers(payload: WearTimersPayload?) {
+        change("phone timers") { state, now ->
+            val current = state.phoneTimers
+            if (payload != null && current != null && payload.updatedAt < current.updatedAt) return@change Change(state)
+            Change(state.copy(phoneTimers = payload, phone = state.phone.copy(lastHeardAt = now)))
+        }
+    }
+
+    /**
+     * PHONE_STOPWATCH: the phone's copy of the shared stopwatch, taken over when it is newer (ties
+     * go to the phone; [StopwatchSync]) — the screen, the ongoing activity and the item the watch
+     * publishes follow as after a change made here.
+     */
+    suspend fun applyPhoneStopwatch(payload: WearStopwatchPayload) {
+        val now = clock.stopwatchNow()
+        change("stopwatch from the phone") { state, _ ->
+            if (!StopwatchSync.shouldAdopt(StopwatchLogic.toWear(state.stopwatch), payload, remoteIsPhone = true)) return@change Change(state)
+            Change(state.copy(stopwatch = StopwatchLogic.fromWear(payload, now)))
+        }
+    }
+
     suspend fun recordPhone(reachable: Boolean, name: String?) {
         val now = clock.now()
-        lock.withLock {
+        var changed = false
+        val state = lock.withLock {
             store.update { s ->
+                changed = s.phone.reachable != reachable
                 s.copy(phone = s.phone.copy(reachable = reachable, checkedAt = now, phoneName = name ?: s.phone.phoneName, lastHeardAt = if (reachable) now else s.phone.lastHeardAt))
             }
         }
+        // "On phone" alerts follow the connection (a phone out of reach may have stopped its timer).
+        if (changed) runCatching { hosts.surfacesChanged(state) }.onFailure { WatchLog.tile.w("Surface refresh failed", it) }
     }
 
     suspend fun recordSyncRequest() {
@@ -263,7 +309,55 @@ class WatchEngine(
 
     suspend fun resumeTimer(id: Long) = updateTimer(id) { t, now -> TimerLogic.resume(t, now) }
 
-    suspend fun extendTimer(id: Long) = updateTimer(id) { t, now -> TimerLogic.extend(t, RingDecisions.TIMER_EXTEND_MILLIS, now) }
+    /**
+     * "+1 minute": a ringing timer runs again for a minute exactly like its ring screen's button
+     * (the ring ends); any other timer gets a minute more.
+     */
+    suspend fun extendTimer(id: Long) {
+        change("timer +1 min") { state, now ->
+            val ring = timerRing(state, id)
+            if (ring != null) return@change ringChange(state, RingDecisions.userSnooze(state.rings, ring.seq, now))
+            Change(state.copy(timers = state.timers.map { if (it.id == id) TimerLogic.extend(it, RingDecisions.TIMER_EXTEND_MILLIS, now) else it }))
+        }
+    }
+
+    /** Stop on a ringing timer, like its ring screen's button: the ring ends and the timer is done. Nothing otherwise. */
+    suspend fun stopTimer(id: Long) {
+        change("timer stopped") { state, now ->
+            val ring = timerRing(state, id) ?: return@change Change(state)
+            ringChange(state, RingDecisions.userDismiss(state.rings, ring.seq, now))
+        }
+    }
+
+    /** Back to its full length, paused (the phone's Reset). A ringing timer is stopped like [stopTimer]. */
+    suspend fun resetTimer(id: Long) {
+        change("timer reset") { state, now ->
+            val ring = timerRing(state, id)
+            if (ring != null) return@change ringChange(state, RingDecisions.userDismiss(state.rings, ring.seq, now))
+            Change(state.copy(timers = state.timers.map { if (it.id == id) TimerLogic.reset(it) else it }))
+        }
+    }
+
+    /**
+     * MSG_TIMER_COMMAND: the phone's request for watch timer [WearTimerCommand.timerId], carried out
+     * through the same engine calls as the watch's own buttons (timer list, ring screen), so the
+     * AlarmManager plan, the ring and the ongoing activity stay right; the result is published.
+     * Requests that do not apply (unknown timer, pause of a paused one) change nothing.
+     */
+    suspend fun timerCommand(command: WearTimerCommand) {
+        val id = command.timerId
+        when (command.action) {
+            WearTimerAction.PAUSE -> pauseTimer(id)
+            WearTimerAction.RESUME -> resumeTimer(id)
+            WearTimerAction.ADD_MINUTE -> extendTimer(id)
+            WearTimerAction.RESET -> resetTimer(id)
+            WearTimerAction.DELETE -> deleteTimer(id)
+            WearTimerAction.STOP -> stopTimer(id)
+        }
+    }
+
+    private fun timerRing(state: WatchState, timerId: Long): WatchRing? =
+        state.rings.active.firstOrNull { it.origin == RingOrigin.LOCAL_TIMER && it.alarmId == timerId && it.ringing }
 
     suspend fun deleteTimer(id: Long) {
         change("timer removed") { state, now ->
@@ -290,7 +384,7 @@ class WatchEngine(
 
     suspend fun stopwatchLap() = stopwatch(StopwatchLogic::lap)
 
-    suspend fun stopwatchReset() = stopwatch { _, _ -> StopwatchLogic.reset() }
+    suspend fun stopwatchReset() = stopwatch { _, now -> StopwatchLogic.reset(now) }
 
     // --- smart wake ----------------------------------------------------------------------------------
 
@@ -402,7 +496,26 @@ class WatchEngine(
                 triggerFired(due.type, due.id, due.occurrenceAt)
                 latest = store.current()
             }
+            runCatching { publishClocks() }.onFailure { WatchLog.sync.w("Publishing timers failed ($reason)", it) }
             latest
+        }
+    }
+
+    /**
+     * Publishes the watch's timers (WATCH_TIMERS) and stopwatch (WATCH_STOPWATCH) for the phone when
+     * they differ from what was published last; the latest stored state, one publish at a time.
+     * Each timer keeps the time it last changed. A failed write is tried again with the next change.
+     */
+    suspend fun publishClocks() = publishLock.withLock {
+        val state = store.current()
+        val previous = publishedTimers
+        val timers = WearTimersPayload.stamped(state.timers.sortedWith(compareBy({ it.createdAt }, { it.id })).map(TimerLogic::toWear), previous, clock.now())
+        if (previous == null || previous.timers != timers.timers) {
+            if (phone.putData(WearPaths.WATCH_TIMERS, WearCodec.encode(WearTimersPayload.serializer(), timers))) publishedTimers = timers
+        }
+        val stopwatch = StopwatchLogic.toWear(state.stopwatch)
+        if (stopwatch != publishedStopwatch) {
+            if (phone.putData(WearPaths.WATCH_STOPWATCH, WearCodec.encode(WearStopwatchPayload.serializer(), stopwatch))) publishedStopwatch = stopwatch
         }
     }
 

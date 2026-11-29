@@ -153,6 +153,22 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   (`WearMission`: type, difficulty, count) on `WearAlarm` and `WearRingPayload`,
   `WearAlarm.autoAction` + snooze settings (`snoozeConfig()`, `autoSnoozeMinutes(count)`),
   `WearRingPayload.snoozeCount`, `MSG_TEST_VIBRATION` + `WearTestVibration`.
+- Timers and stopwatch synced with the watch (§4.5):
+  - `StopwatchState.updatedAt = 0` (core:model) — when the stopwatch last changed; stamped by
+    every change (feature:clock `StopwatchMath`), compared with the watch's copy (newer wins).
+  - `WearBridge.watchTimers(): Flow<WatchTimers>` (the watch's own timers as `TimerModel`s with the
+    watch's ids, `connected`; `WatchTimers.isStale`) and `WearBridge.sendWatchTimerAction(timerId,
+    RemoteTimerAction): Boolean` — defaults: no timers, nothing sent. feature:clock's timer screen
+    shows them under "On watch".
+  - `PhoneClockControl` (core:model service; `applyTimerAction(timerId, RemoteTimerAction)`,
+    `adoptStopwatch(StopwatchState)`, both returning false by default; `PhoneClockControl.None`):
+    how feature:connected applies the watch's requests without depending on feature:clock. It is
+    implemented by feature:clock `ClockRemoteControl` (the same `TimerController` /
+    `StopwatchController` as the screens) and wired by :app as `ConnectedDependencies.clock`,
+    together with the new optional `ConnectedDependencies.timers` / `stopwatch`.
+  - shared:wearprotocol: `WearRingPayload.watchMode` + `ringsOnWatch()`, and ClockSync.kt
+    (`WearTimer`, `WearTimersPayload`, `WearTimerCommand`, `WearStopwatchPayload`,
+    `StopwatchSync.shouldAdopt`) with their paths.
 
 ### 4.3 Module guides (read the one you build on)
 
@@ -163,8 +179,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   `NextAlarmBanner`, `ErrorState` (shows `LocalizedError`), `appViewModel { graph -> … }`.
 - `core/alarm/README.md` — how the ring screen, timers, watch bridge and app use the engine.
 - Feature modules (`feature/<name>/README.md`: missions, ringing, clock, sleep, integrations,
-  connected, widgets, settings) and `wear/README.md` describe their wiring, manifest entries,
-  notification channels and entry points.
+  connected, widgets, settings), `shared/wearprotocol/README.md` (paths, payloads, compatibility)
+  and `wear/README.md` describe their wiring, manifest entries, notification channels and entry
+  points.
 
 Opening the main activity from anywhere: `core.ui.navigation.MainIntents` —
 `main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`alarms`, `new_alarm`,
@@ -186,6 +203,42 @@ design system, uses `@drawable/engine_ic_notification`, which `:app` resolves to
 - ViewModels: `viewModel { MyViewModel(graph.alarms, graph.engine) }` (androidx `viewModel(initializer)`),
   constructor-inject only the members you need (keeps them testable with fakes).
 - No DI framework, no global mutable singletons besides what `AppGraph` exposes.
+
+### 4.5 Galaxy Watch Data Layer (`shared:wearprotocol`)
+
+Phone and watch apps share applicationId and signing key. State is DataClient items (synced again
+after a reconnect), events are MessageClient messages (best effort); every payload is JSON
+(`WearCodec`, `ModelJson`). Protocol changes are additive only: new optional fields (old payloads
+still decode) and new paths (older builds ignore them). Every path a device receives must be
+covered by its listener service's manifest filter: the watch's `WatchDataListenerService` takes
+every `/alarmclock` item and message; the phone's `PhoneWearListenerService` every `/alarmclock`
+message and the watch items listed by exact path.
+
+| Path | Kind | Direction | Payload |
+|---|---|---|---|
+| `/alarmclock/alarms` | item | phone → watch | `WearAlarmsPayload` (removed while watch sync is off) |
+| `/alarmclock/appearance` | item | phone → watch | `WearAppearancePayload` |
+| `/alarmclock/phone-timers` | item | phone → watch | `WearTimersPayload`: the phone's own timers |
+| `/alarmclock/phone-stopwatch` | item | phone → watch | `WearStopwatchPayload`: the phone's copy of the stopwatch |
+| `/alarmclock/watch-timers` | item | watch → phone | `WearTimersPayload`: the watch's own timers |
+| `/alarmclock/watch-stopwatch` | item | watch → phone | `WearStopwatchPayload`: the watch's copy of the stopwatch |
+| `/alarmclock/msg/ring-started`, `ring-snoozed`, `ring-stopped` | message | phone → watch | `WearRingPayload`, `WearRingSnoozed`, `WearRingStopped` |
+| `/alarmclock/msg/smart-wake-start`, `test-vibration` | message | phone → watch | `WearSmartWakeRequest`, `WearTestVibration` |
+| `/alarmclock/msg/watch-snooze`, `watch-dismiss`, `watch-ringing` | message | watch → phone | `WearRingAction` |
+| `/alarmclock/msg/smart-wake-trigger`, `request-sync`, `toggle-alarm`, `nap` | message | watch → phone | `WearSmartWakeTrigger`, empty, `WearToggleAlarm`, `WearNapRequest` |
+| `/alarmclock/msg/timer-command` | message | to the timer's owner | `WearTimerCommand` |
+
+Capabilities: `alarmclock_phone` (phone app), `alarmclock_watch` (watch app).
+
+Timers and the stopwatch: each device owns the timers it started (they run and ring there, also
+with the other device away), publishes them after every change and shows the other's in its timer
+screen ("On phone" / "On watch"), counting down from their wall-clock end — "Not connected" while
+the owner is out of reach or a running one is a minute past its end without news. Requests
+(pause, resume, +1 min, reset, delete, stop) go to the owner, which applies them like its own
+buttons (engine scheduling, notifications, rings) and publishes the result. A timer that is up
+rings on its owner only; the other device shows it ringing with Stop and +1 min (the watch with
+one notification and one vibration). The stopwatch is one for both: last writer wins by
+`updatedAt`, ties go to the phone. Watch sync off (Settings › Galaxy Watch) turns all of it off.
 
 ## 5. Engineering conventions
 

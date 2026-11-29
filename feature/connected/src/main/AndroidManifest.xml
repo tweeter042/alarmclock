@@ -61,7 +61,11 @@
                 android:value="sunrise_lights" />
         </service>
 
-        <!-- Galaxy Watch → phone messages (snooze, dismiss, smart wake, sync, alarm switch, nap). -->
+        <!--
+            Galaxy Watch → phone: messages (snooze, dismiss, ringing, smart wake, sync, alarm
+            switch, nap, timer requests: every /alarmclock/msg path) and the watch's own timers and
+            stopwatch (the two DataClient items below; register every new watch item path here).
+        -->
         <service
             android:name=".wear.PhoneWearListenerService"
             android:exported="true">
@@ -70,6 +74,20 @@
                 <data
                     android:host="*"
                     android:pathPrefix="/alarmclock"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:path="/alarmclock/watch-timers"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:path="/alarmclock/watch-stopwatch"
                     android:scheme="wear" />
             </intent-filter>
             <intent-filter>

@@ -2,9 +2,12 @@ package io.github.tweeter042.alarmclock.feature.clock
 
 import app.cash.turbine.test
 import io.github.tweeter042.alarmclock.core.model.entity.StopwatchState
+import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerPreset
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.WorldClock
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.feature.clock.stopwatch.StopwatchController
 import io.github.tweeter042.alarmclock.feature.clock.stopwatch.StopwatchViewModel
 import io.github.tweeter042.alarmclock.feature.clock.testing.FakeAlarmEngine
@@ -77,6 +80,56 @@ class ViewModelTest {
     }
 
     @Test
+    fun watchTimersAreShownAndTheirButtonsAskTheWatch() = runTest {
+        val watchTimers = kotlinx.coroutines.flow.MutableStateFlow(
+            WatchTimers(
+                timers = listOf(
+                    TimerModel(id = 3, durationMs = 300_000, state = TimerState.RUNNING, endAt = now + 120_000, createdAt = 1),
+                    TimerModel(id = 4, durationMs = 60_000, state = TimerState.RINGING, endAt = now - 5_000, remainingMs = 0, createdAt = 2),
+                ),
+                connected = true,
+            ),
+        )
+        val sent = mutableListOf<Pair<Long, RemoteTimerAction>>()
+        var delivered = true
+        val vm = TimerViewModel(timers, TimerController(timers, engine) { now }, watchTimers) { id, action ->
+            sent += id to action
+            delivered
+        }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        advanceUntilIdle()
+        val state = vm.state.value
+        assertTrue("no phone timers of its own", state.timers.isEmpty())
+        assertTrue(state.hasWatchTimers)
+        assertEquals("ringing first", listOf(4L, 3L), state.watch.timers.map { it.id })
+        assertTrue(state.watch.connected)
+
+        vm.watchAction(state.watch.timers.first(), RemoteTimerAction.STOP)
+        advanceUntilIdle()
+        assertEquals(listOf(4L to RemoteTimerAction.STOP), sent)
+        assertTrue("the phone's own timers and alarms are untouched", engine.calls.isEmpty())
+
+        vm.eventFlow.test {
+            delivered = false
+            vm.watchAction(state.watch.timers.last(), RemoteTimerAction.PAUSE)
+            assertEquals(TimerEvent.WatchUnreachable, awaitItem())
+        }
+
+        watchTimers.value = WatchTimers()
+        advanceUntilIdle()
+        assertTrue("sync off or no watch: the section goes away", !vm.state.value.hasWatchTimers)
+    }
+
+    @Test
+    fun aFailingWatchNeverHoldsTheTimerScreenBack() = runTest {
+        val vm = TimerViewModel(timers, TimerController(timers, engine) { now }, kotlinx.coroutines.flow.flow { error("Play services gone") })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        advanceUntilIdle()
+        assertTrue(vm.state.value.loaded)
+        assertTrue(vm.state.value.watch.timers.isEmpty())
+    }
+
+    @Test
     fun ringingTimersAreListedFirst() {
         val a = io.github.tweeter042.alarmclock.core.model.entity.TimerModel(id = 1, durationMs = 1_000, createdAt = 1)
         val b = a.copy(id = 2, createdAt = 2, state = TimerState.RINGING)
@@ -129,7 +182,8 @@ class ViewModelTest {
         assertEquals(2, state.stats.best)
         assertEquals(1, state.stats.worst)
         vm.reset()
-        assertEquals(StopwatchState(), vm.state.value.stopwatch)
+        // Reset now (the change time is what the watch compares).
+        assertEquals(StopwatchState(updatedAt = now), vm.state.value.stopwatch)
     }
 
     // --- World clock ----------------------------------------------------------------------

@@ -8,6 +8,8 @@ import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerPreset
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.repository.TimerRepository
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +17,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,9 +29,12 @@ data class TimerUiState(
     val loaded: Boolean = false,
     val timers: List<TimerModel> = emptyList(),
     val presets: List<TimerPreset> = emptyList(),
+    /** The Galaxy Watch's own timers ("On watch"), ringing ones first. */
+    val watch: WatchTimers = WatchTimers(),
 ) {
     val runningCount: Int get() = timers.count { it.state == TimerState.RUNNING }
     val hasTimers: Boolean get() = timers.isNotEmpty()
+    val hasWatchTimers: Boolean get() = watch.timers.isNotEmpty()
 }
 
 /** Timers in creation order, except that ringing ones come first (they need the user now). */
@@ -37,19 +45,37 @@ sealed interface TimerEvent {
     data class Deleted(val timer: TimerModel) : TimerEvent
     data class PresetDeleted(val preset: TimerPreset) : TimerEvent
     data object Failed : TimerEvent
+
+    /** A request for a watch timer reached no watch. */
+    data object WatchUnreachable : TimerEvent
 }
 
-/** The timer screen: timers and presets from the repository, every action through [TimerController]. */
+/**
+ * The timer screen: timers and presets from the repository, every action through [TimerController].
+ * The Galaxy Watch's own timers come from [watchTimers]; their buttons ask the watch, which owns
+ * them ([sendToWatch], false when no watch got the request).
+ */
 class TimerViewModel(
     private val timers: TimerRepository,
     private val controller: TimerController,
+    watchTimers: Flow<WatchTimers> = flowOf(WatchTimers()),
+    private val sendToWatch: suspend (timerId: Long, action: RemoteTimerAction) -> Boolean = { _, _ -> false },
 ) : ViewModel() {
 
     private val events = Channel<TimerEvent>(Channel.BUFFERED)
     val eventFlow: Flow<TimerEvent> = events.receiveAsFlow()
 
-    val state: StateFlow<TimerUiState> = combine(timers.observeTimers(), timers.observePresets()) { list, presets ->
-        TimerUiState(loaded = true, timers = ringingFirst(list), presets = presets.sortedWith(compareBy({ it.sortOrder }, { it.id })))
+    /** Never holds the screen back: empty until the bridge answers, empty again if it fails. */
+    private val watch: Flow<WatchTimers> = watchTimers
+        .onStart { emit(WatchTimers()) }
+        .catch { e ->
+            Log.w(TAG, "Watch timers unavailable", e)
+            emit(WatchTimers())
+        }
+        .map { it.copy(timers = ringingFirst(it.timers)) }
+
+    val state: StateFlow<TimerUiState> = combine(timers.observeTimers(), timers.observePresets(), watch) { list, presets, watch ->
+        TimerUiState(loaded = true, timers = ringingFirst(list), presets = presets.sortedWith(compareBy({ it.sortOrder }, { it.id })), watch = watch)
     }
         .catch { e ->
             Log.e(TAG, "Timers could not be loaded", e)
@@ -86,6 +112,11 @@ class TimerViewModel(
     }
 
     fun restorePreset(preset: TimerPreset) = run { timers.upsertPreset(preset) }
+
+    /** A button of watch timer [timer]: the watch applies it (and shows the result through [watchTimers]). */
+    fun watchAction(timer: TimerModel, action: RemoteTimerAction) = run {
+        if (!sendToWatch(timer.id, action)) events.send(TimerEvent.WatchUnreachable)
+    }
 
     private fun run(block: suspend () -> Unit) {
         viewModelScope.launch {

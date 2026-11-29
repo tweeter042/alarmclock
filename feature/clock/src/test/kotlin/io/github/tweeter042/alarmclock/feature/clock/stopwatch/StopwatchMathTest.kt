@@ -93,7 +93,7 @@ class StopwatchMathTest {
 
     @Test
     fun resetClearsEverything() {
-        assertTrue(StopwatchMath.isReset(StopwatchMath.reset()))
+        assertTrue(StopwatchMath.isReset(StopwatchMath.reset(t0)))
         assertFalse(StopwatchMath.isReset(StopwatchState(accumulatedMs = 1)))
         assertFalse(StopwatchMath.isReset(StopwatchState(running = true, startedAt = t0)))
     }
@@ -109,8 +109,61 @@ class StopwatchMathTest {
         controller.lap()
         now += 2_000
         controller.toggle()
-        assertEquals(StopwatchState(running = false, startedAt = null, accumulatedMs = 5_000, laps = listOf(3_000)), repo.current())
+        assertEquals(StopwatchState(running = false, startedAt = null, accumulatedMs = 5_000, laps = listOf(3_000), updatedAt = t0 + 5_000), repo.current())
+        now += 1_000
         controller.reset()
-        assertEquals(StopwatchState(), repo.current())
+        assertEquals(StopwatchState(updatedAt = t0 + 6_000), repo.current())
+    }
+
+    // --- shared with the watch: every change says when it happened ----------------------------------
+
+    @Test
+    fun everyChangeIsStampedAndNoChangeKeepsTheStamp() {
+        var s = StopwatchMath.start(StopwatchState(), t0)
+        assertEquals(t0, s.updatedAt)
+        s = StopwatchMath.lap(s, t0 + 1_000)
+        assertEquals(t0 + 1_000, s.updatedAt)
+        s = StopwatchMath.pause(s, t0 + 2_000)
+        assertEquals(t0 + 2_000, s.updatedAt)
+        assertSame("a paused stopwatch takes no lap", s, StopwatchMath.lap(s, t0 + 3_000))
+        assertSame(s, StopwatchMath.pause(s, t0 + 3_000))
+        val running = StopwatchMath.start(s, t0 + 4_000)
+        assertSame(running, StopwatchMath.start(running, t0 + 5_000))
+        assertEquals(t0 + 6_000, StopwatchMath.reset(t0 + 6_000).updatedAt)
+    }
+
+    @Test
+    fun theWatchStopwatchIsTakenOverOnlyWhenNewer() = runTest {
+        val repo = FakeStopwatchRepository(StopwatchState(running = true, startedAt = t0, laps = listOf(1_000), updatedAt = t0 + 1_000))
+        val shown = mutableListOf<StopwatchState>()
+        val notifier = object : io.github.tweeter042.alarmclock.feature.clock.notification.StopwatchNotifier {
+            override suspend fun show(state: StopwatchState) {
+                shown += state
+            }
+        }
+        val controller = StopwatchController(repo, notifier) { t0 + 9_000 }
+        // Older than the phone's lap: kept as it is, no notification.
+        assertFalse(controller.adopt(StopwatchState(running = false, accumulatedMs = 500, updatedAt = t0 + 500)))
+        assertEquals(t0 + 1_000, repo.current().updatedAt)
+        assertTrue(shown.isEmpty())
+        // Paused on the watch later: the phone takes it over and its notification follows.
+        val watch = StopwatchState(running = false, accumulatedMs = 4_000, laps = listOf(1_000), updatedAt = t0 + 4_000)
+        assertTrue(controller.adopt(watch))
+        assertEquals(watch, repo.current())
+        assertEquals(listOf(watch), shown)
+        assertFalse("the same copy again is not newer", controller.adopt(watch))
+    }
+
+    @Test
+    fun aStopwatchNeverUsedSinceTheUpdateTakesOverTheWatchStopwatch() = runTest {
+        // Stored before change times existed: at zero, time 0. The watch's was running then too.
+        val repo = FakeStopwatchRepository(StopwatchState())
+        val controller = StopwatchController(repo) { t0 }
+        val watch = StopwatchState(running = true, startedAt = t0 - 5_000, updatedAt = 0L)
+        assertTrue(controller.adopt(watch))
+        assertEquals(watch, repo.current())
+        // One in use is only replaced by a newer one.
+        assertFalse(controller.adopt(StopwatchState(updatedAt = 0L)))
+        assertEquals(watch, repo.current())
     }
 }

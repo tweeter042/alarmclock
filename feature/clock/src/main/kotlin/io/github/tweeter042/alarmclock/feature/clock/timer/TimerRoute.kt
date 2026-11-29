@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import io.github.tweeter042.alarmclock.core.model.entity.TimerState
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.component.TopLevelActions
 import io.github.tweeter042.alarmclock.core.ui.picker.DurationDigits
@@ -29,7 +31,9 @@ import kotlinx.coroutines.launch
 internal fun TimerDestination(navController: NavHostController) {
     val context = LocalContext.current.applicationContext
     val clock = LocalUiClock.current
-    val vm = appViewModel { graph -> TimerViewModel(graph.timers, ClockControllers.timer(context, graph, clock::now)) }
+    val vm = appViewModel { graph ->
+        TimerViewModel(graph.timers, ClockControllers.timer(context, graph, clock::now), graph.wear.watchTimers(), graph.wear::sendWatchTimerAction)
+    }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -46,6 +50,7 @@ internal fun TimerDestination(navController: NavHostController) {
         presetDeleted = stringResource(R.string.clock_preset_deleted),
         failed = stringResource(R.string.clock_timer_error),
         undo = stringResource(R.string.clock_action_undo),
+        watchUnreachable = stringResource(R.string.clock_timer_watch_unreachable),
     )
     val currentMessages by rememberUpdatedState(messages)
 
@@ -68,6 +73,7 @@ internal fun TimerDestination(navController: NavHostController) {
                 is TimerEvent.Deleted -> show(m.deleted) { vm.restore(event.timer) }
                 is TimerEvent.PresetDeleted -> show(m.presetDeleted) { vm.restorePreset(event.preset) }
                 TimerEvent.Failed -> show(m.failed)
+                TimerEvent.WatchUnreachable -> show(m.watchUnreachable)
             }
         }
     }
@@ -93,6 +99,17 @@ internal fun TimerDestination(navController: NavHostController) {
         )
     }
 
+    // The watch owns its timers: every button is a request to the watch (no rename, no undo).
+    val watchActions = remember(vm) {
+        TimerActions(
+            onToggle = { vm.watchAction(it, if (it.state == TimerState.RUNNING) RemoteTimerAction.PAUSE else RemoteTimerAction.RESUME) },
+            onReset = { vm.watchAction(it, RemoteTimerAction.RESET) },
+            onStop = { vm.watchAction(it, RemoteTimerAction.STOP) },
+            onAddMinute = { vm.watchAction(it, RemoteTimerAction.ADD_MINUTE) },
+            onDelete = { vm.watchAction(it, RemoteTimerAction.DELETE) },
+        )
+    }
+
     TimerScreen(
         state = state,
         actions = actions,
@@ -100,6 +117,7 @@ internal fun TimerDestination(navController: NavHostController) {
         onDigitsChange = { digits = it },
         snackbarHostState = snackbar,
         topActions = { TopLevelActions(navController) },
+        watchActions = watchActions,
     )
 
     if (showNewTimer) {
@@ -144,4 +162,4 @@ internal fun TimerDestination(navController: NavHostController) {
     }
 }
 
-private class TimerMessages(val deleted: String, val presetDeleted: String, val failed: String, val undo: String)
+private class TimerMessages(val deleted: String, val presetDeleted: String, val failed: String, val undo: String, val watchUnreachable: String)

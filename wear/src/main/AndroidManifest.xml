@@ -136,7 +136,12 @@
             </intent-filter>
         </receiver>
 
-        <!-- Phone → watch: state items, ring messages, phone reachability. -->
+        <!--
+            Phone → watch: state items (alarms, appearance, the phone's timers and stopwatch), ring
+            messages, the test vibration and requests for watch timers (every /alarmclock item and
+            message path), phone reachability. Items the watch writes itself (its timers and
+            stopwatch) are ignored here.
+        -->
         <service
             android:name=".sync.WatchDataListenerService"
             android:exported="true">

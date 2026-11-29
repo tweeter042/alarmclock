@@ -8,7 +8,10 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearStopwatchPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
+import io.github.tweeter042.alarmclock.shared.wear.WearTimersPayload
 import io.github.tweeter042.alarmclock.wear.WatchEngine
 import io.github.tweeter042.alarmclock.wear.WatchLog
 import kotlinx.serialization.KSerializer
@@ -17,8 +20,10 @@ import kotlinx.serialization.KSerializer
 data class ItemChange(val path: String, val data: ByteArray?)
 
 /**
- * Routes what the phone sends (state items and messages) into the [WatchEngine]. Malformed data is
- * logged and ignored; it never breaks the watch's own schedule.
+ * Routes what the phone sends (state items and messages) into the [WatchEngine]: ALARMS,
+ * APPEARANCE, the phone's timers and stopwatch, ring messages, the test vibration and the phone's
+ * requests for watch timers. Malformed data is logged and ignored; it never breaks the watch's own
+ * schedule.
  */
 class WatchSync(private val engine: WatchEngine, private val phone: PhoneLink) {
 
@@ -40,6 +45,22 @@ class WatchSync(private val engine: WatchEngine, private val phone: PhoneLink) {
                 decode(WearAppearancePayload.serializer(), change.data, "appearance")?.let { engine.applyAppearance(it) }
             }
         }
+        // The phone's own timers ("On phone"); deleted = watch sync off.
+        val phoneTimers = changes.filter { it.path == WearPaths.PHONE_TIMERS }
+        if (phoneTimers.isNotEmpty()) {
+            if (phoneTimers.all { it.data == null }) {
+                engine.applyPhoneTimers(null)
+            } else {
+                phoneTimers.mapNotNull { change -> change.data?.let { decode(WearTimersPayload.serializer(), it, "phone timers") } }
+                    .maxByOrNull { it.updatedAt }
+                    ?.let { engine.applyPhoneTimers(it) }
+            }
+        }
+        // The phone's copy of the shared stopwatch: taken over when newer.
+        changes.filter { it.path == WearPaths.PHONE_STOPWATCH }
+            .mapNotNull { change -> change.data?.let { decode(WearStopwatchPayload.serializer(), it, "phone stopwatch") } }
+            .maxByOrNull { it.updatedAt }
+            ?.let { engine.applyPhoneStopwatch(it) }
     }
 
     suspend fun onMessage(path: String, data: ByteArray) {
@@ -49,6 +70,7 @@ class WatchSync(private val engine: WatchEngine, private val phone: PhoneLink) {
             WearPaths.MSG_RING_STOPPED -> decode(WearRingStopped.serializer(), data, "ring stopped")?.let { engine.phoneRingStopped(it) }
             WearPaths.MSG_SMART_WAKE_START -> decode(WearSmartWakeRequest.serializer(), data, "smart wake")?.let { engine.smartWakeRequested(it) }
             WearPaths.MSG_TEST_VIBRATION -> decode(WearTestVibration.serializer(), data, "test vibration")?.let { engine.testVibration(it) }
+            WearPaths.MSG_TIMER_COMMAND -> decode(WearTimerCommand.serializer(), data, "timer request")?.let { engine.timerCommand(it) }
             else -> WatchLog.sync.i("Ignored message ${path.substringAfterLast('/')}")
         }
     }

@@ -6,7 +6,7 @@ full-screen destination, all registered by `NavGraphBuilder.clockGraph(navContro
 | Route | Screen |
 |---|---|
 | `WorldClockRoute` | Local time large in the theme's clock face, the saved cities, add / remove / reorder. The top bar opens the bedside clock. |
-| `TimerRoute` | New-timer keypad and presets while no timer exists, otherwise the timers (one big ring, or compact cards). |
+| `TimerRoute` | New-timer keypad and presets while no timer exists, otherwise the timers (one big ring, or compact cards) and the Galaxy Watch's own timers under "On watch". |
 | `StopwatchRoute` | Elapsed time, laps (fastest / slowest), share, Lap/Reset + Start/Pause at the bottom. |
 | `BedsideClockRoute` | Immersive night clock: dim, pure black, burn-in shift, red night light, tap for controls. |
 
@@ -26,6 +26,32 @@ applies the pure `TimerTransitions`, saves the timer and keeps the engine in syn
 
 If an engine call fails, the controller asks for `engine.rescheduleAll(…)`: the engine registers
 every `RUNNING` timer from the repository on each repair.
+
+## Galaxy Watch (timers and stopwatch synced)
+
+Each device owns the timers it started; the stopwatch is shared (protocol: `shared:wearprotocol`
+ClockSync.kt, transport: feature:connected `wear/`).
+
+- **"On watch"** (`TimerScreen`, `TimerUiState.watch`): the watch's own timers from
+  `graph.wear.watchTimers()` (`WatchTimers`: the watch's ids, wall-clock `endAt`, `connected`),
+  shown with `TimerCard(source = TimerSource.Watch(connected))` after the phone's timers, ringing
+  ones first, counting down from `endAt`. No rename and no undo; every button is a request to the
+  watch (`graph.wear.sendWatchTimerAction(id, RemoteTimerAction)`: Pause/Resume/Start, +1 min,
+  Reset, Delete, and Stop + +1 min while it rings). When no watch got the request, the snackbar
+  says the watch is not connected. While the watch is out of reach, or a running timer is a
+  minute past its end without news (`WatchTimers.isStale`), the card shows `--:--` and "Not
+  connected" and its buttons are off; the header says "Not connected" too. A failing or slow
+  bridge never holds the screen back (the section is empty until it answers).
+- **The watch's requests for phone timers**: `ClockRemoteControl` (`PhoneClockControl`, built by
+  :app and handed to feature:connected) runs them through the same `TimerController` as the
+  screen and the notification buttons — PAUSE `pause`, RESUME `start`, ADD_MINUTE `addMinute`,
+  RESET `reset`, STOP `stop` (only a ringing timer), DELETE `delete` — so the engine schedules,
+  rings and stops the timer and the notification follows. Requests before the engine exists, for
+  unknown timers or that do not apply change nothing.
+- **Stopwatch**: every change stamps `StopwatchState.updatedAt` (`StopwatchMath.start/pause/lap/
+  reset(now)`; calls that change nothing keep the stamp). `StopwatchController.adopt(state)` takes
+  over the watch's copy when it is newer (decided atomically with the stored state) and shows the
+  notification like a local change; `ClockNotificationSync` keeps it right afterwards too.
 
 ## Notifications
 
@@ -83,8 +109,10 @@ file (`clock_bedside`) — a device setting, not part of backups.
 ## Tests
 
 `./gradlew :feature:clock:testDebugUnitTest` runs the JVM tests (search, catalog, world-time
-math, timer transitions and controller, keypad parsing, stopwatch math, bedside rules, view
-models), the Robolectric tests (notification builders in English and Thai, receivers, the sync)
-and the Roborazzi screenshots in `build/screenshots-out/` (Minimal light, Neon dark, Thai, flip
-stopwatch, analog world clock, Retro LCD timers, 200 % text); sheets are drawn with
-`AppSheetSurface`, exactly as `AppBottomSheet` draws them.
+math, timer transitions and controller, keypad parsing, stopwatch math and its change stamps,
+the watch's requests (`ClockRemoteControlTest`) and stopwatch take-over, bedside rules, view
+models incl. the "On watch" section), the Robolectric tests (notification builders in English and
+Thai, receivers, the sync) and the Roborazzi screenshots in `build/screenshots-out/` (Minimal
+light, Neon dark, Thai, flip stopwatch, analog world clock, Retro LCD timers, 200 % text, timers
+"On watch" connected and not connected); sheets are drawn with `AppSheetSurface`, exactly as
+`AppBottomSheet` draws them.

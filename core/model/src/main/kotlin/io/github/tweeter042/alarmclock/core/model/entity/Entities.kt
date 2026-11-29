@@ -119,6 +119,11 @@ data class StopwatchState(
     val accumulatedMs: Long = 0L,
     /** Total elapsed time at each lap press, in order. */
     val laps: List<Long> = emptyList(),
+    /**
+     * When it last changed (start, pause, lap, reset; epoch millis), here or on the Galaxy Watch it
+     * is shared with: the newer of the two copies wins when they sync. 0 = not recorded yet.
+     */
+    val updatedAt: Long = 0L,
 ) {
     fun elapsedAt(now: Long): Long = accumulatedMs + if (running && startedAt != null) (now - startedAt) else 0L
 }

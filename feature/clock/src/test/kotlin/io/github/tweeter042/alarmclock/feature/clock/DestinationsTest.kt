@@ -123,7 +123,8 @@ class DestinationsTest {
         compose.waitForIdle()
         compose.onNode(hasText("Reset") and hasClickAction()).performClick()
         compose.waitForIdle()
-        assertEquals(StopwatchState(), graph.stopwatch.stateFlow.value)
+        assertEquals(StopwatchState(), graph.stopwatch.stateFlow.value.copy(updatedAt = 0L))
+        assertTrue("stamped for the watch", graph.stopwatch.stateFlow.value.updatedAt > 0L)
     }
 
     @Test

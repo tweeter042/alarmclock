@@ -118,6 +118,16 @@ class FakePhoneLink(var reachable: Boolean = true) : PhoneLink {
     var items: List<SyncedItem> = emptyList()
     var opened = 0
 
+    /** The watch's own items as written (the Data Layer takes them while the phone is away, too). */
+    val data = LinkedHashMap<String, ByteArray>()
+    val puts = mutableListOf<String>()
+
+    override suspend fun putData(path: String, data: ByteArray): Boolean {
+        puts += path
+        this.data[path] = data
+        return true
+    }
+
     val paths: List<String> get() = sent.map { it.first }
 
     override suspend fun phones(): List<PhoneNode> = if (reachable) listOf(PhoneNode("phone", "Galaxy S24 Ultra")) else emptyList()

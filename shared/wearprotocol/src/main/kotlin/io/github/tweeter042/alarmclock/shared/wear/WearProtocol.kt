@@ -31,14 +31,41 @@ import kotlinx.serialization.Serializable
  * exact alarms from that so it rings even when the phone is out of reach. Rings are correlated by
  * (alarmId, occurrenceAt).
  *
+ * Timers and the stopwatch (ClockSync.kt): each device owns the timers it started and publishes
+ * them ([WearPaths.PHONE_TIMERS], [WearPaths.WATCH_TIMERS]); the other device shows them and sends
+ * [WearTimerCommand]s ([WearPaths.MSG_TIMER_COMMAND]) that the owner applies like its own buttons.
+ * The stopwatch is shared: each device publishes its copy and takes over the other's when it is
+ * newer ([StopwatchSync]).
+ *
  * Compatibility: phone and watch apps are updated together, but either may briefly run an older
  * build. Every field added after the first release has a default that reproduces the old
- * behaviour, so payloads written without it still decode (ModelJson ignores unknown keys).
+ * behaviour, so payloads written without it still decode (ModelJson ignores unknown keys). New
+ * features use new paths, which older builds ignore. Each listener service's manifest filter
+ * covers the paths it receives (watch: every `/alarmclock` item and message; phone: every
+ * `/alarmclock` message and the watch's items [WearPaths.WATCH_TIMERS] and
+ * [WearPaths.WATCH_STOPWATCH]).
  */
 object WearPaths {
     // DataClient items (phone → watch state)
     const val ALARMS = "/alarmclock/alarms"
     const val APPEARANCE = "/alarmclock/appearance"
+    /** The phone's own timers ([WearTimersPayload]); removed while watch sync is off. */
+    const val PHONE_TIMERS = "/alarmclock/phone-timers"
+    /** The phone's copy of the shared stopwatch ([WearStopwatchPayload]); removed while watch sync is off. */
+    const val PHONE_STOPWATCH = "/alarmclock/phone-stopwatch"
+
+    // DataClient items (watch → phone state)
+    /** The watch's own timers ([WearTimersPayload]). */
+    const val WATCH_TIMERS = "/alarmclock/watch-timers"
+    /** The watch's copy of the shared stopwatch ([WearStopwatchPayload]). */
+    const val WATCH_STOPWATCH = "/alarmclock/watch-stopwatch"
+
+    // Messages either way
+    /**
+     * [WearTimerCommand] for a timer of the device that receives it (its owner): pause, resume,
+     * +1 min, reset, delete or stop it, exactly like its own buttons, then publish the result.
+     */
+    const val MSG_TIMER_COMMAND = "/alarmclock/msg/timer-command"
 
     // Messages phone → watch
     const val MSG_RING_STARTED = "/alarmclock/msg/ring-started"
@@ -243,9 +270,24 @@ data class WearRingPayload(
     val missionConfigs: List<WearMission> = emptyList(),
     /** Snoozes of this ring so far (the watch's own snooze limit and automatic action count from here). */
     val snoozeCount: Int = 0,
+    /**
+     * The ring's WatchRingMode (Alarm.watch.mode; a timer ring has the alarm defaults' mode). Null
+     * from older phones. A phone that sends it also publishes its timers ([WearPaths.PHONE_TIMERS]),
+     * which decides how the watch treats a phone timer ring ([ringsOnWatch]).
+     */
+    val watchMode: WatchRingMode? = null,
 ) {
     /** The missions to run: [missionConfigs], or the [missions] types with default settings. */
     fun effectiveMissions(): List<WearMission> = missionConfigs.ifEmpty { missions.map { WearMission(it) } }
+
+    /**
+     * Whether the watch rings this phone ring itself: every alarm, nap and test ring; a phone TIMER
+     * only when its mode is WATCH_ONLY (the phone stays silent while the watch rings it) or the
+     * phone is older ([watchMode] null: it does not publish its timers). Otherwise the phone rings
+     * its timer and the watch shows it as ringing under "On phone" with one vibration, so the timer
+     * never rings twice.
+     */
+    fun ringsOnWatch(): Boolean = kind != RingKind.TIMER || watchMode == null || watchMode == WatchRingMode.WATCH_ONLY
 }
 
 @Serializable

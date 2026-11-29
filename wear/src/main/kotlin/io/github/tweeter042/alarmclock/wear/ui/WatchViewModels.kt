@@ -2,6 +2,8 @@ package io.github.tweeter042.alarmclock.wear.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.tweeter042.alarmclock.shared.wear.WearTimer
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerAction
 import io.github.tweeter042.alarmclock.wear.WatchClock
 import io.github.tweeter042.alarmclock.wear.WatchEngine
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchState
@@ -17,6 +19,7 @@ import io.github.tweeter042.alarmclock.wear.schedule.SchedulePlanner
 import io.github.tweeter042.alarmclock.wear.sync.NapResult
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.sync.PhoneCommands
+import io.github.tweeter042.alarmclock.wear.sync.PhoneTimers
 import io.github.tweeter042.alarmclock.wear.sync.ShownAlarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -136,21 +139,51 @@ class NapViewModel(
 }
 
 data class TimersUiState(
+    /** False until the stored state was read. */
+    val loaded: Boolean = false,
     val timers: List<WatchTimer> = emptyList(),
     val recent: List<Long> = emptyList(),
     val now: Long = 0L,
     val use24h: Boolean = true,
     val canAdd: Boolean = true,
-)
+    /** The phone's own timers ("On phone"), ringing ones first; empty while the phone publishes none. */
+    val phoneTimers: List<WearTimer> = emptyList(),
+    /** The phone is in reach: its timers count down and take requests. */
+    val phoneConnected: Boolean = true,
+    /** A request for a phone timer reached no phone (shown once). */
+    val phoneUnreachable: Boolean = false,
+) {
+    fun phoneTimer(id: Long): WearTimer? = phoneTimers.firstOrNull { it.id == id }
 
-class TimersViewModel(private val engine: WatchEngine, states: Flow<WatchState>, ticker: Flow<Long>) : ViewModel() {
-    val state: StateFlow<TimersUiState> = combine(states, ticker) { s, now ->
+    /** Phone timer [timer] counts down and takes requests now (connected and not out of touch). */
+    fun live(timer: WearTimer): Boolean = phoneConnected && !timer.isStaleAt(now)
+}
+
+/**
+ * Timers: the watch's own (started, paused, deleted here; they ring here) and the phone's under
+ * "On phone", whose buttons are requests to the phone ([commands], sent in [work] so they finish
+ * when the screen closes).
+ */
+class TimersViewModel(
+    private val engine: WatchEngine,
+    states: Flow<WatchState>,
+    ticker: Flow<Long>,
+    private val commands: PhoneCommands? = null,
+    private val work: CoroutineScope? = null,
+) : ViewModel() {
+    private val unreachable = MutableStateFlow(false)
+
+    val state: StateFlow<TimersUiState> = combine(states, ticker, unreachable) { s, now, failed ->
         TimersUiState(
+            loaded = true,
             timers = s.timers.sortedBy { it.createdAt },
             recent = s.recentTimerMillis,
             now = now,
             use24h = s.use24h,
             canAdd = s.timers.size < io.github.tweeter042.alarmclock.wear.clock.TimerLogic.MAX_TIMERS,
+            phoneTimers = PhoneTimers.shown(s),
+            phoneConnected = s.phoneConnected,
+            phoneUnreachable = failed,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), TimersUiState())
 
@@ -163,6 +196,18 @@ class TimersViewModel(private val engine: WatchEngine, states: Flow<WatchState>,
     fun delete(id: Long) = launch { engine.deleteTimer(id) }
 
     fun addMinute(id: Long) = launch { engine.extendTimer(id) }
+
+    /** A button of phone timer [id]: asks the phone, which owns it (the result arrives with its timers). */
+    fun phoneAction(id: Long, action: WearTimerAction) {
+        val commands = commands ?: return
+        (work ?: viewModelScope).launch {
+            if (!commands.phoneTimer(id, action)) unreachable.value = true
+        }
+    }
+
+    fun clearPhoneUnreachable() {
+        unreachable.value = false
+    }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

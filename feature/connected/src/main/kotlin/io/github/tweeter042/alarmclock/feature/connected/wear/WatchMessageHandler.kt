@@ -5,6 +5,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
 import io.github.tweeter042.alarmclock.feature.connected.internal.guarded
 import io.github.tweeter042.alarmclock.feature.connected.internal.guardedRun
@@ -13,6 +14,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -24,7 +26,8 @@ import kotlinx.serialization.KSerializer
  * WATCH_SNOOZE / WATCH_DISMISS → engine.snooze / engine.dismiss(DISMISSED_ON_WATCH),
  * WATCH_RINGING → [reportRinging] (the bridge's watchRinging(), which keeps a WATCH_ONLY phone ring
  * silent), SMART_WAKE_TRIGGER → engine.triggerNow, REQUEST_SYNC → push everything, TOGGLE_ALARM →
- * alarms.setEnabled, NAP → engine.startNap. Unknown or malformed messages are ignored.
+ * alarms.setEnabled, NAP → engine.startNap, TIMER_COMMAND → [timerAction] (PhoneClockSync: the
+ * timer screen's code, nothing while watch sync is off). Unknown or malformed messages are ignored.
  *
  * @param scope where a ringing report waits for the phone ring it belongs to, so the listener
  *   service returns at once (a snooze or dismiss right after it is not held up).
@@ -37,6 +40,7 @@ internal class WatchMessageHandler(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val ringWaitMillis: Long = RING_WAIT_MILLIS,
+    private val timerAction: suspend (timerId: Long, action: RemoteTimerAction) -> Boolean = { _, _ -> false },
 ) {
 
     suspend fun handle(path: String, data: ByteArray) {
@@ -50,6 +54,7 @@ internal class WatchMessageHandler(
             }
             WearPaths.MSG_NAP -> decode(WearNapRequest.serializer(), data)?.let(WatchMessages::nap)
             WearPaths.MSG_WATCH_RINGING -> decode(WearRingAction.serializer(), data)?.let { ringing(it) }
+            WearPaths.MSG_TIMER_COMMAND -> decode(WearTimerCommand.serializer(), data)?.let(WatchMessages::timerCommand)
             else -> WatchDecision.Ignore("unknown path")
         } ?: WatchDecision.Ignore("malformed message")
         execute(decision)
@@ -120,6 +125,9 @@ internal class WatchMessageHandler(
                 engine.startNap(decision.minutes)
             }
             WatchDecision.Sync -> guardedRun(ConnLog.WEAR, "Sync for the watch", SYNC_TIMEOUT_MILLIS) { syncEverything() }
+            is WatchDecision.TimerAction -> guarded(ConnLog.WEAR, "Timer request from the watch", ACTION_TIMEOUT_MILLIS) {
+                timerAction(decision.timerId, decision.action)
+            } == true
             is WatchDecision.Ringing -> {
                 reportRinging(decision.ringId)
                 true

@@ -24,6 +24,7 @@ import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerPreset
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.WorldClock
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
@@ -87,7 +88,18 @@ internal object Samples {
     val laundry = TimerModel(id = 2, label = "", durationMs = 45 * 60_000L, state = TimerState.PAUSED, remainingMs = 31 * 60_000L + 5_000L, createdAt = 2)
     val oven = TimerModel(id = 3, label = "Oven", durationMs = 25 * 60_000L, state = TimerState.RINGING, endAt = NOW - 12_000L, remainingMs = 0, createdAt = 3)
 
+    /** Timers the Galaxy Watch runs (its own ids, no names): one ringing, one running. */
+    val watchTimers = WatchTimers(
+        timers = listOf(
+            TimerModel(id = 2, durationMs = 60_000L, state = TimerState.RINGING, endAt = NOW - 8_000L, remainingMs = 0, createdAt = 2),
+            TimerModel(id = 1, durationMs = 15 * 60_000L, state = TimerState.RUNNING, endAt = NOW + 9 * 60_000L + 12_000L, remainingMs = 15 * 60_000L, createdAt = 1),
+        ),
+        connected = true,
+    )
+
     val oneTimer = TimerUiState(loaded = true, timers = listOf(pasta), presets = presets)
+    val withWatch = TimerUiState(loaded = true, timers = listOf(pasta, laundry), presets = presets, watch = watchTimers)
+    val watchOnly = TimerUiState(loaded = true, timers = emptyList(), presets = presets, watch = watchTimers.copy(connected = false))
     val threeTimers = TimerUiState(loaded = true, timers = ringingFirst(listOf(pasta, laundry, oven)), presets = presets)
     val noTimers = TimerUiState(loaded = true, timers = emptyList(), presets = presets)
 

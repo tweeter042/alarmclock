@@ -104,7 +104,9 @@ class ActionReceiverTest {
         StopwatchActionReceiver().onReceive(app, StopwatchActionReceiver.intent(app, StopwatchActionReceiver.ACTION_PAUSE))
         assertTrue(!graph.stopwatch.stateFlow.value.running)
         StopwatchActionReceiver().onReceive(app, StopwatchActionReceiver.intent(app, StopwatchActionReceiver.ACTION_RESET))
-        assertEquals(StopwatchState(), graph.stopwatch.stateFlow.value)
+        // Reset, stamped with the time of the reset (the watch takes over the newer stopwatch).
+        assertEquals(StopwatchState(), graph.stopwatch.stateFlow.value.copy(updatedAt = 0L))
+        assertTrue(graph.stopwatch.stateFlow.value.updatedAt > 0L)
         assertNull(notifications.getNotification(ClockChannels.TAG_STOPWATCH, ClockChannels.STOPWATCH_ID))
     }
 

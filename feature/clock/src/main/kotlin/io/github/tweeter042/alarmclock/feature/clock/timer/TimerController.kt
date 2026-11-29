@@ -11,7 +11,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Every timer action of the app (timer screen and notification buttons): applies
+ * Every timer action of the app (timer screen, notification buttons and the Galaxy Watch): applies
  * [TimerTransitions], saves the timer and keeps the alarm engine in sync — RUNNING timers are
  * scheduled with `engine.scheduleTimer(id, endAt)`, pause / reset / delete call
  * `engine.cancelTimer(id)` — then updates the timer's ongoing notification.
@@ -47,6 +47,9 @@ class TimerController(
 
     /** Back to the full length (also stops a ringing timer). */
     suspend fun reset(id: Long): TimerModel? = edit(id) { TimerTransitions.reset(it) }
+
+    /** Stop on a ringing timer: back to its full length. A timer that is not ringing is left alone. */
+    suspend fun stop(id: Long): TimerModel? = edit(id) { if (it.state == TimerState.RINGING) TimerTransitions.reset(it) else null }
 
     suspend fun addMinute(id: Long): TimerModel? = edit(id) { TimerTransitions.addMinute(it, now()) }
 

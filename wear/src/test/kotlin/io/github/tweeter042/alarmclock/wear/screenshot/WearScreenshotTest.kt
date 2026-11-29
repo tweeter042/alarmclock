@@ -7,6 +7,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.shared.wear.WearTimer
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerState
 import io.github.tweeter042.alarmclock.wear.Fixtures
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchNow
@@ -38,6 +40,7 @@ import io.github.tweeter042.alarmclock.wear.ui.info.InfoActions
 import io.github.tweeter042.alarmclock.wear.ui.info.InfoScreen
 import io.github.tweeter042.alarmclock.wear.ui.nap.NapScreen
 import io.github.tweeter042.alarmclock.wear.ui.stopwatch.StopwatchScreen
+import io.github.tweeter042.alarmclock.wear.ui.timers.PhoneTimerScreen
 import io.github.tweeter042.alarmclock.wear.ui.timers.TimerActions
 import io.github.tweeter042.alarmclock.wear.ui.timers.TimerPickerScreen
 import io.github.tweeter042.alarmclock.wear.ui.timers.TimersScreen
@@ -232,6 +235,45 @@ class WearScreenshotTest {
         val running = TimerLogic.create(1L, 10 * MINUTE, now - 4 * MINUTE - 15_000L)
         val paused = TimerLogic.pause(TimerLogic.create(2L, 3 * MINUTE, now - MINUTE), now)
         TimersScreen(TimersUiState(timers = listOf(running, paused), recent = listOf(25 * MINUTE), now = now), TimerActions())
+    }
+
+    // --- the phone's timers ("On phone") ----------------------------------------------------------
+
+    /** Phone timers: Pasta is up (it rings on the phone), Eggs is running; ringing first. */
+    private fun phoneTimers(thai: Boolean = false) = listOf(
+        WearTimer(id = 4, label = if (thai) "ต้มเส้น" else "Pasta", durationMillis = 10 * MINUTE, state = WearTimerState.RINGING, endAt = now - 8_000L, remainingMillis = 0, createdAt = 2),
+        WearTimer(id = 3, label = "", durationMillis = 7 * MINUTE, state = WearTimerState.RUNNING, endAt = now + 4 * MINUTE + 32_000L, remainingMillis = 7 * MINUTE, createdAt = 1),
+    )
+
+    private fun onPhone(thai: Boolean = false, connected: Boolean = true) =
+        TimersUiState(loaded = true, recent = listOf(25 * MINUTE), now = now, phoneTimers = phoneTimers(thai), phoneConnected = connected)
+
+    @Test
+    fun timersOnPhone() = compose.shoot("wear_timers_on_phone", ThemeId.MINIMAL) {
+        TimersScreen(onPhone(), TimerActions())
+    }
+
+    @Test
+    @Config(qualifiers = ROUND_THAI)
+    fun timersOnPhoneThai() = compose.shoot("wear_timers_on_phone_thai", ThemeId.MINIMAL, language = "th") {
+        TimersScreen(onPhone(thai = true), TimerActions())
+    }
+
+    @Test
+    fun timersOnPhoneNotConnected() = compose.shoot("wear_timers_on_phone_offline", ThemeId.NEON) {
+        TimersScreen(onPhone(connected = false), TimerActions())
+    }
+
+    @Test
+    fun phoneTimerRinging() = compose.shoot("wear_phone_timer_ringing", ThemeId.MINIMAL) {
+        val state = onPhone()
+        PhoneTimerScreen(state.phoneTimers.first(), state, onAction = {}, onMessageShown = {})
+    }
+
+    @Test
+    fun phoneTimerRunningRetro() = compose.shoot("wear_phone_timer_running_retro", ThemeId.RETRO_LCD) {
+        val state = onPhone()
+        PhoneTimerScreen(state.phoneTimers.last(), state, onAction = {}, onMessageShown = {})
     }
 
     @Test

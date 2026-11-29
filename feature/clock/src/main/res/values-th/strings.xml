@@ -51,6 +51,9 @@
     <string name="clock_timer_rename_placeholder">เช่น ต้มไข่</string>
     <string name="clock_timer_deleted">ลบตัวจับเวลาแล้ว</string>
     <string name="clock_timer_error">บันทึกตัวจับเวลาไม่ได้ ลองอีกครั้ง</string>
+    <string name="clock_timer_on_watch">บนนาฬิกา</string>
+    <string name="clock_timer_watch_not_connected">ไม่ได้เชื่อมต่อ</string>
+    <string name="clock_timer_watch_unreachable">ติดต่อนาฬิกาไม่ได้ ลองอีกครั้งเมื่อนาฬิกาอยู่ใกล้ ๆ</string>
     <string name="clock_preset_add">เพิ่มตัวจับเวลาด่วน</string>
     <string name="clock_preset_new_title">ตัวจับเวลาด่วนใหม่</string>
     <string name="clock_preset_edit_title">แก้ไขตัวจับเวลาด่วน</string>

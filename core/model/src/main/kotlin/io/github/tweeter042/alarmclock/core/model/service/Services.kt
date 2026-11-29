@@ -8,9 +8,13 @@ import io.github.tweeter042.alarmclock.core.model.alarm.OpenAppTarget
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
+import io.github.tweeter042.alarmclock.core.model.entity.StopwatchState
+import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
+import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import java.io.InputStream
 import java.io.OutputStream
@@ -168,6 +172,89 @@ interface WearBridge {
      * snooze) is expected. Never throws; empty by default.
      */
     fun watchRinging(): Flow<String> = emptyFlow()
+
+    /**
+     * The timers the watch app runs itself, for the phone's timer screen ("On watch"): what the
+     * watch last published, and whether it is in reach now. Never throws; empty by default, while
+     * watch sync is off and when no watch publishes timers.
+     */
+    fun watchTimers(): Flow<WatchTimers> = flowOf(WatchTimers())
+
+    /**
+     * Asks the watch to apply [action] to its timer [timerId] exactly like its own buttons (the
+     * watch owns its timers and rings them). True when a watch received the request: the result
+     * arrives through [watchTimers]. False by default, while watch sync is off and when no watch is
+     * in reach. Never throws.
+     */
+    suspend fun sendWatchTimerAction(timerId: Long, action: RemoteTimerAction): Boolean = false
+}
+
+/** What one device asks the other to do with a timer the other owns (it applies it like its own buttons). */
+enum class RemoteTimerAction {
+    /** RUNNING → PAUSED. */
+    PAUSE,
+
+    /** PAUSED or IDLE → RUNNING. */
+    RESUME,
+
+    /** "+1 min": a running or paused timer gets a minute more, a ringing one runs again for a minute. */
+    ADD_MINUTE,
+
+    /** Back to its full length, not running. */
+    RESET,
+
+    DELETE,
+
+    /** Stops a ringing timer (Stop); nothing in any other state. */
+    STOP,
+}
+
+/**
+ * The watch's own timers as the phone shows them under "On watch" ([WearBridge.watchTimers]). The
+ * ids are the watch's (a separate range from phone timer ids); sound and vibration fields are
+ * unused. A timer's [TimerModel.endAt] is the watch's wall-clock end, so the phone counts it down
+ * itself.
+ */
+data class WatchTimers(
+    /** The watch's timers, oldest first. */
+    val timers: List<TimerModel> = emptyList(),
+    /**
+     * False while the watch is out of reach: [timers] are what it last published, so they must not
+     * be counted down or changed (the phone shows "Not connected").
+     */
+    val connected: Boolean = false,
+) {
+    companion object {
+        /** A running watch timer this long past its end that the watch never reported ringing is out of touch. */
+        const val STALE_AFTER_END_MILLIS = 60_000L
+
+        /** [timer] ended so long ago without the watch saying it rang that it must not be shown counting ([STALE_AFTER_END_MILLIS]). */
+        fun isStale(timer: TimerModel, now: Long): Boolean {
+            val endAt = timer.endAt ?: return false
+            return timer.state == TimerState.RUNNING && now - endAt > STALE_AFTER_END_MILLIS
+        }
+    }
+}
+
+/**
+ * The phone's timers and stopwatch as the Galaxy Watch may change them: feature:clock implements
+ * it, :app hands it to feature:connected, which receives the watch's requests. Every change goes
+ * through the same code as the clock screens and notification buttons, so the alarm engine
+ * schedules, rings and stops the timer and the notifications follow. Never throws.
+ */
+interface PhoneClockControl {
+    /** Applies [action] from the watch to phone timer [timerId]. True when the timer changed. */
+    suspend fun applyTimerAction(timerId: Long, action: RemoteTimerAction): Boolean = false
+
+    /**
+     * Takes over the watch's stopwatch [state] if it is newer than the phone's
+     * ([StopwatchState.updatedAt]; or the phone's was never used since change times exist), with
+     * the effects of a change on the phone (its notification). True when it was taken over.
+     */
+    suspend fun adoptStopwatch(state: StopwatchState): Boolean = false
+
+    /** Changes nothing (tests, a build without feature:clock). */
+    object None : PhoneClockControl
 }
 
 // ---------------------------------------------------------------------------------------------
