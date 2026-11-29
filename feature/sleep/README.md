@@ -84,7 +84,8 @@ JVM: schedule (days, midnight, DST), decisions, controller with fakes, cycles, p
 noise generators (bounded, NaN-free, spectral slopes, swells, hum, crickets), mixer, timer math,
 ViewModels. Robolectric: AlarmManager registrations, notifications, channels, receivers.
 Roborazzi: every screen in Minimal (light), Neon (dark), Thai, 200 % font and more themes →
-`build/screenshots-out/sleep_*.png`.
+`build/screenshots-out/sleep_*.png`; sheets are drawn with `AppSheetSurface`, exactly as
+`AppBottomSheet` draws them.
 
 `SleepTestTags` (public) tags each screen's scrolling list: `HOME` (Sleep tab), `CALCULATOR`,
 `BEDTIME`, `SOUNDS`, `STATS`. Other modules' UI tests use them (the :app shell checks the Sleep
