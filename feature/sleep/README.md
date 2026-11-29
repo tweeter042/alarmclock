@@ -79,3 +79,7 @@ noise generators (bounded, NaN-free, spectral slopes, swells, hum, crickets), mi
 ViewModels. Robolectric: AlarmManager registrations, notifications, channels, receivers.
 Roborazzi: every screen in Minimal (light), Neon (dark), Thai, 200 % font and more themes →
 `build/screenshots-out/sleep_*.png`.
+
+`SleepTestTags` (public) tags each screen's scrolling list: `HOME` (Sleep tab), `CALCULATOR`,
+`BEDTIME`, `SOUNDS`, `STATS`. Other modules' UI tests use them (the :app shell checks the Sleep
+tab with `SleepTestTags.HOME`), so the values never change.
