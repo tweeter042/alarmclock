@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.BatteryManager
 import android.provider.Settings
+import androidx.core.content.edit
 import io.github.tweeter042.alarmclock.feature.sleep.internal.SleepTrace
 
 /** Do Not Disturb as the bedtime logic sees it (faked in tests). */
@@ -119,13 +120,13 @@ class PrefsBedtimeStateStore(context: Context) : BedtimeStateStore {
     override var ownedDndMode: InterruptionMode?
         get() = runCatching { prefs.getString(KEY_DND, null)?.let { InterruptionMode.valueOf(it) } }.getOrNull()
         set(value) {
-            runCatching { prefs.edit().apply { if (value == null) remove(KEY_DND) else putString(KEY_DND, value.name) }.commit() }
+            runCatching { prefs.edit(commit = true) { if (value == null) remove(KEY_DND) else putString(KEY_DND, value.name) } }
         }
 
     override var lastBedtimeHandled: Long
         get() = runCatching { prefs.getLong(KEY_LAST_BEDTIME, 0L) }.getOrDefault(0L)
         set(value) {
-            runCatching { prefs.edit().putLong(KEY_LAST_BEDTIME, value).commit() }
+            runCatching { prefs.edit(commit = true) { putLong(KEY_LAST_BEDTIME, value) } }
         }
 
     private companion object {

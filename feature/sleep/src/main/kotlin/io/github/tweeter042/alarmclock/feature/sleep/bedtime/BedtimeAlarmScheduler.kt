@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.sleep.bedtime
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -21,6 +22,10 @@ class AndroidBedtimeAlarmScheduler(context: Context) : BedtimeAlarmScheduler {
     private val context: Context = context.applicationContext ?: context
     private val alarmManager: AlarmManager? = this.context.getSystemService(AlarmManager::class.java)
 
+    // USE_EXACT_ALARM (declared; granted to this sideloaded alarm clock) covers exact alarms, and
+    // canScheduleExactAlarms() is checked first: without it, or on a SecurityException, the
+    // trigger falls back to an inexact while-idle alarm.
+    @SuppressLint("MissingPermission")
     override fun schedule(trigger: BedtimeTrigger) {
         val manager = alarmManager ?: return
         val operation = pendingIntent(context, trigger.kind, trigger.bedtimeAt, create = true) ?: return

@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.sleep.calculator
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
@@ -32,7 +33,7 @@ class PrefsCalculatorPreferences(context: Context) : CalculatorPreferences {
         runCatching { prefs.getInt(KEY_FALL_ASLEEP, SleepCycles.DEFAULT_FALL_ASLEEP_MINUTES) }.getOrDefault(SleepCycles.DEFAULT_FALL_ASLEEP_MINUTES)
 
     override fun setFallAsleepMinutes(minutes: Int) {
-        runCatching { prefs.edit().putInt(KEY_FALL_ASLEEP, minutes).apply() }
+        runCatching { prefs.edit { putInt(KEY_FALL_ASLEEP, minutes) } }
     }
 
     private companion object {

@@ -157,7 +157,7 @@ class BedtimeNotificationFactory(
     }
 
     fun lowBattery(levelPercent: Int, alarmAt: Long?): Notification {
-        val level = formatters.time.localize(context.getString(R.string.sleep_percent, levelPercent))
+        val level = context.getString(R.string.sleep_percent, formatters.time.number(levelPercent))
         val text = if (alarmAt != null) {
             context.getString(R.string.sleep_notif_battery_text_alarm, level, formatters.time.time(alarmAt, zone))
         } else {
