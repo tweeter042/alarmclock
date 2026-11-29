@@ -43,11 +43,11 @@ import io.github.tweeter042.alarmclock.core.ui.LocalRegionSettings
 import io.github.tweeter042.alarmclock.core.ui.appGraph
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
-import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.feature.widgets.R
 import io.github.tweeter042.alarmclock.feature.widgets.common.Feedback
 import io.github.tweeter042.alarmclock.feature.widgets.common.WidgetLog
+import io.github.tweeter042.alarmclock.feature.widgets.common.alarmListIntent
 import io.github.tweeter042.alarmclock.feature.widgets.glance.skipNextRing
 import io.github.tweeter042.alarmclock.feature.widgets.model.NextAlarmDisplay
 import io.github.tweeter042.alarmclock.feature.widgets.model.NextAlarmMapper
@@ -95,7 +95,7 @@ class SkipNextConfirmActivity : ComponentActivity() {
                                 display = s.display,
                                 onConfirm = { vm.confirm(s.display, confirmText) },
                                 onOpenApp = {
-                                    Feedback.start(this@SkipNextConfirmActivity, MainIntents.main(this@SkipNextConfirmActivity))
+                                    Feedback.start(this@SkipNextConfirmActivity, alarmListIntent(this@SkipNextConfirmActivity))
                                     finish()
                                 },
                                 onCancel = ::finish,

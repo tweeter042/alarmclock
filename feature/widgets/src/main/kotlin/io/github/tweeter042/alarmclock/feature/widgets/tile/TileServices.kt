@@ -17,9 +17,9 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.appGraph
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
-import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.widgets.R
 import io.github.tweeter042.alarmclock.feature.widgets.common.WidgetLog
+import io.github.tweeter042.alarmclock.feature.widgets.common.alarmListIntent
 import io.github.tweeter042.alarmclock.feature.widgets.glance.kindTitle
 import io.github.tweeter042.alarmclock.feature.widgets.glance.orDefault
 import io.github.tweeter042.alarmclock.feature.widgets.model.NapOptions
@@ -175,7 +175,7 @@ class NextAlarmTileService : AppTileService() {
             ring.sourceId == next.sourceId && ring.snoozedUntil == next.triggerAt
         // The sheet itself checks the alarm again (and closes if there is nothing to skip).
         val skippable = next != null && next.kind == RingKind.ALARM && !snoozeEnd
-        openAndCollapse(if (skippable) SkipNextConfirmActivity.intent(this) else MainIntents.main(this))
+        openAndCollapse(if (skippable) SkipNextConfirmActivity.intent(this) else alarmListIntent(this))
     }
 }
 
@@ -197,7 +197,7 @@ class NapTileService : AppTileService() {
         super.onClick()
         val graph = graph
         if (NapOptions.pendingNapAt(graph.engine.nextAlarm.value, System.currentTimeMillis()) != null) {
-            openAndCollapse(MainIntents.main(this))
+            openAndCollapse(alarmListIntent(this))
             return
         }
         // Application scope: the nap is set even if the panel closes and the tile unbinds meanwhile.
@@ -219,7 +219,7 @@ class NapTileService : AppTileService() {
 class TilePreferencesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        runCatching { startActivity(MainIntents.main(this)) }.onFailure { WidgetLog.e("Could not open the app from a tile", it) }
+        runCatching { startActivity(alarmListIntent(this)) }.onFailure { WidgetLog.e("Could not open the app from a tile", it) }
         finish()
     }
 }

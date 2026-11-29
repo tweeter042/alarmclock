@@ -52,9 +52,10 @@ unlock after a reboot.
 ## Tiles (`tile/`)
 
 `NextAlarmTileService` (next ring; tap → `SkipNextConfirmActivity`, a themed bottom sheet, or the
-app for naps/calendar alarms/snoozes) and `NapTileService` (20-minute nap, on while a nap is set,
-toggleable). Both are active tiles updated through `requestListeningState`; long-press opens the
-app (`TilePreferencesActivity`).
+alarm list for naps/calendar alarms/snoozes) and `NapTileService` (20-minute nap, on while a nap
+is set, toggleable). Both are active tiles updated through `requestListeningState`; long-press
+opens the alarm list (`TilePreferencesActivity`). Every "open the alarms" entry point (widgets,
+tiles, the skip sheet, `SHOW_ALARMS`) uses `alarmListIntent` (`MainIntents.ROUTE_ALARMS`).
 
 ## Shortcuts (`shortcut/`, `res/xml/widget_shortcuts.xml`)
 

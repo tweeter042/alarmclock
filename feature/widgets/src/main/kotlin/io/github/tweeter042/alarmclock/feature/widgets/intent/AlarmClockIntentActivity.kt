@@ -11,6 +11,7 @@ import io.github.tweeter042.alarmclock.feature.widgets.R
 import io.github.tweeter042.alarmclock.feature.widgets.common.BundleExtras
 import io.github.tweeter042.alarmclock.feature.widgets.common.Feedback
 import io.github.tweeter042.alarmclock.feature.widgets.common.WidgetLog
+import io.github.tweeter042.alarmclock.feature.widgets.common.alarmListIntent
 import io.github.tweeter042.alarmclock.feature.widgets.common.formatters
 import io.github.tweeter042.alarmclock.feature.widgets.common.readableRingtoneTitle
 import kotlinx.coroutines.NonCancellable
@@ -62,7 +63,7 @@ class AlarmClockIntentActivity : ComponentActivity() {
 
 /** The MainIntents intent that shows [this] screen. */
 internal fun OpenScreen.intent(context: Context): Intent = when (this) {
-    OpenScreen.AlarmList -> MainIntents.openRoute(context, MainIntents.ROUTE_ALARMS)
+    OpenScreen.AlarmList -> alarmListIntent(context)
     OpenScreen.Timers -> MainIntents.openRoute(context, MainIntents.ROUTE_TIMER)
     is OpenScreen.AlarmEditor -> MainIntents.openAlarm(context, alarmId)
     OpenScreen.NewAlarm -> MainIntents.newAlarm(context)

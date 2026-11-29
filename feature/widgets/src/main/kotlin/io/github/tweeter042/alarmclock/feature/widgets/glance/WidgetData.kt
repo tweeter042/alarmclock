@@ -11,8 +11,8 @@ import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
-import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.widgets.common.WidgetLog
+import io.github.tweeter042.alarmclock.feature.widgets.common.alarmListIntent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,7 +74,7 @@ internal fun AppGraph.settingsFlow(): Flow<AppSettings> = settings.settings.orDe
 
 internal fun AppGraph.alarmsFlow(): Flow<List<Alarm>> = alarms.observeAlarms().orDefault(emptyList(), "Alarms")
 
-/** Opens the app (alarm list). */
-internal fun openAppAction(context: Context): Action = actionStartActivity(MainIntents.main(context))
+/** Opens the app on the alarm list. */
+internal fun openAppAction(context: Context): Action = actionStartActivity(alarmListIntent(context))
 
 internal fun openIntentAction(intent: Intent): Action = actionStartActivity(intent)

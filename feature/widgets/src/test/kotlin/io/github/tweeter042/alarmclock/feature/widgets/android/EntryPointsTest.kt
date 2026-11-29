@@ -201,9 +201,11 @@ class EntryPointsTest {
     }
 
     @Test
-    fun `tile long-press opens the app`() {
+    fun `tile long-press opens the alarm list`() {
         val controller = Robolectric.buildActivity(TilePreferencesActivity::class.java).setup()
-        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, startedActivity()!!.component?.className)
+        val started = startedActivity()!!
+        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, started.component?.className)
+        assertEquals(AlarmsRoute, MainIntents.destinationOf(started))
         assertTrue(controller.get().isFinishing)
     }
 }
