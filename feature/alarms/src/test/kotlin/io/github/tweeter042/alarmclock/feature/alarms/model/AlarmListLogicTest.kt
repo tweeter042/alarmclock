@@ -1,0 +1,144 @@
+package io.github.tweeter042.alarmclock.feature.alarms.model
+
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.BriefingConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
+import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
+import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
+import io.github.tweeter042.alarmclock.core.model.time.IsoDays
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class AlarmListLogicTest {
+
+    private fun alarm(id: Long, h: Int, m: Int, label: String = "", group: Long? = null, enabled: Boolean = true) =
+        Alarm(id = id, time = AlarmTime(h, m), label = label, groupId = group, enabled = enabled)
+
+    private val work = AlarmGroup(id = 1, name = "Work", sortOrder = 1)
+    private val gym = AlarmGroup(id = 2, name = "Gym", sortOrder = 0, enabled = false)
+    private val empty = AlarmGroup(id = 3, name = "Empty", sortOrder = 2)
+
+    @Test
+    fun `groups come first in their order, then ungrouped alarms`() {
+        val alarms = listOf(
+            alarm(1, 7, 0),
+            alarm(2, 6, 30, group = 1),
+            alarm(3, 5, 45, group = 1),
+            alarm(4, 18, 0, group = 2),
+            alarm(5, 6, 0),
+        )
+        val sections = AlarmListLogic.sections(alarms, listOf(work, gym, empty), collapsed = setOf(2L))
+        assertEquals(3, sections.size)
+        val first = sections[0] as AlarmSection.Group
+        assertEquals("Gym", first.group.name)
+        assertTrue(first.collapsed)
+        val second = sections[1] as AlarmSection.Group
+        assertEquals(listOf(3L, 2L), second.alarms.map { it.id })
+        assertFalse(second.collapsed)
+        val rest = sections[2] as AlarmSection.Ungrouped
+        assertEquals(listOf(5L, 1L), rest.alarms.map { it.id })
+        assertTrue(rest.showHeader)
+    }
+
+    @Test
+    fun `empty groups are left out and a missing group counts as ungrouped`() {
+        val sections = AlarmListLogic.sections(listOf(alarm(1, 7, 0, group = 99)), listOf(empty), emptySet())
+        assertEquals(1, sections.size)
+        val only = sections.single() as AlarmSection.Ungrouped
+        assertFalse(only.showHeader)
+        assertEquals(listOf(1L), only.alarms.map { it.id })
+    }
+
+    @Test
+    fun `no alarms means no sections`() {
+        assertEquals(emptyList<AlarmSection>(), AlarmListLogic.sections(emptyList(), listOf(work), emptySet()))
+    }
+
+    @Test
+    fun `alarms at the same time are ordered by label, then age`() {
+        val sorted = listOf(alarm(3, 7, 0, "b"), alarm(2, 7, 0, "A"), alarm(1, 7, 0, "b"), alarm(4, 6, 0, "z")).sortedWith(AlarmListLogic.alarmOrder)
+        assertEquals(listOf(4L, 2L, 1L, 3L), sorted.map { it.id })
+    }
+
+    @Test
+    fun `group section counts enabled alarms`() {
+        val section = AlarmSection.Group(work, listOf(alarm(1, 6, 0, group = 1), alarm(2, 7, 0, group = 1, enabled = false)), collapsed = false)
+        assertEquals(1, section.enabledCount)
+        assertEquals("group-1", section.key)
+    }
+
+    @Test
+    fun `alarms in a switched-off group are silenced`() {
+        assertTrue(AlarmListLogic.silencedByGroup(alarm(1, 6, 0, group = 2), listOf(work, gym)))
+        assertFalse(AlarmListLogic.silencedByGroup(alarm(1, 6, 0, group = 1), listOf(work, gym)))
+        assertFalse(AlarmListLogic.silencedByGroup(alarm(1, 6, 0), listOf(work, gym)))
+        assertFalse(AlarmListLogic.silencedByGroup(alarm(1, 6, 0, group = 99), listOf(work, gym)))
+    }
+
+    @Test
+    fun `features are listed in a fixed order`() {
+        val full = alarm(1, 6, 0).copy(
+            missions = listOf(MissionConfig(MissionType.MATH)),
+            smartWake = SmartWakeConfig(enabled = true),
+            sunrise = SunriseConfig(enabled = true),
+            watch = WatchConfig(mode = WatchRingMode.WATCH_ONLY),
+            skipHolidays = true,
+            repeat = RepeatRule.Weekly(IsoDays.WEEKDAYS),
+            briefing = BriefingConfig(enabled = true),
+        )
+        assertEquals(
+            listOf(AlarmFeature.MISSIONS, AlarmFeature.SMART_WAKE, AlarmFeature.SUNRISE, AlarmFeature.WATCH_ONLY, AlarmFeature.HOLIDAYS, AlarmFeature.BRIEFING),
+            AlarmListLogic.features(full),
+        )
+        assertEquals(emptyList<AlarmFeature>(), AlarmListLogic.features(alarm(2, 6, 0)))
+        assertEquals(listOf(AlarmFeature.PHONE_ONLY), AlarmListLogic.features(alarm(3, 6, 0).copy(watch = WatchConfig(mode = WatchRingMode.PHONE_ONLY))))
+    }
+
+    @Test
+    fun `holiday skipping applies to recurring days only`() {
+        assertTrue(AlarmListLogic.holidaySkipApplies(RepeatRule.Once()))
+        assertFalse(AlarmListLogic.holidaySkipApplies(RepeatRule.Once(LocalDate.of(2026, 12, 1))))
+        assertTrue(AlarmListLogic.holidaySkipApplies(RepeatRule.Weekly(IsoDays.ALL)))
+        assertTrue(AlarmListLogic.holidaySkipApplies(RepeatRule.Rotation(LocalDate.of(2026, 1, 1), listOf(true))))
+        assertFalse(AlarmListLogic.holidaySkipApplies(RepeatRule.SpecificDates(listOf(LocalDate.of(2026, 12, 1)))))
+        val dated = alarm(1, 6, 0).copy(skipHolidays = true, repeat = RepeatRule.SpecificDates(listOf(LocalDate.of(2026, 12, 1))))
+        assertFalse(AlarmFeature.HOLIDAYS in AlarmListLogic.features(dated))
+    }
+
+    @Test
+    fun `only enabled repeating alarms can skip their next ring`() {
+        val weekly = alarm(1, 6, 0).copy(repeat = RepeatRule.Weekly(IsoDays.WEEKDAYS))
+        assertTrue(AlarmListLogic.canSkip(weekly))
+        assertFalse(AlarmListLogic.canSkip(weekly.copy(enabled = false)))
+        assertFalse(AlarmListLogic.canSkip(alarm(2, 6, 0)))
+    }
+
+    @Test
+    fun `a skip in the past is not pending`() {
+        val skipped = alarm(1, 6, 0).copy(skippedOccurrenceAt = 1_000L)
+        assertEquals(1_000L, AlarmListLogic.pendingSkip(skipped, 999L))
+        assertNull(AlarmListLogic.pendingSkip(skipped, 1_000L))
+        assertNull(AlarmListLogic.pendingSkip(alarm(2, 6, 0), 0L))
+    }
+
+    @Test
+    fun `duplicates are new alarms without a skip`() {
+        val original = alarm(5, 6, 0, "Run", group = 1).copy(skippedOccurrenceAt = 9L, createdAt = 3L, updatedAt = 4L)
+        val copy = AlarmListLogic.duplicate(original)
+        assertEquals(0L, copy.id)
+        assertNull(copy.skippedOccurrenceAt)
+        assertEquals("Run", copy.label)
+        assertEquals(1L, copy.groupId)
+        assertEquals(0L, copy.createdAt)
+    }
+}
