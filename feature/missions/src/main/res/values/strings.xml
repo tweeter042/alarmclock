@@ -155,6 +155,7 @@
     <string name="mission_solved">Done!</string>
     <string name="mission_escape_stuck">Taking a while? You can switch to a math mission instead.</string>
     <string name="mission_escape_switch">Switch to a math mission</string>
+    <string name="mission_escape_switch_compact">Switch to math</string>
     <string name="mission_escape_switch_short">Switch</string>
     <string name="mission_counter_description">%1$s of %2$s</string>
     <string name="mission_problem_sensor_title">This phone has no motion sensor</string>

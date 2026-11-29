@@ -4,14 +4,20 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -114,6 +121,33 @@ internal fun FeedbackText(text: String?, error: Boolean, modifier: Modifier = Mo
 }
 
 /**
+ * A column that fills the height it is given and scrolls when its content is taller (200 % text
+ * in a short window). It then starts at the bottom, so the buttons there are on screen and the
+ * text above is a scroll away. While everything fits, weighted children share the free space as
+ * in a plain column. [contentPadding] scrolls with the content.
+ */
+@Composable
+internal fun FitOrScrollColumn(
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    BoxWithConstraints(modifier) {
+        val minHeight = if (constraints.hasBoundedHeight) maxHeight else 0.dp
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState(), reverseScrolling = true)
+                .heightIn(min = minHeight)
+                .padding(contentPadding),
+            horizontalAlignment = horizontalAlignment,
+            content = content,
+        )
+    }
+}
+
+/**
  * Shown instead of a mission that cannot run here (no camera, permission denied, sensor
  * missing, phone not unlocked since a restart): what is wrong, an optional fix ([fixLabel]) and
  * the switch to a math mission, so the alarm can always be stopped.
@@ -153,7 +187,10 @@ internal fun CapabilityProblem(
             Spacer(Modifier.height(tokens.spacing.md))
         }
         AppButton(
-            text = stringResource(R.string.mission_escape_switch),
+            // With very large text the full label would not fit on the button.
+            text = stringResource(
+                if (LocalDensity.current.fontScale < COMPACT_LABEL_FONT_SCALE) R.string.mission_escape_switch else R.string.mission_escape_switch_compact,
+            ),
             onClick = onSwitchToMath,
             leadingIcon = AppIcons.Math,
             size = AppButtonSize.Large,
@@ -161,6 +198,9 @@ internal fun CapabilityProblem(
         )
     }
 }
+
+/** From this font scale on, buttons with long labels use their short form. */
+private const val COMPACT_LABEL_FONT_SCALE = 1.5f
 
 /** "Taking a while? Switch to a math mission" — shown above a mission the user is stuck on. */
 @Composable

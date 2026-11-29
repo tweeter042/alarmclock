@@ -1,13 +1,20 @@
 package io.github.tweeter042.alarmclock.feature.missions.screenshot
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBackButton
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppDivider
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppScaffold
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
@@ -154,6 +161,38 @@ class LargeFontScreenshotTest {
         capture("large_mission_handwriting_brutal_light", ThemeId.BRUTAL, false) {
             val state = remember { HandwritingMissionState(MissionLanguage.ENGLISH, MissionDifficulty.HARD, 2, word = "sunshine") }
             HandwritingMissionContent(state, stylusOnly = false, onInteraction = {}, onCheck = {})
+        }
+    }
+
+    /**
+     * 200 % text in a short window (below the line; a ring screen header could take the rest):
+     * the keys shrink, the board shrinks, and what does not fit scrolls with OK and the escape
+     * button in view.
+     */
+    @Test
+    fun largeFontShortWindow() {
+        capture("large_short_mission_math_minimal_light", ThemeId.MINIMAL, false) {
+            ShortWindow {
+                val state = remember { MathMissionState(MissionDifficulty.EXPERT, 3, MathProblemGenerator(Random(8))).apply { "4821".forEach(::type) } }
+                MathMissionContent(state, NoEvents)
+            }
+        }
+        capture("large_short_mission_memory_neon_dark", ThemeId.NEON, true) {
+            ShortWindow {
+                val state = remember { MemoryMissionState(MemorySpec.of(MissionDifficulty.EXPERT), 3, MemorySequenceGenerator(Random(5))) }
+                MemoryMissionContent(state, onTap = {}, onReplay = {})
+            }
+        }
+        capture("large_short_mission_escape_brutal_light", ThemeId.BRUTAL, false) {
+            ShortWindow { MissionBody(MissionConfig(MissionType.BARCODE), MissionDifficulty.MEDIUM, NoEvents) }
+        }
+    }
+
+    @Composable
+    private fun ShortWindow(content: @Composable () -> Unit) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+            AppDivider()
+            Box(Modifier.fillMaxWidth().height(560.dp)) { content() }
         }
     }
 }

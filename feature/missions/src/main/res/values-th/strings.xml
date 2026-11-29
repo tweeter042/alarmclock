@@ -143,6 +143,7 @@
     <string name="mission_solved">สำเร็จ!</string>
     <string name="mission_escape_stuck">ใช้เวลานานไปหน่อยใช่ไหม เปลี่ยนเป็นโจทย์เลขแทนได้นะ</string>
     <string name="mission_escape_switch">เปลี่ยนเป็นโจทย์เลข</string>
+    <string name="mission_escape_switch_compact">ทำโจทย์เลขแทน</string>
     <string name="mission_escape_switch_short">เปลี่ยน</string>
     <string name="mission_counter_description">%1$s จาก %2$s</string>
     <string name="mission_problem_sensor_title">โทรศัพท์เครื่องนี้ไม่มีเซ็นเซอร์ตรวจจับการเคลื่อนไหว</string>

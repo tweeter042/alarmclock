@@ -22,11 +22,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
@@ -56,10 +59,12 @@ internal fun NumericKeypad(
     modifier: Modifier = Modifier,
     keySize: AppButtonSize = AppButtonSize.Large,
 ) {
-    val spacing = AppTheme.spacing
-    val rows = listOf(listOf('1', '2', '3'), listOf('4', '5', '6'), listOf('7', '8', '9'))
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        rows.forEach { row ->
+    val tokens = AppTheme.tokens
+    val effective = keySize.withLargeButtons(tokens.largeButtons)
+    // On the biggest keys, or with very large text, the check mark would push "OK" off the key.
+    val submitIcon = if (effective <= AppButtonSize.Large && LocalDensity.current.fontScale < LARGE_FONT_SCALE) AppIcons.Check else null
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm)) {
+        DIGIT_ROWS.forEach { row ->
             KeyRow {
                 row.forEach { digit -> DigitKey(digit, keySize, Modifier.weight(1f)) { onDigit(digit) } }
             }
@@ -73,8 +78,7 @@ internal fun NumericKeypad(
                 enabled = submitEnabled,
                 variant = AppButtonVariant.Primary,
                 size = keySize,
-                // With very large text the check mark would push the label off the key.
-                leadingIcon = if (LocalDensity.current.fontScale < LARGE_FONT_SCALE) AppIcons.Check else null,
+                leadingIcon = submitIcon,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -107,7 +111,7 @@ private fun BackspaceKey(enabled: Boolean, size: AppButtonSize, onDelete: () -> 
     val deleteLabel = stringResource(R.string.mission_math_backspace)
     val clearLabel = stringResource(R.string.mission_math_clear)
     val border = if (tokens.border.isVisible) ContainerBorder(tokens.border.width, tokens.border.color) else ContainerBorder(1.dp, c.outline)
-    val effective = if (tokens.largeButtons) AppButtonSize.entries[(size.ordinal + 1).coerceAtMost(AppButtonSize.entries.lastIndex)] else size
+    val effective = size.withLargeButtons(tokens.largeButtons)
     Box(
         modifier = modifier
             .height(effective.height)
@@ -146,3 +150,58 @@ private fun backspaceIcon(style: IconStyle): ImageVector = when (style) {
 
 /** From this font scale on, the submit key shows only its label. */
 private const val LARGE_FONT_SCALE = 1.5f
+
+private val DIGIT_ROWS = listOf(listOf('1', '2', '3'), listOf('4', '5', '6'), listOf('7', '8', '9'))
+
+/** Rows of [NumericKeypad]: three rows of digits and backspace / 0 / OK. */
+private const val KEY_ROWS = 4
+
+/** Key sizes [KeypadScreenLayout] tries, biggest first. */
+private val KEY_SIZES = listOf(AppButtonSize.ExtraLarge, AppButtonSize.Large, AppButtonSize.Medium)
+
+/** The size an [AppButton] of this size really has: "large buttons" makes every button one size bigger. */
+internal fun AppButtonSize.withLargeButtons(largeButtons: Boolean): AppButtonSize =
+    if (largeButtons) AppButtonSize.entries[(ordinal + 1).coerceAtMost(AppButtonSize.entries.lastIndex)] else this
+
+private enum class KeypadSlot { Header, Question, Keypad }
+
+/**
+ * A screen around a [NumericKeypad]: [header] at the top and [question] right above the keypad
+ * at the bottom, so the free space goes between them and the eyes stay near the thumbs. The keys
+ * get the largest size for which everything fits in [viewport] (the height for the content,
+ * [Dp.Infinity] if unknown). When not even medium keys fit (200 % text in a short window) the
+ * content grows past [viewport], and a scroll container around this layout keeps OK reachable.
+ */
+@Composable
+internal fun KeypadScreenLayout(
+    viewport: Dp,
+    header: @Composable () -> Unit,
+    question: @Composable () -> Unit,
+    keypad: @Composable (AppButtonSize) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tokens = AppTheme.tokens
+    val largeButtons = tokens.largeButtons
+    val rowGap = tokens.spacing.sm
+    val headerGap = tokens.spacing.md
+    val keypadGap = tokens.spacing.md
+    SubcomposeLayout(modifier) { constraints ->
+        val child = Constraints(maxWidth = constraints.maxWidth)
+        val top = subcompose(KeypadSlot.Header) { Box { header() } }.first().measure(child)
+        val middle = subcompose(KeypadSlot.Question) { Box { question() } }.first().measure(child)
+        val fixed = top.height + headerGap.roundToPx() + middle.height + keypadGap.roundToPx()
+        val budget = if (viewport == Dp.Infinity) Int.MAX_VALUE else viewport.roundToPx()
+        val size = KEY_SIZES.firstOrNull { size ->
+            val key = size.withLargeButtons(largeButtons).height.roundToPx()
+            fixed + KEY_ROWS * key + (KEY_ROWS - 1) * rowGap.roundToPx() <= budget
+        } ?: KEY_SIZES.last()
+        val keys = subcompose(KeypadSlot.Keypad) { Box { keypad(size) } }.first().measure(child)
+        val content = fixed + keys.height
+        val height = maxOf(content, if (budget == Int.MAX_VALUE) 0 else budget).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(constraints.maxWidth, height) {
+            top.placeRelative(0, 0)
+            keys.placeRelative(0, height - keys.height)
+            middle.placeRelative(0, height - keys.height - keypadGap.roundToPx() - middle.height)
+        }
+    }
+}

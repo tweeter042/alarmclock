@@ -246,12 +246,19 @@ internal fun MemoryMissionContent(
             progressLabel = stringResource(R.string.mission_memory_progress, n((state.roundsDone + 1).coerceAtMost(state.total)), n(state.total)),
             progress = state.roundsDone.toFloat() / state.total,
         )
-        Spacer(Modifier.weight(1f))
-        FeedbackText(text = status, error = state.phase == MemoryPhase.WRONG)
-        Spacer(Modifier.height(tokens.spacing.lg))
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val side = minOf(maxWidth, 440.dp)
-            MemoryBoard(state, onTap, Modifier.size(side))
+        Spacer(Modifier.height(tokens.spacing.md))
+        // Status and board sit just above the button; the board shrinks to fit a short window.
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            FeedbackText(text = status, error = state.phase == MemoryPhase.WRONG)
+            Spacer(Modifier.height(tokens.spacing.lg))
+            BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val side = minOf(maxWidth, maxHeight, MAX_BOARD_SIZE)
+                MemoryBoard(state, onTap, Modifier.size(side))
+            }
         }
         Spacer(Modifier.height(tokens.spacing.lg))
         AppButton(
@@ -329,6 +336,9 @@ private fun MemoryTile(row: Int, col: Int, lit: Boolean, wrong: Boolean, enabled
             .semantics { contentDescription = description },
     )
 }
+
+/** The board is never wider than this (tablets, landscape). */
+private val MAX_BOARD_SIZE = 440.dp
 
 private const val LEAD_IN_MILLIS = 600L
 private const val REDUCED_MOTION_EXTRA_MILLIS = 150L

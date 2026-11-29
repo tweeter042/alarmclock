@@ -4,8 +4,10 @@ import android.Manifest
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +54,7 @@ import io.github.tweeter042.alarmclock.feature.missions.logic.MissionRules
 import io.github.tweeter042.alarmclock.feature.missions.logic.ShakeDetector
 import io.github.tweeter042.alarmclock.feature.missions.platform.rememberMissionPlatform
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.CapabilityProblem
+import io.github.tweeter042.alarmclock.feature.missions.ui.components.FitOrScrollColumn
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.MissionHeader
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -215,53 +218,59 @@ private fun CounterMissionContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MissionHeader(icon = icon, title = title, progressLabel = progressLabel)
-        Spacer(Modifier.weight(1f))
-        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            val ring = minOf(maxWidth * 0.78f, 300.dp)
-            ProgressRing(
-                progress = if (total == 0) 1f else count.toFloat() / total,
-                size = ring,
-                strokeWidth = 14.dp,
-                modifier = Modifier
-                    .graphicsLayer {
-                        scaleX = pulse.value
-                        scaleY = pulse.value
+        Spacer(Modifier.height(tokens.spacing.md))
+        // The ring and the hint, centred in the space left; the ring shrinks to fit a short window.
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                val ring = minOf(maxWidth * 0.78f, maxHeight, MAX_RING_SIZE)
+                ProgressRing(
+                    progress = if (total == 0) 1f else count.toFloat() / total,
+                    size = ring,
+                    strokeWidth = 14.dp,
+                    modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = pulse.value
+                            scaleY = pulse.value
+                        }
+                        .clearAndSetSemantics {
+                            contentDescription = remainingText
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(icon, contentDescription = null, tint = tokens.colors.primary, modifier = Modifier.size(36.dp))
+                        Text(
+                            text = formatters.time.number(count.coerceAtMost(total)),
+                            style = tokens.typography.displayLarge,
+                            color = tokens.colors.onBackground,
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = tokens.typography.displayLarge.fontSize, stepSize = 2.sp),
+                            modifier = Modifier.padding(horizontal = tokens.spacing.xl),
+                        )
+                        Text(
+                            text = unitLabel,
+                            style = tokens.typography.titleMedium,
+                            color = tokens.colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            modifier = Modifier.padding(horizontal = tokens.spacing.xxl),
+                        )
                     }
-                    .clearAndSetSemantics {
-                        contentDescription = remainingText
-                        liveRegion = LiveRegionMode.Polite
-                    },
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(icon, contentDescription = null, tint = tokens.colors.primary, modifier = Modifier.size(36.dp))
-                    Text(
-                        text = formatters.time.number(count.coerceAtMost(total)),
-                        style = tokens.typography.displayLarge,
-                        color = tokens.colors.onBackground,
-                        maxLines = 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = tokens.typography.displayLarge.fontSize, stepSize = 2.sp),
-                        modifier = Modifier.padding(horizontal = tokens.spacing.xl),
-                    )
-                    Text(
-                        text = unitLabel,
-                        style = tokens.typography.titleMedium,
-                        color = tokens.colors.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        modifier = Modifier.padding(horizontal = tokens.spacing.xxl),
-                    )
                 }
             }
+            Spacer(Modifier.height(tokens.spacing.xl))
+            Text(
+                text = hint,
+                style = tokens.typography.titleMedium,
+                color = tokens.colors.onBackground,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
-        Spacer(Modifier.height(tokens.spacing.xl))
-        Text(
-            text = hint,
-            style = tokens.typography.titleMedium,
-            color = tokens.colors.onBackground,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.weight(1f))
     }
 }
 
@@ -269,7 +278,10 @@ private fun CounterMissionContent(
 @Composable
 private fun SensorMissing(icon: ImageVector, events: MissionEvents, modifier: Modifier) {
     val tokens = AppTheme.tokens
-    Column(modifier.fillMaxSize().padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.md)) {
+    FitOrScrollColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = tokens.spacing.screen, vertical = tokens.spacing.md),
+    ) {
         Spacer(Modifier.weight(1f))
         CapabilityProblem(
             icon = icon,
@@ -279,3 +291,6 @@ private fun SensorMissing(icon: ImageVector, events: MissionEvents, modifier: Mo
         )
     }
 }
+
+/** The progress ring of the shake and steps missions is never bigger than this. */
+private val MAX_RING_SIZE = 300.dp

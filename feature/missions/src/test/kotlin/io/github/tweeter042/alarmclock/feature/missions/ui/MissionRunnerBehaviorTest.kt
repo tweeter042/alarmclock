@@ -2,14 +2,26 @@ package io.github.tweeter042.alarmclock.feature.missions.ui
 
 import android.Manifest
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
@@ -69,6 +81,29 @@ class MissionRunnerBehaviorTest {
         answer(state.problem.answer)
         assertEquals(1, solved)
         assertTrue(interactions > 0)
+    }
+
+    @Test
+    fun keypadUsesTheBiggestKeysThatFitAndKeepsOkInView() {
+        val state = MathMissionState(MissionDifficulty.EXPERT, total = 3, generator = MathProblemGenerator(Random(8)))
+        val events = MissionEvents(onInteraction = {}, onSolved = {}, onSwitchToMath = {})
+        var height by mutableStateOf(891.dp)
+        compose.setContent {
+            MissionTestHost(FakePlatform().platform) {
+                Box(Modifier.fillMaxWidth().height(height)) { MathMissionContent(state, events) }
+            }
+        }
+        fun keyHeight(): Float = compose.onNode(hasText("5") and hasClickAction()).getBoundsInRoot().let { (it.bottom - it.top).value }
+
+        assertEquals(AppButtonSize.ExtraLarge.height.value, keyHeight(), 0.5f)
+        height = 600.dp
+        compose.waitForIdle()
+        assertEquals(AppButtonSize.Large.height.value, keyHeight(), 0.5f)
+        // Not even medium keys fit: the content scrolls, starting at the keypad.
+        height = 420.dp
+        compose.waitForIdle()
+        assertEquals(AppButtonSize.Medium.height.value, keyHeight(), 0.5f)
+        compose.onNode(hasText("OK") and hasClickAction()).assertIsDisplayed()
     }
 
     @Test

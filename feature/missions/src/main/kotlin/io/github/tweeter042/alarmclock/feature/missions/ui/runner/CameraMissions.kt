@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -78,6 +79,7 @@ import io.github.tweeter042.alarmclock.feature.missions.platform.ScannedCode
 import io.github.tweeter042.alarmclock.feature.missions.platform.rememberMissionPlatform
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.CapabilityProblem
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.FeedbackText
+import io.github.tweeter042.alarmclock.feature.missions.ui.components.FitOrScrollColumn
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.MissionHeader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -512,7 +514,10 @@ private fun CameraMissionGate(
         CameraBlocker.NO_OBJECTS -> R.string.mission_problem_no_objects_title to R.string.mission_problem_no_objects_message
     }
     val canFixPermission = problem == CameraBlocker.PERMISSION && permission.status != PermissionStatus.PermanentlyDenied
-    Column(modifier.fillMaxSize().padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.md)) {
+    FitOrScrollColumn(
+        modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = tokens.spacing.screen, vertical = tokens.spacing.md),
+    ) {
         Spacer(Modifier.weight(1f))
         CapabilityProblem(
             icon = icon,

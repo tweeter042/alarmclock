@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -28,9 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
@@ -48,6 +50,7 @@ import io.github.tweeter042.alarmclock.feature.missions.logic.MathProblemGenerat
 import io.github.tweeter042.alarmclock.feature.missions.logic.MathToken
 import io.github.tweeter042.alarmclock.feature.missions.logic.MissionRules
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.FeedbackText
+import io.github.tweeter042.alarmclock.feature.missions.ui.components.KeypadScreenLayout
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.MissionHeader
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.NumericKeypad
 import io.github.tweeter042.alarmclock.feature.missions.ui.components.rememberShakeController
@@ -202,80 +205,90 @@ internal fun MathMissionContent(state: MathMissionState, events: MissionEvents, 
     }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val keySize = if (maxHeight < 560.dp) AppButtonSize.Medium else AppButtonSize.Large
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.md),
-        ) {
-            MissionHeader(
-                icon = AppIcons.Math,
-                title = title,
-                progressLabel = progressLabel,
-                progress = state.solvedCount.toFloat() / state.total,
-            )
-            Spacer(Modifier.weight(1f))
-            AppCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = problemDescription }) {
-                Text(
-                    // The no-break space keeps "=" on the line of the last number.
-                    text = state.problem.display(number) + "\u00A0=",
-                    style = tokens.typography.displaySmall,
-                    color = tokens.colors.onCard,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = tokens.typography.displaySmall.fontSize, stepSize = 1.sp),
-                    modifier = Modifier.fillMaxWidth(),
+        val verticalPadding = tokens.spacing.md
+        // Height for the content inside the padding; unbounded if a parent scrolls.
+        val viewport = if (constraints.hasBoundedHeight) maxHeight - verticalPadding * 2 else Dp.Infinity
+        KeypadScreenLayout(
+            viewport = viewport,
+            modifier = Modifier
+                .fillMaxWidth()
+                // Only scrolls when even medium keys do not fit; it then starts at the keypad.
+                .verticalScroll(rememberScrollState(), reverseScrolling = true)
+                .padding(horizontal = tokens.spacing.screen, vertical = verticalPadding),
+            header = {
+                MissionHeader(
+                    icon = AppIcons.Math,
+                    title = title,
+                    progressLabel = progressLabel,
+                    progress = state.solvedCount.toFloat() / state.total,
                 )
-            }
-            Spacer(Modifier.height(tokens.spacing.md))
-            AnswerDisplay(
-                text = formatters.time.localize(state.input),
-                wrong = state.showWrong,
-                description = answerDescription,
-                modifier = Modifier.shakeOffset(shake),
-            )
-            Spacer(Modifier.height(tokens.spacing.sm))
-            FeedbackText(
-                text = when {
-                    state.showWrong -> stringResource(R.string.mission_math_wrong)
-                    state.showCorrect -> stringResource(R.string.mission_math_correct)
-                    else -> null
-                },
-                error = state.showWrong,
-            )
-            Spacer(Modifier.height(tokens.spacing.md))
-            NumericKeypad(
-                onDigit = {
-                    haptics.click()
-                    events.onInteraction()
-                    state.type(it)
-                },
-                onBackspace = {
-                    haptics.click()
-                    events.onInteraction()
-                    state.backspace()
-                },
-                onClear = {
-                    events.onInteraction()
-                    state.clear()
-                },
-                onSubmit = {
-                    events.onInteraction()
-                    when (state.submit()) {
-                        MathResult.WRONG -> {
-                            haptics.reject()
-                            scope.launch { shake.shake(reduceMotion) }
-                        }
-                        MathResult.CORRECT -> haptics.confirm()
-                        MathResult.COMPLETE -> events.onSolved()
-                        MathResult.IGNORED -> Unit
+            },
+            question = {
+                Column {
+                    AppCard(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = problemDescription }) {
+                        Text(
+                            // The no-break space keeps "=" on the line of the last number.
+                            text = state.problem.display(number) + "\u00A0=",
+                            style = tokens.typography.displaySmall,
+                            color = tokens.colors.onCard,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = tokens.typography.displaySmall.fontSize, stepSize = 1.sp),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
-                },
-                submitEnabled = state.input.isNotEmpty(),
-                backspaceEnabled = state.input.isNotEmpty(),
-                keySize = keySize,
-            )
-        }
+                    Spacer(Modifier.height(tokens.spacing.md))
+                    AnswerDisplay(
+                        text = formatters.time.localize(state.input),
+                        wrong = state.showWrong,
+                        description = answerDescription,
+                        modifier = Modifier.shakeOffset(shake),
+                    )
+                    Spacer(Modifier.height(tokens.spacing.sm))
+                    FeedbackText(
+                        text = when {
+                            state.showWrong -> stringResource(R.string.mission_math_wrong)
+                            state.showCorrect -> stringResource(R.string.mission_math_correct)
+                            else -> null
+                        },
+                        error = state.showWrong,
+                    )
+                }
+            },
+            keypad = { keySize ->
+                NumericKeypad(
+                    onDigit = {
+                        haptics.click()
+                        events.onInteraction()
+                        state.type(it)
+                    },
+                    onBackspace = {
+                        haptics.click()
+                        events.onInteraction()
+                        state.backspace()
+                    },
+                    onClear = {
+                        events.onInteraction()
+                        state.clear()
+                    },
+                    onSubmit = {
+                        events.onInteraction()
+                        when (state.submit()) {
+                            MathResult.WRONG -> {
+                                haptics.reject()
+                                scope.launch { shake.shake(reduceMotion) }
+                            }
+                            MathResult.CORRECT -> haptics.confirm()
+                            MathResult.COMPLETE -> events.onSolved()
+                            MathResult.IGNORED -> Unit
+                        }
+                    },
+                    submitEnabled = state.input.isNotEmpty(),
+                    backspaceEnabled = state.input.isNotEmpty(),
+                    keySize = keySize,
+                )
+            },
+        )
     }
 }
 

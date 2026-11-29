@@ -353,7 +353,8 @@ internal fun HandwritingMissionContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .heightIn(min = 180.dp)
+                // Room for one word even with 200 % text in a short window.
+                .heightIn(min = 120.dp)
                 .onSizeChanged(onCanvasSize),
         )
         Spacer(Modifier.height(tokens.spacing.sm))

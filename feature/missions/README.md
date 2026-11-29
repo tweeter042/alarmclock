@@ -30,7 +30,10 @@ missionPreviewRoute(mission)   // MissionPreviewRoute with the ModelJson-encoded
 ```
 
 - `MissionRunner` fills the space it gets and keeps its controls in the lower half. It does not
-  add status/navigation-bar insets (the host does); it pads for the keyboard itself.
+  add status/navigation-bar insets (the host does); it pads for the keyboard itself. Give it as
+  much height as you can: the math keys are extra large from about 720 dp, and in a short
+  window or with 200 % text the keys, the memory board and the progress ring shrink; as a last
+  resort the content scrolls, starting at the controls (OK, "Switch to a math mission").
 - `onSolved` is called exactly once per completion. `onInteraction` is called for presses and
   for sensor progress (shakes, steps, carrying the phone with the camera open), at most a few
   times per second.

@@ -45,6 +45,7 @@ import io.github.tweeter042.alarmclock.core.model.util.ModelJson
 import io.github.tweeter042.alarmclock.core.ui.component.ErrorState
 import io.github.tweeter042.alarmclock.feature.missions.R
 import io.github.tweeter042.alarmclock.feature.missions.logic.MissionListReducer
+import io.github.tweeter042.alarmclock.feature.missions.ui.components.FitOrScrollColumn
 import io.github.tweeter042.alarmclock.feature.missions.ui.nameRes
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.MissionRunnerHost
 
@@ -128,11 +129,11 @@ internal fun MissionPreviewContent(
 @Composable
 private fun PracticeSuccess(onAgain: () -> Unit, onDone: () -> Unit) {
     val tokens = AppTheme.tokens
-    Column(
+    FitOrScrollColumn(
         Modifier
             .fillMaxSize()
-            .padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.lg)
             .semantics { liveRegion = LiveRegionMode.Polite },
+        contentPadding = PaddingValues(horizontal = tokens.spacing.screen, vertical = tokens.spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.weight(1f))
