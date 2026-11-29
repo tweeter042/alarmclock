@@ -243,8 +243,9 @@ class SunriseActivityTest {
         RingTestApplication.graph = TestAppGraph(engine = engine, settings = calmSettings(), alarms = FakeAlarmRepository(listOf(alarm)))
     }
 
+    private val occurrence = System.currentTimeMillis() + 15 * Samples.MINUTE
+
     private fun launch(): ActivityScenario<SunriseActivity> {
-        val occurrence = System.currentTimeMillis() + 15 * Samples.MINUTE
         val scenario = ActivityScenario.launch<SunriseActivity>(RingScreens.sunriseIntent(context, alarm.id, occurrence))
         idle()
         return scenario
@@ -270,10 +271,11 @@ class SunriseActivityTest {
     }
 
     @Test
-    fun `stop sunrise closes the screen`() {
+    fun `stop sunrise stops it in the engine and closes the screen`() {
         val scenario = launch()
         compose.onNodeWithText("Stop sunrise").performClick()
         idle()
+        assertEquals(listOf("stopSunrise:${alarm.id}@$occurrence"), engine.calls)
         assertTrue("finished", scenario.finished())
     }
 }

@@ -208,6 +208,14 @@ class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
         if (simulate && ring(ringId) != null) apply(ringId, null)
     }
 
+    /** True: stopSunrise never returns (a stuck engine). */
+    var hangStopSunrise = false
+
+    override suspend fun stopSunrise(alarmId: Long, occurrenceAt: Long) {
+        record("stopSunrise:$alarmId@$occurrenceAt")
+        if (hangStopSunrise) awaitCancellation()
+    }
+
     override suspend fun rescheduleAll(reason: String) = Unit
     override suspend fun nextOccurrenceOf(alarmId: Long): Long? = null
     override suspend fun skipNext(alarmId: Long) = Unit

@@ -25,7 +25,8 @@ import kotlin.math.abs
  * The sunrise before an alarm: shown over the lock screen (it turns the screen on in a dark
  * room), Direct Boot aware. The window brightness rises smoothly from 1 % to the alarm's
  * maximum by the alarm time while the sky brightens; the screen stays on and closes itself when
- * the alarm rings, at the alarm time, or on "Stop sunrise" (the alarm still rings).
+ * the alarm rings, at the alarm time, or on "Stop sunrise" (the engine stops that sunrise and its
+ * light ramp; the alarm still rings).
  */
 class SunriseActivity : ComponentActivity() {
 

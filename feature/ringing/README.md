@@ -70,7 +70,10 @@ warm daylight per `sunrise.warmToCool`) with a rising sun, the clock (in the ala
 colours derived from the sky so it reads in every phase) and "Stop sunrise". The window
 brightness rises from 1 % to `maxBrightnessPercent` on a quadratic curve over
 `durationMinutes`, ending at `EXTRA_OCCURRENCE_AT`. The screen stays on and closes when a ring
-of that alarm starts, at the alarm time, or on "Stop sunrise" (the alarm still rings).
+of that alarm starts, at the alarm time, or on "Stop sunrise" (the alarm still rings). "Stop
+sunrise" first calls `engine.stopSunrise(alarmId, occurrenceAt)` in the application scope — the
+engine removes the sunrise notification, never starts that sunrise again and the app stops the
+SmartThings light ramp — and closes the screen once that is done (at most 2 s, also if it fails).
 
 ## Tests
 
