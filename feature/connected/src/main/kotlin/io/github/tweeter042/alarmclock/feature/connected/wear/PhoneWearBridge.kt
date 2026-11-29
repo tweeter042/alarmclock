@@ -1,0 +1,342 @@
+package io.github.tweeter042.alarmclock.feature.connected.wear
+
+import android.content.Context
+import androidx.core.content.edit
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
+import io.github.tweeter042.alarmclock.core.model.service.WearBridge
+import io.github.tweeter042.alarmclock.core.model.service.WearNode
+import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
+import io.github.tweeter042.alarmclock.feature.connected.internal.catching
+import io.github.tweeter042.alarmclock.feature.connected.internal.guarded
+import io.github.tweeter042.alarmclock.feature.connected.internal.isUserUnlockedSafe
+import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearAppearancePayload
+import io.github.tweeter042.alarmclock.shared.wear.WearCodec
+import io.github.tweeter042.alarmclock.shared.wear.WearPaths
+import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
+import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
+import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+
+/** What the Galaxy Watch screen shows about the watch connection. */
+data class WatchStatus(
+    /** A status check is running. */
+    val checking: Boolean = false,
+    /** At least one check finished. */
+    val checked: Boolean = false,
+    /** False when this phone has no Wear OS support in Google Play services. */
+    val wearServicesAvailable: Boolean = true,
+    /** Connected watches (with or without the app). */
+    val connected: List<WearNode> = emptyList(),
+    /** Connected watches that have the Alarm Clock watch app. */
+    val withApp: List<WearNode> = emptyList(),
+    val lastSyncAt: Long? = null,
+    val lastSyncFailed: Boolean = false,
+) {
+    /** Paired, connected watches without the app (they need the install steps). */
+    val withoutApp: List<WearNode> get() = connected.filter { node -> withApp.none { it.id == node.id } }
+}
+
+/** Galaxy Watch setup used by the watch screen (implemented by [PhoneWearBridge]). */
+interface WatchAccount {
+    val status: StateFlow<WatchStatus>
+
+    suspend fun refreshStatus(): WatchStatus
+
+    /** Pushes alarms and appearance now. Returns the number of watches with the app in reach. */
+    suspend fun syncNow(): Result<Int>
+
+    /** Makes the watch vibrate with a short test ring labelled [label]. Returns the watches reached. */
+    suspend fun testVibration(label: String): Result<Int>
+}
+
+/** No watch with the app was reachable. */
+class NoWatchException : Exception("No watch with the app is reachable")
+
+/** Remembers when the watch last got the alarms (credential-encrypted prefs, `conn_wear`). */
+internal interface WearSyncStore {
+    var lastSyncAt: Long?
+}
+
+internal class MemoryWearSyncStore : WearSyncStore {
+    override var lastSyncAt: Long? = null
+}
+
+internal class PrefsWearSyncStore(context: Context) : WearSyncStore {
+    private val appContext = context.applicationContext ?: context
+    private val prefs by lazy {
+        if (appContext.isUserUnlockedSafe()) runCatching { appContext.getSharedPreferences(FILE, Context.MODE_PRIVATE) }.getOrNull() else null
+    }
+
+    override var lastSyncAt: Long?
+        get() = prefs?.takeIf { it.contains(KEY) }?.getLong(KEY, 0L)
+        set(value) {
+            prefs?.edit { if (value == null) remove(KEY) else putLong(KEY, value) }
+        }
+
+    private companion object {
+        const val FILE = "conn_wear"
+        const val KEY = "last_sync_at"
+    }
+}
+
+/**
+ * The phone side of the Galaxy Watch bridge (protocol: shared:wearprotocol).
+ *
+ * - State as DataClient items: [WearPaths.ALARMS] (every alarm with its next occurrence) and
+ *   [WearPaths.APPEARANCE] (theme and palette colours). Unchanged state is not pushed again.
+ * - Events as messages to every reachable watch with the app (capability
+ *   [WearPaths.CAPABILITY_WATCH]): ring started / snoozed / stopped and smart-wake start.
+ *
+ * Every call is bounded and never throws; a watch that is away simply misses a message (the
+ * watch rings from its own schedule anyway).
+ */
+class PhoneWearBridge internal constructor(
+    private val dataLayer: WearDataLayer,
+    private val settings: SettingsRepository,
+    private val payloads: WearPayloadBuilder,
+    private val palette: (ThemeId, String, Boolean) -> PaletteColors,
+    private val syncStore: WearSyncStore,
+    private val scope: CoroutineScope,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : WearBridge, WatchAccount {
+
+    private class RingRef(val alarmId: Long, val occurrenceAt: Long)
+
+    private val nodesState = MutableStateFlow<List<WearNode>>(emptyList())
+    private val statusState = MutableStateFlow(WatchStatus(lastSyncAt = null))
+    private val rings = ConcurrentHashMap<String, RingRef>()
+    private val pushLock = Mutex()
+
+    @Volatile private var lastAlarms: WearAlarmsPayload? = null
+
+    @Volatile private var lastAppearance: WearAppearancePayload? = null
+
+    @Volatile private var alarmsRemoved = false
+
+    @Volatile private var appearanceRemoved = false
+
+    override val status: StateFlow<WatchStatus> = statusState.asStateFlow()
+
+    override val nodes: Flow<List<WearNode>> = nodesState.asStateFlow().onStart { scope.launch { refreshNodes() } }
+
+    // --- WearBridge --------------------------------------------------------------------------------
+
+    override suspend fun refreshNodes(): List<WearNode> {
+        val result = catching { withTimeout(LOOKUP_TIMEOUT_MILLIS) { dataLayer.watchNodes() } }
+        val found = result.getOrNull()
+        if (found != null) {
+            nodesState.value = found
+        } else {
+            ConnLog.w(ConnLog.WEAR, "Watch lookup failed", result.exceptionOrNull())
+            if (result.exceptionOrNull() is WearUnavailableException) nodesState.value = emptyList()
+        }
+        return found ?: nodesState.value
+    }
+
+    override suspend fun syncAlarms(alarms: List<Alarm>, next: NextAlarm?) {
+        pushAlarms(alarms, next, force = false)
+    }
+
+    override suspend fun syncAppearance(themeId: ThemeId, paletteId: String, dark: Boolean) {
+        pushAppearance(themeId, paletteId, dark, force = false)
+    }
+
+    override suspend fun ringStarted(ring: ActiveRing) {
+        rings[ring.ringId] = RingRef(ring.sourceId, ring.occurrenceAt)
+        if (!tellWatch(ring)) return
+        broadcast(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), WearPayloads.ring(ring)))
+    }
+
+    override suspend fun ringSnoozed(ringId: String, until: Long) {
+        val ref = rings[ringId] ?: RingRef(0L, 0L)
+        if (!settings.current().watch.syncEnabled) return
+        broadcast(WearPaths.MSG_RING_SNOOZED, WearCodec.encode(WearRingSnoozed.serializer(), WearPayloads.snoozed(ringId, ref.alarmId, ref.occurrenceAt, until)))
+    }
+
+    override suspend fun ringStopped(ringId: String, outcome: RingOutcome) {
+        val ref = rings.remove(ringId) ?: RingRef(0L, 0L)
+        if (!settings.current().watch.syncEnabled) return
+        broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearPayloads.stopped(ringId, ref.alarmId, ref.occurrenceAt, outcome)))
+    }
+
+    override suspend fun startSmartWake(alarmId: Long, occurrenceAt: Long, windowStartAt: Long) {
+        if (!settings.current().watch.syncEnabled) return
+        broadcast(WearPaths.MSG_SMART_WAKE_START, WearCodec.encode(WearSmartWakeRequest.serializer(), WearSmartWakeRequest(alarmId, occurrenceAt, windowStartAt)))
+    }
+
+    /** Snooze with the full ring (used by the engine hooks). */
+    internal suspend fun ringSnoozed(ring: ActiveRing) {
+        rings[ring.ringId] = RingRef(ring.sourceId, ring.occurrenceAt)
+        if (!tellWatch(ring)) return
+        val until = ring.snoozedUntil ?: return
+        broadcast(WearPaths.MSG_RING_SNOOZED, WearCodec.encode(WearRingSnoozed.serializer(), WearPayloads.snoozed(ring.ringId, ring.sourceId, ring.occurrenceAt, until)))
+    }
+
+    /** Stop with the full ring (used by the engine hooks). */
+    internal suspend fun ringStopped(ring: ActiveRing, outcome: RingOutcome) {
+        rings.remove(ring.ringId)
+        if (!tellWatch(ring)) return
+        broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearPayloads.stopped(ring.ringId, ring.sourceId, ring.occurrenceAt, outcome)))
+    }
+
+    // --- WatchAccount ------------------------------------------------------------------------------
+
+    override suspend fun refreshStatus(): WatchStatus {
+        statusState.update { it.copy(checking = true, lastSyncAt = it.lastSyncAt ?: syncStore.lastSyncAt) }
+        val (connected, withApp) = coroutineScope {
+            val c = async { catching { withTimeout(LOOKUP_TIMEOUT_MILLIS) { dataLayer.connectedNodes() } } }
+            val w = async { catching { withTimeout(LOOKUP_TIMEOUT_MILLIS) { dataLayer.watchNodes() } } }
+            c.await() to w.await()
+        }
+        val unavailable = connected.exceptionOrNull() is WearUnavailableException || withApp.exceptionOrNull() is WearUnavailableException
+        withApp.getOrNull()?.let { nodesState.value = it }
+        val next = statusState.value.copy(
+            checking = false,
+            checked = true,
+            wearServicesAvailable = !unavailable,
+            connected = connected.getOrNull() ?: statusState.value.connected,
+            withApp = withApp.getOrNull() ?: statusState.value.withApp,
+        )
+        statusState.value = next
+        return next
+    }
+
+    override suspend fun syncNow(): Result<Int> {
+        val alarms = pushAlarms(null, null, force = true)
+        val s = settings.current()
+        val theme = s.appearance.themeId
+        pushAppearance(theme, s.appearance.paletteIdFor(theme), dark = true, force = true)
+        val reachable = refreshNodes().size
+        return alarms.map { reachable }
+    }
+
+    override suspend fun testVibration(label: String): Result<Int> {
+        val now = clock()
+        val ringId = WatchMessages.TEST_RING_PREFIX + UUID.randomUUID()
+        val payload = WearRingPayload(
+            ringId = ringId,
+            alarmId = 0L,
+            occurrenceAt = now,
+            kind = RingKind.TEST,
+            label = label,
+            startedAt = now,
+            snoozeAllowed = false,
+            snoozeMinutes = 0,
+            missions = emptyList(),
+            vibration = VibrationPattern.BASIC,
+            watchSound = false,
+        )
+        val reached = broadcast(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), payload))
+        if (reached == 0) return Result.failure(NoWatchException())
+        scope.launch {
+            delay(TEST_RING_MILLIS)
+            broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped(ringId, 0L, now, RingOutcome.DISMISSED)))
+        }
+        return Result.success(reached)
+    }
+
+    // --- pushing state -------------------------------------------------------------------------------
+
+    /** Pushes the ALARMS item (removes it while sync is off). [alarms] null = read them. */
+    internal suspend fun pushAlarms(alarms: List<Alarm>?, next: NextAlarm?, force: Boolean): Result<Unit> = pushLock.withLock {
+        val result = catching {
+            if (!settings.current().watch.syncEnabled) {
+                if (!alarmsRemoved || force) {
+                    dataLayer.deleteData(WearPaths.ALARMS)
+                    alarmsRemoved = true
+                    lastAlarms = null
+                }
+                return@catching
+            }
+            val payload = payloads.alarmsPayload(alarms, next)
+            val fingerprint = WearPayloads.fingerprint(payload)
+            if (!force && fingerprint == lastAlarms) return@catching
+            withTimeout(PUSH_TIMEOUT_MILLIS) {
+                dataLayer.putData(WearPaths.ALARMS, WearCodec.encode(WearAlarmsPayload.serializer(), payload))
+            }
+            lastAlarms = fingerprint
+            alarmsRemoved = false
+            val at = clock()
+            syncStore.lastSyncAt = at
+            statusState.update { it.copy(lastSyncAt = at, lastSyncFailed = false) }
+        }
+        result.onFailure { error ->
+            ConnLog.w(ConnLog.WEAR, "Alarm sync failed", error)
+            statusState.update { it.copy(lastSyncFailed = true) }
+        }
+    }
+
+    /** Pushes the APPEARANCE item; removes it when the watch should not follow the phone's theme. */
+    internal suspend fun pushAppearance(themeId: ThemeId, paletteId: String, dark: Boolean, force: Boolean): Result<Unit> = pushLock.withLock {
+        catching {
+            val watch = settings.current().watch
+            if (!watch.syncEnabled || !watch.themeFollowsPhone) {
+                if (!appearanceRemoved || force) {
+                    dataLayer.deleteData(WearPaths.APPEARANCE)
+                    appearanceRemoved = true
+                    lastAppearance = null
+                }
+                return@catching
+            }
+            val payload = WearPayloads.appearance(themeId, paletteId, dark, palette(themeId, paletteId, dark))
+            if (!force && payload == lastAppearance) return@catching
+            withTimeout(PUSH_TIMEOUT_MILLIS) {
+                dataLayer.putData(WearPaths.APPEARANCE, WearCodec.encode(WearAppearancePayload.serializer(), payload))
+            }
+            lastAppearance = payload
+            appearanceRemoved = false
+        }.onFailure { ConnLog.w(ConnLog.WEAR, "Appearance sync failed", it) }
+    }
+
+    // --- messages ------------------------------------------------------------------------------------
+
+    private suspend fun tellWatch(ring: ActiveRing): Boolean =
+        settings.current().watch.syncEnabled && ring.alarm.watch.mode != WatchRingMode.PHONE_ONLY
+
+    /** Sends to every reachable watch with the app, in parallel. Returns how many received it. */
+    private suspend fun broadcast(path: String, data: ByteArray): Int {
+        val targets = guarded(ConnLog.WEAR, "Finding watches", LOOKUP_TIMEOUT_MILLIS) { dataLayer.watchNodes() }
+            ?.also { nodesState.value = it }
+            ?: return 0
+        if (targets.isEmpty()) return 0
+        return coroutineScope {
+            targets.map { node ->
+                async { guarded(ConnLog.WEAR, "Message to the watch", SEND_TIMEOUT_MILLIS) { dataLayer.sendMessage(node.id, path, data) } != null }
+            }.awaitAll().count { it }
+        }
+    }
+
+    internal companion object {
+        const val LOOKUP_TIMEOUT_MILLIS = 4_000L
+        const val SEND_TIMEOUT_MILLIS = 4_000L
+        const val PUSH_TIMEOUT_MILLIS = 6_000L
+        const val TEST_RING_MILLIS = 6_000L
+    }
+}
