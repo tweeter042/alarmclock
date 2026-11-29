@@ -1,17 +1,14 @@
 package io.github.tweeter042.alarmclock.feature.missions.ui.editor
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
-import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
-import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -28,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBottomSheet
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
@@ -37,8 +35,10 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppDivider
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppListItem
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSegmentedButtons
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSlider
+import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
 import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
 import io.github.tweeter042.alarmclock.core.designsystem.component.SettingsSwitchRow
+import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
@@ -50,6 +50,7 @@ import io.github.tweeter042.alarmclock.core.model.entity.PhotoTarget
 import io.github.tweeter042.alarmclock.core.model.entity.RegisteredCode
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
 import io.github.tweeter042.alarmclock.feature.missions.R
+import io.github.tweeter042.alarmclock.feature.missions.logic.LabelSimilarity
 import io.github.tweeter042.alarmclock.feature.missions.ui.countText
 import io.github.tweeter042.alarmclock.feature.missions.ui.descriptionRes
 import io.github.tweeter042.alarmclock.feature.missions.ui.difficultyExplanation
@@ -189,7 +190,13 @@ internal fun MissionSettingsContent(
                 title = stringResource(R.string.mission_settings_objects),
                 emptyText = stringResource(R.string.mission_settings_objects_empty),
                 noneSelectedText = stringResource(R.string.mission_settings_objects_none),
-                items = photos.map { Target(it.id, it.label.ifBlank { stringResource(R.string.mission_object_unnamed) }, it.labels.entries.sortedByDescending { e -> e.value }.take(3).joinToString(", ") { e -> e.key }) },
+                items = photos.map {
+                    Target(
+                        id = it.id,
+                        label = it.label.ifBlank { stringResource(R.string.mission_object_unnamed) },
+                        detail = LabelSimilarity.topLabels(it.labels).joinToString(stringResource(R.string.mission_list_separator)),
+                    )
+                },
                 selected = mission.targetIds,
                 onSelectedChange = { onUpdate(mission.copy(targetIds = it)) },
                 manageLabel = stringResource(R.string.mission_settings_manage_objects),

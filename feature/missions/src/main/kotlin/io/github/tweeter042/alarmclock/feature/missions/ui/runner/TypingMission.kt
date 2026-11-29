@@ -250,7 +250,6 @@ internal fun TypingMissionContent(
     }
 }
 
-/** The sentence with the correctly typed part in the accent colour and the next letter underlined. */
 /**
  * The sentence with the correctly typed part highlighted (container colours, so it reads in every
  * theme and the text never reflows while typing), the next letter underlined (red after a typo)

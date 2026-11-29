@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
@@ -323,6 +324,8 @@ private fun MemoryTile(row: Int, col: Int, lit: Boolean, wrong: Boolean, enabled
     val shadow = if (lit && tokens.shadow is ShadowSpec.Glow) tokens.shadow else if (tokens.border.outlineFilledControls) tokens.smallShadow else ShadowSpec.None
     val formatters = rememberUiFormatters()
     val description = stringResource(R.string.mission_memory_tile, formatters.time.number(row + 1), formatters.time.number(col + 1))
+    // TalkBack hears which tile lights up while the pattern plays.
+    val litState = if (lit) stringResource(R.string.mission_memory_tile_lit) else ""
     Box(
         modifier
             .themedContainer(tokens.shapes.medium, SolidColor(fill), border, shadow)
@@ -333,7 +336,10 @@ private fun MemoryTile(row: Int, col: Int, lit: Boolean, wrong: Boolean, enabled
                 role = Role.Button,
                 onClick = onClick,
             )
-            .semantics { contentDescription = description },
+            .semantics {
+                contentDescription = description
+                stateDescription = litState
+            },
     )
 }
 

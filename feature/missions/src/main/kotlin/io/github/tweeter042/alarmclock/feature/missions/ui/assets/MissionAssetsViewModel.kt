@@ -27,10 +27,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** A scanned code waiting for its name. */
-data class PendingCode(val value: String, val format: Int)
+internal data class PendingCode(val value: String, val format: Int)
 
 /** The photo being registered. */
-sealed interface PhotoDraft {
+internal sealed interface PhotoDraft {
     val photo: Bitmap
 
     /** ML Kit is looking at the photo. */
@@ -47,7 +47,7 @@ sealed interface PhotoDraft {
 }
 
 /** One-off messages for the snackbar. */
-sealed interface AssetMessage {
+internal sealed interface AssetMessage {
     data class CodeSaved(val label: String) : AssetMessage
     data class Duplicate(val existing: RegisteredCode) : AssetMessage
     data class ObjectSaved(val label: String) : AssetMessage

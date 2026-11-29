@@ -31,7 +31,7 @@
     <string name="mission_level_math_easy">บวกลบเลขไม่เกิน %1$s</string>
     <string name="mission_level_math_medium">บวกลบเลขสองหลัก และสูตรคูณ</string>
     <string name="mission_level_math_hard">คูณเลขสองหลักสองตัว แล้วบวกอีกหนึ่งจำนวน</string>
-    <string name="mission_level_math_expert">คูณสองชุดที่มีเลขสามหลัก แล้วนำผลมาบวกกัน</string>
+    <string name="mission_level_math_expert">คูณเลขสองหลักและสามหลักสองชุด แล้วนำผลมาบวกกัน</string>
     <string name="mission_level_shake_easy">เขย่าเบา ๆ ก็นับ</string>
     <string name="mission_level_shake_medium">เขย่าตามปกติก็นับ</string>
     <string name="mission_level_shake_hard">ต้องเขย่าแรง ๆ จึงจะนับ</string>
@@ -243,6 +243,7 @@
     <string name="mission_memory_round_done">เก่งมาก!</string>
     <string name="mission_memory_replay">ดูอีกครั้ง</string>
     <string name="mission_memory_tile">ช่องแถวที่ %1$s คอลัมน์ที่ %2$s</string>
+    <string name="mission_memory_tile_lit">สว่างอยู่</string>
 
     <!-- หน้าภารกิจ: เขียนลายมือ -->
     <plurals name="mission_ink_title">

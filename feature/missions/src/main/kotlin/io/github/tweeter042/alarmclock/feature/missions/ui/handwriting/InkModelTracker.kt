@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Where a handwriting model stands on this phone. */
-enum class InkModelStatus { CHECKING, DOWNLOADED, NOT_DOWNLOADED, DOWNLOADING, DELETING, FAILED }
+internal enum class InkModelStatus { CHECKING, DOWNLOADED, NOT_DOWNLOADED, DOWNLOADING, DELETING, FAILED }
 
 /**
  * Status of the handwriting models, with download and delete. Used by the editor and the
  * "Handwriting recognition" screen. Every failure ends in [InkModelStatus.FAILED] (never thrown).
  */
-class InkModelTracker(
+internal class InkModelTracker(
     private val handwriting: HandwritingRecognition,
     private val scope: CoroutineScope,
 ) {

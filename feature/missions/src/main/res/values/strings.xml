@@ -34,7 +34,7 @@
     <string name="mission_level_math_easy">Adding and subtracting numbers up to %1$s.</string>
     <string name="mission_level_math_medium">Two-digit sums and differences, and the times tables.</string>
     <string name="mission_level_math_hard">Multiply a pair of two-digit numbers, then add one more.</string>
-    <string name="mission_level_math_expert">Two multiplications with three-digit numbers, added together.</string>
+    <string name="mission_level_math_expert">Two multiplications with two- and three-digit numbers, added together.</string>
     <string name="mission_level_shake_easy">Gentle shakes count.</string>
     <string name="mission_level_shake_medium">Normal shakes count.</string>
     <string name="mission_level_shake_hard">Only firm shakes count.</string>
@@ -262,6 +262,7 @@
     <string name="mission_memory_round_done">Well done!</string>
     <string name="mission_memory_replay">Show again</string>
     <string name="mission_memory_tile">Tile, row %1$s, column %2$s</string>
+    <string name="mission_memory_tile_lit">Lit</string>
 
     <!-- Runner: handwriting -->
     <plurals name="mission_ink_title">
