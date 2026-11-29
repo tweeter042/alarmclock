@@ -10,7 +10,8 @@ import io.github.tweeter042.alarmclock.core.alarm.EngineLog
  * Small engine-private state in DEVICE-PROTECTED storage (readable in Direct Boot).
  * Ring state itself lives in RingStateStore; this only holds bookkeeping that must survive a
  * process death: the alarm-stream volume to restore, pending "snooze after missions" flags, the
- * boot count of the last schedule (force-stop detection) and playlist positions.
+ * boot count of the last schedule (force-stop detection), playlist positions and the sunrises the
+ * user stopped.
  */
 internal class EnginePrefs(context: Context) {
 
@@ -32,6 +33,16 @@ internal class EnginePrefs(context: Context) {
     var lastScheduleBootCount: Int?
         get() = read { getInt(KEY_BOOT_COUNT, -1).takeIf { it >= 0 } }
         set(value) = write { if (value == null) remove(KEY_BOOT_COUNT) else putInt(KEY_BOOT_COUNT, value) }
+
+    /** Sunrises the user stopped ("Stop sunrise"), as (alarm id, occurrence) pairs. */
+    val stoppedSunrises: Set<Pair<Long, Long>>
+        get() = read { getStringSet(KEY_STOPPED_SUNRISES, null) }.orEmpty().mapNotNullTo(HashSet(), ::parseOccurrence)
+
+    /** Remembers a stopped sunrise; entries of occurrences older than [keepAfter] are dropped. */
+    fun addStoppedSunrise(alarmId: Long, occurrenceAt: Long, keepAfter: Long) {
+        val kept = stoppedSunrises.filterTo(HashSet()) { (_, occurrence) -> occurrence >= keepAfter } + (alarmId to occurrenceAt)
+        write(commit = true) { putStringSet(KEY_STOPPED_SUNRISES, kept.mapTo(HashSet()) { (id, at) -> "$id:$at" }) }
+    }
 
     fun playlistPosition(alarmId: Long): Int = read { getInt(KEY_PLAYLIST + alarmId, 0) } ?: 0
 
@@ -62,6 +73,13 @@ internal class EnginePrefs(context: Context) {
         const val KEY_PENDING_SNOOZE = "pending_snooze"
         const val KEY_BOOT_COUNT = "schedule_boot_count"
         const val KEY_PLAYLIST = "playlist_position_"
+        const val KEY_STOPPED_SUNRISES = "stopped_sunrises"
+
+        fun parseOccurrence(entry: String): Pair<Long, Long>? {
+            val id = entry.substringBefore(':', "").toLongOrNull() ?: return null
+            val at = entry.substringAfter(':', "").toLongOrNull() ?: return null
+            return id to at
+        }
     }
 }
 

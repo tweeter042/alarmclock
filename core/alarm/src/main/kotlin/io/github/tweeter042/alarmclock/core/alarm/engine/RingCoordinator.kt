@@ -31,15 +31,17 @@ import io.github.tweeter042.alarmclock.core.model.alarm.ButtonAction
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
-import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -69,13 +71,28 @@ internal class RingCoordinator(
 
     private val _book = MutableStateFlow(RingBook.EMPTY)
     private val _active = MutableStateFlow<ActiveRing?>(null)
+    private val _all = MutableStateFlow<List<ActiveRing>>(emptyList())
     private val _briefing = MutableStateFlow<ActiveRing?>(null)
+    private val _reannounce = MutableSharedFlow<String>(extraBufferCapacity = 8, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     /** Every ring (current + queued + parked). */
     val book: StateFlow<RingBook> get() = _book
 
     /** [RingBook.current], the contract's `activeRing`. */
     val activeRing: StateFlow<ActiveRing?> get() = _active
+
+    /** [RingBook.all] (current first, then waiting, then parked rings), the contract's `observeRings()`. */
+    val allRings: StateFlow<List<ActiveRing>> get() = _all
+
+    /** Ring ids whose ring notification the running ring service must post again ([reannounce]). */
+    val reannounceRequests: SharedFlow<String> get() = _reannounce
+
+    /**
+     * Notification generation per ring: the ring notification of generation n has id
+     * `NotificationIds.ring(ringId, n)`. A new generation is a new notification, which is what makes
+     * the system launch the full-screen intent (the ring screen) again.
+     */
+    private val generations = ConcurrentHashMap<String, Int>()
 
     /** A ring whose morning briefing should be read now (AFTER_DISMISS), consumed by the ring service. */
     val briefingRequest: StateFlow<ActiveRing?> get() = _briefing
@@ -176,6 +193,8 @@ internal class RingCoordinator(
     private fun publish(book: RingBook) {
         _book.value = book
         _active.value = book.current
+        _all.value = book.all
+        if (generations.isNotEmpty()) generations.keys.retainAll(book.all.mapTo(HashSet()) { it.ringId })
     }
 
     /** A ring trigger fired (called by AlarmRingService after it went foreground). */
@@ -326,6 +345,35 @@ internal class RingCoordinator(
         if (_briefing.value?.ringId == ringId) _briefing.value = null
     }
 
+    // --- re-announce ----------------------------------------------------------------------------
+
+    /** The current notification generation of [ringId] (see [generations]). */
+    fun generation(ringId: String): Int = generations[ringId] ?: 0
+
+    /**
+     * Shows the ring screen of the sounding ring [ringId] again: a new notification generation,
+     * posted by the ring service — or, if Android did not let the service start, by the engine
+     * itself (and the service start is retried: the caller is usually the visible ring screen).
+     * Returns false if [ringId] is not the sounding ring.
+     */
+    fun reannounce(ringId: String): Boolean {
+        val ring = _book.value.sounding?.takeIf { it.ringId == ringId } ?: return false
+        val generation = generations.merge(ringId, 1, Int::plus) ?: 1
+        if (AlarmRingService.isRunning) {
+            _reannounce.tryEmit(ringId)
+        } else {
+            env.scope.launch {
+                guarded("Re-posting the ring notification", EFFECT_TIMEOUT_MILLIS, log) {
+                    val settings = env.settings()
+                    env.notifier.cancelRing(NotificationIds.ring(ringId, generation - 1))
+                    env.notifier.postRing(NotificationIds.ring(ringId, generation), env.notifier.ring(ring, settings))
+                }
+            }
+            ensureService("re-announce")
+        }
+        return true
+    }
+
     // --- service --------------------------------------------------------------------------------
 
     /** Makes sure the ring service runs while a ring is sounding. */
@@ -345,7 +393,7 @@ internal class RingCoordinator(
     private suspend fun onServiceStartRefused() {
         val ring = _book.value.sounding ?: return
         val settings = env.settings()
-        env.notifier.postRing(NotificationIds.ring(ring.ringId), env.notifier.ring(ring, settings))
+        env.notifier.postRing(NotificationIds.ring(ring.ringId, generation(ring.ringId)), env.notifier.ring(ring, settings))
         val attempts = kicks.merge(ring.ringId, 1, Int::plus) ?: 1
         if (attempts > MAX_KICKS) {
             log.e("The ring service still cannot start; the alarm is shown as a notification only")
@@ -478,9 +526,8 @@ internal class RingCoordinator(
             is RingEffect.ShowSnoozed -> env.notifier.showSnoozed(effect.ring, env.settings())
             is RingEffect.CancelSnoozed -> env.notifier.cancelSnoozed(effect.ringId)
             is RingEffect.CancelPreAlarmNotices -> env.notifier.cancelPreAlarmNotices(effect.alarmId)
-            is RingEffect.DisableOneTimeAlarm -> env.data.alarms.update(effect.alarmId) {
-                if (it.repeat.isRepeating) it else it.copy(enabled = false, skippedOccurrenceAt = null)
-            }
+            is RingEffect.FinishOneTimeAlarm ->
+                if (OneTimeAlarms.finish(env.data.alarms, effect.alarmId)) schedule().request("one-time alarm deleted")
             is RingEffect.DisableOneShotLocation -> env.data.locationAlarms.get(effect.locationAlarmId)
                 ?.takeIf { it.oneShot && it.enabled }
                 ?.let { env.data.locationAlarms.upsert(it.copy(enabled = false)) }

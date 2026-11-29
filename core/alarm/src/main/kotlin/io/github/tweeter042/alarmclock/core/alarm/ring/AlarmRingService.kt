@@ -51,7 +51,6 @@ class AlarmRingService : Service() {
     private var session: RingSession? = null
     private var foregroundId: Int? = null
     private var notificationKey: Any? = null
-    private val generations = HashMap<String, Int>()
     private var watchSilentRingId: String? = null
     private var pendingTriggers = 0
     private var lastStartId = 0
@@ -77,6 +76,13 @@ class AlarmRingService : Service() {
         }
         scope.launch { engine.ringBook.collect { onBook() } }
         scope.launch { engine.briefingRequest.collect { request -> if (request != null) startBriefing(request) } }
+        // AlarmEngine.reannounceRing (anti-cheat, a gesture that needs the ring screen): a new
+        // notification generation re-launches the full-screen intent.
+        scope.launch {
+            engine.reannounceRequests.collect { ringId ->
+                engine.ringBook.value.sounding?.takeIf { it.ringId == ringId }?.let { showRing(it) }
+            }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -193,7 +199,7 @@ class AlarmRingService : Service() {
     /** Posts / updates the foreground notification of [ring] (a new id re-fires the full-screen intent). */
     private fun showRing(ring: ActiveRing, force: Boolean = false) {
         val engine = engine ?: return
-        val generation = generations[ring.ringId] ?: 0
+        val generation = engine.ringGeneration(ring.ringId)
         val watchSilent = watchSilentRingId == ring.ringId
         val key = listOf(ring.ringId, ring.state, ring.currentMissionIndex, ring.awakePromptShowing, ring.snoozeCount, watchSilent, generation)
         if (!force && key == notificationKey) return
@@ -251,8 +257,7 @@ class AlarmRingService : Service() {
         }
 
         override fun reannounce(ringId: String) {
-            generations[ringId] = (generations[ringId] ?: 0) + 1
-            engine?.ringBook?.value?.sounding?.takeIf { it.ringId == ringId }?.let { showRing(it) }
+            engine?.reannounceRing(ringId)
         }
     }
 
@@ -266,7 +271,6 @@ class AlarmRingService : Service() {
         foregroundId?.let { engine.notifier.cancelRing(it) }
         foregroundId = null
         notificationKey = null
-        generations.clear()
         stopSelfResult(lastStartId)
     }
 
