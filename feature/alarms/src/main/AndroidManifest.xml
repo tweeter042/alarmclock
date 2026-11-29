@@ -1,3 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Vibration pattern preview in the alarm editor (the engine declares it too). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- The tone preview plays at the alarm's own volume on the alarm stream (the engine declares it too). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- The sound picker offers the system's alarm-sound picker. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.RINGTONE_PICKER" />
+        </intent>
+    </queries>
 </manifest>

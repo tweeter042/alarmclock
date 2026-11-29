@@ -1,0 +1,477 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Alarm list -->
+    <string name="alarms_title">นาฬิกาปลุก</string>
+    <string name="alarms_header_next">ปลุกครั้งถัดไปใน%1$s · %2$s</string>
+    <string name="alarms_header_day_time">%1$s %2$s</string>
+    <string name="alarms_header_no_alarms">ยังไม่ได้ตั้งปลุก</string>
+    <string name="alarms_header_all_off">ปิดการปลุกทั้งหมดอยู่</string>
+    <string name="alarms_action_nap">งีบหลับ</string>
+    <string name="alarms_action_groups">กลุ่มการปลุก</string>
+    <string name="alarms_action_more">ตัวเลือกเพิ่มเติม</string>
+    <string name="alarms_add">เพิ่มการปลุก</string>
+    <string name="alarms_empty_title">ยังไม่มีการปลุก</string>
+    <string name="alarms_empty_body">ตั้งปลุกไว้สำหรับพรุ่งนี้เช้า หรือจะงีบสักพักตอนนี้ก็ได้</string>
+    <string name="alarms_empty_nap">งีบหลับ</string>
+    <string name="alarms_section_other">การปลุกอื่น ๆ</string>
+    <plurals name="alarms_group_count">
+        <item quantity="other">%d รายการ</item>
+    </plurals>
+    <string name="alarms_group_off">ปิดกลุ่มอยู่</string>
+    <string name="alarms_group_switch">กลุ่ม %1$s</string>
+    <string name="alarms_group_expand">แสดงการปลุกในกลุ่ม %1$s</string>
+    <string name="alarms_group_collapse">ซ่อนการปลุกในกลุ่ม %1$s</string>
+    <string name="alarms_card_group_off">กลุ่ม %1$s ปิดอยู่</string>
+    <string name="alarms_card_skips_next">ข้ามครั้งถัดไป: %1$s</string>
+    <string name="alarms_card_more">ตัวเลือกเพิ่มเติมของการปลุก %1$s</string>
+    <string name="alarms_card_edit">แก้ไข</string>
+    <string name="alarms_card_select">เลือก</string>
+    <string name="alarms_card_switch">การปลุกเวลา %1$s</string>
+    <string name="alarms_feature_missions">ภารกิจปลุก</string>
+    <string name="alarms_feature_smart_wake">ปลุกอัจฉริยะ</string>
+    <string name="alarms_feature_sunrise">แสงรุ่งอรุณ</string>
+    <string name="alarms_feature_watch_only">เฉพาะนาฬิกา</string>
+    <string name="alarms_feature_phone_only">เฉพาะโทรศัพท์</string>
+    <string name="alarms_feature_holidays">ข้ามวันหยุดนักขัตฤกษ์</string>
+    <string name="alarms_feature_briefing">สรุปยามเช้า</string>
+    <string name="alarms_feature_weather">ปรับตามสภาพอากาศ</string>
+    <string name="alarms_feature_awake_check">ตรวจว่าตื่นแล้ว</string>
+    <string name="alarms_swipe_delete">ลบ</string>
+
+    <!-- Multi-select -->
+    <plurals name="alarms_selection_title">
+        <item quantity="other">เลือกแล้ว %d รายการ</item>
+    </plurals>
+    <string name="alarms_selection_none">เลือกการปลุก</string>
+    <string name="alarms_selection_close">ปิดการเลือก</string>
+    <string name="alarms_selection_all">เลือกทั้งหมด</string>
+    <string name="alarms_selection_clear">ไม่เลือกทั้งหมด</string>
+    <string name="alarms_bulk_on">เปิด</string>
+    <string name="alarms_bulk_off">ปิด</string>
+    <string name="alarms_bulk_duplicate">ทำสำเนา</string>
+    <string name="alarms_bulk_move">ย้าย</string>
+    <string name="alarms_bulk_delete">ลบ</string>
+
+    <!-- Snackbars -->
+    <plurals name="alarms_snack_deleted">
+        <item quantity="other">ลบการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <string name="alarms_snack_undo">เลิกทำ</string>
+    <plurals name="alarms_snack_duplicated">
+        <item quantity="other">ทำสำเนาการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <plurals name="alarms_snack_turned_on">
+        <item quantity="other">เปิดการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <plurals name="alarms_snack_turned_off">
+        <item quantity="other">ปิดการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <string name="alarms_snack_all_on_already">เปิดการปลุกทั้งหมดอยู่แล้ว</string>
+    <string name="alarms_snack_all_off_already">ปิดการปลุกทั้งหมดอยู่แล้ว</string>
+    <plurals name="alarms_snack_moved">
+        <item quantity="other">ย้ายการปลุก %1$s รายการไปที่กลุ่ม %2$s แล้ว</item>
+    </plurals>
+    <plurals name="alarms_snack_moved_out">
+        <item quantity="other">นำการปลุก %d รายการออกจากกลุ่มแล้ว</item>
+    </plurals>
+    <string name="alarms_snack_skip_set">ข้ามแล้ว: %1$s</string>
+    <string name="alarms_snack_skip_cleared">การปลุกที่ข้ามไว้จะกลับมาดังตามเดิม</string>
+    <string name="alarms_snack_nothing_to_skip">การปลุกนี้ไม่มีรอบถัดไปให้ข้าม</string>
+    <string name="alarms_snack_nap">ตั้งงีบแล้ว จะปลุกเวลา %1$s</string>
+    <string name="alarms_snack_test">การปลุกทดสอบจะดังในอีก 3 วินาที</string>
+    <string name="alarms_snack_saved">ตั้งปลุกแล้ว จะดังในอีก %1$s</string>
+    <string name="alarms_snack_saved_soon">ตั้งปลุกแล้ว จะดังในอีกไม่ถึง 1 นาที</string>
+    <string name="alarms_snack_saved_silent">บันทึกแล้ว แต่ตอนนี้การปลุกนี้ยังไม่มีรอบที่จะดัง</string>
+    <string name="alarms_snack_failed">ทำรายการไม่สำเร็จ โปรดลองอีกครั้ง</string>
+
+    <!-- Per-alarm actions -->
+    <string name="alarms_actions_skip">ข้ามการปลุกครั้งถัดไป</string>
+    <string name="alarms_actions_skip_detail">รอบ %1$s จะไม่ดัง</string>
+    <string name="alarms_actions_unskip">ยกเลิกการข้าม</string>
+    <string name="alarms_actions_unskip_detail">รอบ %1$s จะกลับมาดังตามเดิม</string>
+    <string name="alarms_actions_duplicate">ทำสำเนา</string>
+    <string name="alarms_actions_test">ทดสอบการปลุกนี้</string>
+    <string name="alarms_actions_test_detail">ดังในอีก 3 วินาที ด้วยเสียงและภารกิจของการปลุกนี้</string>
+    <string name="alarms_actions_delete">ลบ</string>
+    <string name="alarms_actions_edit">แก้ไข</string>
+
+    <!-- Screen menu -->
+    <string name="alarms_menu_title">การปลุกทั้งหมด</string>
+    <string name="alarms_menu_enable_all">เปิดการปลุกทั้งหมด</string>
+    <string name="alarms_menu_disable_all">ปิดการปลุกทั้งหมด</string>
+    <string name="alarms_menu_select">เลือกการปลุก</string>
+    <string name="alarms_menu_groups">จัดการกลุ่ม</string>
+
+    <!-- Nap -->
+    <string name="alarms_nap_title">งีบหลับ</string>
+    <string name="alarms_nap_body">ปลุกครั้งเดียว ด้วยเสียงและการตั้งค่าปลุกเริ่มต้นของคุณ</string>
+    <string name="alarms_nap_custom">กำหนดเอง</string>
+    <string name="alarms_nap_rings_at">จะปลุกเวลา %1$s</string>
+    <string name="alarms_nap_start">เริ่มงีบ</string>
+    <string name="alarms_nap_invalid">เลือกอย่างน้อย 1 นาที</string>
+
+    <!-- Move to group -->
+    <string name="alarms_move_title">ย้ายไปที่กลุ่ม</string>
+    <string name="alarms_move_none">ไม่อยู่ในกลุ่ม</string>
+    <string name="alarms_move_new">กลุ่มใหม่</string>
+    <string name="alarms_move_create">สร้างแล้วย้าย</string>
+
+    <!-- Groups screen -->
+    <string name="alarms_groups_title">กลุ่มการปลุก</string>
+    <string name="alarms_groups_subtitle">เปิดหรือปิดหลายการปลุกพร้อมกัน</string>
+    <string name="alarms_groups_empty_title">ยังไม่มีกลุ่ม</string>
+    <string name="alarms_groups_empty_body">กลุ่มช่วยให้เปิดหรือปิดการปลุกหลายรายการได้ในครั้งเดียว เช่น วันทำงาน กะดึก หรือช่วงปิดเทอม</string>
+    <string name="alarms_groups_create">สร้างกลุ่ม</string>
+    <string name="alarms_groups_new">กลุ่มใหม่</string>
+    <string name="alarms_groups_edit">แก้ไขกลุ่ม</string>
+    <string name="alarms_groups_name">ชื่อ</string>
+    <string name="alarms_groups_name_placeholder">เช่น วันทำงาน</string>
+    <string name="alarms_groups_color">สี</string>
+    <string name="alarms_groups_color_n">สีที่ %1$d</string>
+    <string name="alarms_groups_save">บันทึก</string>
+    <string name="alarms_groups_rename">แก้ไข %1$s</string>
+    <string name="alarms_groups_delete">ลบ %1$s</string>
+    <string name="alarms_groups_delete_title">ลบกลุ่ม “%1$s” ไหม</string>
+    <plurals name="alarms_groups_delete_message">
+        <item quantity="other">การปลุก %d รายการในกลุ่มนี้จะยังอยู่ และย้ายไปอยู่ในการปลุกอื่น ๆ</item>
+    </plurals>
+    <string name="alarms_groups_delete_message_empty">กลุ่มนี้ไม่มีการปลุก</string>
+    <string name="alarms_groups_delete_confirm">ลบกลุ่ม</string>
+    <string name="alarms_groups_move_up">เลื่อน %1$s ขึ้น</string>
+    <string name="alarms_groups_move_down">เลื่อน %1$s ลง</string>
+    <string name="alarms_groups_on_count">เปิดอยู่ %1$d</string>
+    <string name="alarms_groups_snack_deleted">ลบกลุ่ม “%1$s” แล้ว</string>
+    <string name="alarms_groups_snack_created">สร้างกลุ่ม “%1$s” แล้ว</string>
+
+    <!-- Editor -->
+    <string name="alarms_editor_new">การปลุกใหม่</string>
+    <string name="alarms_editor_edit">แก้ไขการปลุก</string>
+    <string name="alarms_editor_delete">ลบการปลุก</string>
+    <string name="alarms_editor_delete_title">ลบการปลุกนี้ไหม</string>
+    <string name="alarms_editor_delete_message">การปลุกเวลา %1$s จะถูกลบ</string>
+    <string name="alarms_editor_save">บันทึก</string>
+    <string name="alarms_editor_preview">ทดลองปลุก</string>
+    <string name="alarms_editor_preview_scheduled">การทดลองปลุกจะดังในอีก 3 วินาที</string>
+    <string name="alarms_editor_discard_title">ทิ้งการเปลี่ยนแปลงไหม</string>
+    <string name="alarms_editor_discard_message">สิ่งที่แก้ไขในการปลุกนี้ยังไม่ได้บันทึก</string>
+    <string name="alarms_editor_discard">ทิ้ง</string>
+    <string name="alarms_editor_keep">แก้ไขต่อ</string>
+    <string name="alarms_editor_not_found_title">ไม่พบการปลุกนี้แล้ว</string>
+    <string name="alarms_editor_not_found_body">อาจถูกลบจากหน้าอื่นไปแล้ว</string>
+    <string name="alarms_editor_back">กลับไปที่รายการปลุก</string>
+    <string name="alarms_editor_blocked">โปรดแก้ปัญหาที่แสดงเป็นสีแดงก่อน</string>
+    <string name="alarms_editor_group_created">สร้างกลุ่ม “%1$s” แล้ว</string>
+    <string name="alarms_state_expanded">ขยายอยู่</string>
+    <string name="alarms_state_collapsed">ยุบอยู่</string>
+    <string name="alarms_problem">ปัญหา: %1$s</string>
+
+    <!-- Editor sections -->
+    <string name="alarms_section_time">เวลา</string>
+    <string name="alarms_section_repeat">ปลุกซ้ำ</string>
+    <string name="alarms_section_details">ชื่อและกลุ่ม</string>
+    <string name="alarms_section_sound">เสียง</string>
+    <string name="alarms_section_vibration">การสั่น</string>
+    <string name="alarms_section_snooze">เลื่อนปลุก</string>
+    <string name="alarms_section_dismiss">การดังและการปิดปลุก</string>
+    <string name="alarms_section_missions">ภารกิจปลุก</string>
+    <string name="alarms_section_helpers">ตัวช่วยปลุก</string>
+    <string name="alarms_section_after">หลังปิดปลุก</string>
+    <string name="alarms_section_watch">Galaxy Watch</string>
+    <string name="alarms_section_look">หน้าจอตอนปลุก</string>
+
+    <!-- Time -->
+    <string name="alarms_time_rings_in">จะดังใน%1$s (%2$s)</string>
+    <string name="alarms_time_no_ring">จะไม่ดัง: ไม่มีวันที่ตรงกันข้างหน้า</string>
+    <string name="alarms_time_group_off">จะไม่ดังขณะที่กลุ่ม %1$s ปิดอยู่</string>
+    <string name="alarms_time_type">พิมพ์เวลา</string>
+    <string name="alarms_time_skipping">ข้ามรอบ %1$s</string>
+
+    <!-- Repeat -->
+    <string name="alarms_repeat_once">ครั้งเดียว</string>
+    <string name="alarms_repeat_every_day">ทุกวัน</string>
+    <string name="alarms_repeat_weekdays">วันทำงาน</string>
+    <string name="alarms_repeat_weekends">เสาร์–อาทิตย์</string>
+    <string name="alarms_repeat_custom">เลือกวันเอง</string>
+    <string name="alarms_repeat_dates">ระบุวันที่</string>
+    <string name="alarms_repeat_rotation">เข้ากะเป็นรอบ</string>
+    <string name="alarms_repeat_once_date">วันที่</string>
+    <string name="alarms_repeat_once_next">ครั้งถัดไปที่ถึงเวลา (%1$s)</string>
+    <string name="alarms_repeat_once_clear">ล้างวันที่</string>
+    <string name="alarms_repeat_dates_add">เพิ่มวันที่</string>
+    <string name="alarms_repeat_dates_remove">ลบ %1$s</string>
+    <string name="alarms_repeat_dates_hint">ปลุกหนึ่งครั้งในแต่ละวันที่ที่เพิ่มไว้</string>
+    <string name="alarms_repeat_days_hint">แตะวันเพื่อเปลี่ยน</string>
+    <string name="alarms_rotation_presets">รอบที่ใช้บ่อย</string>
+    <string name="alarms_rotation_preset_4_2">ทำ 4 หยุด 2</string>
+    <string name="alarms_rotation_preset_2_2">ทำ 2 หยุด 2</string>
+    <string name="alarms_rotation_preset_3_3">ทำ 3 หยุด 3</string>
+    <string name="alarms_rotation_preset_5_2">ทำ 5 หยุด 2</string>
+    <!-- The name of the shift pattern (2 on, 2 off, 3 on…), not a range. -->
+    <string name="alarms_rotation_preset_2_2_3" tools:ignore="TypographyDashes">2-2-3</string>
+    <string name="alarms_rotation_length">ความยาวรอบ</string>
+    <plurals name="alarms_rotation_days">
+        <item quantity="other">%d วัน</item>
+    </plurals>
+    <string name="alarms_rotation_shorter">ลดความยาวรอบ</string>
+    <string name="alarms_rotation_longer">เพิ่มความยาวรอบ</string>
+    <string name="alarms_rotation_pattern">วันทำงาน</string>
+    <string name="alarms_rotation_pattern_hint">แตะวันเพื่อสลับระหว่างวันทำงานกับวันหยุด การปลุกจะดังเฉพาะวันทำงาน</string>
+    <string name="alarms_rotation_day">วันที่ %1$d ของรอบ</string>
+    <string name="alarms_rotation_work">วันทำงาน</string>
+    <string name="alarms_rotation_off">วันหยุด</string>
+    <string name="alarms_rotation_anchor">วันแรกของรอบ</string>
+    <string name="alarms_rotation_next">ปลุก 5 ครั้งถัดไป</string>
+    <string name="alarms_rotation_next_none">ไม่มีการปลุกที่จะถึง</string>
+
+    <!-- Name and group -->
+    <string name="alarms_label">ชื่อการปลุก</string>
+    <string name="alarms_label_placeholder">เช่น ตื่นนอน เข้ายิม กินยา</string>
+    <string name="alarms_group">กลุ่ม</string>
+    <string name="alarms_group_none">ไม่มีกลุ่ม</string>
+    <string name="alarms_group_pick_title">เลือกกลุ่ม</string>
+    <string name="alarms_group_new">กลุ่มใหม่</string>
+    <string name="alarms_group_create">สร้าง</string>
+    <string name="alarms_holidays">ข้ามวันหยุดนักขัตฤกษ์</string>
+    <string name="alarms_holidays_summary">ไม่ปลุกในวันหยุดนักขัตฤกษ์ไทยและวันหยุดที่คุณเพิ่มไว้</string>
+    <string name="alarms_holidays_not_applicable">ไม่มีผลกับการปลุกที่ระบุวันที่ไว้</string>
+    <string name="alarms_holidays_manage">จัดการวันหยุด</string>
+
+    <!-- Sound -->
+    <string name="alarms_sound">เสียงปลุก</string>
+    <string name="alarms_sound_volume">ระดับเสียง</string>
+    <string name="alarms_sound_override">ใช้ระดับเสียงนี้แทนระดับเสียงปลุกของระบบ</string>
+    <string name="alarms_sound_override_summary">ดังตามระดับนี้ แม้ระดับเสียงปลุกของโทรศัพท์จะเบาหรือปิดอยู่</string>
+    <string name="alarms_sound_fade">ค่อย ๆ ดังขึ้น</string>
+    <string name="alarms_sound_fade_off">ปิด</string>
+    <string name="alarms_sound_vibrate_only">สั่นอย่างเดียว</string>
+    <plurals name="alarms_sound_playlist">
+        <item quantity="other">เพลย์ลิสต์ · %d เพลง</item>
+    </plurals>
+    <plurals name="alarms_sound_playlist_shuffled">
+        <item quantity="other">เพลย์ลิสต์แบบสุ่ม · %d เพลง</item>
+    </plurals>
+    <string name="alarms_sound_summary">%1$s · %2$s</string>
+    <string name="alarms_sound_summary_fade">%1$s · %2$s · ค่อย ๆ ดังขึ้นใน %3$s</string>
+
+    <!-- Sound picker -->
+    <string name="alarms_picker_title">เสียงปลุก</string>
+    <string name="alarms_picker_app_sounds">เสียงในแอป</string>
+    <string name="alarms_picker_more">เสียงอื่น ๆ</string>
+    <string name="alarms_picker_loud">ดังมาก</string>
+    <string name="alarms_picker_play">เล่น %1$s</string>
+    <string name="alarms_picker_stop">หยุด %1$s</string>
+    <string name="alarms_picker_ringtones">เสียงปลุกของโทรศัพท์</string>
+    <string name="alarms_picker_ringtones_summary">เลือกจากเสียงปลุกที่มีในเครื่อง</string>
+    <string name="alarms_picker_file">ไฟล์เสียง</string>
+    <string name="alarms_picker_file_summary">เพลงหรือไฟล์เสียงใดก็ได้ที่อยู่ในเครื่อง</string>
+    <string name="alarms_picker_playlist">เพลย์ลิสต์</string>
+    <string name="alarms_picker_playlist_summary">หลายเพลง แต่ละเช้าได้ฟังเพลงไม่ซ้ำกัน</string>
+    <string name="alarms_picker_spotify">Spotify</string>
+    <string name="alarms_picker_spotify_summary">ทดลองใช้ · ต้องมีแอป Spotify และอินเทอร์เน็ต</string>
+    <string name="alarms_picker_vibrate_only">สั่นอย่างเดียว</string>
+    <string name="alarms_picker_vibrate_only_summary">ไม่มีเสียง สั่นเท่านั้น</string>
+    <string name="alarms_picker_done">เสร็จสิ้น</string>
+    <string name="alarms_picker_back">กลับไปที่รายการเสียง</string>
+    <string name="alarms_picker_no_ringtone_app">ไม่มีแอปในเครื่องที่เลือกเสียงปลุกได้</string>
+    <string name="alarms_picker_no_file_app">ไม่มีแอปในเครื่องที่เปิดไฟล์เสียงได้</string>
+    <string name="alarms_picker_file_failed">ใช้ไฟล์นี้ไม่ได้ ลองเลือกไฟล์อื่น</string>
+    <string name="alarms_picker_preview_failed">เล่นเสียงนี้ไม่ได้</string>
+    <string name="alarms_picker_current">ปัจจุบัน: %1$s</string>
+    <string name="alarms_playlist_title">เพลย์ลิสต์</string>
+    <string name="alarms_playlist_empty">ยังไม่มีเพลง เพิ่มไว้สักหน่อย แล้วการปลุกจะเล่นหนึ่งเพลงในแต่ละครั้ง</string>
+    <string name="alarms_playlist_add">เพิ่มเพลง</string>
+    <string name="alarms_playlist_shuffle">สุ่มเพลง</string>
+    <string name="alarms_playlist_shuffle_summary">สุ่มเพลงทุกครั้ง (ถ้าปิดไว้จะเล่นตามลำดับ)</string>
+    <string name="alarms_playlist_use">ใช้เพลย์ลิสต์นี้</string>
+    <string name="alarms_playlist_remove">ลบ %1$s</string>
+    <string name="alarms_playlist_up">เลื่อน %1$s ขึ้น</string>
+    <string name="alarms_playlist_down">เลื่อน %1$s ลง</string>
+    <string name="alarms_spotify_title">Spotify (ทดลองใช้)</string>
+    <string name="alarms_spotify_body">วางลิงก์จากเมนูแชร์ของ Spotify ได้ทั้งเพลง อัลบั้ม เพลย์ลิสต์ ศิลปิน หรือพอดแคสต์</string>
+    <string name="alarms_spotify_fallback">การปลุกจะเริ่มด้วยเสียงสำรองเสมอ แล้วจึงเปลี่ยนเป็น Spotify เมื่อเริ่มเล่นได้ ถ้า Spotify เปิดไม่ได้ (ไม่มีแอป ไม่ได้ลงชื่อเข้าใช้ หรือไม่มีอินเทอร์เน็ต) เสียงสำรองจะดังต่อไป</string>
+    <string name="alarms_spotify_link">ลิงก์หรือ URI ของ Spotify</string>
+    <string name="alarms_spotify_link_placeholder">https://open.spotify.com/playlist/…</string>
+    <string name="alarms_spotify_name">ชื่อ (ไม่บังคับ)</string>
+    <string name="alarms_spotify_detected">พบ: %1$s</string>
+    <string name="alarms_spotify_err_short">ลิงก์แบบสั้น (spotify.link) อ่านแบบออฟไลน์ไม่ได้ ให้เปิดลิงก์ก่อน แล้วคัดลอกลิงก์แบบเต็มจาก Spotify</string>
+    <string name="alarms_spotify_err_unsupported">ลิงก์ Spotify นี้ใช้เป็นเสียงปลุกไม่ได้</string>
+    <string name="alarms_spotify_err_invalid">ข้อความนี้ไม่ใช่ลิงก์ Spotify</string>
+    <string name="alarms_spotify_use">ใช้ Spotify</string>
+    <string name="alarms_spotify_paste">วาง</string>
+    <string name="alarms_spotify_type_track">เพลงบน Spotify</string>
+    <string name="alarms_spotify_type_album">อัลบั้มบน Spotify</string>
+    <string name="alarms_spotify_type_playlist">เพลย์ลิสต์บน Spotify</string>
+    <string name="alarms_spotify_type_artist">ศิลปินบน Spotify</string>
+    <string name="alarms_spotify_type_show">พอดแคสต์บน Spotify</string>
+    <string name="alarms_spotify_type_episode">ตอนพอดแคสต์บน Spotify</string>
+
+    <!-- Vibration -->
+    <string name="alarms_vibration">สั่น</string>
+    <string name="alarms_vibration_pattern">รูปแบบการสั่น</string>
+    <string name="alarms_vibration_basic">พื้นฐาน</string>
+    <string name="alarms_vibration_heartbeat">จังหวะหัวใจ</string>
+    <string name="alarms_vibration_rapid">รัวเร็ว</string>
+    <string name="alarms_vibration_wave">คลื่น</string>
+    <string name="alarms_vibration_sos">SOS</string>
+    <string name="alarms_vibration_tick_tock">ติ๊กต็อก</string>
+    <string name="alarms_vibration_escalating">แรงขึ้นเรื่อย ๆ</string>
+    <string name="alarms_vibration_preview">ลองสั่นแบบ%1$s</string>
+    <string name="alarms_vibration_stop">หยุดสั่นแบบ%1$s</string>
+    <string name="alarms_vibration_off">ปิด</string>
+
+    <!-- Snooze -->
+    <string name="alarms_snooze">เลื่อนปลุก</string>
+    <string name="alarms_snooze_allow">อนุญาตให้เลื่อนปลุก</string>
+    <string name="alarms_snooze_duration">ระยะเลื่อนปลุก</string>
+    <string name="alarms_snooze_max">จำนวนครั้ง</string>
+    <string name="alarms_snooze_unlimited">ไม่จำกัด</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="other">%d ครั้ง</item>
+    </plurals>
+    <plurals name="alarms_snooze_up_to">
+        <item quantity="other">สูงสุด %d ครั้ง</item>
+    </plurals>
+    <string name="alarms_snooze_mode">รูปแบบการเลื่อนปลุก</string>
+    <string name="alarms_snooze_fixed">เท่าเดิมทุกครั้ง</string>
+    <string name="alarms_snooze_fixed_desc">เลื่อนปลุกนานเท่ากันทุกครั้ง</string>
+    <string name="alarms_snooze_decreasing">สั้นลงทุกครั้ง</string>
+    <string name="alarms_snooze_decreasing_desc">แต่ละครั้งสั้นกว่าครั้งก่อน จนเหลือระยะสั้นที่สุดที่เลือกไว้</string>
+    <string name="alarms_snooze_mission">ทำภารกิจก่อนเลื่อนปลุก</string>
+    <string name="alarms_snooze_mission_desc">ต้องทำภารกิจปลุกให้เสร็จจึงจะเลื่อนปลุกได้ ไม่ใช่แค่ตอนปิดปลุก</string>
+    <string name="alarms_snooze_harder">ยากขึ้นทุกครั้ง</string>
+    <string name="alarms_snooze_harder_desc">ภารกิจจะยากขึ้นหนึ่งระดับหลังเลื่อนปลุกแต่ละครั้ง</string>
+    <string name="alarms_snooze_step">ลดลงครั้งละ</string>
+    <string name="alarms_snooze_min">สั้นที่สุด</string>
+    <string name="alarms_snooze_summary">%1$s %2$s</string>
+    <string name="alarms_percent">%1$s%%</string>
+    <string name="alarms_off">ปิด</string>
+
+    <!-- Ringing and dismissing -->
+    <string name="alarms_dismiss_duration">ดังนาน</string>
+    <string name="alarms_dismiss_then">จากนั้น</string>
+    <string name="alarms_dismiss_auto_snooze">เลื่อนปลุก</string>
+    <string name="alarms_dismiss_auto_stop">หยุด</string>
+    <string name="alarms_dismiss_summary_snooze">ดัง %1$s แล้วเลื่อนปลุก</string>
+    <string name="alarms_dismiss_summary_stop">ดัง %1$s แล้วหยุด</string>
+    <string name="alarms_dismiss_flip">คว่ำเพื่อเลื่อนปลุก</string>
+    <string name="alarms_dismiss_flip_summary">คว่ำหน้าจอโทรศัพท์ลงเพื่อเลื่อนปลุก</string>
+    <string name="alarms_dismiss_volume_buttons">ปุ่มปรับระดับเสียง</string>
+    <string name="alarms_dismiss_power_button">ปุ่มเปิด/ปิด</string>
+    <string name="alarms_dismiss_media_button">ปุ่มควบคุมสื่อ</string>
+    <string name="alarms_dismiss_media_help">Air actions ของ S Pen (ควบคุมสื่อ) Galaxy Buds และปุ่มบนหูฟัง ถ้าการปลุกมีภารกิจ การกดปิดปลุกจะเปิดภารกิจแทน</string>
+    <string name="alarms_button_none">ไม่ทำอะไร</string>
+    <string name="alarms_button_snooze">เลื่อนปลุก</string>
+    <string name="alarms_button_dismiss">ปิดปลุก</string>
+    <string name="alarms_dismiss_slide">ปัดเพื่อปิดปลุก</string>
+    <string name="alarms_dismiss_slide_summary">แตะโดนโดยไม่ตั้งใจก็ไม่ทำให้การปลุกหยุด</string>
+    <string name="alarms_dismiss_anticheat">โหมดกันโกง</string>
+    <string name="alarms_dismiss_anticheat_summary">ห้ามออกจากหน้าจอปลุก คงระดับเสียงไว้ และปลุกใหม่ถ้าเลิกทำภารกิจกลางคัน</string>
+
+    <!-- Missions -->
+    <string name="alarms_missions_lower_volume">ลดเสียงขณะทำภารกิจ</string>
+    <string name="alarms_missions_lower_volume_summary">ถ้าหยุดทำไปสักพัก เสียงจะกลับมาดังเต็มที่</string>
+    <string name="alarms_missions_none">ไม่มี</string>
+    <string name="alarms_mission_math">โจทย์เลข</string>
+    <string name="alarms_mission_shake">เขย่า</string>
+    <string name="alarms_mission_barcode">สแกนโค้ด</string>
+    <string name="alarms_mission_photo">ถ่ายรูป</string>
+    <string name="alarms_mission_steps">เดิน</string>
+    <string name="alarms_mission_typing">พิมพ์ข้อความ</string>
+    <string name="alarms_mission_memory">เกมความจำ</string>
+    <string name="alarms_mission_handwriting">เขียนด้วยลายมือ</string>
+
+    <!-- Wake-up helpers -->
+    <string name="alarms_awake">ตรวจว่าตื่นแล้วหรือยัง</string>
+    <string name="alarms_awake_summary">หลังปิดปลุก จะถามเบา ๆ อีกครั้งว่าตื่นแล้วหรือยัง ถ้าไม่ตอบ การปลุกจะดังอีกครั้ง</string>
+    <string name="alarms_awake_delay">ถามหลังจาก</string>
+    <string name="alarms_awake_response">เวลาให้ตอบ</string>
+    <string name="alarms_smart_wake">ปลุกอัจฉริยะ</string>
+    <string name="alarms_smart_wake_summary">ปลุกตอนที่หลับตื้นในช่วงก่อนถึงเวลาปลุก</string>
+    <string name="alarms_smart_wake_window">ช่วงเวลาปลุก</string>
+    <string name="alarms_smart_wake_window_value">ปลุกก่อนได้ไม่เกิน %1$s</string>
+    <string name="alarms_smart_wake_source">เซ็นเซอร์การนอน</string>
+    <string name="alarms_smart_wake_watch">Galaxy Watch</string>
+    <string name="alarms_smart_wake_phone">โทรศัพท์บนที่นอน</string>
+    <string name="alarms_smart_wake_setup">ตั้งค่า Galaxy Watch</string>
+    <string name="alarms_sunrise">แสงรุ่งอรุณ</string>
+    <string name="alarms_sunrise_summary">ค่อย ๆ เพิ่มความสว่างก่อนการปลุกจะดัง</string>
+    <string name="alarms_sunrise_duration">เริ่มก่อนเวลาปลุก</string>
+    <string name="alarms_sunrise_screen">เพิ่มความสว่างหน้าจอ</string>
+    <string name="alarms_sunrise_lights">ไฟ SmartThings</string>
+    <string name="alarms_sunrise_brightness">ความสว่างสูงสุด</string>
+    <string name="alarms_sunrise_warm">จากแสงอุ่นเป็นแสงกลางวัน</string>
+    <string name="alarms_sunrise_warm_summary">แสงค่อย ๆ เปลี่ยนจากสีส้มอุ่นเป็นแสงขาวแบบกลางวัน</string>
+    <string name="alarms_briefing">สรุปยามเช้า</string>
+    <string name="alarms_briefing_summary">อ่านเวลา สภาพอากาศ และกิจกรรมของวันนี้ให้ฟัง</string>
+    <string name="alarms_briefing_timing">เมื่อไร</string>
+    <string name="alarms_briefing_during">ขณะปลุกดัง</string>
+    <string name="alarms_briefing_after">หลังปิดปลุก</string>
+    <string name="alarms_briefing_include">อ่านให้ฟัง</string>
+    <string name="alarms_briefing_time">เวลา</string>
+    <string name="alarms_briefing_date">วันที่</string>
+    <string name="alarms_briefing_weather">สภาพอากาศ</string>
+    <string name="alarms_briefing_calendar">ปฏิทิน</string>
+    <string name="alarms_briefing_label">ชื่อการปลุก</string>
+    <string name="alarms_briefing_quote">คำคม</string>
+    <string name="alarms_briefing_rate">ความเร็วในการอ่าน</string>
+    <string name="alarms_briefing_rate_value">%1$s×</string>
+    <string name="alarms_weather">ปรับตามสภาพอากาศ</string>
+    <string name="alarms_weather_summary">ปลุกเร็วขึ้นเมื่อพยากรณ์อากาศไม่ดี</string>
+    <string name="alarms_weather_conditions">เมื่อพยากรณ์ว่า</string>
+    <string name="alarms_weather_earlier">ปลุกเร็วขึ้น</string>
+    <string name="alarms_weather_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="alarms_weather_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="alarms_weather_cloudy">เมฆมาก</string>
+    <string name="alarms_weather_fog">หมอก</string>
+    <string name="alarms_weather_drizzle">ฝนปรอย</string>
+    <string name="alarms_weather_rain">ฝนตก</string>
+    <string name="alarms_weather_heavy_rain">ฝนตกหนัก</string>
+    <string name="alarms_weather_thunderstorm">พายุฝนฟ้าคะนอง</string>
+    <string name="alarms_weather_snow">หิมะตก</string>
+    <string name="alarms_scenes">ฉาก SmartThings</string>
+    <string name="alarms_scenes_on_ring">เมื่อการปลุกดัง</string>
+    <string name="alarms_scenes_on_dismiss">เมื่อปิดปลุก</string>
+    <string name="alarms_none">ไม่มี</string>
+
+    <!-- After dismiss -->
+    <string name="alarms_after_open_app">เปิดแอป</string>
+    <string name="alarms_after_routine">เช็กลิสต์กิจวัตรยามเช้า</string>
+    <string name="alarms_after_routine_summary">แสดงเช็กลิสต์หลังปิดปลุก</string>
+    <string name="alarms_after_briefing_card">การ์ดสรุปยามเช้า</string>
+    <string name="alarms_after_briefing_card_summary">สภาพอากาศ ปฏิทิน คำคม และข่าว</string>
+    <string name="alarms_after_opens">เปิด %1$s</string>
+    <string name="alarms_after_routine_short">กิจวัตร</string>
+    <string name="alarms_after_card_short">การ์ดสรุป</string>
+
+    <!-- Galaxy Watch -->
+    <string name="alarms_watch_phone_and_watch">ทั้งโทรศัพท์และนาฬิกา</string>
+    <string name="alarms_watch_phone_and_watch_desc">ดังทั้งสองเครื่อง เลื่อนหรือปิดปลุกจากเครื่องไหนก็ได้</string>
+    <string name="alarms_watch_watch_only">เฉพาะนาฬิกา</string>
+    <string name="alarms_watch_watch_only_desc">สั่นที่ข้อมืออย่างเดียว คนข้าง ๆ จะได้ไม่ตื่น ถ้านาฬิกาไม่ตอบสนองภายในหนึ่งนาที โทรศัพท์จะดังแทน</string>
+    <string name="alarms_watch_phone_only">เฉพาะโทรศัพท์</string>
+    <string name="alarms_watch_phone_only_desc">นาฬิกาจะเงียบ</string>
+    <string name="alarms_watch_sound">เปิดเสียงที่นาฬิกา</string>
+    <string name="alarms_watch_sound_summary">ถ้าปิดไว้ นาฬิกาจะสั่นอย่างเดียว</string>
+
+    <!-- Ring screen look -->
+    <string name="alarms_look_theme">ธีม</string>
+    <string name="alarms_look_app_theme">ธีมของแอป</string>
+    <string name="alarms_look_palette">ชุดสี</string>
+    <string name="alarms_look_weather">แสดงสภาพอากาศ</string>
+    <string name="alarms_look_date">แสดงวันที่</string>
+    <string name="alarms_look_same_as_app">เหมือนกับแอป</string>
+
+    <!-- Problems -->
+    <string name="alarms_issue_once_passed">วันและเวลานี้ผ่านไปแล้ว</string>
+    <string name="alarms_issue_no_days">เลือกอย่างน้อยหนึ่งวัน หรือเลือก \u201cครั้งเดียว\u201d</string>
+    <string name="alarms_issue_no_dates">เพิ่มวันที่อย่างน้อยหนึ่งวัน</string>
+    <string name="alarms_issue_dates_passed">วันที่ทั้งหมดผ่านไปแล้ว เพิ่มวันที่ข้างหน้า</string>
+    <string name="alarms_issue_rotation_no_on">เลือกวันทำงานอย่างน้อยหนึ่งวันในรอบ</string>
+    <string name="alarms_issue_playlist_empty">เพลย์ลิสต์ยังไม่มีเพลง เพิ่มเพลงหรือเลือกเสียงอื่น</string>
+    <string name="alarms_issue_spotify_invalid">ลิงก์ Spotify ไม่ถูกต้อง ลองวางใหม่อีกครั้ง</string>
+    <string name="alarms_issue_vibrate_only">การปลุกนี้ตั้งเป็นสั่นอย่างเดียว เปิดการสั่นหรือเลือกเสียง</string>
+    <string name="alarms_issue_weather_conditions">เลือกสภาพอากาศอย่างน้อยหนึ่งแบบ</string>
+    <string name="alarms_issue_sunrise_no_output">เลือกหน้าจอ ไฟ หรือทั้งสองอย่างสำหรับแสงรุ่งอรุณ</string>
+    <string name="alarms_issue_sunrise_no_lights">ยังไม่ได้เลือกไฟ จึงมีแค่หน้าจอที่สว่างขึ้น</string>
+    <string name="alarms_issue_snooze_missions">รูปแบบเลื่อนปลุกนี้ใช้คู่กับภารกิจปลุก ถ้าไม่มีภารกิจ การเลื่อนปลุกจะทำงานตามปกติ</string>
+</resources>

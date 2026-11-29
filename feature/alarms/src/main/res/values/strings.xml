@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Alarm list -->
+    <string name="alarms_title">Alarms</string>
+    <string name="alarms_header_next">Next alarm %1$s · %2$s</string>
+    <string name="alarms_header_day_time">%1$s %2$s</string>
+    <string name="alarms_header_no_alarms">No alarms set</string>
+    <string name="alarms_header_all_off">All alarms are off</string>
+    <string name="alarms_action_nap">Take a nap</string>
+    <string name="alarms_action_groups">Alarm groups</string>
+    <string name="alarms_action_more">More options</string>
+    <string name="alarms_add">Add alarm</string>
+    <string name="alarms_empty_title">No alarms yet</string>
+    <string name="alarms_empty_body">Set one for tomorrow morning, or take a quick nap now.</string>
+    <string name="alarms_empty_nap">Take a nap</string>
+    <string name="alarms_section_other">Other alarms</string>
+    <plurals name="alarms_group_count">
+        <item quantity="one">%d alarm</item>
+        <item quantity="other">%d alarms</item>
+    </plurals>
+    <string name="alarms_group_off">Group off</string>
+    <string name="alarms_group_switch">Group %1$s</string>
+    <string name="alarms_group_expand">Show alarms in %1$s</string>
+    <string name="alarms_group_collapse">Hide alarms in %1$s</string>
+    <string name="alarms_card_group_off">Group %1$s is off</string>
+    <string name="alarms_card_skips_next">Skips next: %1$s</string>
+    <string name="alarms_card_more">More options for the %1$s alarm</string>
+    <string name="alarms_card_edit">Edit</string>
+    <string name="alarms_card_select">Select</string>
+    <string name="alarms_card_switch">Alarm at %1$s</string>
+    <string name="alarms_feature_missions">Wake-up missions</string>
+    <string name="alarms_feature_smart_wake">Smart wake</string>
+    <string name="alarms_feature_sunrise">Sunrise</string>
+    <string name="alarms_feature_watch_only">Watch only</string>
+    <string name="alarms_feature_phone_only">Phone only</string>
+    <string name="alarms_feature_holidays">Skips public holidays</string>
+    <string name="alarms_feature_briefing">Morning briefing</string>
+    <string name="alarms_feature_weather">Weather adjustment</string>
+    <string name="alarms_feature_awake_check">Awake check</string>
+    <string name="alarms_swipe_delete">Delete</string>
+
+    <!-- Multi-select -->
+    <plurals name="alarms_selection_title">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="alarms_selection_none">Select alarms</string>
+    <string name="alarms_selection_close">Close selection</string>
+    <string name="alarms_selection_all">Select all</string>
+    <string name="alarms_selection_clear">Deselect all</string>
+    <string name="alarms_bulk_on">Turn on</string>
+    <string name="alarms_bulk_off">Turn off</string>
+    <string name="alarms_bulk_duplicate">Duplicate</string>
+    <string name="alarms_bulk_move">Move</string>
+    <string name="alarms_bulk_delete">Delete</string>
+
+    <!-- Snackbars -->
+    <plurals name="alarms_snack_deleted">
+        <item quantity="one">Alarm deleted</item>
+        <item quantity="other">%d alarms deleted</item>
+    </plurals>
+    <string name="alarms_snack_undo">Undo</string>
+    <plurals name="alarms_snack_duplicated">
+        <item quantity="one">Alarm duplicated</item>
+        <item quantity="other">%d alarms duplicated</item>
+    </plurals>
+    <plurals name="alarms_snack_turned_on">
+        <item quantity="one">%d alarm turned on</item>
+        <item quantity="other">%d alarms turned on</item>
+    </plurals>
+    <plurals name="alarms_snack_turned_off">
+        <item quantity="one">%d alarm turned off</item>
+        <item quantity="other">%d alarms turned off</item>
+    </plurals>
+    <string name="alarms_snack_all_on_already">All alarms are already on</string>
+    <string name="alarms_snack_all_off_already">All alarms are already off</string>
+    <plurals name="alarms_snack_moved">
+        <item quantity="one">Moved %1$s alarm to %2$s</item>
+        <item quantity="other">Moved %1$s alarms to %2$s</item>
+    </plurals>
+    <plurals name="alarms_snack_moved_out">
+        <item quantity="one">%d alarm is no longer in a group</item>
+        <item quantity="other">%d alarms are no longer in a group</item>
+    </plurals>
+    <string name="alarms_snack_skip_set">Skipped: %1$s</string>
+    <string name="alarms_snack_skip_cleared">The skipped alarm will ring again</string>
+    <string name="alarms_snack_nothing_to_skip">This alarm has no upcoming ring to skip</string>
+    <string name="alarms_snack_nap">Nap set. Rings at %1$s</string>
+    <string name="alarms_snack_test">Test alarm rings in 3 seconds</string>
+    <string name="alarms_snack_saved">Alarm set for %1$s from now</string>
+    <string name="alarms_snack_saved_soon">Alarm set for less than a minute from now</string>
+    <string name="alarms_snack_saved_silent">Alarm saved. It has no upcoming ring right now.</string>
+    <string name="alarms_snack_failed">That didn\'t work. Please try again.</string>
+
+    <!-- Per-alarm actions -->
+    <string name="alarms_actions_skip">Skip next alarm</string>
+    <string name="alarms_actions_skip_detail">Skips the alarm on %1$s</string>
+    <string name="alarms_actions_unskip">Undo skip</string>
+    <string name="alarms_actions_unskip_detail">The alarm on %1$s will ring again</string>
+    <string name="alarms_actions_duplicate">Duplicate</string>
+    <string name="alarms_actions_test">Test this alarm</string>
+    <string name="alarms_actions_test_detail">Rings in 3 seconds with this alarm\'s sound and missions</string>
+    <string name="alarms_actions_delete">Delete</string>
+    <string name="alarms_actions_edit">Edit</string>
+
+    <!-- Screen menu -->
+    <string name="alarms_menu_title">All alarms</string>
+    <string name="alarms_menu_enable_all">Turn on all alarms</string>
+    <string name="alarms_menu_disable_all">Turn off all alarms</string>
+    <string name="alarms_menu_select">Select alarms</string>
+    <string name="alarms_menu_groups">Manage groups</string>
+
+    <!-- Nap -->
+    <string name="alarms_nap_title">Take a nap</string>
+    <string name="alarms_nap_body">Rings once, with your default alarm sound and settings.</string>
+    <string name="alarms_nap_custom">Custom</string>
+    <string name="alarms_nap_rings_at">Rings at %1$s</string>
+    <string name="alarms_nap_start">Start nap</string>
+    <string name="alarms_nap_invalid">Choose at least 1 minute</string>
+
+    <!-- Move to group -->
+    <string name="alarms_move_title">Move to group</string>
+    <string name="alarms_move_none">No group</string>
+    <string name="alarms_move_new">New group</string>
+    <string name="alarms_move_create">Create and move</string>
+
+    <!-- Groups screen -->
+    <string name="alarms_groups_title">Groups</string>
+    <string name="alarms_groups_subtitle">Turn alarms on or off together</string>
+    <string name="alarms_groups_empty_title">No groups yet</string>
+    <string name="alarms_groups_empty_body">A group switches several alarms on or off at once, for example Workdays, Night shift or School holidays.</string>
+    <string name="alarms_groups_create">Create group</string>
+    <string name="alarms_groups_new">New group</string>
+    <string name="alarms_groups_edit">Edit group</string>
+    <string name="alarms_groups_name">Name</string>
+    <string name="alarms_groups_name_placeholder">For example Workdays</string>
+    <string name="alarms_groups_color">Colour</string>
+    <string name="alarms_groups_color_n">Colour %1$d</string>
+    <string name="alarms_groups_save">Save</string>
+    <string name="alarms_groups_rename">Edit %1$s</string>
+    <string name="alarms_groups_delete">Delete %1$s</string>
+    <string name="alarms_groups_delete_title">Delete “%1$s”?</string>
+    <plurals name="alarms_groups_delete_message">
+        <item quantity="one">Its %d alarm is kept and moves to Other alarms.</item>
+        <item quantity="other">Its %d alarms are kept and move to Other alarms.</item>
+    </plurals>
+    <string name="alarms_groups_delete_message_empty">The group has no alarms.</string>
+    <string name="alarms_groups_delete_confirm">Delete group</string>
+    <string name="alarms_groups_move_up">Move %1$s up</string>
+    <string name="alarms_groups_move_down">Move %1$s down</string>
+    <string name="alarms_groups_on_count">%1$d on</string>
+    <string name="alarms_groups_snack_deleted">Group “%1$s” deleted</string>
+    <string name="alarms_groups_snack_created">Group “%1$s” created</string>
+
+    <!-- Editor -->
+    <string name="alarms_editor_new">New alarm</string>
+    <string name="alarms_editor_edit">Edit alarm</string>
+    <string name="alarms_editor_delete">Delete alarm</string>
+    <string name="alarms_editor_delete_title">Delete this alarm?</string>
+    <string name="alarms_editor_delete_message">The %1$s alarm will be removed.</string>
+    <string name="alarms_editor_save">Save</string>
+    <string name="alarms_editor_preview">Preview</string>
+    <string name="alarms_editor_preview_scheduled">The preview rings in 3 seconds</string>
+    <string name="alarms_editor_discard_title">Discard changes?</string>
+    <string name="alarms_editor_discard_message">Your changes to this alarm haven\'t been saved.</string>
+    <string name="alarms_editor_discard">Discard</string>
+    <string name="alarms_editor_keep">Keep editing</string>
+    <string name="alarms_editor_not_found_title">This alarm no longer exists</string>
+    <string name="alarms_editor_not_found_body">It may have been deleted on another screen.</string>
+    <string name="alarms_editor_back">Back to alarms</string>
+    <string name="alarms_editor_blocked">Please fix the problem shown in red first</string>
+    <string name="alarms_editor_group_created">Group “%1$s” created</string>
+    <string name="alarms_state_expanded">Expanded</string>
+    <string name="alarms_state_collapsed">Collapsed</string>
+    <string name="alarms_problem">Problem: %1$s</string>
+
+    <!-- Editor sections -->
+    <string name="alarms_section_time">Time</string>
+    <string name="alarms_section_repeat">Repeat</string>
+    <string name="alarms_section_details">Name and group</string>
+    <string name="alarms_section_sound">Sound</string>
+    <string name="alarms_section_vibration">Vibration</string>
+    <string name="alarms_section_snooze">Snooze</string>
+    <string name="alarms_section_dismiss">Ringing and dismissing</string>
+    <string name="alarms_section_missions">Wake-up missions</string>
+    <string name="alarms_section_helpers">Wake-up helpers</string>
+    <string name="alarms_section_after">After you dismiss</string>
+    <string name="alarms_section_watch">Galaxy Watch</string>
+    <string name="alarms_section_look">Ring screen look</string>
+
+    <!-- Time -->
+    <string name="alarms_time_rings_in">Rings %1$s (%2$s)</string>
+    <string name="alarms_time_no_ring">Won\'t ring: no upcoming day matches</string>
+    <string name="alarms_time_group_off">Won\'t ring while the group %1$s is off</string>
+    <string name="alarms_time_type">Type the time</string>
+    <string name="alarms_time_skipping">Skipping %1$s</string>
+
+    <!-- Repeat -->
+    <string name="alarms_repeat_once">Once</string>
+    <string name="alarms_repeat_every_day">Every day</string>
+    <string name="alarms_repeat_weekdays">Weekdays</string>
+    <string name="alarms_repeat_weekends">Weekends</string>
+    <string name="alarms_repeat_custom">Custom days</string>
+    <string name="alarms_repeat_dates">Specific dates</string>
+    <string name="alarms_repeat_rotation">Shift rotation</string>
+    <string name="alarms_repeat_once_date">Date</string>
+    <string name="alarms_repeat_once_next">Next time it comes up (%1$s)</string>
+    <string name="alarms_repeat_once_clear">Clear the date</string>
+    <string name="alarms_repeat_dates_add">Add date</string>
+    <string name="alarms_repeat_dates_remove">Remove %1$s</string>
+    <string name="alarms_repeat_dates_hint">The alarm rings once on each date you add.</string>
+    <string name="alarms_repeat_days_hint">Tap days to change them.</string>
+    <string name="alarms_rotation_presets">Common cycles</string>
+    <string name="alarms_rotation_preset_4_2">4 on, 2 off</string>
+    <string name="alarms_rotation_preset_2_2">2 on, 2 off</string>
+    <string name="alarms_rotation_preset_3_3">3 on, 3 off</string>
+    <string name="alarms_rotation_preset_5_2">5 on, 2 off</string>
+    <!-- The name of the shift pattern (2 on, 2 off, 3 on…), not a range. -->
+    <string name="alarms_rotation_preset_2_2_3" tools:ignore="TypographyDashes">2-2-3</string>
+    <string name="alarms_rotation_length">Cycle length</string>
+    <plurals name="alarms_rotation_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="alarms_rotation_shorter">Shorter cycle</string>
+    <string name="alarms_rotation_longer">Longer cycle</string>
+    <string name="alarms_rotation_pattern">Working days</string>
+    <string name="alarms_rotation_pattern_hint">Tap a day to switch between working day and day off. The alarm rings on working days.</string>
+    <string name="alarms_rotation_day">Day %1$d</string>
+    <string name="alarms_rotation_work">Working day</string>
+    <string name="alarms_rotation_off">Day off</string>
+    <string name="alarms_rotation_anchor">Day 1 of the cycle</string>
+    <string name="alarms_rotation_next">Next 5 alarms</string>
+    <string name="alarms_rotation_next_none">No upcoming alarm</string>
+
+    <!-- Name and group -->
+    <string name="alarms_label">Alarm name</string>
+    <string name="alarms_label_placeholder">For example Wake up, Gym, Medicine</string>
+    <string name="alarms_group">Group</string>
+    <string name="alarms_group_none">No group</string>
+    <string name="alarms_group_pick_title">Choose a group</string>
+    <string name="alarms_group_new">New group</string>
+    <string name="alarms_group_create">Create</string>
+    <string name="alarms_holidays">Skip public holidays</string>
+    <string name="alarms_holidays_summary">Doesn\'t ring on Thai public holidays or the days off you add</string>
+    <string name="alarms_holidays_not_applicable">Not used for alarms on chosen dates</string>
+    <string name="alarms_holidays_manage">Manage holidays</string>
+
+    <!-- Sound -->
+    <string name="alarms_sound">Alarm sound</string>
+    <string name="alarms_sound_volume">Volume</string>
+    <string name="alarms_sound_override">Override the system alarm volume</string>
+    <string name="alarms_sound_override_summary">Rings at this volume even if the phone\'s alarm volume is low or muted</string>
+    <string name="alarms_sound_fade">Fade in</string>
+    <string name="alarms_sound_fade_off">Off</string>
+    <string name="alarms_sound_vibrate_only">Vibrate only</string>
+    <plurals name="alarms_sound_playlist">
+        <item quantity="one">Playlist · %d song</item>
+        <item quantity="other">Playlist · %d songs</item>
+    </plurals>
+    <plurals name="alarms_sound_playlist_shuffled">
+        <item quantity="one">Shuffled playlist · %d song</item>
+        <item quantity="other">Shuffled playlist · %d songs</item>
+    </plurals>
+    <string name="alarms_sound_summary">%1$s · %2$s</string>
+    <string name="alarms_sound_summary_fade">%1$s · %2$s · fades in over %3$s</string>
+
+    <!-- Sound picker -->
+    <string name="alarms_picker_title">Alarm sound</string>
+    <string name="alarms_picker_app_sounds">App sounds</string>
+    <string name="alarms_picker_more">More sounds</string>
+    <string name="alarms_picker_loud">Loud</string>
+    <string name="alarms_picker_play">Play %1$s</string>
+    <string name="alarms_picker_stop">Stop %1$s</string>
+    <string name="alarms_picker_ringtones">Phone alarm sounds</string>
+    <string name="alarms_picker_ringtones_summary">Choose from the alarm sounds on your phone</string>
+    <string name="alarms_picker_file">Audio file</string>
+    <string name="alarms_picker_file_summary">Any song or sound saved on your phone</string>
+    <string name="alarms_picker_playlist">Playlist</string>
+    <string name="alarms_picker_playlist_summary">Several songs, a different one each morning</string>
+    <string name="alarms_picker_spotify">Spotify</string>
+    <string name="alarms_picker_spotify_summary">Experimental · needs the Spotify app and internet</string>
+    <string name="alarms_picker_vibrate_only">Vibrate only</string>
+    <string name="alarms_picker_vibrate_only_summary">No sound, just vibration</string>
+    <string name="alarms_picker_done">Done</string>
+    <string name="alarms_picker_back">Back to sounds</string>
+    <string name="alarms_picker_no_ringtone_app">No app on this phone can pick alarm sounds</string>
+    <string name="alarms_picker_no_file_app">No app on this phone can open audio files</string>
+    <string name="alarms_picker_file_failed">That file can\'t be used. Try another one.</string>
+    <string name="alarms_picker_preview_failed">This sound can\'t be played</string>
+    <string name="alarms_picker_current">Current: %1$s</string>
+    <string name="alarms_playlist_title">Playlist</string>
+    <string name="alarms_playlist_empty">No songs yet. Add a few and the alarm plays one of them each time.</string>
+    <string name="alarms_playlist_add">Add songs</string>
+    <string name="alarms_playlist_shuffle">Shuffle</string>
+    <string name="alarms_playlist_shuffle_summary">A random song each time (otherwise in order)</string>
+    <string name="alarms_playlist_use">Use this playlist</string>
+    <string name="alarms_playlist_remove">Remove %1$s</string>
+    <string name="alarms_playlist_up">Move %1$s up</string>
+    <string name="alarms_playlist_down">Move %1$s down</string>
+    <string name="alarms_spotify_title">Spotify (experimental)</string>
+    <string name="alarms_spotify_body">Paste a link from Spotify\'s Share menu: a song, album, playlist, artist or podcast.</string>
+    <string name="alarms_spotify_fallback">The alarm always starts with a backup tone and switches to Spotify once it plays. If Spotify can\'t start (no app, not signed in, no internet), the backup tone keeps ringing.</string>
+    <string name="alarms_spotify_link">Spotify link or URI</string>
+    <string name="alarms_spotify_link_placeholder">https://open.spotify.com/playlist/…</string>
+    <string name="alarms_spotify_name">Name (optional)</string>
+    <string name="alarms_spotify_detected">Found: %1$s</string>
+    <string name="alarms_spotify_err_short">Short links (spotify.link) can\'t be read offline. Open the link, then copy the full link from Spotify.</string>
+    <string name="alarms_spotify_err_unsupported">This Spotify link can\'t be played as an alarm.</string>
+    <string name="alarms_spotify_err_invalid">This doesn\'t look like a Spotify link.</string>
+    <string name="alarms_spotify_use">Use Spotify</string>
+    <string name="alarms_spotify_paste">Paste</string>
+    <string name="alarms_spotify_type_track">Spotify song</string>
+    <string name="alarms_spotify_type_album">Spotify album</string>
+    <string name="alarms_spotify_type_playlist">Spotify playlist</string>
+    <string name="alarms_spotify_type_artist">Spotify artist</string>
+    <string name="alarms_spotify_type_show">Spotify podcast</string>
+    <string name="alarms_spotify_type_episode">Spotify episode</string>
+
+    <!-- Vibration -->
+    <string name="alarms_vibration">Vibrate</string>
+    <string name="alarms_vibration_pattern">Pattern</string>
+    <string name="alarms_vibration_basic">Basic</string>
+    <string name="alarms_vibration_heartbeat">Heartbeat</string>
+    <string name="alarms_vibration_rapid">Rapid</string>
+    <string name="alarms_vibration_wave">Wave</string>
+    <string name="alarms_vibration_sos">SOS</string>
+    <string name="alarms_vibration_tick_tock">Tick-tock</string>
+    <string name="alarms_vibration_escalating">Escalating</string>
+    <string name="alarms_vibration_preview">Feel %1$s</string>
+    <string name="alarms_vibration_stop">Stop %1$s</string>
+    <string name="alarms_vibration_off">Off</string>
+
+    <!-- Snooze -->
+    <string name="alarms_snooze">Snooze</string>
+    <string name="alarms_snooze_allow">Allow snoozing</string>
+    <string name="alarms_snooze_duration">Snooze length</string>
+    <string name="alarms_snooze_max">How many times</string>
+    <string name="alarms_snooze_unlimited">Unlimited</string>
+    <plurals name="alarms_snooze_times">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="alarms_snooze_up_to">
+        <item quantity="one">up to %d time</item>
+        <item quantity="other">up to %d times</item>
+    </plurals>
+    <string name="alarms_snooze_mode">Snooze style</string>
+    <string name="alarms_snooze_fixed">Same length</string>
+    <string name="alarms_snooze_fixed_desc">Every snooze is just as long.</string>
+    <string name="alarms_snooze_decreasing">Shorter each time</string>
+    <string name="alarms_snooze_decreasing_desc">Each snooze is shorter than the last, down to the shortest length you choose.</string>
+    <string name="alarms_snooze_mission">Mission to snooze</string>
+    <string name="alarms_snooze_mission_desc">You have to finish the wake-up missions to snooze, not only to dismiss.</string>
+    <string name="alarms_snooze_harder">Harder each time</string>
+    <string name="alarms_snooze_harder_desc">The missions get one level harder after every snooze.</string>
+    <string name="alarms_snooze_step">Shorter by</string>
+    <string name="alarms_snooze_min">Shortest snooze</string>
+    <string name="alarms_snooze_summary">%1$s, %2$s</string>
+    <string name="alarms_percent">%1$s%%</string>
+    <string name="alarms_off">Off</string>
+
+    <!-- Ringing and dismissing -->
+    <string name="alarms_dismiss_duration">Ring for</string>
+    <string name="alarms_dismiss_then">Then</string>
+    <string name="alarms_dismiss_auto_snooze">Snooze</string>
+    <string name="alarms_dismiss_auto_stop">Stop</string>
+    <string name="alarms_dismiss_summary_snooze">Rings for %1$s, then snoozes</string>
+    <string name="alarms_dismiss_summary_stop">Rings for %1$s, then stops</string>
+    <string name="alarms_dismiss_flip">Flip to snooze</string>
+    <string name="alarms_dismiss_flip_summary">Turn the phone face down to snooze</string>
+    <string name="alarms_dismiss_volume_buttons">Volume buttons</string>
+    <string name="alarms_dismiss_power_button">Power button</string>
+    <string name="alarms_dismiss_media_button">Media buttons</string>
+    <string name="alarms_dismiss_media_help">S Pen Air actions (media control), Galaxy Buds and headset buttons. When the alarm has missions, Dismiss opens the missions instead.</string>
+    <string name="alarms_button_none">Nothing</string>
+    <string name="alarms_button_snooze">Snooze</string>
+    <string name="alarms_button_dismiss">Dismiss</string>
+    <string name="alarms_dismiss_slide">Slide to dismiss</string>
+    <string name="alarms_dismiss_slide_summary">A stray tap can\'t turn the alarm off</string>
+    <string name="alarms_dismiss_anticheat">Anti-cheat mode</string>
+    <string name="alarms_dismiss_anticheat_summary">Blocks leaving the ring screen, keeps the volume up and rings again if you quit a mission</string>
+
+    <!-- Missions -->
+    <string name="alarms_missions_lower_volume">Lower the volume while solving</string>
+    <string name="alarms_missions_lower_volume_summary">Full volume comes back if you stop for a while</string>
+    <string name="alarms_missions_none">None</string>
+    <string name="alarms_mission_math">Math</string>
+    <string name="alarms_mission_shake">Shake</string>
+    <string name="alarms_mission_barcode">Scan a code</string>
+    <string name="alarms_mission_photo">Photo</string>
+    <string name="alarms_mission_steps">Steps</string>
+    <string name="alarms_mission_typing">Typing</string>
+    <string name="alarms_mission_memory">Memory</string>
+    <string name="alarms_mission_handwriting">Handwriting</string>
+
+    <!-- Wake-up helpers -->
+    <string name="alarms_awake">Are you awake? check</string>
+    <string name="alarms_awake_summary">After you dismiss, a soft check makes sure you\'re up. No answer and the alarm rings again.</string>
+    <string name="alarms_awake_delay">Check after</string>
+    <string name="alarms_awake_response">Time to answer</string>
+    <string name="alarms_smart_wake">Smart wake</string>
+    <string name="alarms_smart_wake_summary">Wakes you during light sleep shortly before the alarm time</string>
+    <string name="alarms_smart_wake_window">Wake window</string>
+    <string name="alarms_smart_wake_window_value">Up to %1$s early</string>
+    <string name="alarms_smart_wake_source">Sleep sensor</string>
+    <string name="alarms_smart_wake_watch">Galaxy Watch</string>
+    <string name="alarms_smart_wake_phone">Phone on the bed</string>
+    <string name="alarms_smart_wake_setup">Set up Galaxy Watch</string>
+    <string name="alarms_sunrise">Sunrise</string>
+    <string name="alarms_sunrise_summary">Light slowly brightens before the alarm rings</string>
+    <string name="alarms_sunrise_duration">Starts before the alarm</string>
+    <string name="alarms_sunrise_screen">Brighten the screen</string>
+    <string name="alarms_sunrise_lights">SmartThings lights</string>
+    <string name="alarms_sunrise_brightness">Maximum brightness</string>
+    <string name="alarms_sunrise_warm">Warm to daylight</string>
+    <string name="alarms_sunrise_warm_summary">The light shifts from warm orange to cool daylight</string>
+    <string name="alarms_briefing">Morning briefing</string>
+    <string name="alarms_briefing_summary">Reads out the time, the weather and your day</string>
+    <string name="alarms_briefing_timing">When</string>
+    <string name="alarms_briefing_during">While ringing</string>
+    <string name="alarms_briefing_after">After dismissing</string>
+    <string name="alarms_briefing_include">Read out</string>
+    <string name="alarms_briefing_time">Time</string>
+    <string name="alarms_briefing_date">Date</string>
+    <string name="alarms_briefing_weather">Weather</string>
+    <string name="alarms_briefing_calendar">Calendar</string>
+    <string name="alarms_briefing_label">Alarm name</string>
+    <string name="alarms_briefing_quote">Quote</string>
+    <string name="alarms_briefing_rate">Speech rate</string>
+    <string name="alarms_briefing_rate_value">%1$s×</string>
+    <string name="alarms_weather">Weather adjustment</string>
+    <string name="alarms_weather_summary">Rings earlier when the forecast looks bad</string>
+    <string name="alarms_weather_conditions">When the forecast says</string>
+    <string name="alarms_weather_earlier">Ring earlier by</string>
+    <string name="alarms_weather_clear">Clear</string>
+    <string name="alarms_weather_partly_cloudy">Partly cloudy</string>
+    <string name="alarms_weather_cloudy">Cloudy</string>
+    <string name="alarms_weather_fog">Fog</string>
+    <string name="alarms_weather_drizzle">Drizzle</string>
+    <string name="alarms_weather_rain">Rain</string>
+    <string name="alarms_weather_heavy_rain">Heavy rain</string>
+    <string name="alarms_weather_thunderstorm">Thunderstorm</string>
+    <string name="alarms_weather_snow">Snow</string>
+    <string name="alarms_scenes">SmartThings scenes</string>
+    <string name="alarms_scenes_on_ring">When the alarm rings</string>
+    <string name="alarms_scenes_on_dismiss">When you dismiss</string>
+    <string name="alarms_none">None</string>
+
+    <!-- After dismiss -->
+    <string name="alarms_after_open_app">Open an app</string>
+    <string name="alarms_after_routine">Morning routine checklist</string>
+    <string name="alarms_after_routine_summary">Shows your checklist after you dismiss</string>
+    <string name="alarms_after_briefing_card">Briefing card</string>
+    <string name="alarms_after_briefing_card_summary">Weather, calendar, a quote and headlines</string>
+    <string name="alarms_after_opens">Opens %1$s</string>
+    <string name="alarms_after_routine_short">Routine</string>
+    <string name="alarms_after_card_short">Briefing card</string>
+
+    <!-- Galaxy Watch -->
+    <string name="alarms_watch_phone_and_watch">Phone and watch</string>
+    <string name="alarms_watch_phone_and_watch_desc">Both ring. Snooze or dismiss on either one.</string>
+    <string name="alarms_watch_watch_only">Watch only</string>
+    <string name="alarms_watch_watch_only_desc">Only your wrist vibrates, so nobody next to you wakes up. If the watch doesn\'t answer within a minute, the phone rings.</string>
+    <string name="alarms_watch_phone_only">Phone only</string>
+    <string name="alarms_watch_phone_only_desc">The watch stays quiet.</string>
+    <string name="alarms_watch_sound">Sound on the watch</string>
+    <string name="alarms_watch_sound_summary">Otherwise the watch only vibrates</string>
+
+    <!-- Ring screen look -->
+    <string name="alarms_look_theme">Theme</string>
+    <string name="alarms_look_app_theme">App theme</string>
+    <string name="alarms_look_palette">Colours</string>
+    <string name="alarms_look_weather">Show the weather</string>
+    <string name="alarms_look_date">Show the date</string>
+    <string name="alarms_look_same_as_app">Same as the app</string>
+
+    <!-- Problems -->
+    <string name="alarms_issue_once_passed">This date and time have already passed.</string>
+    <string name="alarms_issue_no_days">Pick at least one day, or choose Once.</string>
+    <string name="alarms_issue_no_dates">Add at least one date.</string>
+    <string name="alarms_issue_dates_passed">All of these dates have passed. Add a date in the future.</string>
+    <string name="alarms_issue_rotation_no_on">Mark at least one working day in the cycle.</string>
+    <string name="alarms_issue_playlist_empty">The playlist has no songs. Add songs or choose another sound.</string>
+    <string name="alarms_issue_spotify_invalid">The Spotify link isn\'t valid. Paste it again.</string>
+    <string name="alarms_issue_vibrate_only">This alarm is set to vibrate only. Turn vibration on or choose a sound.</string>
+    <string name="alarms_issue_weather_conditions">Choose at least one kind of weather.</string>
+    <string name="alarms_issue_sunrise_no_output">Choose the screen, lights or both for the sunrise.</string>
+    <string name="alarms_issue_sunrise_no_lights">No lights chosen yet, so only the screen will brighten.</string>
+    <string name="alarms_issue_snooze_missions">This snooze style works with wake-up missions. Without missions, snoozing works as usual.</string>
+</resources>
