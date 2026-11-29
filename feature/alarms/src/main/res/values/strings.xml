@@ -27,7 +27,6 @@
     <string name="alarms_card_more">More options for the %1$s alarm</string>
     <string name="alarms_card_edit">Edit</string>
     <string name="alarms_card_select">Select</string>
-    <string name="alarms_card_switch">Alarm at %1$s</string>
     <string name="alarms_feature_missions">Wake-up missions</string>
     <string name="alarms_feature_smart_wake">Smart wake</string>
     <string name="alarms_feature_sunrise">Sunrise</string>
@@ -285,7 +284,6 @@
     <string name="alarms_picker_vibrate_only">Vibrate only</string>
     <string name="alarms_picker_vibrate_only_summary">No sound, just vibration</string>
     <string name="alarms_picker_done">Done</string>
-    <string name="alarms_picker_back">Back to sounds</string>
     <string name="alarms_picker_no_ringtone_app">No app on this phone can pick alarm sounds</string>
     <string name="alarms_picker_no_file_app">No app on this phone can open audio files</string>
     <string name="alarms_picker_file_failed">That file can\'t be used. Try another one.</string>
@@ -331,10 +329,8 @@
     <string name="alarms_vibration_escalating">Escalating</string>
     <string name="alarms_vibration_preview">Feel %1$s</string>
     <string name="alarms_vibration_stop">Stop %1$s</string>
-    <string name="alarms_vibration_off">Off</string>
 
     <!-- Snooze -->
-    <string name="alarms_snooze">Snooze</string>
     <string name="alarms_snooze_allow">Allow snoozing</string>
     <string name="alarms_snooze_duration">Snooze length</string>
     <string name="alarms_snooze_max">How many times</string>
@@ -386,7 +382,6 @@
     <!-- Missions -->
     <string name="alarms_missions_lower_volume">Lower the volume while solving</string>
     <string name="alarms_missions_lower_volume_summary">Full volume comes back if you stop for a while</string>
-    <string name="alarms_missions_none">None</string>
     <string name="alarms_mission_math">Math</string>
     <string name="alarms_mission_shake">Shake</string>
     <string name="alarms_mission_barcode">Scan a code</string>

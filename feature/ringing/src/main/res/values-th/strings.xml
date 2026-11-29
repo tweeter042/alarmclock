@@ -14,7 +14,6 @@
 
     <!-- Ringing -->
     <string name="ring_announce_ringing">%1$s นาฬิกาปลุกกำลังดัง</string>
-    <string name="ring_snooze">เลื่อนปลุก</string>
     <string name="ring_snooze_for">เลื่อนปลุก %1$s</string>
     <string name="ring_snooze_off">ปลุกนี้ปิดการเลื่อนปลุกไว้</string>
     <string name="ring_snooze_limit">เลื่อนปลุกครบจำนวนครั้งแล้ว</string>

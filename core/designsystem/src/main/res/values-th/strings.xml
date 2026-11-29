@@ -24,13 +24,9 @@
     <!-- การกระทำและสถานะทั่วไป -->
     <string name="ds_ok">ตกลง</string>
     <string name="ds_cancel">ยกเลิก</string>
-    <string name="ds_close">ปิด</string>
     <string name="ds_navigate_up">ย้อนกลับ</string>
-    <string name="ds_more_options">ตัวเลือกเพิ่มเติม</string>
     <string name="ds_selected">เลือกอยู่</string>
     <string name="ds_not_selected">ไม่ได้เลือก</string>
-    <string name="ds_on">เปิด</string>
-    <string name="ds_off">ปิด</string>
     <string name="ds_switch_on">เปิด</string>
     <string name="ds_switch_off">ปิด</string>
     <string name="ds_loading">กำลังโหลด</string>
@@ -46,7 +42,6 @@
     <string name="ds_mode_light">สว่าง</string>
     <string name="ds_mode_dark">มืด</string>
     <string name="ds_palette_description">ชุดสี%1$s</string>
-    <string name="ds_dynamic_colors">ใช้สีจากวอลเปเปอร์ของคุณ</string>
 
     <!-- หน้าปัดนาฬิกา -->
     <string name="ds_face_plain">ดิจิทัล</string>
@@ -70,5 +65,4 @@
     <string name="ds_font_import_unreadable">อ่านไฟล์ฟอนต์ไม่ได้</string>
     <string name="ds_font_import_too_large">ไฟล์ฟอนต์ใหญ่เกินไป (สูงสุด 32 MB)</string>
     <string name="ds_font_import_not_font">ไฟล์นี้ไม่ใช่ฟอนต์ TrueType หรือ OpenType</string>
-    <string name="ds_font_sample">ตื่นนอน 07:30 Wake up</string>
 </resources>

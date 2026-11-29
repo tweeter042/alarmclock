@@ -14,7 +14,6 @@
 
     <!-- Ringing -->
     <string name="ring_announce_ringing">%1$s. Alarm ringing.</string>
-    <string name="ring_snooze">Snooze</string>
     <string name="ring_snooze_for">Snooze %1$s</string>
     <string name="ring_snooze_off">Snooze is off for this alarm</string>
     <string name="ring_snooze_limit">No snoozes left</string>

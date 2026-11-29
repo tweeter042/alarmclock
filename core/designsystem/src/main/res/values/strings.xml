@@ -25,13 +25,9 @@
     <!-- Common actions and states -->
     <string name="ds_ok">OK</string>
     <string name="ds_cancel">Cancel</string>
-    <string name="ds_close">Close</string>
     <string name="ds_navigate_up">Navigate up</string>
-    <string name="ds_more_options">More options</string>
     <string name="ds_selected">Selected</string>
     <string name="ds_not_selected">Not selected</string>
-    <string name="ds_on">On</string>
-    <string name="ds_off">Off</string>
     <string name="ds_switch_on">ON</string>
     <string name="ds_switch_off">OFF</string>
     <string name="ds_loading">Loading</string>
@@ -47,7 +43,6 @@
     <string name="ds_mode_light">light</string>
     <string name="ds_mode_dark">dark</string>
     <string name="ds_palette_description">%1$s palette</string>
-    <string name="ds_dynamic_colors">Colours from your wallpaper</string>
 
     <!-- Clock faces -->
     <string name="ds_face_plain">Digital</string>
@@ -71,5 +66,4 @@
     <string name="ds_font_import_unreadable">The font file couldn\'t be read.</string>
     <string name="ds_font_import_too_large">The font file is too large (max 32 MB).</string>
     <string name="ds_font_import_not_font">This file isn\'t a TrueType or OpenType font.</string>
-    <string name="ds_font_sample">Wake up 07:30 ตื่นนอน</string>
 </resources>

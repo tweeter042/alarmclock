@@ -78,13 +78,10 @@
     <string name="integ_discard_title">ทิ้งการเปลี่ยนแปลงไหม</string>
     <string name="integ_discard_message">สิ่งที่แก้ไขไว้ในหน้านี้จะไม่ถูกบันทึก</string>
     <string name="integ_clear">ล้าง</string>
-    <string name="integ_change">เปลี่ยน</string>
-    <string name="integ_retry">ลองอีกครั้ง</string>
     <string name="integ_any_time">เวลาใดก็ได้</string>
     <string name="integ_list_separator">", "</string>
     <string name="integ_dot_join">%1$s · %2$s</string>
     <string name="integ_time_range">%1$s–%2$s</string>
-    <string name="integ_place_admin_country">%1$s, %2$s</string>
     <string name="integ_updated_ago">อัปเดตล่าสุด %1$s</string>
     <string name="integ_step_done">เสร็จแล้ว</string>
     <string name="integ_step_number">ขั้นที่ %1$s</string>
@@ -111,7 +108,6 @@
 
     <!-- Weather settings. -->
     <string name="integ_weather_title">สภาพอากาศ</string>
-    <string name="integ_weather_now">ตอนนี้</string>
     <string name="integ_weather_feels_like">รู้สึกเหมือน %1$s</string>
     <string name="integ_weather_high_low">สูงสุด %1$s · ต่ำสุด %2$s</string>
     <string name="integ_weather_rain_chance">โอกาสฝนตก %1$s</string>
@@ -130,14 +126,12 @@
     <string name="integ_weather_device_summary">ใช้ตำแหน่งโดยประมาณทุกครั้งที่อัปเดตสภาพอากาศ และส่งออกไปเพียงพิกัดแบบปัดเศษเพื่อขอพยากรณ์อากาศเท่านั้น</string>
     <string name="integ_weather_permission_title">ต้องอนุญาตให้เข้าถึงตำแหน่ง</string>
     <string name="integ_weather_permission_body">อนุญาตตำแหน่งโดยประมาณ เพื่อให้สภาพอากาศตรงกับที่ที่คุณอยู่</string>
-    <string name="integ_weather_allow_location">อนุญาตตำแหน่ง</string>
     <string name="integ_weather_place">สถานที่</string>
     <string name="integ_weather_place_none">ยังไม่ได้เลือกสถานที่</string>
     <string name="integ_weather_search_label">ค้นหาเมือง</string>
     <string name="integ_weather_search_placeholder">เช่น เชียงใหม่</string>
     <string name="integ_search_clear">ล้างคำค้นหา</string>
     <string name="integ_search_none">ไม่พบสถานที่</string>
-    <string name="integ_searching">กำลังค้นหา…</string>
     <string name="integ_weather_section_units">หน่วย</string>
     <string name="integ_weather_unit">หน่วยอุณหภูมิ</string>
     <string name="integ_weather_unit_c">°C</string>
@@ -241,7 +235,6 @@
     <string name="integ_section_sound">เสียงและภารกิจ</string>
     <string name="integ_template_label">คัดลอกจากปลุกที่มีอยู่</string>
     <string name="integ_template_defaults">ค่าเริ่มต้นของปลุกใหม่</string>
-    <string name="integ_template_like">เหมือน “%1$s”</string>
     <string name="integ_template_picker_title">คัดลอกเสียงและภารกิจ</string>
     <string name="integ_template_picker_hint">คัดลอกเสียง การสั่น การเลื่อนปลุก ภารกิจ และหน้าจอปลุก แต่ไม่คัดลอกเวลาและการปลุกซ้ำ</string>
     <string name="integ_template_use_defaults">ใช้ค่าเริ่มต้นของปลุกใหม่</string>

@@ -26,7 +26,6 @@
     <string name="alarms_card_more">ตัวเลือกเพิ่มเติมของการปลุก %1$s</string>
     <string name="alarms_card_edit">แก้ไข</string>
     <string name="alarms_card_select">เลือก</string>
-    <string name="alarms_card_switch">การปลุกเวลา %1$s</string>
     <string name="alarms_feature_missions">ภารกิจปลุก</string>
     <string name="alarms_feature_smart_wake">ปลุกอัจฉริยะ</string>
     <string name="alarms_feature_sunrise">แสงรุ่งอรุณ</string>
@@ -273,7 +272,6 @@
     <string name="alarms_picker_vibrate_only">สั่นอย่างเดียว</string>
     <string name="alarms_picker_vibrate_only_summary">ไม่มีเสียง สั่นเท่านั้น</string>
     <string name="alarms_picker_done">เสร็จสิ้น</string>
-    <string name="alarms_picker_back">กลับไปที่รายการเสียง</string>
     <string name="alarms_picker_no_ringtone_app">ไม่มีแอปในเครื่องที่เลือกเสียงปลุกได้</string>
     <string name="alarms_picker_no_file_app">ไม่มีแอปในเครื่องที่เปิดไฟล์เสียงได้</string>
     <string name="alarms_picker_file_failed">ใช้ไฟล์นี้ไม่ได้ ลองเลือกไฟล์อื่น</string>
@@ -319,10 +317,8 @@
     <string name="alarms_vibration_escalating">แรงขึ้นเรื่อย ๆ</string>
     <string name="alarms_vibration_preview">ลองสั่นแบบ%1$s</string>
     <string name="alarms_vibration_stop">หยุดสั่นแบบ%1$s</string>
-    <string name="alarms_vibration_off">ปิด</string>
 
     <!-- Snooze -->
-    <string name="alarms_snooze">เลื่อนปลุก</string>
     <string name="alarms_snooze_allow">อนุญาตให้เลื่อนปลุก</string>
     <string name="alarms_snooze_duration">ระยะเลื่อนปลุก</string>
     <string name="alarms_snooze_max">จำนวนครั้ง</string>
@@ -372,7 +368,6 @@
     <!-- Missions -->
     <string name="alarms_missions_lower_volume">ลดเสียงขณะทำภารกิจ</string>
     <string name="alarms_missions_lower_volume_summary">ถ้าหยุดทำไปสักพัก เสียงจะกลับมาดังเต็มที่</string>
-    <string name="alarms_missions_none">ไม่มี</string>
     <string name="alarms_mission_math">โจทย์เลข</string>
     <string name="alarms_mission_shake">เขย่า</string>
     <string name="alarms_mission_barcode">สแกนโค้ด</string>

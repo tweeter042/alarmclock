@@ -114,7 +114,6 @@
     <string name="ui_permission_continue">ดำเนินการต่อ</string>
     <string name="ui_permission_not_now">ไว้ทีหลัง</string>
     <string name="ui_permission_open_settings">เปิดการตั้งค่า</string>
-    <string name="ui_permission_needed_title">ต้องได้รับอนุญาต</string>
     <string name="ui_permission_settings_title">อนุญาตในการตั้งค่า</string>
     <string name="ui_permission_settings_message">สิทธิ์นี้ถูกปิดไว้สำหรับนาฬิกาปลุก เปิดการตั้งค่าแอป ไปที่ \"สิทธิ์\" แล้วเลือกอนุญาต</string>
     <string name="ui_notifications_off_title">การแจ้งเตือนปิดอยู่</string>

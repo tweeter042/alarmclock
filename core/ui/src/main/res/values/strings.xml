@@ -129,7 +129,6 @@
     <string name="ui_permission_continue">Continue</string>
     <string name="ui_permission_not_now">Not now</string>
     <string name="ui_permission_open_settings">Open settings</string>
-    <string name="ui_permission_needed_title">Permission needed</string>
     <string name="ui_permission_settings_title">Allow it in Settings</string>
     <string name="ui_permission_settings_message">This permission is turned off for Alarm Clock. Open the app settings, go to Permissions and allow it.</string>
     <string name="ui_notifications_off_title">Notifications are off</string>

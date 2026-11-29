@@ -80,13 +80,10 @@
     <string name="integ_discard_title">Discard your changes?</string>
     <string name="integ_discard_message">The changes you made here won’t be saved.</string>
     <string name="integ_clear">Clear</string>
-    <string name="integ_change">Change</string>
-    <string name="integ_retry">Try again</string>
     <string name="integ_any_time">Any time</string>
     <string name="integ_list_separator">", "</string>
     <string name="integ_dot_join">%1$s · %2$s</string>
     <string name="integ_time_range">%1$s–%2$s</string>
-    <string name="integ_place_admin_country">%1$s, %2$s</string>
     <string name="integ_updated_ago">Updated %1$s</string>
     <string name="integ_step_done">Done</string>
     <string name="integ_step_number">Step %1$s</string>
@@ -113,7 +110,6 @@
 
     <!-- Weather settings. -->
     <string name="integ_weather_title">Weather</string>
-    <string name="integ_weather_now">Now</string>
     <string name="integ_weather_feels_like">Feels like %1$s</string>
     <string name="integ_weather_high_low">High %1$s · Low %2$s</string>
     <string name="integ_weather_rain_chance">Chance of rain %1$s</string>
@@ -132,14 +128,12 @@
     <string name="integ_weather_device_summary">Your approximate location is used each time the weather updates. It never leaves the phone except as rounded coordinates for the forecast.</string>
     <string name="integ_weather_permission_title">Location access needed</string>
     <string name="integ_weather_permission_body">Allow approximate location so the weather matches where you are.</string>
-    <string name="integ_weather_allow_location">Allow location</string>
     <string name="integ_weather_place">Place</string>
     <string name="integ_weather_place_none">No place chosen yet</string>
     <string name="integ_weather_search_label">Search for a city</string>
     <string name="integ_weather_search_placeholder">e.g. Chiang Mai</string>
     <string name="integ_search_clear">Clear search</string>
     <string name="integ_search_none">No places found</string>
-    <string name="integ_searching">Searching…</string>
     <string name="integ_weather_section_units">Units</string>
     <string name="integ_weather_unit">Temperature unit</string>
     <string name="integ_weather_unit_c">°C</string>
@@ -245,7 +239,6 @@
     <string name="integ_section_sound">Sound &amp; missions</string>
     <string name="integ_template_label">Copy from an alarm</string>
     <string name="integ_template_defaults">New-alarm defaults</string>
-    <string name="integ_template_like">Like “%1$s”</string>
     <string name="integ_template_picker_title">Copy sound &amp; missions</string>
     <string name="integ_template_picker_hint">Sound, vibration, snooze, missions and the ring screen are copied — not the time or repeat.</string>
     <string name="integ_template_use_defaults">Use the new-alarm defaults</string>
