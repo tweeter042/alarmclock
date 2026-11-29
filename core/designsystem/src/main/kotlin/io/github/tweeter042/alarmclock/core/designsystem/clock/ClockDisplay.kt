@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -151,6 +152,28 @@ internal fun clockDigitColor(override: Color = Color.Unspecified): Color {
 /** Font size of AM/PM relative to the digits. */
 internal fun ClockSize.labelRatio(): Float = if (this == ClockSize.Hero || this == ClockSize.Large) 0.2f else 0.36f
 
+/*
+ * Clock faces are sized in pixels (ClockSize is in dp), so every derived text size (AM/PM, the
+ * terminal prompt, line heights) is computed from pixels and converted to sp once. Multiplying an
+ * sp value instead is wrong under Android's non-linear font scaling (Android 14+): at 200 % text
+ * the 132 sp hero digits render 1:1, but "132 sp × 0.2" = 26.4 sp renders as ~37 dp instead of
+ * 26.4 dp, so the label no longer fits the room FittedClock measured for it.
+ */
+
+/**
+ * The AM/PM style next to (or above) digits of [digitPx] pixels. FittedClock measures and
+ * [ClockWithLabel] draws with this one style, so the room reserved is the room used.
+ */
+internal fun Density.clockLabelStyle(base: TextStyle, digitPx: Float, size: ClockSize, text: String?): TextStyle {
+    val px = digitPx * size.labelRatio()
+    val style = base.copy(fontSize = px.toSp(), lineHeight = (px * 1.3f).toSp())
+    return if (text != null) style.forText(text) else style
+}
+
+/** Width in pixels of [text] in [style] on one line. */
+internal fun TextMeasurer.widthOf(text: String, style: TextStyle): Float =
+    measure(text, style, maxLines = 1, softWrap = false).size.width.toFloat()
+
 /** Long labels (Thai "หลังเที่ยง") go above big clocks instead of beside them. */
 internal fun labelAbove(amPm: String?, size: ClockSize): Boolean =
     amPm != null && amPm.length > 3 && size.fitWidth
@@ -174,15 +197,23 @@ internal fun FittedClock(
         return
     }
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val maxW = constraints.maxWidth.toFloat()
-        val needed = widthAt(nominalPx, measurer)
-        val px = if (constraints.hasBoundedWidth && needed > maxW && needed > 0f) nominalPx * (maxW / needed) * 0.98f else nominalPx
+        val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.POSITIVE_INFINITY
+        val px = fittedFontPx(nominalPx, widthAt(nominalPx, measurer), maxW)
         content(with(density) { px.toSp() }, px)
     }
 }
 
-internal fun TextMeasurer.widthOf(text: String, style: TextStyle, fontSizePx: Float, density: androidx.compose.ui.unit.Density): Float =
-    measure(text, style.copy(fontSize = with(density) { fontSizePx.toSp() }), maxLines = 1, softWrap = false).size.width.toFloat()
+/**
+ * The font size (px) at which a clock that is [neededPx] wide at [nominalPx] fits [maxWidthPx]
+ * (with 2 % to spare): the nominal size when it fits, else scaled down linearly (text width is
+ * proportional to the font size in pixels).
+ */
+internal fun fittedFontPx(nominalPx: Float, neededPx: Float, maxWidthPx: Float): Float =
+    if (neededPx > maxWidthPx && neededPx > 0f) nominalPx * (maxWidthPx / neededPx) * 0.98f else nominalPx
+
+/** Width in pixels of [text] in [style] at a font size of [fontSizePx] pixels, on one line. */
+internal fun TextMeasurer.widthOf(text: String, style: TextStyle, fontSizePx: Float, density: Density): Float =
+    widthOf(text, style.copy(fontSize = with(density) { fontSizePx.toSp() }))
 
 // ---------------------------------------------------------------------------------------------
 // Plain / Serif
@@ -201,20 +232,24 @@ private fun PlainClockFace(digits: String, amPm: String?, size: ClockSize, modif
         modifier = modifier,
         widthAt = { px, m ->
             m.widthOf(digits, style, px, density) +
-                if (amPm != null && !above) m.widthOf(amPm, labelStyle, px * size.labelRatio(), density) + px * 0.12f else 0f
+                if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
-    ) { fontSize, _ ->
-        ClockWithLabel(digits, amPm, size, fontSize, style, labelStyle, ink, above)
+    ) { _, px ->
+        ClockWithLabel(digits, amPm, size, px, style, labelStyle, ink, above)
     }
 }
 
-/** Digits plus an AM/PM label beside (baseline) or above them. */
+/**
+ * Digits of [digitPx] pixels plus an AM/PM label beside (baseline) or above them. Sizes are
+ * derived from pixels (see [clockLabelStyle]) so they match what FittedClock measured at any
+ * font scale.
+ */
 @Composable
 internal fun ClockWithLabel(
     digits: String,
     amPm: String?,
     size: ClockSize,
-    fontSize: TextUnit,
+    digitPx: Float,
     style: TextStyle,
     labelStyle: TextStyle,
     color: Color,
@@ -222,23 +257,24 @@ internal fun ClockWithLabel(
     labelColor: Color = AppTheme.colors.onSurfaceVariant.let { if (ColorContrast.ratio(it, AppTheme.colors.background) >= 4.5f) it else color },
     digitsDecoration: @Composable (text: String, style: TextStyle) -> Unit = { t, s -> Text(t, style = s, color = color, maxLines = 1, softWrap = false) },
 ) {
+    val density = LocalDensity.current
+    val fontSize = with(density) { digitPx.toSp() }
     val digitStyle = style.copy(fontSize = fontSize, lineHeight = fontSize)
-    val labelSize = fontSize * size.labelRatio()
-    val label = labelStyle.copy(fontSize = labelSize, lineHeight = labelSize * 1.3f).let { if (amPm != null) it.forText(amPm) else it }
     if (amPm == null) {
         digitsDecoration(digits, digitStyle)
         return
     }
+    val label = density.clockLabelStyle(labelStyle, digitPx, size, amPm)
     if (above) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(amPm, style = label, color = labelColor, maxLines = 1)
+            Text(amPm, style = label, color = labelColor, maxLines = 1, softWrap = false)
             digitsDecoration(digits, digitStyle)
         }
     } else {
         Row(verticalAlignment = Alignment.Bottom) {
             Box(Modifier.alignByBaseline()) { digitsDecoration(digits, digitStyle) }
-            Spacer(Modifier.width(with(LocalDensity.current) { (fontSize.toPx() * 0.1f).toDp() }))
-            Text(amPm, style = label, color = labelColor, maxLines = 1, modifier = Modifier.alignByBaseline())
+            Spacer(Modifier.width(with(density) { (digitPx * 0.1f).toDp() }))
+            Text(amPm, style = label, color = labelColor, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
         }
     }
 }
@@ -257,17 +293,17 @@ private fun SerifClockFace(digits: String, amPm: String?, size: ClockSize, modif
         modifier = modifier,
         widthAt = { px, m ->
             m.widthOf(digits, style, px, density) +
-                if (amPm != null && !above) m.widthOf(amPm, labelStyle, px * size.labelRatio(), density) + px * 0.12f else 0f
+                if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
-    ) { fontSize, _ ->
+    ) { _, px ->
         if (!editorial) {
-            ClockWithLabel(digits, amPm, size, fontSize, style, labelStyle, ink, above)
+            ClockWithLabel(digits, amPm, size, px, style, labelStyle, ink, above)
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 // Newspaper rules framing the time like a headline.
                 AppDivider(Modifier.width(IntrinsicRuleWidth))
                 Spacer(Modifier.height(8.dp))
-                ClockWithLabel(digits, amPm, size, fontSize, style, labelStyle, ink, above)
+                ClockWithLabel(digits, amPm, size, px, style, labelStyle, ink, above)
                 Spacer(Modifier.height(10.dp))
                 AppDivider(Modifier.width(IntrinsicRuleWidth), color = AppTheme.colors.onBackground.copy(alpha = 0.35f))
             }
@@ -302,9 +338,10 @@ private fun TerminalClockFace(digits: String, amPm: String?, size: ClockSize, mo
             if (big) {
                 Text(
                     text = stringResource(R.string.ds_terminal_prompt),
-                    style = labelStyle.copy(fontSize = fontSize * 0.16f),
+                    style = labelStyle.copy(fontSize = with(density) { (px * 0.16f).toSp() }),
                     color = c.onSurfaceVariant,
                     maxLines = 1,
+                    softWrap = false,
                 )
                 Spacer(Modifier.height(with(density) { (px * 0.06f).toDp() }))
             }
@@ -319,9 +356,13 @@ private fun TerminalClockFace(digits: String, amPm: String?, size: ClockSize, mo
                 if (amPm != null) {
                     Text(
                         text = " $amPm",
-                        style = style.copy(fontSize = fontSize * 0.32f, lineHeight = fontSize * 0.4f),
+                        style = style.copy(
+                            fontSize = with(density) { (px * 0.32f).toSp() },
+                            lineHeight = with(density) { (px * 0.4f).toSp() },
+                        ).forText(amPm),
                         color = ink.copy(alpha = 0.8f),
                         maxLines = 1,
+                        softWrap = false,
                     )
                 }
                 if (big) {
@@ -372,9 +413,9 @@ private fun NeonClockFace(digits: String, amPm: String?, size: ClockSize, modifi
         modifier = modifier,
         widthAt = { px, m ->
             m.widthOf(digits, style, px, density) * 1.06f +
-                if (amPm != null && !above) m.widthOf(amPm, labelStyle, px * size.labelRatio(), density) + px * 0.12f else 0f
+                if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
-    ) { fontSize, px ->
+    ) { _, px ->
         // Digits recoloured for a filled container are drawn without glow (the halo would smear).
         val glowing = tube == c.clockDigit || color != Color.Unspecified
         val core = if (c.isDark) tube.mix(Color.White, 0.45f) else tube
@@ -383,7 +424,7 @@ private fun NeonClockFace(digits: String, amPm: String?, size: ClockSize, modifi
                 digits = digits,
                 amPm = amPm,
                 size = size,
-                fontSize = fontSize,
+                digitPx = px,
                 style = style,
                 labelStyle = labelStyle.copy(shadow = Shadow(glow, Offset.Zero, px * 0.06f)),
                 color = tube,

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.mix
@@ -96,7 +97,7 @@ internal fun AnalogClockFace(
         // List rows: a mini dial plus the time in the clock font.
         val reading = ClockFormat.reading(time, use24h = amPm == null, showSeconds = false)
         val text = ClockFormat.localizeDigits(reading.text, numerals)
-        val px = with(LocalDensity.current) { size.fontSizeDp.dp.toSp() }
+        val px = with(LocalDensity.current) { size.fontSizeDp.dp.toPx() }
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
             Canvas(Modifier.size(size.digitHeight * 1.25f)) {
                 drawDial(time, secondsAngle.value, false, c, DialStyle.Minimal, null, measurer, tokens.typography.clock, numerals, mini = true)
@@ -106,7 +107,7 @@ internal fun AnalogClockFace(
                 digits = text,
                 amPm = amPm,
                 size = size,
-                fontSize = px,
+                digitPx = px,
                 style = tokens.typography.clock,
                 labelStyle = tokens.typography.clockLabel,
                 color = clockDigitColor(),
@@ -187,7 +188,10 @@ private fun DrawScope.drawDial(
 
     // Hour indices / numerals.
     if (!mini) {
-        val numeralStyle = clockStyle.copy(fontSize = (r * 0.17f).toSp(), color = ink)
+        // Every text size comes from the dial radius in pixels (never sp × factor, which
+        // non-linear font scaling would distort).
+        val numeralPx = r * 0.17f
+        val numeralStyle = clockStyle.copy(fontSize = numeralPx.toSp(), color = ink)
         for (hour in 0 until 12) {
             val angle = Math.toRadians(hour * 30.0 - 90.0)
             val dir = Offset(cos(angle).toFloat(), sin(angle).toFloat())
@@ -197,7 +201,7 @@ private fun DrawScope.drawDial(
                     drawCentered(measurer.measure(label, numeralStyle), center + dir * (r * 0.66f))
                 }
                 DialStyle.Roman -> {
-                    val layout = measurer.measure(ROMAN[hour], numeralStyle.copy(fontSize = numeralStyle.fontSize * 0.8f))
+                    val layout = measurer.measure(ROMAN[hour], numeralStyle.copy(fontSize = (numeralPx * 0.8f).toSp()))
                     drawCentered(layout, center + dir * (r * 0.66f))
                 }
                 DialStyle.Batons -> {
@@ -222,7 +226,7 @@ private fun DrawScope.drawDial(
             }
         }
         if (amPm != null) {
-            val label = measurer.measure(amPm, clockStyle.copy(fontSize = numeralStyle.fontSize * 0.55f, color = ink.copy(alpha = 0.7f)))
+            val label = measurer.measure(amPm, clockStyle.copy(fontSize = (numeralPx * 0.55f).toSp(), color = ink.copy(alpha = 0.7f)).forText(amPm))
             drawCentered(label, center - Offset(0f, r * 0.36f))
         }
     }
