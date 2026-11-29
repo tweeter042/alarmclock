@@ -22,6 +22,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
 import io.github.tweeter042.alarmclock.feature.clock.ClockTestTags
 import io.github.tweeter042.alarmclock.feature.settings.SettingsTestTags
+import io.github.tweeter042.alarmclock.feature.sleep.SleepTestTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,7 +39,7 @@ import org.robolectric.annotation.Config
  * deep links, What's New and the language mirror. The alarm list and editor are the real
  * :feature:alarms screens (found by [AlarmsTestTags]), the clock tabs the real :feature:clock
  * screens (found by [ClockTestTags]) and the Sleep tab the real :feature:sleep screen (found by
- * its list tag).
+ * [SleepTestTags]).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], application = TestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -114,7 +115,7 @@ class MainActivityTest {
         compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
         tab("Timer").assertIsSelected()
         compose.onNodeWithText("Sleep").performClick()
-        compose.onNodeWithTag(SLEEP_HOME_TAG).assertIsDisplayed()
+        compose.onNodeWithTag(SleepTestTags.HOME).assertIsDisplayed()
         tab("Sleep").assertIsSelected()
         activity.onBackPressedDispatcher.onBackPressed()
         compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
@@ -233,10 +234,5 @@ class MainActivityTest {
         launch(TestAppGraph(settings))
         compose.waitForIdle()
         assertEquals(AppLanguage.THAI, settings.state.value.region.language)
-    }
-
-    private companion object {
-        /** `SleepTestTags.HOME` of the real Sleep tab (the object is internal to :feature:sleep). */
-        const val SLEEP_HOME_TAG = "sleep_home_list"
     }
 }
