@@ -42,7 +42,7 @@
     <string name="integ_briefing_weather">It’s %1$s degrees and %2$s right now.</string>
     <string name="integ_briefing_weather_plain">It’s %1$s degrees right now.</string>
     <string name="integ_briefing_high_low">Today’s high is %1$s and the low is %2$s degrees.</string>
-    <string name="integ_briefing_rain_chance">There’s a %1$s percent chance of rain.</string>
+    <string name="integ_briefing_rain_chance">The chance of rain is %1$s percent.</string>
     <string name="integ_briefing_rain_unlikely">Rain is unlikely.</string>
     <string name="integ_briefing_events_none">Your calendar is clear today.</string>
     <plurals name="integ_briefing_events_count">
@@ -156,6 +156,10 @@
     <string name="integ_holidays_builtin_summary">Fixed-date holidays, built into the app</string>
     <string name="integ_holidays_calendars">Holiday calendars</string>
     <string name="integ_holidays_calendars_none">None chosen</string>
+    <plurals name="integ_holidays_calendars_count">
+        <item quantity="one">%1$s calendar</item>
+        <item quantity="other">%1$s calendars</item>
+    </plurals>
     <string name="integ_holidays_import_now">Import now</string>
     <string name="integ_holidays_importing">Importing…</string>
     <string name="integ_holidays_last_import">Last imported %1$s</string>

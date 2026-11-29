@@ -154,6 +154,9 @@
     <string name="integ_holidays_builtin_summary">วันหยุดที่วันที่ตายตัว มีอยู่ในแอปแล้ว</string>
     <string name="integ_holidays_calendars">ปฏิทินวันหยุด</string>
     <string name="integ_holidays_calendars_none">ยังไม่ได้เลือก</string>
+    <plurals name="integ_holidays_calendars_count">
+        <item quantity="other">ปฏิทิน %1$s รายการ</item>
+    </plurals>
     <string name="integ_holidays_import_now">นำเข้าเลย</string>
     <string name="integ_holidays_importing">กำลังนำเข้า…</string>
     <string name="integ_holidays_last_import">นำเข้าล่าสุด %1$s</string>

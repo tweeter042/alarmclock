@@ -2,6 +2,7 @@ package io.github.tweeter042.alarmclock.feature.integrations.news
 
 import android.util.Xml
 import io.github.tweeter042.alarmclock.core.model.service.NewsHeadline
+import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationException
 import io.github.tweeter042.alarmclock.feature.integrations.common.NotAFeedException
 import io.github.tweeter042.alarmclock.feature.integrations.common.ParseException
 import org.xmlpull.v1.XmlPullParser
@@ -27,16 +28,29 @@ import java.util.Locale
  */
 object FeedParser {
 
-    /** Throws [NotAFeedException] for other XML / HTML, [ParseException] for broken documents. */
-    fun parse(input: InputStream, limit: Int = Int.MAX_VALUE): List<NewsHeadline> = try {
-        val parser = Xml.newPullParser()
-        parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
-        parser.setInput(input, null)
-        read(parser, limit)
-    } catch (e: XmlPullParserException) {
-        throw ParseException(e)
-    } catch (e: IOException) {
-        throw ParseException(e)
+    /**
+     * Throws [NotAFeedException] for other XML and for HTML (also when it is not well-formed: a
+     * document that breaks before its root element is recognised is not a feed), and
+     * [ParseException] for a feed that is broken further in.
+     */
+    fun parse(input: InputStream, limit: Int = Int.MAX_VALUE): List<NewsHeadline> {
+        val progress = Progress()
+        return try {
+            val parser = Xml.newPullParser()
+            parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false)
+            parser.setInput(input, null)
+            read(parser, limit, progress)
+        } catch (e: IntegrationException) {
+            throw e
+        } catch (e: XmlPullParserException) {
+            if (progress.rootRecognised) throw ParseException(e) else throw NotAFeedException()
+        } catch (e: IOException) {
+            throw ParseException(e)
+        }
+    }
+
+    private class Progress {
+        var rootRecognised = false
     }
 
     private enum class Kind { RSS, ATOM }
@@ -49,7 +63,7 @@ object FeedParser {
         var source: String? = null
     }
 
-    private fun read(parser: XmlPullParser, limit: Int): List<NewsHeadline> {
+    private fun read(parser: XmlPullParser, limit: Int, progress: Progress): List<NewsHeadline> {
         var event = parser.eventType
         while (event != XmlPullParser.START_TAG && event != XmlPullParser.END_DOCUMENT) event = parser.next()
         if (event != XmlPullParser.START_TAG) throw NotAFeedException()
@@ -58,6 +72,7 @@ object FeedParser {
             "feed" -> Kind.ATOM
             else -> throw NotAFeedException()
         }
+        progress.rootRecognised = true
         val itemTag = if (kind == Kind.ATOM) "entry" else "item"
         val items = mutableListOf<Item>()
         var feedTitle: String? = null

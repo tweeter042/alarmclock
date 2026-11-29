@@ -111,10 +111,11 @@ object HolidayCalendarHeuristics {
         return NAME_HINTS.any { name.contains(it) }
     }
 
-    /** Thai holiday calendars are listed first in the chooser. */
+    /** Thai holiday calendars (named in Thai script, or "Thai"/"Thailand", or Google's ".th" ids) are listed first. */
     fun looksThai(displayName: String?, accountName: String?, ownerAccount: String?): Boolean {
+        if (displayName.orEmpty().any { it in '\u0E00'..'\u0E7F' }) return true
         val text = listOfNotNull(displayName, accountName, ownerAccount).joinToString(" ").lowercase(Locale.ROOT)
-        return text.contains("thai") || text.contains("ไทย") || text.contains(".th#holiday")
+        return text.contains("thai") || text.contains(".th#holiday")
     }
 }
 
