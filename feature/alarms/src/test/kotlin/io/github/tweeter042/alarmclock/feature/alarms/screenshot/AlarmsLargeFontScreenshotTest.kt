@@ -1,0 +1,89 @@
+package io.github.tweeter042.alarmclock.feature.alarms.screenshot
+
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.alarms.edit.AlarmEditorScreen
+import io.github.tweeter042.alarmclock.feature.alarms.edit.EditorCallbacks
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListActions
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListScreen
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
+import io.github.tweeter042.alarmclock.feature.alarms.model.EditorSection
+import io.github.tweeter042.alarmclock.feature.alarms.testing.SampleData
+import io.github.tweeter042.alarmclock.feature.alarms.testing.ScreenshotHost
+import io.github.tweeter042.alarmclock.feature.alarms.testing.TestTime
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.TimeZone
+
+/** The list and the editor with the system font at 200 % (the largest Android offers), English and Thai. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+class AlarmsLargeFontScreenshotTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val settings = SampleData.settings(ThemeId.MINIMAL, use24h = false)
+
+    @Before
+    fun zone() {
+        TimeZone.setDefault(TimeZone.getTimeZone(TestTime.ZONE))
+    }
+
+    private fun list(name: String) {
+        compose.setContent {
+            ScreenshotHost(settings, dark = false) {
+                AlarmListScreen(SampleData.listState(), AlarmListActions(), remember { SnackbarHostState() }, topActions = { SampleTopActions() })
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_${name}.png")
+        compose.onNodeWithTag(AlarmsTestTags.LIST).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_${name}_scrolled.png")
+    }
+
+    @Test
+    fun listLargeFont() = list("list_font200_minimal")
+
+    @Test
+    @Config(qualifiers = "th-w411dp-h891dp-xxhdpi")
+    fun listLargeFontThai() = list("list_font200_th_minimal")
+
+    @Test
+    fun editorLargeFont() {
+        compose.setContent {
+            ScreenshotHost(settings, dark = false) {
+                AlarmEditorScreen(
+                    SampleData.editorState(expanded = EditorSection.entries.toSet()),
+                    onAction = {},
+                    callbacks = EditorCallbacks(),
+                    snackbarHostState = remember { SnackbarHostState() },
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_font200_top_minimal.png")
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        listOf(1 to "repeat", 5 to "snooze", 6 to "dismiss").forEach { (index, name) ->
+            compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performScrollToIndex(index)
+            compose.waitForIdle()
+            compose.onRoot().captureRoboImage("$OUT/alarms_editor_font200_${name}_minimal.png")
+        }
+    }
+}
