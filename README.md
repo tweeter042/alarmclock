@@ -52,8 +52,8 @@ server of its own.
   on the Always On Display and lock screen, theme-coloured notifications for Edge lighting.
 - **Galaxy Watch5**: alarms vibrate on your wrist, snooze or dismiss on the watch, watch-only
   alarms that don't wake the person next to you, smart wake during light sleep, missions on the
-  watch, a tile and a complication, timers and stopwatch in sync. The watch rings on its own when
-  the phone is out of reach.
+  watch, a tile and a complication, and the watch's own naps, timers and stopwatch. The watch rings
+  on its own when the phone is out of reach.
 - **SmartThings**: lights that brighten slowly before an alarm, scenes when an alarm rings or is
   dismissed, dimming at bedtime. Your alarm always rings, even when SmartThings cannot be reached.
 - **Look and language**: 12 themes (Minimal, Brutal, Retro LCD, Flip Clock, Glass, Material You,
@@ -74,7 +74,7 @@ The complete requirements are in [docs/SPEC.md](docs/SPEC.md); how the code is o
 
 ## Requirements
 
-- **Phone**: Android 14 or newer (made and tested for the Galaxy S24 Ultra, Android 17, One UI 9).
+- **Phone**: Android 14 or newer (made for the Galaxy S24 Ultra, Android 17, One UI 9).
 - **Watch**: Wear OS 4 or newer (Galaxy Watch5), paired with the phone in the Galaxy Wearable app.
 - **Computer** to build and install: JDK 21, the Android SDK with *Android SDK Platform 37*
   (minor version 2, `platforms;android-37.2`) and *Platform-Tools* (`adb`). The Gradle wrapper
@@ -84,7 +84,7 @@ The complete requirements are in [docs/SPEC.md](docs/SPEC.md); how the code is o
 
 Tell Gradle where the SDK is, either with `ANDROID_HOME` or with `sdk.dir` in `local.properties`
 in the project root. `local.properties` is never committed; it can also hold `aiModelName`, the
-name of the AI model shown in the About screen's AI disclaimer (empty when missing).
+name of the AI model shown in the About screen's AI disclaimer ("not specified" when missing).
 
 ```properties
 # local.properties (not committed)
@@ -175,7 +175,7 @@ right screen where it can.
 | Pause app activity if unused: off | Settings › Apps › Alarm Clock | Android must not revoke permissions |
 | Auto restart at set times | Settings › Device care › ⋮ › Automation: a time when no alarm rings, or off | A restart in the middle of an alarm |
 | Keep open in Recents (optional) | Recents › tap the app icon › Keep open | Extra protection |
-| Do Not Disturb access (optional) | Asked when you turn on *Turn on Do Not Disturb* in the bedtime settings | Lets the app turn Do Not Disturb on at bedtime |
+| Do Not Disturb access (optional) | Asked by the bedtime setting *Turn on Do Not Disturb* | Lets the app turn Do Not Disturb on at bedtime |
 | Location: precise, **Allow all the time** (optional) | Asked when you create a location alarm; Settings › Apps › Alarm Clock › Permissions › Location | Location alarms work with the screen off; weather needs only approximate location |
 | Health Connect (optional) | Settings › Integrations › Health Connect in the app › Allow sleep; in Samsung Health ⋮ › Settings › Health Connect, allow Samsung Health to write Sleep | Sleep statistics from your watch |
 | Camera, physical activity, calendar (optional) | Asked when you add a QR / photo / steps mission or a calendar alarm | Missions and calendar features |
@@ -305,9 +305,15 @@ sideload ไม่ผ่าน Play Store วิธี build อยู่ใน�
 2. การตั้งค่า › ตัวเลือกสำหรับนักพัฒนา › เปิด **ADB debugging** และ **Wireless debugging**
    (นาฬิกาและคอมพิวเตอร์ต้องอยู่ Wi-Fi เดียวกัน)
 3. Wireless debugging › Pair new device แล้วจดรหัสจับคู่ IP และพอร์ต
-4. บนคอมพิวเตอร์: `adb pair <IP:พอร์ตจับคู่>` (ใส่รหัส) → `adb connect <IP:พอร์ตที่หน้า Wireless
-   debugging>` → `adb -s <IP:พอร์ต> install -r wear-release.apk`
+4. บนคอมพิวเตอร์ (ใช้ IP และพอร์ตที่นาฬิกาแสดง):
+
+   ```bash
+   adb pair 192.168.1.50:37123          # IP:พอร์ตสำหรับจับคู่ แล้วใส่รหัสจับคู่
+   adb connect 192.168.1.50:41235       # IP:พอร์ตที่แสดงในหน้า Wireless debugging
+   adb -s 192.168.1.50:41235 install -r wear-release.apk
+   ```
+
 5. เปิดแอปนาฬิกาปลุกบนนาฬิกาหนึ่งครั้ง แล้วดูสถานะในโทรศัพท์ที่ การตั้งค่า › การเชื่อมต่อ ›
-   Galaxy Watch (แตะ Sync now ถ้าจำเป็น) เสร็จแล้วปิด ADB debugging
+   Galaxy Watch (แตะ ซิงก์ตอนนี้ ถ้าจำเป็น) เสร็จแล้วปิด ADB debugging
 
 ไฟล์ของโทรศัพท์และนาฬิกาต้องมาจาก build เดียวกัน (key เดียวกัน) ไม่อย่างนั้นสองเครื่องจะเชื่อมกันไม่ได้
