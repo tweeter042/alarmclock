@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Errors (LocalizedError messages of the integrations). -->
+    <string name="integ_error_weather_disabled">Weather is turned off.</string>
+    <string name="integ_error_location_permission">Allow location access to get the weather where you are.</string>
+    <string name="integ_error_location_unavailable">Your location isn’t available right now. Turn on location or choose a place.</string>
+    <string name="integ_error_no_place">Choose a place for the weather first.</string>
+    <string name="integ_error_offline">No connection. Try again when you’re online.</string>
+    <string name="integ_error_server">The service didn’t answer properly. Try again later.</string>
+    <string name="integ_error_parse">The data couldn’t be read.</string>
+    <string name="integ_error_timeout">That took too long. Try again.</string>
+    <string name="integ_error_news_not_configured">Add a news feed in the morning routine settings.</string>
+    <string name="integ_error_news_feed">That address isn’t an RSS or Atom news feed.</string>
+    <string name="integ_error_calendar_permission">Allow calendar access first.</string>
+    <string name="integ_error_no_forecast">There’s no forecast for that time yet.</string>
+
+    <!-- Built-in Thai public holidays. -->
+    <string name="integ_holiday_new_year">New Year’s Day</string>
+    <string name="integ_holiday_chakri">Chakri Memorial Day</string>
+    <string name="integ_holiday_songkran">Songkran Festival</string>
+    <string name="integ_holiday_labour">National Labour Day</string>
+    <string name="integ_holiday_coronation">Coronation Day</string>
+    <string name="integ_holiday_queen_suthida">Queen Suthida’s Birthday</string>
+    <string name="integ_holiday_king_vajiralongkorn">King Vajiralongkorn’s Birthday</string>
+    <string name="integ_holiday_mothers_day">Queen Mother’s Birthday and Mother’s Day</string>
+    <string name="integ_holiday_bhumibol_memorial">King Bhumibol Memorial Day</string>
+    <string name="integ_holiday_chulalongkorn">Chulalongkorn Day</string>
+    <string name="integ_holiday_fathers_day">King Bhumibol’s Birthday, National Day and Father’s Day</string>
+    <string name="integ_holiday_constitution">Constitution Day</string>
+    <string name="integ_holiday_new_years_eve">New Year’s Eve</string>
+
+    <!-- Spoken morning briefing. Sentences are joined with a space. -->
+    <string name="integ_briefing_greeting_morning">Good morning.</string>
+    <string name="integ_briefing_greeting_afternoon">Good afternoon.</string>
+    <string name="integ_briefing_greeting_evening">Good evening.</string>
+    <string name="integ_briefing_greeting_night">Hello.</string>
+    <string name="integ_briefing_time">It’s %1$s.</string>
+    <string name="integ_briefing_date">Today is %1$s.</string>
+    <string name="integ_briefing_label">This alarm is for %1$s.</string>
+    <string name="integ_briefing_weather_place">In %1$s it’s %2$s degrees and %3$s right now.</string>
+    <string name="integ_briefing_weather_place_plain">In %1$s it’s %2$s degrees right now.</string>
+    <string name="integ_briefing_weather">It’s %1$s degrees and %2$s right now.</string>
+    <string name="integ_briefing_weather_plain">It’s %1$s degrees right now.</string>
+    <string name="integ_briefing_high_low">Today’s high is %1$s and the low is %2$s degrees.</string>
+    <string name="integ_briefing_rain_chance">The chance of rain is %1$s percent.</string>
+    <string name="integ_briefing_rain_unlikely">Rain is unlikely.</string>
+    <string name="integ_briefing_events_none">Your calendar is clear today.</string>
+    <plurals name="integ_briefing_events_count">
+        <item quantity="one">You have one event today.</item>
+        <item quantity="other">You have %d events today.</item>
+    </plurals>
+    <string name="integ_briefing_event_at">At %1$s, %2$s.</string>
+    <string name="integ_briefing_event_all_day">All day, %1$s.</string>
+    <string name="integ_briefing_event_untitled">an untitled event</string>
+    <plurals name="integ_briefing_events_more">
+        <item quantity="one">And one more.</item>
+        <item quantity="other">And %d more.</item>
+    </plurals>
+    <string name="integ_briefing_quote">Today’s thought: %1$s</string>
+    <string name="integ_briefing_closing">Have a great day!</string>
+    <!-- Speech engines read "7:30 AM" well in English: clock times are not spelled out. -->
+    <bool name="integ_speech_time_in_words">false</bool>
+    <string name="integ_speech_time_words" tools:ignore="PluralsCandidate">%1$d hours %2$d minutes</string>
+    <string name="integ_speech_time_on_the_hour">%1$d o’clock</string>
+    <string name="integ_speech_condition_clear">clear</string>
+    <string name="integ_speech_condition_partly_cloudy">partly cloudy</string>
+    <string name="integ_speech_condition_cloudy">cloudy</string>
+    <string name="integ_speech_condition_fog">foggy</string>
+    <string name="integ_speech_condition_drizzle">drizzly</string>
+    <string name="integ_speech_condition_rain">raining</string>
+    <string name="integ_speech_condition_heavy_rain">raining heavily</string>
+    <string name="integ_speech_condition_thunderstorm">stormy</string>
+    <string name="integ_speech_condition_snow">snowing</string>
+
+    <!-- Shared UI. -->
+    <string name="integ_save">Save</string>
+    <string name="integ_delete">Delete</string>
+    <string name="integ_discard">Discard</string>
+    <string name="integ_keep_editing">Keep editing</string>
+    <string name="integ_discard_title">Discard your changes?</string>
+    <string name="integ_discard_message">The changes you made here won’t be saved.</string>
+    <string name="integ_clear">Clear</string>
+    <string name="integ_change">Change</string>
+    <string name="integ_retry">Try again</string>
+    <string name="integ_any_time">Any time</string>
+    <string name="integ_list_separator">", "</string>
+    <string name="integ_dot_join">%1$s · %2$s</string>
+    <string name="integ_time_range">%1$s–%2$s</string>
+    <string name="integ_place_admin_country">%1$s, %2$s</string>
+    <string name="integ_updated_ago">Updated %1$s</string>
+    <string name="integ_step_done">Done</string>
+    <string name="integ_step_number">Step %1$s</string>
+    <string name="integ_open_settings">Open settings</string>
+    <string name="integ_allow">Allow</string>
+    <string name="integ_distance_m">%1$s m</string>
+    <string name="integ_distance_km">%1$s km</string>
+    <string name="integ_temp_c">%1$s °C</string>
+    <string name="integ_temp_f">%1$s °F</string>
+    <string name="integ_temp_degrees">%1$s°</string>
+    <string name="integ_percent">%1$s%%</string>
+
+    <!-- Weather conditions (labels). -->
+    <string name="integ_condition_clear">Clear</string>
+    <string name="integ_condition_partly_cloudy">Partly cloudy</string>
+    <string name="integ_condition_cloudy">Cloudy</string>
+    <string name="integ_condition_fog">Fog</string>
+    <string name="integ_condition_drizzle">Drizzle</string>
+    <string name="integ_condition_rain">Rain</string>
+    <string name="integ_condition_heavy_rain">Heavy rain</string>
+    <string name="integ_condition_thunderstorm">Thunderstorm</string>
+    <string name="integ_condition_snow">Snow</string>
+    <string name="integ_condition_unknown">Unknown</string>
+
+    <!-- Weather settings. -->
+    <string name="integ_weather_title">Weather</string>
+    <string name="integ_weather_now">Now</string>
+    <string name="integ_weather_feels_like">Feels like %1$s</string>
+    <string name="integ_weather_high_low">High %1$s · Low %2$s</string>
+    <string name="integ_weather_rain_chance">Chance of rain %1$s</string>
+    <string name="integ_weather_no_data_title">No weather yet</string>
+    <string name="integ_weather_no_data_body">Refresh to get the current weather.</string>
+    <string name="integ_weather_off_body">Weather is off. Turn it on to see it on the ring screen.</string>
+    <string name="integ_weather_refresh">Refresh</string>
+    <string name="integ_weather_refreshing">Updating…</string>
+    <string name="integ_weather_your_location">Your location</string>
+    <string name="integ_weather_next_hours">Next hours</string>
+    <string name="integ_weather_enabled">Use weather</string>
+    <string name="integ_weather_enabled_summary">Ring screen, morning briefing and weather-adjusted alarms</string>
+    <string name="integ_weather_section_location">Location</string>
+    <string name="integ_weather_mode_device">Where I am</string>
+    <string name="integ_weather_mode_manual">A chosen place</string>
+    <string name="integ_weather_device_summary">Your approximate location is used each time the weather updates. It never leaves the phone except as rounded coordinates for the forecast.</string>
+    <string name="integ_weather_permission_title">Location access needed</string>
+    <string name="integ_weather_permission_body">Allow approximate location so the weather matches where you are.</string>
+    <string name="integ_weather_allow_location">Allow location</string>
+    <string name="integ_weather_place">Place</string>
+    <string name="integ_weather_place_none">No place chosen yet</string>
+    <string name="integ_weather_search_label">Search for a city</string>
+    <string name="integ_weather_search_placeholder">e.g. Chiang Mai</string>
+    <string name="integ_search_clear">Clear search</string>
+    <string name="integ_search_none">No places found</string>
+    <string name="integ_searching">Searching…</string>
+    <string name="integ_weather_section_units">Units</string>
+    <string name="integ_weather_unit">Temperature unit</string>
+    <string name="integ_weather_unit_c">°C</string>
+    <string name="integ_weather_unit_f">°F</string>
+    <string name="integ_weather_attribution">Weather data by Open-Meteo.com (CC BY 4.0)</string>
+
+    <!-- Holidays. -->
+    <string name="integ_holidays_title">Holidays</string>
+    <string name="integ_holidays_year_previous">Previous year</string>
+    <string name="integ_holidays_year_next">Next year</string>
+    <string name="integ_holidays_section_sources">Sources</string>
+    <string name="integ_holidays_builtin">Thai public holidays</string>
+    <string name="integ_holidays_builtin_summary">Fixed-date holidays, built into the app</string>
+    <string name="integ_holidays_calendars">Holiday calendars</string>
+    <string name="integ_holidays_calendars_none">None chosen</string>
+    <plurals name="integ_holidays_calendars_count">
+        <item quantity="one">%1$s calendar</item>
+        <item quantity="other">%1$s calendars</item>
+    </plurals>
+    <string name="integ_holidays_import_now">Import now</string>
+    <string name="integ_holidays_importing">Importing…</string>
+    <string name="integ_holidays_last_import">Last imported %1$s</string>
+    <string name="integ_holidays_never_imported">Not imported yet</string>
+    <plurals name="integ_holidays_imported">
+        <item quantity="one">Imported %d holiday</item>
+        <item quantity="other">Imported %d holidays</item>
+    </plurals>
+    <string name="integ_holidays_lunar_note">Lunar holidays (Makha Bucha, Visakha Bucha, Asanha Bucha, the start of Buddhist Lent) and substitution days move every year. They come from a holiday calendar such as Google’s “Holidays in Thailand”: choose it above, then import.</string>
+    <string name="integ_holidays_count_on">%1$s of %2$s on</string>
+    <string name="integ_holiday_source_builtin">Built-in</string>
+    <string name="integ_holiday_source_calendar">Calendar</string>
+    <string name="integ_holiday_source_custom">My holiday</string>
+    <string name="integ_holidays_empty_title">No holidays this year</string>
+    <string name="integ_holidays_empty_body">Turn on Thai public holidays or import a holiday calendar.</string>
+    <string name="integ_holidays_add">Add holiday</string>
+    <string name="integ_holiday_new_title">New holiday</string>
+    <string name="integ_holiday_edit_title">Edit holiday</string>
+    <string name="integ_holiday_date">Date</string>
+    <string name="integ_holiday_name">Name</string>
+    <string name="integ_holiday_name_other">Name in Thai (optional)</string>
+    <string name="integ_holiday_name_required">Enter a name</string>
+    <string name="integ_holiday_delete_title">Delete this holiday?</string>
+    <string name="integ_holiday_delete_message">Alarms that skip holidays will ring on %1$s again.</string>
+    <string name="integ_holidays_choose_title">Holiday calendars</string>
+    <string name="integ_holidays_choose_hint">Holidays are imported from the all-day events of the calendars you tick.</string>
+    <string name="integ_calendar_badge_holidays">Holidays</string>
+    <string name="integ_calendars_none">There are no calendars on this phone yet.</string>
+    <string name="integ_holidays_permission_body">Allow calendar access to import holidays from your calendars.</string>
+    <string name="integ_calendar_permission_title">Calendar access</string>
+    <string name="integ_calendar_allow">Allow calendar access</string>
+
+    <!-- Calendar alarms. -->
+    <string name="integ_calendar_rules_title">Calendar alarms</string>
+    <string name="integ_calendar_rules_empty_title">No calendar alarms yet</string>
+    <string name="integ_calendar_rules_empty_body">An alarm is set automatically before the first event of each day — handy for early meetings and flights.</string>
+    <string name="integ_calendar_rules_permission_body">Allow calendar access so alarms can be set from your events.</string>
+    <string name="integ_calendar_add">Add calendar alarm</string>
+    <string name="integ_calendar_rule_untitled">Calendar alarm</string>
+    <string name="integ_calendar_rule_before">%1$s before the first event</string>
+    <string name="integ_calendar_rule_at_start">When the first event starts</string>
+    <string name="integ_calendar_rule_from">from %1$s</string>
+    <string name="integ_calendar_rule_until">until %1$s</string>
+    <string name="integ_calendar_rule_keyword_summary">Events with “%1$s”</string>
+    <string name="integ_calendar_rule_next">Next: %1$s · %2$s</string>
+    <string name="integ_calendar_rule_no_next">No alarm in the next two days</string>
+    <string name="integ_calendar_rule_off">Off</string>
+    <string name="integ_calendar_rule_new_title">New calendar alarm</string>
+    <string name="integ_calendar_rule_edit_title">Calendar alarm</string>
+    <string name="integ_calendar_rule_enabled">Calendar alarm on</string>
+    <string name="integ_calendar_rule_name">Name</string>
+    <string name="integ_calendar_rule_name_placeholder">e.g. Work mornings</string>
+    <string name="integ_calendar_rule_section_when">When</string>
+    <string name="integ_calendar_rule_minutes_before">Ring before the first event</string>
+    <string name="integ_calendar_rule_days">On these days</string>
+    <string name="integ_calendar_rule_earliest">Never earlier than</string>
+    <string name="integ_calendar_rule_latest">Skip the day if later than</string>
+    <string name="integ_calendar_rule_latest_help">If the first event would need an alarm after this time, that day gets no alarm.</string>
+    <string name="integ_calendar_rule_section_events">Events</string>
+    <string name="integ_calendar_rule_calendars">Calendars</string>
+    <string name="integ_calendar_rule_all_calendars">All calendars</string>
+    <string name="integ_calendar_rule_keyword">Only events containing</string>
+    <string name="integ_calendar_rule_keyword_placeholder">e.g. Meeting</string>
+    <string name="integ_calendar_rule_keyword_help">Leave empty to use any event.</string>
+    <string name="integ_calendar_rule_ignore_all_day">Ignore all-day events</string>
+    <string name="integ_calendar_rule_ignore_all_day_summary">Birthdays and holidays don’t set alarms</string>
+    <string name="integ_calendar_choose_title">Calendars</string>
+    <string name="integ_calendar_rule_delete_title">Delete this calendar alarm?</string>
+    <string name="integ_calendar_rule_delete_message">No more alarms will be set from your calendar by this rule.</string>
+    <string name="integ_preview_title">Preview</string>
+    <string name="integ_preview_today">Today</string>
+    <string name="integ_preview_tomorrow">Tomorrow</string>
+    <string name="integ_preview_for_event">For “%1$s” at %2$s</string>
+    <string name="integ_preview_for_all_day">For “%1$s” (all day)</string>
+    <string name="integ_preview_raised">Moved to your earliest time</string>
+    <string name="integ_preview_passed">Already passed</string>
+    <string name="integ_preview_no_events">No matching events</string>
+    <string name="integ_preview_day_off">Not on this day</string>
+    <string name="integ_preview_too_late">No alarm: “%1$s” would need one at %2$s, after your latest time</string>
+    <string name="integ_preview_no_alarm">No alarm</string>
+    <string name="integ_preview_no_permission">Allow calendar access to see what this rule will do.</string>
+
+    <!-- Sound template ("copy sound & missions from an alarm"). -->
+    <string name="integ_section_sound">Sound &amp; missions</string>
+    <string name="integ_template_label">Copy from an alarm</string>
+    <string name="integ_template_defaults">New-alarm defaults</string>
+    <string name="integ_template_like">Like “%1$s”</string>
+    <string name="integ_template_picker_title">Copy sound &amp; missions</string>
+    <string name="integ_template_picker_hint">Sound, vibration, snooze, missions and the ring screen are copied — not the time or repeat.</string>
+    <string name="integ_template_use_defaults">Use the new-alarm defaults</string>
+    <string name="integ_template_no_alarms">There are no alarms to copy from yet.</string>
+    <string name="integ_template_unnamed">Alarm at %1$s</string>
+    <string name="integ_template_vibrate_only">Vibrate only</string>
+    <string name="integ_template_ringtone">Ringtone</string>
+    <string name="integ_template_playlist">Playlist</string>
+    <string name="integ_template_spotify">Spotify</string>
+    <plurals name="integ_template_missions">
+        <item quantity="one">%d mission</item>
+        <item quantity="other">%d missions</item>
+    </plurals>
+
+    <!-- Location alarms. -->
+    <string name="integ_location_title">Location alarms</string>
+    <string name="integ_location_empty_title">No location alarms yet</string>
+    <string name="integ_location_empty_body">Get woken up near your stop: an alarm rings when you arrive at — or leave — a place.</string>
+    <string name="integ_location_add">Add location alarm</string>
+    <string name="integ_location_untitled">Location alarm</string>
+    <string name="integ_location_trigger_enter">When I arrive</string>
+    <string name="integ_location_trigger_exit">When I leave</string>
+    <string name="integ_location_once">Once</string>
+    <plurals name="integ_location_status_active">
+        <item quantity="one">Watching %d place</item>
+        <item quantity="other">Watching %d places</item>
+    </plurals>
+    <string name="integ_location_status_permission">Location alarms need location access “all the time”.</string>
+    <string name="integ_location_status_off">Location is off, so location alarms can’t ring.</string>
+    <string name="integ_location_status_error">Location alarms couldn’t be set up (code %1$s). They’ll be tried again.</string>
+    <string name="integ_location_status_idle">Turn on a location alarm to start watching.</string>
+    <string name="integ_location_setup_title">Set up location alarms</string>
+    <string name="integ_location_setup_body">Android watches your places for the app, even when it’s closed. That needs two permissions, one after the other.</string>
+    <string name="integ_location_step_precise">Allow precise location</string>
+    <string name="integ_location_step_precise_body">Choose “Precise” and “While using the app”.</string>
+    <string name="integ_location_step_background">Allow all the time</string>
+    <string name="integ_location_step_background_body">Android opens the app’s location settings: choose “Allow all the time”.</string>
+    <string name="integ_location_step_location_on">Turn on location</string>
+    <string name="integ_location_step_location_on_body">Location alarms only work while location is on.</string>
+    <string name="integ_location_need_permission">This alarm can’t ring until location access is set up on the location alarms screen.</string>
+    <string name="integ_location_new_title">New location alarm</string>
+    <string name="integ_location_edit_title">Location alarm</string>
+    <string name="integ_location_enabled">Location alarm on</string>
+    <string name="integ_map_description">Map. Tap to move the place of the alarm.</string>
+    <string name="integ_map_attribution">© OpenStreetMap contributors</string>
+    <string name="integ_map_my_location">Use my current location</string>
+    <string name="integ_map_locating">Finding you…</string>
+    <string name="integ_location_current_failed">Your location isn’t available right now.</string>
+    <string name="integ_location_search_label">Search for a place</string>
+    <string name="integ_location_search_placeholder">City, district or landmark</string>
+    <string name="integ_location_place_name">Place name</string>
+    <string name="integ_location_place_placeholder">e.g. Siam station</string>
+    <string name="integ_location_label">Alarm label</string>
+    <string name="integ_location_label_placeholder">e.g. Almost there!</string>
+    <string name="integ_location_section_place">Place</string>
+    <string name="integ_location_section_ring">Ringing</string>
+    <string name="integ_location_radius">Ring within</string>
+    <string name="integ_location_trigger">Ring</string>
+    <string name="integ_location_one_shot">Ring only once</string>
+    <string name="integ_location_one_shot_summary">Turns itself off after ringing</string>
+    <string name="integ_location_window">Active hours</string>
+    <string name="integ_location_from">From</string>
+    <string name="integ_location_until">Until</string>
+    <string name="integ_location_window_help">Outside these hours the alarm stays quiet. Leave both empty to watch all day.</string>
+    <string name="integ_location_delete_title">Delete this location alarm?</string>
+    <string name="integ_location_delete_message">The app will stop watching this place.</string>
+    <string name="integ_location_coordinates">%1$s, %2$s</string>
+
+    <!-- Original motivational lines for the quote of the day (aligned with the Thai list). -->
+    <string-array name="integ_quotes">
+        <item>Small steps still move you forward.</item>
+        <item>Today is a fresh page. Write something good on it.</item>
+        <item>You already have enough to take the first step.</item>
+        <item>You don’t have to be fast. You just have to keep going.</item>
+        <item>A calm morning makes a strong day.</item>
+        <item>Do one thing today that makes tomorrow easier.</item>
+        <item>A small step taken beats a big step planned.</item>
+        <item>The first five minutes set the tone. Make them kind.</item>
+        <item>Rest is part of the work, not a break from it.</item>
+        <item>Your effort today is a gift to tomorrow.</item>
+        <item>Begin before you feel completely ready.</item>
+        <item>Every sunrise is another chance.</item>
+        <item>Be patient with yourself. Growing takes time.</item>
+        <item>A little courage goes a long way.</item>
+        <item>Choose the next right step, then the one after it.</item>
+        <item>Make today count, even in small ways.</item>
+        <item>Spend your best hours on what matters most.</item>
+        <item>You’ve handled hard days before. You can handle this one.</item>
+        <item>Drink some water, take a breath, and begin.</item>
+        <item>Good habits are built one morning at a time.</item>
+        <item>Focus on what you can do, not on what you can’t.</item>
+        <item>Your smile might be the best part of someone’s morning.</item>
+        <item>Finished and good beats perfect and someday.</item>
+        <item>Kindness is always a good plan.</item>
+        <item>Let yesterday go. Today has its own story.</item>
+        <item>Asking for help when you need it is a kind of strength.</item>
+        <item>Slow and steady is still moving.</item>
+        <item>The day is yours to shape.</item>
+        <item>Send a kind message to someone you miss.</item>
+        <item>Clear the desk, clear the mind.</item>
+        <item>One page, one step, one task at a time.</item>
+        <item>You can start again at any moment.</item>
+        <item>Notice three good things before noon.</item>
+        <item>Keep the promises you make to yourself.</item>
+        <item>Big goals are small goals stacked together.</item>
+        <item>Your pace is the right pace.</item>
+        <item>Breathe in calm, breathe out hurry.</item>
+        <item>Curiosity makes every day more interesting.</item>
+        <item>Show up, even when it’s hard. Especially then.</item>
+        <item>A good plan today beats a perfect plan that never happens.</item>
+        <item>Help one person today. It lifts you too.</item>
+        <item>Feed your mind something good this morning.</item>
+        <item>Every mistake is a lesson with your name on it.</item>
+        <item>Today, be a little braver than yesterday.</item>
+        <item>Stretch, smile, and step into the day.</item>
+        <item>Consistency is quiet, but its results are loud.</item>
+        <item>What you do every day matters more than what you do once in a while.</item>
+        <item>Make room for joy on your to-do list.</item>
+        <item>The path gets clearer once you start walking.</item>
+        <item>Be gentle with people. Everyone is carrying something.</item>
+        <item>Some of today’s chores are quiet privileges.</item>
+        <item>Tiny wins are still wins. Celebrate them.</item>
+        <item>Let your actions speak louder than your doubts.</item>
+        <item>A tidy start makes a lighter day.</item>
+        <item>Hope is a habit. Practise it.</item>
+        <item>Being new at something is how every skill begins.</item>
+        <item>Listen more than you speak today.</item>
+        <item>Now is a perfectly good time to begin.</item>
+        <item>Do your best, then let it be enough.</item>
+        <item>Your morning routine is a promise kept.</item>
+        <item>Today’s effort is tomorrow’s strength.</item>
+        <item>Look for the good. It’s usually there.</item>
+        <item>Simple things done well make a great day.</item>
+        <item>Rise gently, then rise to the day.</item>
+    </string-array>
+</resources>

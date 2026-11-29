@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Errors (LocalizedError messages of the integrations). -->
+    <string name="integ_error_weather_disabled">ปิดข้อมูลสภาพอากาศอยู่</string>
+    <string name="integ_error_location_permission">อนุญาตให้เข้าถึงตำแหน่ง เพื่อดูสภาพอากาศตรงที่คุณอยู่</string>
+    <string name="integ_error_location_unavailable">ตอนนี้ยังหาตำแหน่งของคุณไม่ได้ ลองเปิดตำแหน่งหรือเลือกสถานที่เอง</string>
+    <string name="integ_error_no_place">เลือกสถานที่สำหรับสภาพอากาศก่อน</string>
+    <string name="integ_error_offline">ไม่มีการเชื่อมต่อ ลองใหม่เมื่อกลับมาออนไลน์</string>
+    <string name="integ_error_server">บริการตอบกลับไม่ถูกต้อง ลองใหม่ภายหลัง</string>
+    <string name="integ_error_parse">อ่านข้อมูลไม่ได้</string>
+    <string name="integ_error_timeout">ใช้เวลานานเกินไป ลองใหม่อีกครั้ง</string>
+    <string name="integ_error_news_not_configured">เพิ่มฟีดข่าวในการตั้งค่ากิจวัตรยามเช้าก่อน</string>
+    <string name="integ_error_news_feed">ที่อยู่นี้ไม่ใช่ฟีดข่าวแบบ RSS หรือ Atom</string>
+    <string name="integ_error_calendar_permission">อนุญาตให้เข้าถึงปฏิทินก่อน</string>
+    <string name="integ_error_no_forecast">ยังไม่มีพยากรณ์อากาศสำหรับเวลานั้น</string>
+
+    <!-- Built-in Thai public holidays. -->
+    <string name="integ_holiday_new_year">วันขึ้นปีใหม่</string>
+    <string name="integ_holiday_chakri">วันจักรี</string>
+    <string name="integ_holiday_songkran">วันสงกรานต์</string>
+    <string name="integ_holiday_labour">วันแรงงานแห่งชาติ</string>
+    <string name="integ_holiday_coronation">วันฉัตรมงคล</string>
+    <string name="integ_holiday_queen_suthida">วันเฉลิมพระชนมพรรษาสมเด็จพระราชินี</string>
+    <string name="integ_holiday_king_vajiralongkorn">วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว</string>
+    <string name="integ_holiday_mothers_day">วันเฉลิมพระชนมพรรษาพระพันปีหลวง และวันแม่แห่งชาติ</string>
+    <string name="integ_holiday_bhumibol_memorial">วันนวมินทรมหาราช</string>
+    <string name="integ_holiday_chulalongkorn">วันปิยมหาราช</string>
+    <string name="integ_holiday_fathers_day">วันคล้ายวันพระบรมราชสมภพ รัชกาลที่ 9 วันชาติ และวันพ่อแห่งชาติ</string>
+    <string name="integ_holiday_constitution">วันรัฐธรรมนูญ</string>
+    <string name="integ_holiday_new_years_eve">วันสิ้นปี</string>
+
+    <!-- Spoken morning briefing. Thai sentences end without a full stop and are joined with a space. -->
+    <string name="integ_briefing_greeting_morning">อรุณสวัสดิ์</string>
+    <string name="integ_briefing_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="integ_briefing_greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="integ_briefing_greeting_night">สวัสดี</string>
+    <string name="integ_briefing_time">ขณะนี้เวลา %1$s</string>
+    <string name="integ_briefing_date">วันนี้ตรงกับ%1$s</string>
+    <string name="integ_briefing_label">ปลุกนี้สำหรับ %1$s</string>
+    <string name="integ_briefing_weather_place">ตอนนี้ที่%1$s อุณหภูมิ %2$s องศา %3$s</string>
+    <string name="integ_briefing_weather_place_plain">ตอนนี้ที่%1$s อุณหภูมิ %2$s องศา</string>
+    <string name="integ_briefing_weather">ตอนนี้อุณหภูมิ %1$s องศา %2$s</string>
+    <string name="integ_briefing_weather_plain">ตอนนี้อุณหภูมิ %1$s องศา</string>
+    <string name="integ_briefing_high_low">วันนี้อุณหภูมิสูงสุด %1$s องศา ต่ำสุด %2$s องศา</string>
+    <string name="integ_briefing_rain_chance">มีโอกาสฝนตก %1$s เปอร์เซ็นต์</string>
+    <string name="integ_briefing_rain_unlikely">ไม่น่าจะมีฝน</string>
+    <string name="integ_briefing_events_none">วันนี้ไม่มีนัดหมายในปฏิทิน</string>
+    <plurals name="integ_briefing_events_count">
+        <item quantity="other">วันนี้มีนัดหมาย %d รายการ</item>
+    </plurals>
+    <string name="integ_briefing_event_at">เวลา %1$s %2$s</string>
+    <string name="integ_briefing_event_all_day">ทั้งวัน %1$s</string>
+    <string name="integ_briefing_event_untitled">นัดหมายที่ไม่มีชื่อ</string>
+    <plurals name="integ_briefing_events_more">
+        <item quantity="other">และอีก %d รายการ</item>
+    </plurals>
+    <string name="integ_briefing_quote">ข้อคิดวันนี้ %1$s</string>
+    <string name="integ_briefing_closing">ขอให้เป็นวันที่ดีนะ</string>
+    <!-- Thai voices read "07:30" unreliably: clock times are said in words ("7 นาฬิกา 30 นาที"). -->
+    <bool name="integ_speech_time_in_words">true</bool>
+    <string name="integ_speech_time_words" tools:ignore="PluralsCandidate">%1$d นาฬิกา %2$d นาที</string>
+    <string name="integ_speech_time_on_the_hour">%1$d นาฬิกาตรง</string>
+    <string name="integ_speech_condition_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="integ_speech_condition_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="integ_speech_condition_cloudy">มีเมฆมาก</string>
+    <string name="integ_speech_condition_fog">มีหมอก</string>
+    <string name="integ_speech_condition_drizzle">มีฝนปรอย ๆ</string>
+    <string name="integ_speech_condition_rain">มีฝนตก</string>
+    <string name="integ_speech_condition_heavy_rain">ฝนตกหนัก</string>
+    <string name="integ_speech_condition_thunderstorm">มีพายุฝนฟ้าคะนอง</string>
+    <string name="integ_speech_condition_snow">มีหิมะตก</string>
+
+    <!-- Shared UI. -->
+    <string name="integ_save">บันทึก</string>
+    <string name="integ_delete">ลบ</string>
+    <string name="integ_discard">ทิ้ง</string>
+    <string name="integ_keep_editing">แก้ไขต่อ</string>
+    <string name="integ_discard_title">ทิ้งการเปลี่ยนแปลงไหม</string>
+    <string name="integ_discard_message">สิ่งที่แก้ไขไว้ในหน้านี้จะไม่ถูกบันทึก</string>
+    <string name="integ_clear">ล้าง</string>
+    <string name="integ_change">เปลี่ยน</string>
+    <string name="integ_retry">ลองอีกครั้ง</string>
+    <string name="integ_any_time">เวลาใดก็ได้</string>
+    <string name="integ_list_separator">", "</string>
+    <string name="integ_dot_join">%1$s · %2$s</string>
+    <string name="integ_time_range">%1$s–%2$s</string>
+    <string name="integ_place_admin_country">%1$s, %2$s</string>
+    <string name="integ_updated_ago">อัปเดตล่าสุด %1$s</string>
+    <string name="integ_step_done">เสร็จแล้ว</string>
+    <string name="integ_step_number">ขั้นที่ %1$s</string>
+    <string name="integ_open_settings">เปิดการตั้งค่า</string>
+    <string name="integ_allow">อนุญาต</string>
+    <string name="integ_distance_m">%1$s ม.</string>
+    <string name="integ_distance_km">%1$s กม.</string>
+    <string name="integ_temp_c">%1$s °C</string>
+    <string name="integ_temp_f">%1$s °F</string>
+    <string name="integ_temp_degrees">%1$s°</string>
+    <string name="integ_percent">%1$s%%</string>
+
+    <!-- Weather conditions (labels). -->
+    <string name="integ_condition_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="integ_condition_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="integ_condition_cloudy">มีเมฆมาก</string>
+    <string name="integ_condition_fog">หมอก</string>
+    <string name="integ_condition_drizzle">ฝนปรอย</string>
+    <string name="integ_condition_rain">ฝนตก</string>
+    <string name="integ_condition_heavy_rain">ฝนตกหนัก</string>
+    <string name="integ_condition_thunderstorm">พายุฝนฟ้าคะนอง</string>
+    <string name="integ_condition_snow">หิมะตก</string>
+    <string name="integ_condition_unknown">ไม่ทราบ</string>
+
+    <!-- Weather settings. -->
+    <string name="integ_weather_title">สภาพอากาศ</string>
+    <string name="integ_weather_now">ตอนนี้</string>
+    <string name="integ_weather_feels_like">รู้สึกเหมือน %1$s</string>
+    <string name="integ_weather_high_low">สูงสุด %1$s · ต่ำสุด %2$s</string>
+    <string name="integ_weather_rain_chance">โอกาสฝนตก %1$s</string>
+    <string name="integ_weather_no_data_title">ยังไม่มีข้อมูลสภาพอากาศ</string>
+    <string name="integ_weather_no_data_body">รีเฟรชเพื่อดูสภาพอากาศตอนนี้</string>
+    <string name="integ_weather_off_body">ปิดข้อมูลสภาพอากาศอยู่ เปิดเพื่อให้แสดงบนหน้าจอปลุก</string>
+    <string name="integ_weather_refresh">รีเฟรช</string>
+    <string name="integ_weather_refreshing">กำลังอัปเดต…</string>
+    <string name="integ_weather_your_location">ตำแหน่งของคุณ</string>
+    <string name="integ_weather_next_hours">ชั่วโมงถัดไป</string>
+    <string name="integ_weather_enabled">ใช้ข้อมูลสภาพอากาศ</string>
+    <string name="integ_weather_enabled_summary">หน้าจอปลุก สรุปยามเช้า และการปลุกตามสภาพอากาศ</string>
+    <string name="integ_weather_section_location">ตำแหน่ง</string>
+    <string name="integ_weather_mode_device">ตรงที่ฉันอยู่</string>
+    <string name="integ_weather_mode_manual">สถานที่ที่เลือก</string>
+    <string name="integ_weather_device_summary">ใช้ตำแหน่งโดยประมาณทุกครั้งที่อัปเดตสภาพอากาศ และส่งออกไปเพียงพิกัดแบบปัดเศษเพื่อขอพยากรณ์อากาศเท่านั้น</string>
+    <string name="integ_weather_permission_title">ต้องอนุญาตให้เข้าถึงตำแหน่ง</string>
+    <string name="integ_weather_permission_body">อนุญาตตำแหน่งโดยประมาณ เพื่อให้สภาพอากาศตรงกับที่ที่คุณอยู่</string>
+    <string name="integ_weather_allow_location">อนุญาตตำแหน่ง</string>
+    <string name="integ_weather_place">สถานที่</string>
+    <string name="integ_weather_place_none">ยังไม่ได้เลือกสถานที่</string>
+    <string name="integ_weather_search_label">ค้นหาเมือง</string>
+    <string name="integ_weather_search_placeholder">เช่น เชียงใหม่</string>
+    <string name="integ_search_clear">ล้างคำค้นหา</string>
+    <string name="integ_search_none">ไม่พบสถานที่</string>
+    <string name="integ_searching">กำลังค้นหา…</string>
+    <string name="integ_weather_section_units">หน่วย</string>
+    <string name="integ_weather_unit">หน่วยอุณหภูมิ</string>
+    <string name="integ_weather_unit_c">°C</string>
+    <string name="integ_weather_unit_f">°F</string>
+    <string name="integ_weather_attribution">ข้อมูลสภาพอากาศจาก Open-Meteo.com (CC BY 4.0)</string>
+
+    <!-- Holidays. -->
+    <string name="integ_holidays_title">วันหยุด</string>
+    <string name="integ_holidays_year_previous">ปีก่อนหน้า</string>
+    <string name="integ_holidays_year_next">ปีถัดไป</string>
+    <string name="integ_holidays_section_sources">แหล่งข้อมูล</string>
+    <string name="integ_holidays_builtin">วันหยุดนักขัตฤกษ์ไทย</string>
+    <string name="integ_holidays_builtin_summary">วันหยุดที่วันที่ตายตัว มีอยู่ในแอปแล้ว</string>
+    <string name="integ_holidays_calendars">ปฏิทินวันหยุด</string>
+    <string name="integ_holidays_calendars_none">ยังไม่ได้เลือก</string>
+    <plurals name="integ_holidays_calendars_count">
+        <item quantity="other">ปฏิทิน %1$s รายการ</item>
+    </plurals>
+    <string name="integ_holidays_import_now">นำเข้าเลย</string>
+    <string name="integ_holidays_importing">กำลังนำเข้า…</string>
+    <string name="integ_holidays_last_import">นำเข้าล่าสุด %1$s</string>
+    <string name="integ_holidays_never_imported">ยังไม่เคยนำเข้า</string>
+    <plurals name="integ_holidays_imported">
+        <item quantity="other">นำเข้าวันหยุดแล้ว %d วัน</item>
+    </plurals>
+    <string name="integ_holidays_lunar_note">วันหยุดตามจันทรคติ (มาฆบูชา วิสาขบูชา อาสาฬหบูชา และวันเข้าพรรษา) รวมถึงวันหยุดชดเชยเปลี่ยนไปทุกปี จึงต้องนำเข้าจากปฏิทินวันหยุด เช่น “วันหยุดในประเทศไทย” ของ Google ให้เลือกปฏิทินด้านบนแล้วกดนำเข้า</string>
+    <string name="integ_holidays_count_on">เปิดอยู่ %1$s จาก %2$s วัน</string>
+    <string name="integ_holiday_source_builtin">ในแอป</string>
+    <string name="integ_holiday_source_calendar">ปฏิทิน</string>
+    <string name="integ_holiday_source_custom">วันหยุดของฉัน</string>
+    <string name="integ_holidays_empty_title">ไม่มีวันหยุดในปีนี้</string>
+    <string name="integ_holidays_empty_body">เปิดวันหยุดนักขัตฤกษ์ไทย หรือนำเข้าปฏิทินวันหยุด</string>
+    <string name="integ_holidays_add">เพิ่มวันหยุด</string>
+    <string name="integ_holiday_new_title">วันหยุดใหม่</string>
+    <string name="integ_holiday_edit_title">แก้ไขวันหยุด</string>
+    <string name="integ_holiday_date">วันที่</string>
+    <string name="integ_holiday_name">ชื่อวันหยุด</string>
+    <string name="integ_holiday_name_other">ชื่อภาษาอังกฤษ (ไม่บังคับ)</string>
+    <string name="integ_holiday_name_required">ใส่ชื่อวันหยุด</string>
+    <string name="integ_holiday_delete_title">ลบวันหยุดนี้ไหม</string>
+    <string name="integ_holiday_delete_message">ปลุกที่ตั้งให้ข้ามวันหยุดจะกลับมาดังในวันที่ %1$s</string>
+    <string name="integ_holidays_choose_title">ปฏิทินวันหยุด</string>
+    <string name="integ_holidays_choose_hint">วันหยุดจะนำเข้าจากกิจกรรมแบบทั้งวันในปฏิทินที่เลือกไว้</string>
+    <string name="integ_calendar_badge_holidays">วันหยุด</string>
+    <string name="integ_calendars_none">ยังไม่มีปฏิทินในเครื่องนี้</string>
+    <string name="integ_holidays_permission_body">อนุญาตให้เข้าถึงปฏิทิน เพื่อนำเข้าวันหยุดจากปฏิทินของคุณ</string>
+    <string name="integ_calendar_permission_title">การเข้าถึงปฏิทิน</string>
+    <string name="integ_calendar_allow">อนุญาตให้เข้าถึงปฏิทิน</string>
+
+    <!-- Calendar alarms. -->
+    <string name="integ_calendar_rules_title">ปลุกตามปฏิทิน</string>
+    <string name="integ_calendar_rules_empty_title">ยังไม่มีปลุกตามปฏิทิน</string>
+    <string name="integ_calendar_rules_empty_body">ตั้งปลุกให้อัตโนมัติก่อนนัดแรกของแต่ละวัน เหมาะกับประชุมตอนเช้าหรือเที่ยวบินแต่เช้ามืด</string>
+    <string name="integ_calendar_rules_permission_body">อนุญาตให้เข้าถึงปฏิทิน เพื่อตั้งปลุกจากนัดหมายของคุณ</string>
+    <string name="integ_calendar_add">เพิ่มปลุกตามปฏิทิน</string>
+    <string name="integ_calendar_rule_untitled">ปลุกตามปฏิทิน</string>
+    <string name="integ_calendar_rule_before">ก่อนนัดแรก %1$s</string>
+    <string name="integ_calendar_rule_at_start">ตอนที่นัดแรกเริ่ม</string>
+    <string name="integ_calendar_rule_from">ตั้งแต่ %1$s</string>
+    <string name="integ_calendar_rule_until">ไม่เกิน %1$s</string>
+    <string name="integ_calendar_rule_keyword_summary">นัดที่มีคำว่า “%1$s”</string>
+    <string name="integ_calendar_rule_next">ครั้งถัดไป: %1$s · %2$s</string>
+    <string name="integ_calendar_rule_no_next">ไม่มีปลุกในสองวันข้างหน้า</string>
+    <string name="integ_calendar_rule_off">ปิดอยู่</string>
+    <string name="integ_calendar_rule_new_title">ปลุกตามปฏิทินใหม่</string>
+    <string name="integ_calendar_rule_edit_title">ปลุกตามปฏิทิน</string>
+    <string name="integ_calendar_rule_enabled">เปิดปลุกตามปฏิทินนี้</string>
+    <string name="integ_calendar_rule_name">ชื่อ</string>
+    <string name="integ_calendar_rule_name_placeholder">เช่น เช้าวันทำงาน</string>
+    <string name="integ_calendar_rule_section_when">เวลา</string>
+    <string name="integ_calendar_rule_minutes_before">ปลุกก่อนนัดแรก</string>
+    <string name="integ_calendar_rule_days">ในวัน</string>
+    <string name="integ_calendar_rule_earliest">ไม่ปลุกก่อนเวลา</string>
+    <string name="integ_calendar_rule_latest">ข้ามวันนั้นถ้าต้องปลุกหลังเวลา</string>
+    <string name="integ_calendar_rule_latest_help">ถ้านัดแรกต้องปลุกหลังเวลานี้ วันนั้นจะไม่มีปลุก</string>
+    <string name="integ_calendar_rule_section_events">นัดหมาย</string>
+    <string name="integ_calendar_rule_calendars">ปฏิทิน</string>
+    <string name="integ_calendar_rule_all_calendars">ทุกปฏิทิน</string>
+    <string name="integ_calendar_rule_keyword">เฉพาะนัดที่มีคำว่า</string>
+    <string name="integ_calendar_rule_keyword_placeholder">เช่น ประชุม</string>
+    <string name="integ_calendar_rule_keyword_help">เว้นว่างไว้เพื่อใช้กับทุกนัด</string>
+    <string name="integ_calendar_rule_ignore_all_day">ไม่นับกิจกรรมทั้งวัน</string>
+    <string name="integ_calendar_rule_ignore_all_day_summary">วันเกิดและวันหยุดจะไม่ทำให้ตั้งปลุก</string>
+    <string name="integ_calendar_choose_title">ปฏิทิน</string>
+    <string name="integ_calendar_rule_delete_title">ลบปลุกตามปฏิทินนี้ไหม</string>
+    <string name="integ_calendar_rule_delete_message">กฎนี้จะไม่ตั้งปลุกจากปฏิทินของคุณอีก</string>
+    <string name="integ_preview_title">ตัวอย่าง</string>
+    <string name="integ_preview_today">วันนี้</string>
+    <string name="integ_preview_tomorrow">พรุ่งนี้</string>
+    <string name="integ_preview_for_event">สำหรับ “%1$s” เวลา %2$s</string>
+    <string name="integ_preview_for_all_day">สำหรับ “%1$s” (ทั้งวัน)</string>
+    <string name="integ_preview_raised">เลื่อนเป็นเวลาที่เร็วที่สุดที่ตั้งไว้</string>
+    <string name="integ_preview_passed">เลยเวลาแล้ว</string>
+    <string name="integ_preview_no_events">ไม่มีนัดที่ตรงเงื่อนไข</string>
+    <string name="integ_preview_day_off">ไม่ได้เลือกวันนี้</string>
+    <string name="integ_preview_too_late">ไม่ปลุก: “%1$s” ต้องปลุกตอน %2$s ซึ่งช้ากว่าเวลาที่กำหนด</string>
+    <string name="integ_preview_no_alarm">ไม่มีปลุก</string>
+    <string name="integ_preview_no_permission">อนุญาตให้เข้าถึงปฏิทิน เพื่อดูว่ากฎนี้จะปลุกเมื่อไร</string>
+
+    <!-- Sound template ("copy sound & missions from an alarm"). -->
+    <string name="integ_section_sound">เสียงและภารกิจ</string>
+    <string name="integ_template_label">คัดลอกจากปลุกที่มีอยู่</string>
+    <string name="integ_template_defaults">ค่าเริ่มต้นของปลุกใหม่</string>
+    <string name="integ_template_like">เหมือน “%1$s”</string>
+    <string name="integ_template_picker_title">คัดลอกเสียงและภารกิจ</string>
+    <string name="integ_template_picker_hint">คัดลอกเสียง การสั่น การเลื่อนปลุก ภารกิจ และหน้าจอปลุก แต่ไม่คัดลอกเวลาและการปลุกซ้ำ</string>
+    <string name="integ_template_use_defaults">ใช้ค่าเริ่มต้นของปลุกใหม่</string>
+    <string name="integ_template_no_alarms">ยังไม่มีปลุกให้คัดลอก</string>
+    <string name="integ_template_unnamed">ปลุกเวลา %1$s</string>
+    <string name="integ_template_vibrate_only">สั่นอย่างเดียว</string>
+    <string name="integ_template_ringtone">ริงโทน</string>
+    <string name="integ_template_playlist">เพลย์ลิสต์</string>
+    <string name="integ_template_spotify">Spotify</string>
+    <plurals name="integ_template_missions">
+        <item quantity="other">ภารกิจ %d อย่าง</item>
+    </plurals>
+
+    <!-- Location alarms. -->
+    <string name="integ_location_title">ปลุกตามสถานที่</string>
+    <string name="integ_location_empty_title">ยังไม่มีปลุกตามสถานที่</string>
+    <string name="integ_location_empty_body">ให้ปลุกเมื่อใกล้ถึงป้าย ปลุกจะดังเมื่อคุณไปถึงหรือออกจากสถานที่ที่ตั้งไว้</string>
+    <string name="integ_location_add">เพิ่มปลุกตามสถานที่</string>
+    <string name="integ_location_untitled">ปลุกตามสถานที่</string>
+    <string name="integ_location_trigger_enter">เมื่อไปถึง</string>
+    <string name="integ_location_trigger_exit">เมื่อออกจากที่นั่น</string>
+    <string name="integ_location_once">ครั้งเดียว</string>
+    <plurals name="integ_location_status_active">
+        <item quantity="other">กำลังเฝ้าดู %d สถานที่</item>
+    </plurals>
+    <string name="integ_location_status_permission">ปลุกตามสถานที่ต้องอนุญาตตำแหน่งแบบ “ตลอดเวลา”</string>
+    <string name="integ_location_status_off">ปิดตำแหน่งอยู่ ปลุกตามสถานที่จึงดังไม่ได้</string>
+    <string name="integ_location_status_error">ตั้งค่าปลุกตามสถานที่ไม่สำเร็จ (รหัส %1$s) แอปจะลองใหม่อีกครั้ง</string>
+    <string name="integ_location_status_idle">เปิดปลุกตามสถานที่สักรายการเพื่อเริ่มเฝ้าดู</string>
+    <string name="integ_location_setup_title">ตั้งค่าปลุกตามสถานที่</string>
+    <string name="integ_location_setup_body">Android จะคอยดูสถานที่ให้แอปแม้แอปปิดอยู่ ซึ่งต้องอนุญาตสองอย่างตามลำดับ</string>
+    <string name="integ_location_step_precise">อนุญาตตำแหน่งที่แม่นยำ</string>
+    <string name="integ_location_step_precise_body">เลือก “แม่นยำ” และ “ขณะใช้แอป”</string>
+    <string name="integ_location_step_background">อนุญาตตลอดเวลา</string>
+    <string name="integ_location_step_background_body">Android จะเปิดหน้าตั้งค่าตำแหน่งของแอป ให้เลือก “อนุญาตตลอดเวลา”</string>
+    <string name="integ_location_step_location_on">เปิดตำแหน่ง</string>
+    <string name="integ_location_step_location_on_body">ปลุกตามสถานที่ทำงานได้เฉพาะตอนที่เปิดตำแหน่งไว้</string>
+    <string name="integ_location_need_permission">ปลุกนี้จะยังไม่ดังจนกว่าจะตั้งค่าการเข้าถึงตำแหน่งในหน้าปลุกตามสถานที่</string>
+    <string name="integ_location_new_title">ปลุกตามสถานที่ใหม่</string>
+    <string name="integ_location_edit_title">ปลุกตามสถานที่</string>
+    <string name="integ_location_enabled">เปิดปลุกตามสถานที่นี้</string>
+    <string name="integ_map_description">แผนที่ แตะเพื่อย้ายตำแหน่งของปลุก</string>
+    <string name="integ_map_attribution">© OpenStreetMap contributors</string>
+    <string name="integ_map_my_location">ใช้ตำแหน่งปัจจุบัน</string>
+    <string name="integ_map_locating">กำลังหาตำแหน่ง…</string>
+    <string name="integ_location_current_failed">ตอนนี้ยังหาตำแหน่งของคุณไม่ได้</string>
+    <string name="integ_location_search_label">ค้นหาสถานที่</string>
+    <string name="integ_location_search_placeholder">เมือง เขต หรือสถานที่สำคัญ</string>
+    <string name="integ_location_place_name">ชื่อสถานที่</string>
+    <string name="integ_location_place_placeholder">เช่น สถานีสยาม</string>
+    <string name="integ_location_label">ชื่อปลุก</string>
+    <string name="integ_location_label_placeholder">เช่น ใกล้ถึงแล้ว!</string>
+    <string name="integ_location_section_place">สถานที่</string>
+    <string name="integ_location_section_ring">การปลุก</string>
+    <string name="integ_location_radius">ปลุกเมื่ออยู่ในระยะ</string>
+    <string name="integ_location_trigger">ปลุก</string>
+    <string name="integ_location_one_shot">ปลุกครั้งเดียว</string>
+    <string name="integ_location_one_shot_summary">ปิดตัวเองหลังจากปลุกแล้ว</string>
+    <string name="integ_location_window">ช่วงเวลาที่ทำงาน</string>
+    <string name="integ_location_from">ตั้งแต่</string>
+    <string name="integ_location_until">ถึง</string>
+    <string name="integ_location_window_help">นอกช่วงเวลานี้ปลุกจะไม่ดัง เว้นว่างทั้งสองช่องไว้เพื่อเฝ้าดูทั้งวัน</string>
+    <string name="integ_location_delete_title">ลบปลุกตามสถานที่นี้ไหม</string>
+    <string name="integ_location_delete_message">แอปจะหยุดเฝ้าดูสถานที่นี้</string>
+    <string name="integ_location_coordinates">%1$s, %2$s</string>
+
+    <!-- Original motivational lines for the quote of the day (aligned with the English list). -->
+    <string-array name="integ_quotes">
+        <item>ก้าวเล็ก ๆ ก็ยังพาเราไปข้างหน้า</item>
+        <item>วันนี้คือหน้ากระดาษใหม่ เขียนเรื่องดี ๆ ลงไปเถอะ</item>
+        <item>เรามีทุกอย่างพอแล้วสำหรับก้าวแรก</item>
+        <item>ไม่ต้องรีบ แค่อย่าหยุดเดิน</item>
+        <item>เช้าที่สงบ ทำให้ทั้งวันมั่นคง</item>
+        <item>ทำสักอย่างวันนี้ ให้พรุ่งนี้ง่ายขึ้น</item>
+        <item>ก้าวเล็ก ๆ ที่ได้เดิน ดีกว่าก้าวใหญ่ที่แค่วางแผนไว้</item>
+        <item>ห้านาทีแรกของวันกำหนดจังหวะของทั้งวัน ใช้มันอย่างใจดีกับตัวเอง</item>
+        <item>การพักเป็นส่วนหนึ่งของงาน ไม่ใช่การหนีงาน</item>
+        <item>ความพยายามวันนี้คือของขวัญให้วันพรุ่งนี้</item>
+        <item>เริ่มเลย ไม่ต้องรอให้พร้อมเต็มร้อย</item>
+        <item>ทุกเช้าคือโอกาสใหม่อีกครั้ง</item>
+        <item>ใจเย็นกับตัวเองหน่อย การเติบโตต้องใช้เวลา</item>
+        <item>ความกล้าเพียงนิด พาเราไปได้ไกล</item>
+        <item>เลือกก้าวที่ใช่ก้าวต่อไป แล้วก็ก้าวต่อจากนั้น</item>
+        <item>ทำให้วันนี้มีความหมาย แม้จะเป็นเรื่องเล็ก ๆ</item>
+        <item>ใช้ช่วงเวลาที่ดีที่สุด กับเรื่องที่สำคัญที่สุด</item>
+        <item>วันยาก ๆ เราเคยผ่านมาแล้ว วันนี้ก็ผ่านได้</item>
+        <item>ดื่มน้ำสักแก้ว หายใจลึก ๆ แล้วเริ่มกันเลย</item>
+        <item>นิสัยดี ๆ สร้างได้ทีละเช้า</item>
+        <item>โฟกัสสิ่งที่ทำได้ ไม่ใช่สิ่งที่ทำไม่ได้</item>
+        <item>รอยยิ้มของเราอาจเป็นช่วงเวลาที่ดีที่สุดในเช้าของใครบางคน</item>
+        <item>เสร็จและดีพอ ดีกว่าสมบูรณ์แบบแต่ไม่รู้ว่าเมื่อไร</item>
+        <item>ความใจดีเป็นแผนที่ดีเสมอ</item>
+        <item>ปล่อยเมื่อวานไป วันนี้มีเรื่องราวของมันเอง</item>
+        <item>การขอความช่วยเหลือเมื่อจำเป็น ก็เป็นความเข้มแข็งอย่างหนึ่ง</item>
+        <item>ช้าแต่มั่นคง ก็ยังเดินหน้าอยู่</item>
+        <item>วันนี้เป็นของเรา จะปั้นให้เป็นแบบไหนก็ได้</item>
+        <item>ส่งข้อความดี ๆ ถึงใครสักคนที่คิดถึง</item>
+        <item>โต๊ะโล่ง ใจก็โล่ง</item>
+        <item>ทีละหน้า ทีละก้าว ทีละงาน</item>
+        <item>เราเริ่มใหม่ได้เสมอ ไม่ว่าเมื่อไร</item>
+        <item>ลองสังเกตเรื่องดี ๆ สามเรื่องก่อนเที่ยง</item>
+        <item>รักษาสัญญาที่ให้ไว้กับตัวเอง</item>
+        <item>เป้าหมายใหญ่ ก็คือเป้าหมายเล็ก ๆ หลายอันมาต่อกัน</item>
+        <item>จังหวะของเรา คือจังหวะที่ใช่</item>
+        <item>หายใจเข้ารับความสงบ หายใจออกปล่อยความรีบร้อน</item>
+        <item>ความอยากรู้ทำให้ทุกวันน่าสนใจขึ้น</item>
+        <item>ไปให้ถึงแม้ในวันที่ยาก โดยเฉพาะวันที่ยาก</item>
+        <item>แผนดี ๆ ที่ทำวันนี้ ดีกว่าแผนสมบูรณ์แบบที่ไม่เคยได้ทำ</item>
+        <item>ช่วยใครสักคนวันนี้ ใจเราก็เบาขึ้นด้วย</item>
+        <item>เช้านี้ให้ความคิดได้เจอเรื่องดี ๆ บ้าง</item>
+        <item>ทุกความผิดพลาดคือบทเรียนที่เขียนไว้ให้เราโดยเฉพาะ</item>
+        <item>วันนี้ กล้าขึ้นกว่าเมื่อวานอีกนิด</item>
+        <item>ยืดเส้นยืดสาย ยิ้มหน่อย แล้วก้าวออกไปเจอวันใหม่</item>
+        <item>ความสม่ำเสมอดูเงียบ ๆ แต่ผลลัพธ์ชัดเจนเสมอ</item>
+        <item>สิ่งที่ทำทุกวัน สำคัญกว่าสิ่งที่ทำนาน ๆ ครั้ง</item>
+        <item>เว้นที่ให้ความสุขในรายการสิ่งที่ต้องทำด้วย</item>
+        <item>ทางจะชัดขึ้นเมื่อเราเริ่มเดิน</item>
+        <item>อ่อนโยนกับผู้คน เพราะทุกคนต่างมีเรื่องที่แบกอยู่</item>
+        <item>งานบ้านบางอย่างวันนี้ คือโอกาสดี ๆ ที่เรามักไม่ทันสังเกต</item>
+        <item>ชัยชนะเล็ก ๆ ก็คือชัยชนะ ฉลองให้ตัวเองบ้าง</item>
+        <item>ให้การกระทำดังกว่าความลังเล</item>
+        <item>เริ่มต้นอย่างเป็นระเบียบ ทั้งวันก็เบาสบาย</item>
+        <item>ความหวังเป็นนิสัยที่ฝึกได้ทุกวัน</item>
+        <item>ทุกทักษะเริ่มต้นจากการเป็นมือใหม่</item>
+        <item>วันนี้ฟังให้มากกว่าพูด</item>
+        <item>ตอนนี้แหละ เป็นเวลาที่เหมาะจะเริ่มต้น</item>
+        <item>ทำให้ดีที่สุด แล้วบอกตัวเองว่าแค่นั้นก็พอ</item>
+        <item>กิจวัตรยามเช้า คือสัญญาที่เรารักษาไว้ได้</item>
+        <item>ความพยายามวันนี้ คือความแข็งแกร่งของวันพรุ่งนี้</item>
+        <item>มองหาเรื่องดี ๆ ส่วนใหญ่มันก็อยู่ตรงนั้นแหละ</item>
+        <item>เรื่องง่าย ๆ ที่ทำได้ดี ทำให้วันนั้นดีมาก</item>
+        <item>ตื่นอย่างช้า ๆ แล้วลุกขึ้นรับวันใหม่</item>
+    </string-array>
+</resources>
