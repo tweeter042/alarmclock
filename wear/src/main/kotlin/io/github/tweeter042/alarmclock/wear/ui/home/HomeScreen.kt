@@ -219,7 +219,7 @@ fun HomeScreen(state: HomeUiState, permissions: WatchPermissions, actions: HomeA
 private fun NextAlarmHeader(state: HomeUiState, modifier: Modifier) {
     val text = rememberWatchText()
     val next = state.next
-    Column(modifier = modifier.padding(top = 4.dp, bottom = 8.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier = modifier.padding(top = 4.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.wear_next_alarm),
             style = MaterialTheme.typography.labelMedium,

@@ -35,7 +35,7 @@
     <string name="wear_allow_background_sensors">อนุญาตให้อ่านอัตราการเต้นหัวใจเบื้องหลัง</string>
 
     <!-- Nap -->
-    <string name="wear_nap_choose">ปลุกในอีก</string>
+    <string name="wear_minutes_unit">นาที</string>
     <string name="wear_nap_on_phone">ตั้งงีบแล้ว</string>
     <string name="wear_nap_on_phone_detail">โทรศัพท์และนาฬิกาจะปลุกในอีก %1$s</string>
     <string name="wear_nap_on_watch">ตั้งงีบบนนาฬิกาแล้ว</string>
@@ -114,7 +114,6 @@
     <string name="wear_ring_snoozed_until">เลื่อนปลุกถึง %1$s</string>
 
     <!-- Missions on the watch -->
-    <string name="wear_mission_math_title">ตอบให้ถูกเพื่อปิดปลุก</string>
     <string name="wear_mission_progress">ข้อ %1$d จาก %2$d</string>
     <string name="wear_mission_wrong">ยังไม่ถูก ลองข้อใหม่</string>
     <string name="wear_mission_shake_title">เขย่าข้อมือ</string>

@@ -6,11 +6,16 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
@@ -27,21 +32,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
-import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.lazy.rememberTransformationSpec
-import androidx.wear.compose.material3.lazy.transformedHeight
+import androidx.wear.compose.material3.TextButton
+import androidx.wear.compose.material3.TextButtonDefaults
 import io.github.tweeter042.alarmclock.wear.R
 import io.github.tweeter042.alarmclock.wear.ui.theme.LocalWearLook
 import kotlinx.coroutines.delay
@@ -79,8 +82,6 @@ fun MathMission(count: Int, onDone: () -> Unit, random: Random = remember { Rand
 @Composable
 fun MathMissionContent(problem: MathProblem, step: Int, count: Int, wrong: Boolean, onAnswer: (Int) -> Unit) {
     val look = LocalWearLook.current
-    val listState = rememberTransformingLazyColumnState()
-    val spec = rememberTransformationSpec()
     val op = stringResource(
         when (problem.op) {
             MathOp.PLUS -> R.string.wear_op_plus
@@ -88,58 +89,54 @@ fun MathMissionContent(problem: MathProblem, step: Int, count: Int, wrong: Boole
             MathOp.TIMES -> R.string.wear_op_times
         },
     )
-    ScreenScaffold(scrollState = listState) { contentPadding ->
-        TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
-            item(key = "title") {
-                Column(Modifier.fillMaxWidth().transformedHeight(this, spec), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = stringResource(if (wrong) R.string.wear_mission_wrong else R.string.wear_mission_math_title),
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                    )
-                    Text(
-                        text = stringResource(R.string.wear_mission_progress, step.coerceAtMost(count), count),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            item(key = "question") {
+    val scroll = rememberScrollState()
+    ScreenScaffold(scrollState = scroll) { contentPadding ->
+        BoxWithConstraints {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(scroll)
+                    .fillMaxWidth()
+                    .heightIn(min = maxHeight)
+                    .padding(contentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(
+                    text = if (wrong) stringResource(R.string.wear_mission_wrong) else stringResource(R.string.wear_mission_progress, step.coerceAtMost(count), count),
+                    modifier = Modifier.padding(horizontal = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (wrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                )
                 Text(
                     text = "${problem.left} $op ${problem.right}",
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec).padding(vertical = 4.dp),
+                    modifier = Modifier.padding(vertical = 2.dp).semantics { heading() },
                     style = MaterialTheme.typography.displaySmall.let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
                     color = look.clockDigit,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                 )
-            }
-            problem.options.chunked(2).forEachIndexed { index, pair ->
-                item(key = "answers-$index") {
-                    Row(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        pair.forEach { option ->
-                            val description = stringResource(R.string.wear_mission_answer, option)
-                            FilledTonalButton(
-                                onClick = { onAnswer(option) },
-                                modifier = Modifier.weight(1f).semantics { contentDescription = description },
-                                label = {
-                                    Text(
-                                        text = option.toString(),
-                                        modifier = Modifier.fillMaxWidth(),
-                                        style = MaterialTheme.typography.titleLarge,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                    )
-                                },
-                            )
-                        }
+                problem.options.chunked(2).forEach { pair ->
+                    Row(modifier = Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { option -> AnswerButton(option, onAnswer) }
                     }
                 }
             }
         }
+    }
+}
+
+/** A round answer button. */
+@Composable
+private fun AnswerButton(option: Int, onAnswer: (Int) -> Unit) {
+    val description = stringResource(R.string.wear_mission_answer, option)
+    TextButton(
+        onClick = { onAnswer(option) },
+        modifier = Modifier.size(TextButtonDefaults.LargeButtonSize).semantics { contentDescription = description },
+        colors = TextButtonDefaults.filledTonalTextButtonColors(),
+    ) {
+        Text(text = option.toString(), style = MaterialTheme.typography.titleLarge, maxLines = 1)
     }
 }
 

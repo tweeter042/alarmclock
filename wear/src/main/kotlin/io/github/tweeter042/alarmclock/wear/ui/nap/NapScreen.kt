@@ -1,16 +1,21 @@
 package io.github.tweeter042.alarmclock.wear.ui.nap
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,7 +23,6 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
-import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -26,6 +30,8 @@ import androidx.wear.compose.material3.OutlinedButton
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextButton
+import androidx.wear.compose.material3.TextButtonDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import io.github.tweeter042.alarmclock.wear.R
@@ -35,6 +41,24 @@ import io.github.tweeter042.alarmclock.wear.ui.NapViewModel
 import io.github.tweeter042.alarmclock.wear.ui.common.Hint
 import io.github.tweeter042.alarmclock.wear.ui.common.rememberWatchText
 import io.github.tweeter042.alarmclock.wear.ui.wearViewModel
+
+/** A round nap button: the minutes big, the unit underneath. */
+@Composable
+private fun NapButton(minutes: Int, enabled: Boolean, onClick: () -> Unit) {
+    val text = rememberWatchText()
+    val description = text.minutes(minutes)
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(TextButtonDefaults.LargeButtonSize).semantics(mergeDescendants = true) { contentDescription = description },
+        colors = TextButtonDefaults.filledTonalTextButtonColors(),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(minutes.toString(), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            Text(stringResource(R.string.wear_minutes_unit), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+        }
+    }
+}
 
 /** Nap lengths offered on the watch (minutes). */
 val NAP_CHOICES = listOf(5, 10, 20, 30)
@@ -85,30 +109,13 @@ fun NapScreen(state: NapUiState, onNap: (Int) -> Unit, onCancelLocalNap: () -> U
                     )
                 }
             }
-            item(key = "choose") {
-                Text(
-                    text = stringResource(R.string.wear_nap_choose),
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, spec).padding(vertical = 4.dp),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
             NAP_CHOICES.chunked(2).forEachIndexed { index, pair ->
                 item(key = "row-$index") {
                     Row(
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec).padding(vertical = 3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                     ) {
-                        pair.forEach { minutes ->
-                            FilledTonalButton(
-                                onClick = { onNap(minutes) },
-                                enabled = !state.busy,
-                                modifier = Modifier.weight(1f),
-                                icon = { Icon(Icons.Rounded.Bedtime, contentDescription = null) },
-                                label = { Text(text.minutes(minutes), maxLines = 2) },
-                            )
-                        }
+                        pair.forEach { minutes -> NapButton(minutes, enabled = !state.busy, onClick = { onNap(minutes) }) }
                     }
                 }
             }

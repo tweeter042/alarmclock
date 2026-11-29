@@ -39,7 +39,8 @@
     <string name="wear_allow_background_sensors">Allow heart rate in the background</string>
 
     <!-- Nap -->
-    <string name="wear_nap_choose">Ring me in</string>
+    <!-- Under the number on a nap button ("20" / "min") -->
+    <string name="wear_minutes_unit">min</string>
     <string name="wear_nap_on_phone">Nap set</string>
     <!-- %1$s = "20 min" -->
     <string name="wear_nap_on_phone_detail">Your phone and watch ring in %1$s</string>
@@ -130,7 +131,6 @@
     <string name="wear_ring_snoozed_until">Snoozed until %1$s</string>
 
     <!-- Missions on the watch -->
-    <string name="wear_mission_math_title">Solve to dismiss</string>
     <!-- %1$d = current problem, %2$d = number of problems -->
     <string name="wear_mission_progress">%1$d of %2$d</string>
     <string name="wear_mission_wrong">Not quite. Here\'s another one.</string>

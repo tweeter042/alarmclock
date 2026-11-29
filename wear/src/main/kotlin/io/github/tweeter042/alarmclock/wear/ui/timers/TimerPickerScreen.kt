@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.TimePicker
 import androidx.wear.compose.material3.TimePickerType
 import io.github.tweeter042.alarmclock.wear.ui.TimersViewModel
@@ -28,14 +29,22 @@ fun TimerPickerRoute(onStarted: () -> Unit) {
 @Composable
 fun TimerPickerScreen(onPicked: (Long) -> Unit) {
     var initial by rememberSaveable { mutableStateOf(DEFAULT_SECONDS) }
+    // The picker has its own heading where the time would be.
+    ScreenScaffold(timeText = {}) {
+        DurationPicker(initial) { seconds ->
+            initial = seconds
+            onPicked(seconds * 1_000L)
+        }
+    }
+}
+
+@Composable
+private fun DurationPicker(initialSeconds: Int, onPicked: (Int) -> Unit) {
     TimePicker(
-        initialTime = LocalTime.ofSecondOfDay(initial.toLong()),
+        initialTime = LocalTime.ofSecondOfDay(initialSeconds.toLong()),
         onTimePicked = { time ->
             val seconds = time.toSecondOfDay()
-            if (seconds > 0) {
-                initial = seconds
-                onPicked(seconds * 1_000L)
-            }
+            if (seconds > 0) onPicked(seconds)
         },
         timePickerType = TimePickerType.HoursMinutesSeconds24H,
     )

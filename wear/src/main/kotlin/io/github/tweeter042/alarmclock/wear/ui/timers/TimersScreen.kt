@@ -1,9 +1,6 @@
 package io.github.tweeter042.alarmclock.wear.ui.timers
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,28 +9,26 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
-import androidx.wear.compose.material3.FilledIconButton
 import androidx.wear.compose.material3.FilledTonalButton
-import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.LinearProgressIndicator
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
+import androidx.wear.compose.material3.SwipeToReveal
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -63,7 +58,7 @@ class TimerActions(
 
 @Composable
 fun TimersRoute(onNewTimer: () -> Unit) {
-    val viewModel = wearViewModel { TimersViewModel(it.engine, it.store.state, tickerFlow(it.clock, periodMillis = 250L)) }
+    val viewModel = wearViewModel { TimersViewModel(it.engine, it.store.state, tickerFlow(it.clock, periodMillis = 500L)) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     TimersScreen(
         state,
@@ -94,7 +89,7 @@ fun TimersScreen(state: TimersUiState, actions: TimerActions) {
             }
             state.timers.forEach { timer ->
                 item(key = "timer-${timer.id}") {
-                    TimerCard(timer, state.now, actions, Modifier.fillMaxWidth().transformedHeight(this, spec))
+                    TimerItem(timer, state.now, state.use24h, actions, Modifier.fillMaxWidth().transformedHeight(this, spec), SurfaceTransformation(spec))
                 }
             }
             if (!state.canAdd) {
@@ -129,47 +124,64 @@ fun TimersScreen(state: TimersUiState, actions: TimerActions) {
 }
 
 @Composable
-private fun TimerCard(timer: WatchTimer, now: Long, actions: TimerActions, modifier: Modifier) {
+private fun TimerItem(timer: WatchTimer, now: Long, use24h: Boolean, actions: TimerActions, modifier: Modifier, transformation: SurfaceTransformation) {
     val text = rememberWatchText()
     val look = LocalWearLook.current
+    val deleteLabel = stringResource(R.string.wear_timer_delete)
     val remaining = TimerLogic.remaining(timer, now)
     val status = when (timer.status) {
-        TimerStatus.RUNNING -> text.durationWords(timer.durationMillis)
+        TimerStatus.RUNNING -> stringResource(R.string.wear_timer_ends_at, text.clock(timer.endAt ?: now, use24h).full)
         TimerStatus.PAUSED -> stringResource(R.string.wear_timer_paused)
         TimerStatus.RINGING -> stringResource(R.string.wear_ring_title_timer)
     }
-    Column(
-        modifier = modifier
-            .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.large)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(modifier = Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = WatchFormats.countdown(remaining),
-                style = MaterialTheme.typography.displaySmall.let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
-                color = if (timer.status == TimerStatus.PAUSED) MaterialTheme.colorScheme.onSurfaceVariant else look.clockDigit,
-                maxLines = 1,
+    val onClick = when (timer.status) {
+        TimerStatus.RUNNING -> { { actions.pause(timer.id) } }
+        TimerStatus.PAUSED -> { { actions.resume(timer.id) } }
+        TimerStatus.RINGING -> { { actions.delete(timer.id) } }
+    }
+    // Swipe left (or long-press) to delete; tap pauses or resumes.
+    SwipeToReveal(
+        primaryAction = {
+            PrimaryActionButton(
+                onClick = { actions.delete(timer.id) },
+                icon = { Icon(Icons.Rounded.Delete, contentDescription = deleteLabel) },
+                text = { Text(deleteLabel) },
             )
-            Text(text = status, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        }
-        LinearProgressIndicator(
-            progress = { TimerLogic.progress(timer, now) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        },
+        onSwipePrimaryAction = { actions.delete(timer.id) },
+        modifier = modifier,
+    ) {
+        FilledTonalButton(
+            onClick = onClick,
+            onLongClick = { actions.delete(timer.id) },
+            onLongClickLabel = deleteLabel,
+            modifier = Modifier.fillMaxWidth(),
+            transformation = transformation,
+            icon = {
+                Icon(
+                    imageVector = when (timer.status) {
+                        TimerStatus.RUNNING -> Icons.Rounded.Pause
+                        TimerStatus.PAUSED -> Icons.Rounded.PlayArrow
+                        TimerStatus.RINGING -> Icons.Rounded.Stop
+                    },
+                    contentDescription = stringResource(
+                        when (timer.status) {
+                            TimerStatus.RUNNING -> R.string.wear_timer_pause
+                            TimerStatus.PAUSED -> R.string.wear_timer_resume
+                            TimerStatus.RINGING -> R.string.wear_action_stop
+                        },
+                    ),
+                )
+            },
+            secondaryLabel = { Text(status, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = {
+                Text(
+                    text = WatchFormats.countdown(remaining),
+                    style = MaterialTheme.typography.titleLarge.let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
+                    color = if (timer.status == TimerStatus.PAUSED) MaterialTheme.colorScheme.onSurfaceVariant else look.clockDigit,
+                    maxLines = 1,
+                )
+            },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            when (timer.status) {
-                TimerStatus.RUNNING -> FilledIconButton(onClick = { actions.pause(timer.id) }) {
-                    Icon(Icons.Rounded.Pause, contentDescription = stringResource(R.string.wear_timer_pause))
-                }
-                TimerStatus.PAUSED -> FilledIconButton(onClick = { actions.resume(timer.id) }) {
-                    Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.wear_timer_resume))
-                }
-                TimerStatus.RINGING -> Box {}
-            }
-            FilledTonalIconButton(onClick = { actions.delete(timer.id) }) {
-                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.wear_timer_delete))
-            }
-        }
     }
 }
