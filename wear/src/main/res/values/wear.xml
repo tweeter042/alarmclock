@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Data Layer capability of the watch app (the phone finds the watch by it). Not translated. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities">
+<!-- Data Layer capability of the watch app (the phone finds the watch by it). Not translated.
+     Kept from resource shrinking by res/raw/wear_keep.xml. -->
+<resources>
     <string-array name="android_wear_capabilities" translatable="false">
         <item>alarmclock_watch</item>
     </string-array>

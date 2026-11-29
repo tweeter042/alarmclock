@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Wear Data Layer reads the android_wear_capabilities array (res/values/wear.xml) by name, so
+    no code references it: keep it from resource shrinking, or release builds advertise no
+    capability and the watch never finds the phone. A tools:keep on a values file is lost when the
+    values are merged; only keep files like this one in res/raw are read by the shrinker.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@array/android_wear_capabilities" />
