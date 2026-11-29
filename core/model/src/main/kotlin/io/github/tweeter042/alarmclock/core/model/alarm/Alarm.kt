@@ -40,6 +40,14 @@ data class Alarm(
     val appearance: RingAppearance = RingAppearance(),
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
+    /**
+     * A one-time alarm that deletes itself once its occurrence is over (platform parity:
+     * `AlarmClock.ACTION_SET_ALARM` with `EXTRA_SKIP_UI` creates such alarms). The engine deletes it
+     * after a terminal outcome — dismissed (also on the watch or in advance), stopped automatically,
+     * or missed — never while it is snoozed, and never if it repeats (then the flag is ignored).
+     * Leave it false in templates (`AppSettings.alarmDefaults`).
+     */
+    val deleteAfterDismiss: Boolean = false,
 )
 
 // ---------------------------------------------------------------------------------------------

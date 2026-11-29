@@ -279,10 +279,18 @@ internal class EngineNotifier(
         cancel(NotificationIds.TAG_SUNRISE, NotificationIds.forAlarm(alarmId))
     }
 
+    /** Removes the sunrise notification of [alarmId] unless it belongs to another occurrence. */
+    fun cancelSunrise(alarmId: Long, occurrenceAt: Long) {
+        val shown = shownNotices(NotificationIds.TAG_SUNRISE).filter { it.first == alarmId }.map { it.second }
+        if (shown.isEmpty() || occurrenceAt in shown) cancel(NotificationIds.TAG_SUNRISE, NotificationIds.forAlarm(alarmId))
+    }
+
     /** (alarm id, occurrence) of every upcoming / sunrise notice currently shown. */
-    fun shownPreAlarmNotices(): List<Pair<Long, Long>> = try {
+    fun shownPreAlarmNotices(): List<Pair<Long, Long>> = shownNotices(NotificationIds.TAG_UPCOMING, NotificationIds.TAG_SUNRISE)
+
+    private fun shownNotices(vararg tags: String): List<Pair<Long, Long>> = try {
         context.getSystemService(NotificationManager::class.java)?.activeNotifications.orEmpty()
-            .filter { it.tag == NotificationIds.TAG_UPCOMING || it.tag == NotificationIds.TAG_SUNRISE }
+            .filter { it.tag in tags }
             .mapNotNull { sbn ->
                 val extras = sbn.notification.extras
                 val alarmId = extras.getLong(NotificationIds.EXTRA_ALARM_ID, Long.MIN_VALUE)

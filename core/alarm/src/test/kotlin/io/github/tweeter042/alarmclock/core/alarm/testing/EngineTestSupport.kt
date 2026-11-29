@@ -69,6 +69,10 @@ class RecordingHooks : AlarmEngineHooks {
         lastNext = next
         scheduleChanges++
     }
+
+    override suspend fun onSunriseStopped(alarmId: Long, occurrenceAt: Long) {
+        calls += "sunriseStopped:$alarmId:$occurrenceAt"
+    }
 }
 
 object TestRingUi : RingUiLauncher {

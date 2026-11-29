@@ -118,6 +118,36 @@ members **with default implementations**). Anything else must be raised in your 
 - `feature/widgets/WidgetsApi.kt`: `WidgetsApi.refreshAll(context)`.
 - Each feature's `fun NavGraphBuilder.<feature>Graph(navController: NavHostController)`.
 
+Contract additions after the first release (all additive: interface members have defaults, new
+fields have defaults that reproduce the old behaviour; details in the KDoc and module READMEs):
+
+- `AlarmEngine` (core:model, implemented by `DefaultAlarmEngine`):
+  - `observeRings(): Flow<List<ActiveRing>>` — every ring the engine holds (persisted), current
+    first, then waiting, then parked (snoozed / awake check) by due time; `observeRing(ringId)`
+    and `ring(ringId)` for one ring. The defaults only know `activeRing`.
+  - `snooze(ringId, minutes): Boolean` — custom length (1–60, clamped) with the rules of
+    `snooze(ringId)`; a mission-to-snooze refusal is not remembered; TIMER: runs again for
+    `minutes`. Used for `AlarmClock.ACTION_SNOOZE_ALARM` + `EXTRA_ALARM_SNOOZE_DURATION`.
+  - `reannounceRing(ringId)` — re-posts the engine's ring notification (new full-screen intent)
+    while that ring sounds; non-blocking (anti-cheat on the ring screen).
+  - `stopSunrise(alarmId, occurrenceAt)` — removes that occurrence's sunrise screen notification,
+    never starts that sunrise again, calls `AlarmEngineHooks.onSunriseStopped(alarmId,
+    occurrenceAt)` (the app stops the SmartThings ramp); the alarm still rings.
+- `WearBridge.confirmsRinging` / `watchRinging(): Flow<String>` (ring ids the watch reports
+  ringing) — see §6 WATCH_ONLY.
+- `Alarm.deleteAfterDismiss = false` — one-time alarm deleted by the engine after a terminal
+  outcome (dismissed, also on the watch or in advance; auto-stopped; missed), never while
+  snoozed, never if it repeats.
+- `Briefing.eventsAvailable = true` (false: the calendar could not be read).
+- `BedtimeSettings.fallAsleepMinutes = 15` (0–60, `validFallAsleepMinutes`), backed up with the
+  settings.
+- core:alarm `ToneUris.builtIn(context, toneId)` — stable `android.resource://<pkg>/raw/tone_<id>`
+  URIs of the bundled tones; core:alarm keeps `@raw/tone_*` from resource shrinking.
+- shared:wearprotocol: `WearAlarm.upcomingOccurrences` (≤ 7 within 14 days), `missionConfigs`
+  (`WearMission`: type, difficulty, count) on `WearAlarm` and `WearRingPayload`,
+  `WearAlarm.autoAction` + snooze settings (`snoozeConfig()`, `autoSnoozeMinutes(count)`),
+  `WearRingPayload.snoozeCount`, `MSG_TEST_VIBRATION` + `WearTestVibration`.
+
 ### 4.3 Module guides (read the one you build on)
 
 - `core/designsystem/README.md` — themes, tokens, components, clock faces, fonts, icons.
@@ -128,8 +158,10 @@ members **with default implementations**). Anything else must be raised in your 
 - `core/alarm/README.md` — how the ring screen, timers, watch bridge and app use the engine.
 
 Opening the main activity from anywhere: `core.ui.navigation.MainIntents` —
-`main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`new_alarm`, `timer`,
-`stopwatch`, `bedside`, `sleep`, `world_clock`, `settings`, `reliability`), `newAlarm(ctx, h, m)`.
+`main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`alarms`, `new_alarm`,
+`timer`, `stopwatch`, `bedside`, `sleep`, `sleep_sounds`, `world_clock`, `smartthings`,
+`settings`, `reliability`), `newAlarm(ctx, h, m)`. Bottom-bar routes switch tabs (never stacked
+twice); the values are persisted in PendingIntents and shortcuts, so never rename one.
 Onboarding ends by setting `settings.onboardingCompleted = true` (the shell switches to the alarm
 list). Top-level screens put `TopLevelActions(navController)` in `AppScaffold(actions = …)`; the
 bottom bar belongs to the shell. Launcher entries are `<activity-alias>`es (one per
@@ -234,8 +266,11 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
 
 - State machine: `RINGING ⇄ MISSION → (dismiss) → AWAKE_CHECK? → FINISHED`, `RINGING → SNOOZED → RINGING`.
 - Multiple rings at once are queued (`RingStateStore.enqueue`), never dropped.
-- WATCH_ONLY alarms: the phone ring starts silent for 60 s; unless the watch reports snooze/dismiss in that
-  window the phone rings normally (the user is never left without an alarm).
+- WATCH_ONLY alarms: the phone ring starts silent while a nearby watch rings; unless the watch reports
+  snooze/dismiss, the phone rings normally (the user is never left without an alarm). With a bridge that
+  confirms ringing (`WearBridge.confirmsRinging`), the watch must report the ring (`watchRinging()`) within
+  15 s of the ring start, or the phone rings; confirmed, the phone stays silent for at most 60 s. Bridges
+  that do not confirm: silent for 60 s whenever a watch is nearby. No watch, no answer, any error: ring at once.
 - Missed alarms (device off, process killed) are detected from the ledger + event log; within
   `rebootGraceMinutes` they ring immediately after boot, otherwise a "missed alarm" notification is shown.
 

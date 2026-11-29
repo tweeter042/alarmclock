@@ -15,7 +15,13 @@ internal sealed interface RingInput {
     data class Arrive(val ring: ActiveRing) : RingInput
     data class SnoozeEnded(val ringId: String) : RingInput
     data class AwakeCheckDue(val ringId: String) : RingInput
-    data class Snooze(val ringId: String) : RingInput
+    /**
+     * A snooze asked for by the user. [minutes] (1..[RingReducer.MAX_SNOOZE_MINUTES]) replaces the
+     * alarm's own snooze length (an external request such as AlarmClock.ACTION_SNOOZE_ALARM; its
+     * refusal because missions come first is not remembered); for a TIMER it is how long the
+     * timer runs again.
+     */
+    data class Snooze(val ringId: String, val minutes: Int? = null) : RingInput
     data class Dismiss(val ringId: String, val outcome: RingOutcome) : RingInput
     data class StartMission(val ringId: String) : RingInput
     data class CompleteMission(val ringId: String) : RingInput
@@ -47,7 +53,12 @@ internal sealed interface RingEffect {
     data class CancelSnoozed(val ringId: String) : RingEffect
     /** The alarm is ringing: its "upcoming" and sunrise notifications are obsolete. */
     data class CancelPreAlarmNotices(val alarmId: Long) : RingEffect
-    data class DisableOneTimeAlarm(val alarmId: Long) : RingEffect
+    /**
+     * The occurrence of a one-time alarm ended (dismissed, stopped automatically): switch it off,
+     * or delete it if it deletes itself after use (Alarm.deleteAfterDismiss). The stored alarm
+     * decides: a repeating one is left alone.
+     */
+    data class FinishOneTimeAlarm(val alarmId: Long) : RingEffect
     data class DisableOneShotLocation(val locationAlarmId: Long) : RingEffect
     data class TimerRinging(val timerId: Long) : RingEffect
     /** TIMER "+1 minute": the timer runs again and ends at [endAt]. */
@@ -78,15 +89,23 @@ internal data class RingStep(
  * - Snoozing honours SnoozePolicy. With MISSION_TO_SNOOZE (and missions) a user snooze is refused
  *   but remembered in [RingBook.pendingSnooze]: finishing the missions then snoozes.
  * - The ring timeout snoozes (if allowed, counting toward the maximum) or auto-dismisses.
- * - TIMER rings: snooze = "+1 minute" (the timer is restarted), dismiss = reset the timer.
- * - Dismissing a one-time alarm disables it; a user dismissal starts the awake check if enabled.
+ * - TIMER rings: snooze = "+1 minute" (the timer is restarted; a custom length runs it that long),
+ *   dismiss = reset the timer.
+ * - Dismissing a one-time alarm disables it (or deletes it: Alarm.deleteAfterDismiss); a user
+ *   dismissal starts the awake check if enabled. Snoozing never does either.
  */
 internal object RingReducer {
 
     const val TIMER_SNOOZE_MILLIS = 60_000L
+    /** Longest custom snooze ([RingInput.Snooze.minutes]). */
+    const val MAX_SNOOZE_MINUTES = 60
     private const val MINUTE = 60_000L
 
-    private enum class SnoozeSource { USER, MISSIONS, AUTO }
+    /**
+     * Who snoozes: the user on the ring screen / a gesture / the watch (USER), an external request
+     * with its own length (REQUEST), the completed snooze missions (MISSIONS) or the ring timeout (AUTO).
+     */
+    private enum class SnoozeSource { USER, REQUEST, MISSIONS, AUTO }
 
     private data class Outcome(val book: RingBook, val accepted: Boolean)
 
@@ -96,7 +115,10 @@ internal object RingReducer {
             is RingInput.Arrive -> arrive(book, input.ring, fx)
             is RingInput.SnoozeEnded -> snoozeEnded(book, input.ringId, now, fx)
             is RingInput.AwakeCheckDue -> awakeCheckDue(book, input.ringId, now, fx)
-            is RingInput.Snooze -> snooze(book, input.ringId, now, SnoozeSource.USER, fx)
+            is RingInput.Snooze -> {
+                val source = if (input.minutes == null) SnoozeSource.USER else SnoozeSource.REQUEST
+                snooze(book, input.ringId, now, source, fx, input.minutes?.coerceIn(1, MAX_SNOOZE_MINUTES))
+            }
             is RingInput.Dismiss -> dismiss(book, input.ringId, input.outcome, now, fx)
             is RingInput.StartMission -> startMission(book, input.ringId, now, fx)
             is RingInput.CompleteMission -> completeMission(book, input.ringId, now, fx)
@@ -154,7 +176,14 @@ internal object RingReducer {
         return Outcome(book.requeue(prompting), true)
     }
 
-    private fun snooze(book: RingBook, ringId: String, now: Long, source: SnoozeSource, fx: MutableList<RingEffect>): Outcome {
+    private fun snooze(
+        book: RingBook,
+        ringId: String,
+        now: Long,
+        source: SnoozeSource,
+        fx: MutableList<RingEffect>,
+        customMinutes: Int? = null,
+    ): Outcome {
         val ring = book.find(ringId) ?: return Outcome(book, false)
         if (ring.state != RingState.RINGING && ring.state != RingState.MISSION) return Outcome(book, false)
 
@@ -162,7 +191,7 @@ internal object RingReducer {
             val counted = ring.copy(snoozeCount = ring.snoozeCount + 1)
             fx += RingEffect.CancelRingTriggers(ringId)
             fx += RingEffect.EventEnded(counted, RingOutcome.DISMISSED)
-            fx += RingEffect.TimerRestart(ring.sourceId, now + TIMER_SNOOZE_MILLIS)
+            fx += RingEffect.TimerRestart(ring.sourceId, now + (customMinutes?.let { it * MINUTE } ?: TIMER_SNOOZE_MILLIS))
             fx += RingEffect.HookFinished(counted, RingOutcome.DISMISSED)
             return Outcome(book.without(ringId), true)
         }
@@ -171,11 +200,16 @@ internal object RingReducer {
         if (!SnoozePolicy.canSnooze(config, ring.snoozeCount)) {
             return Outcome(book.copy(pendingSnooze = book.pendingSnooze - ringId), false)
         }
-        if (source == SnoozeSource.USER && SnoozePolicy.missionsRequiredToSnooze(ring.alarm)) {
-            // The UI runs the missions; completeMission() then snoozes instead of dismissing.
-            return Outcome(book.copy(pendingSnooze = book.pendingSnooze + ringId), false)
+        if (SnoozePolicy.missionsRequiredToSnooze(ring.alarm)) {
+            when (source) {
+                // The UI runs the missions; completeMission() then snoozes instead of dismissing.
+                SnoozeSource.USER -> return Outcome(book.copy(pendingSnooze = book.pendingSnooze + ringId), false)
+                // Whoever asked cannot run the missions: refused, nothing remembered.
+                SnoozeSource.REQUEST -> return Outcome(book, false)
+                SnoozeSource.MISSIONS, SnoozeSource.AUTO -> Unit
+            }
         }
-        val minutes = SnoozePolicy.nextDurationMinutes(config, ring.snoozeCount)
+        val minutes = customMinutes ?: SnoozePolicy.nextDurationMinutes(config, ring.snoozeCount)
         val snoozed = ring.copy(
             state = RingState.SNOOZED,
             snoozeCount = ring.snoozeCount + 1,
@@ -206,7 +240,7 @@ internal object RingReducer {
 
         when (ring.kind) {
             RingKind.TIMER -> fx += RingEffect.TimerReset(ring.sourceId)
-            RingKind.ALARM -> if (!ring.alarm.repeat.isRepeating) fx += RingEffect.DisableOneTimeAlarm(ring.sourceId)
+            RingKind.ALARM -> if (!ring.alarm.repeat.isRepeating) fx += RingEffect.FinishOneTimeAlarm(ring.sourceId)
             else -> Unit
         }
         val byUser = outcome == RingOutcome.DISMISSED || outcome == RingOutcome.DISMISSED_ON_WATCH

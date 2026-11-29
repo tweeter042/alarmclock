@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
  * window, each step with its own timeout:
  * - UPCOMING_NOTICE: "Upcoming alarm 06:30 · label" with "Dismiss now".
  * - SUNRISE_START: full-screen sunrise screen (if the alarm uses the screen); lights via the hook.
+ *   Not for an occurrence whose sunrise the user stopped (AlarmEngine.stopSunrise).
  * - SMART_WAKE_START: the hook starts the watch's light-sleep monitoring (the watch may call triggerNow).
  * - WEATHER_CHECK: if the forecast for the alarm time matches a configured condition, ring now.
  * - PREFETCH: refresh weather so the ring screen and briefing work offline.
@@ -42,6 +43,10 @@ internal class PreAlarmHandler(
         if (occurrence != payload.occurrenceAt) {
             log.i("Stale $kind for alarm #${alarm.id}; rescheduling")
             schedule.request("stale pre-alarm")
+            return
+        }
+        if (kind == PreAlarmKind.SUNRISE_START && (alarm.id to occurrence) in env.prefs.stoppedSunrises) {
+            log.i("Sunrise of alarm #${alarm.id} was stopped for this occurrence")
             return
         }
         val event = PreAlarmEvent(kind = kind, alarmId = alarm.id, occurrenceAt = occurrence, triggerAt = payload.triggerAt)

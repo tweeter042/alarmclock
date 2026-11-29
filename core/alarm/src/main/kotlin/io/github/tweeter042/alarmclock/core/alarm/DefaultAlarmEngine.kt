@@ -9,6 +9,7 @@ import android.os.SystemClock
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import io.github.tweeter042.alarmclock.core.alarm.engine.OneTimeAlarms
 import io.github.tweeter042.alarmclock.core.alarm.engine.PreAlarmHandler
 import io.github.tweeter042.alarmclock.core.alarm.engine.RingCoordinator
 import io.github.tweeter042.alarmclock.core.alarm.engine.RingSnapshot
@@ -26,6 +27,9 @@ import io.github.tweeter042.alarmclock.core.alarm.ring.GestureResult
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingBook
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingBookStore
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingInput
+import io.github.tweeter042.alarmclock.core.alarm.ring.RingReducer
+import io.github.tweeter042.alarmclock.core.alarm.ring.WatchConfirmations
+import io.github.tweeter042.alarmclock.core.alarm.ring.WatchOnlyGate
 import io.github.tweeter042.alarmclock.core.alarm.schedule.AlarmScheduler
 import io.github.tweeter042.alarmclock.core.alarm.schedule.MissedAlarmPolicy
 import io.github.tweeter042.alarmclock.core.alarm.schedule.Plan
@@ -59,12 +63,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.util.concurrent.atomic.AtomicBoolean
@@ -90,9 +97,10 @@ import kotlin.coroutines.cancellation.CancellationException
  * All optional [EngineDependencies] may be null; the engine then simply skips that feature. Calls
  * into integrations are bounded by timeouts and can never stop an alarm from ringing.
  *
- * For the ring screen (feature:ringing): [activeRing] is the ring to show. A full-screen intent can
- * open the ring screen a few milliseconds before the ring with that id is published, so the screen
- * should wait (a few seconds) for `activeRing` to carry it. With SnoozeMode.MISSION_TO_SNOOZE,
+ * For the ring screen (feature:ringing): [activeRing] is the ring to show; [observeRings] /
+ * [observeRing] also show the others (e.g. the later of two snoozed alarms). A full-screen intent
+ * can open the ring screen a few milliseconds before the ring with that id is published, so the
+ * screen should wait (a few seconds) for it to appear. With SnoozeMode.MISSION_TO_SNOOZE,
  * [snooze] returns false and remembers the request: run the missions ([startMission] …
  * [completeMission]) and the last completed mission snoozes instead of dismissing.
  */
@@ -127,12 +135,21 @@ class DefaultAlarmEngine internal constructor(
     )
     private val preAlarms = PreAlarmHandler(env, schedule, rings)
 
+    /** Watch reports for WATCH_ONLY rings (collected for the process lifetime) and the silence they allow. */
+    internal val watchConfirmations = WatchConfirmations(clock, scope)
+    internal val watchOnlyGate = WatchOnlyGate(clock, watchConfirmations)
+
     private val started = AtomicBoolean(false)
     private val startup = CompletableDeferred<Unit>()
     @Volatile private var lastForegroundCheck = Long.MIN_VALUE / 2
 
     override val activeRing: StateFlow<ActiveRing?> get() = rings.activeRing
     override val nextAlarm: StateFlow<NextAlarm?> get() = schedule.nextAlarm
+
+    /** A StateFlow: collectors get the current rings at once. */
+    override fun observeRings(): Flow<List<ActiveRing>> = rings.allRings
+
+    override fun ring(ringId: String): ActiveRing? = rings.book.value.find(ringId)
 
     // --- lifecycle ------------------------------------------------------------------------------
 
@@ -169,6 +186,7 @@ class DefaultAlarmEngine internal constructor(
         step("volume") { if (rings.book.value.sounding == null && !AlarmRingService.isRunning) volume.restore() }
         step("guard") { syncGuard(env.settings().reliability.guardServiceEnabled) }
         step("watchdog") { Watchdog.enqueueIfUnlocked(appContext) }
+        step("watch reports") { watchConfirmations.start(deps.wear) }
         observeSources()
         schedule.startDebouncer()
         step("integrity check") {
@@ -325,8 +343,8 @@ class DefaultAlarmEngine internal constructor(
             ),
         )
         if (settings.reliability.missedAlarmNotice) notifier.showMissed(decision.key.kind, trigger.sourceId, label, trigger.occurrenceAt, settings)
-        // A missed one-time alarm must not ring "again" tomorrow.
-        if (oneTime) data.alarms.update(trigger.sourceId) { if (it.repeat.isRepeating) it else it.copy(enabled = false, skippedOccurrenceAt = null) }
+        // A missed one-time alarm must not ring "again" tomorrow (one that deletes itself after use goes).
+        if (oneTime) OneTimeAlarms.finish(data.alarms, trigger.sourceId)
     }
 
     /** Housekeeping after every reschedule (outside the schedule lock). */
@@ -396,6 +414,7 @@ class DefaultAlarmEngine internal constructor(
         data.alarms.update(alarmId) {
             if (it.repeat.isRepeating) it.copy(skippedOccurrenceAt = occurrence) else it.copy(enabled = false, skippedOccurrenceAt = null)
         }
+        OneTimeAlarms.deleteIfUsedUp(data.alarms, alarmId)
         schedule.rescheduleAll("dismissed in advance")
     }
 
@@ -451,6 +470,11 @@ class DefaultAlarmEngine internal constructor(
         return rings.dispatch(RingInput.Snooze(ringId))?.accepted == true
     }
 
+    override suspend fun snooze(ringId: String, minutes: Int): Boolean {
+        start()
+        return rings.dispatch(RingInput.Snooze(ringId, minutes.coerceIn(1, RingReducer.MAX_SNOOZE_MINUTES)))?.accepted == true
+    }
+
     override suspend fun dismiss(ringId: String, outcome: RingOutcome) {
         start()
         rings.dispatch(RingInput.Dismiss(ringId, outcome))
@@ -476,6 +500,22 @@ class DefaultAlarmEngine internal constructor(
     override suspend fun confirmAwake(ringId: String) {
         start()
         rings.dispatch(RingInput.ConfirmAwake(ringId))
+    }
+
+    override fun reannounceRing(ringId: String) {
+        start()
+        if (!rings.reannounce(ringId)) log.d("Re-announce ignored: the ring is not sounding")
+    }
+
+    override suspend fun stopSunrise(alarmId: Long, occurrenceAt: Long) {
+        start()
+        log.i("Sunrise of alarm #$alarmId stopped")
+        withContext(Dispatchers.IO) {
+            // Remembered (device-protected), so a late or repeated SUNRISE_START does not show it again.
+            prefs.addStoppedSunrise(alarmId, occurrenceAt, keepAfter = clock.now() - STOPPED_SUNRISE_KEEP_MILLIS)
+            notifier.cancelSunrise(alarmId, occurrenceAt)
+        }
+        env.hook("onSunriseStopped") { onSunriseStopped(alarmId, occurrenceAt) }
     }
 
     override suspend fun scheduleTimer(timerId: Long, endAt: Long) {
@@ -522,6 +562,12 @@ class DefaultAlarmEngine internal constructor(
 
     internal val ringBook: StateFlow<RingBook> get() = rings.book
 
+    /** Notification generation of a ring (the ring service's notification id, see RingCoordinator). */
+    internal fun ringGeneration(ringId: String): Int = rings.generation(ringId)
+
+    /** [reannounceRing] requests for the running ring service. */
+    internal val reannounceRequests: SharedFlow<String> get() = rings.reannounceRequests
+
     internal suspend fun awaitRingsRestored() {
         start()
         rings.awaitRestored()
@@ -567,6 +613,8 @@ class DefaultAlarmEngine internal constructor(
         const val EARLY_RING_WINDOW_MILLIS = 2L * 60 * 60 * 1000
         const val MAX_NAP_MINUTES = 24 * 60
         const val MAX_TEST_DELAY_SECONDS = 3_600
+        /** Stopped sunrises are remembered until their occurrence is this old. */
+        const val STOPPED_SUNRISE_KEEP_MILLIS = 24L * 60 * 60 * 1000
 
         /** The settings that change the schedule (location and appearance settings do not). */
         fun scheduleSettingsKey(settings: AppSettings): List<Any?> = listOf(

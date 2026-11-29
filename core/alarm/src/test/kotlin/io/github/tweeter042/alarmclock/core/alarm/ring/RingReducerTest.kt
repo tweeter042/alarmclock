@@ -168,6 +168,51 @@ class RingReducerTest {
         assertTrue(reduce(unlimited, RingInput.Snooze("c")).accepted)
     }
 
+    @Test fun aCustomSnoozeLengthReplacesTheAlarmsOwn() {
+        val config = SnoozeConfig(durationMinutes = 10, mode = SnoozeMode.DECREASING, decreaseStepMinutes = 3, maxCount = 3)
+        val book = arrive(RingBook.EMPTY, ring("a", alarm = alarm(snooze = config), snoozeCount = 1)).book
+        val now = t0 + 2 * minute
+        val step = reduce(book, RingInput.Snooze("a", minutes = 12), now)
+        assertTrue(step.accepted)
+        val snoozed = step.book.find("a")!!
+        assertEquals(RingState.SNOOZED, snoozed.state)
+        assertEquals(now + 12 * minute, snoozed.snoozedUntil)
+        assertEquals("it counts toward the maximum", 2, snoozed.snoozeCount)
+        assertEquals(snoozed, step.effects<RingEffect.ScheduleSnoozeEnd>().single().ring)
+        assertEquals(1, step.effects<RingEffect.ShowSnoozed>().size)
+        assertTrue("a snooze never finishes a one-time alarm", step.effects<RingEffect.FinishOneTimeAlarm>().isEmpty())
+    }
+
+    @Test fun aCustomSnoozeIsClampedToOneHour() {
+        val book = arrive(RingBook.EMPTY, ring("a")).book
+        val now = t0 + minute
+        assertEquals(now + 60 * minute, reduce(book, RingInput.Snooze("a", minutes = 500), now).book.find("a")!!.snoozedUntil)
+        assertEquals(now + minute, reduce(book, RingInput.Snooze("a", minutes = 0), now).book.find("a")!!.snoozedUntil)
+    }
+
+    @Test fun aCustomSnoozeFollowsTheSnoozeRules() {
+        val maxed = arrive(RingBook.EMPTY, ring("a", alarm = alarm(snooze = SnoozeConfig(maxCount = 2)), snoozeCount = 2)).book
+        assertFalse(reduce(maxed, RingInput.Snooze("a", minutes = 10)).accepted)
+        val off = arrive(RingBook.EMPTY, ring("b", alarm = alarm(snooze = SnoozeConfig(enabled = false)))).book
+        assertFalse(reduce(off, RingInput.Snooze("b", minutes = 10)).accepted)
+        val snoozed = reduce(arrive(RingBook.EMPTY, ring("c")).book, RingInput.Snooze("c")).book
+        assertFalse("only a ringing ring snoozes", reduce(snoozed, RingInput.Snooze("c", minutes = 10)).accepted)
+        assertFalse(reduce(RingBook.EMPTY, RingInput.Snooze("unknown", minutes = 10)).accepted)
+    }
+
+    @Test fun aCustomSnoozeOfAMissionToSnoozeAlarmIsRefusedAndNotRemembered() {
+        val config = alarm(snooze = SnoozeConfig(mode = SnoozeMode.MISSION_TO_SNOOZE), missions = missions(1))
+        val book = arrive(RingBook.EMPTY, ring("a", alarm = config)).book
+        val refused = reduce(book, RingInput.Snooze("a", minutes = 10))
+        assertFalse(refused.accepted)
+        assertEquals("nothing changes: the caller cannot run the missions", book, refused.book)
+        assertTrue(refused.effects.isEmpty())
+        // The missions run later for a dismissal: completing them dismisses, it does not snooze.
+        var after = reduce(refused.book, RingInput.StartMission("a")).book
+        after = reduce(after, RingInput.CompleteMission("a")).book
+        assertNull(after.find("a"))
+    }
+
     @Test fun decreasingSnoozeGetsShorterDownToTheMinimum() {
         val config = SnoozeConfig(durationMinutes = 10, mode = SnoozeMode.DECREASING, decreaseStepMinutes = 3, minDurationMinutes = 2, maxCount = 0)
         val durations = (0..4).map { count ->
@@ -361,7 +406,7 @@ class RingReducerTest {
         val step = reduce(book, RingInput.RingTimeout("a"))
         assertNull(step.book.find("a"))
         assertEquals(RingOutcome.AUTO_DISMISSED, step.effects<RingEffect.HookFinished>().single().outcome)
-        assertEquals(listOf(1L), step.effects<RingEffect.DisableOneTimeAlarm>().map { it.alarmId })
+        assertEquals(listOf(1L), step.effects<RingEffect.FinishOneTimeAlarm>().map { it.alarmId })
         assertTrue("auto dismissal is not a user dismissal", step.effects<RingEffect.SpeakBriefing>().isEmpty())
     }
 
@@ -377,11 +422,11 @@ class RingReducerTest {
 
     @Test fun dismissingAOneTimeAlarmDisablesItButNotARepeatingOne() {
         val once = reduce(arrive(RingBook.EMPTY, ring("a", alarm = alarm(repeat = RepeatRule.Once()))).book, RingInput.Dismiss("a", RingOutcome.DISMISSED))
-        assertEquals(listOf(1L), once.effects<RingEffect.DisableOneTimeAlarm>().map { it.alarmId })
+        assertEquals(listOf(1L), once.effects<RingEffect.FinishOneTimeAlarm>().map { it.alarmId })
         val repeating = reduce(arrive(RingBook.EMPTY, ring("b")).book, RingInput.Dismiss("b", RingOutcome.DISMISSED))
-        assertTrue(repeating.effects<RingEffect.DisableOneTimeAlarm>().isEmpty())
+        assertTrue(repeating.effects<RingEffect.FinishOneTimeAlarm>().isEmpty())
         val nap = reduce(arrive(RingBook.EMPTY, ring("c", kind = RingKind.NAP, alarm = alarm(repeat = RepeatRule.Once()))).book, RingInput.Dismiss("c", RingOutcome.DISMISSED))
-        assertTrue("only saved alarms are disabled", nap.effects<RingEffect.DisableOneTimeAlarm>().isEmpty())
+        assertTrue("only saved alarms are disabled", nap.effects<RingEffect.FinishOneTimeAlarm>().isEmpty())
     }
 
     @Test fun dismissingAMorningAlarmTurnsOffDoNotDisturb() {
@@ -504,11 +549,21 @@ class RingReducerTest {
         assertEquals(1, step.effects<RingEffect.HookFinished>().size)
     }
 
+    @Test fun aCustomSnoozeRunsATimerThatLong() {
+        val book = arrive(RingBook.EMPTY, ring("t", sourceId = 7, kind = RingKind.TIMER, alarm = alarm(snooze = SnoozeConfig(enabled = false)))).book
+        val now = t0 + minute
+        val step = reduce(book, RingInput.Snooze("t", minutes = 5), now)
+        assertTrue(step.accepted)
+        assertNull(step.book.find("t"))
+        assertEquals(RingEffect.TimerRestart(7L, now + 5 * minute), step.effects<RingEffect.TimerRestart>().single())
+        assertEquals(now + 60 * minute, reduce(book, RingInput.Snooze("t", minutes = 90), now).effects<RingEffect.TimerRestart>().single().endAt)
+    }
+
     @Test fun dismissingATimerResetsIt() {
         val book = arrive(RingBook.EMPTY, ring("t", sourceId = 7, kind = RingKind.TIMER, alarm = alarm(repeat = RepeatRule.Once()))).book
         val step = reduce(book, RingInput.Dismiss("t", RingOutcome.DISMISSED))
         assertEquals(listOf(7L), step.effects<RingEffect.TimerReset>().map { it.timerId })
-        assertTrue(step.effects<RingEffect.DisableOneTimeAlarm>().isEmpty())
+        assertTrue(step.effects<RingEffect.FinishOneTimeAlarm>().isEmpty())
         assertFalse(RingEffect.TurnOffDnd in step.effects)
     }
 

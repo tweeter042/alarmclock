@@ -35,6 +35,10 @@ class AlarmClockApplication : Application(), AlarmEngineHost, AppGraphProvider {
 - Show `engine.activeRing`. A full-screen intent can arrive a few milliseconds before the ring
   with that id is published: wait (≈5 s) for it; if another ring is current, show that one; if
   nothing appears, finish. After a dismiss, a queued ring may become current: keep showing it.
+- Every ring, not only the current one: `observeRings()` (current first, then rings waiting for
+  the speaker, then snoozed / awake-check rings by due time; a StateFlow underneath, persisted),
+  `observeRing(ringId)` (null once it has finished) and `ring(ringId)` (cheap lookup). Opening
+  the "Snoozed" notification of the later of two snoozed alarms shows that ring this way.
 - States: RINGING, MISSION (call `onMissionInteraction` on every touch / sensor progress — it keeps
   the volume ducked), SNOOZED (`snoozedUntil`), AWAKE_CHECK with `awakePromptShowing` ("Are you
   awake?" → `confirmAwake`).
@@ -43,6 +47,13 @@ class AlarmClockApplication : Application(), AlarmEngineHost, AppGraphProvider {
   missions and the last `completeMission` snoozes instead. `startMission` also works on a SNOOZED
   ring (dismissing a snoozed alarm that has missions). `abandonMission` when the screen is left.
 - `dismiss()` always dismisses; enforce missions in the UI. Volume keys: call `snooze`/`dismiss`.
+- Anti-cheat: `reannounceRing(ringId)` re-posts the engine's own ring notification as a new
+  notification (new full-screen intent), only while that ring is sounding. Non-blocking, so it can
+  be called from `onStop`. Without a running ring service the engine posts it itself.
+- "Stop sunrise" on the sunrise screen: `stopSunrise(alarmId, occurrenceAt)`. The engine removes
+  the sunrise notification of that occurrence, remembers the stop (device-protected) so a late or
+  repeated SUNRISE_START shows nothing, and calls `AlarmEngineHooks.onSunriseStopped` (the app
+  stops the SmartThings ramp). The alarm still rings at its time.
 
 ## Timers (feature:clock)
 
@@ -56,15 +67,53 @@ Keep the timer RUNNING with `endAt` in the repository and call `scheduleTimer(id
   disabled when they ring); `triggerNow(ALARM, alarmId, alarm)` for smart wake — an occurrence up
   to 2 h ahead is taken over, so the regular trigger does not ring again.
 - Watch actions: `snooze(ringId)`, `dismiss(ringId, DISMISSED_ON_WATCH)`.
+- `AlarmClock.ACTION_SNOOZE_ALARM` with `EXTRA_ALARM_SNOOZE_DURATION`: `snooze(ringId, minutes)`
+  (clamped to 1–60). Same rules as `snooze` — false when snoozing is off, the limit is reached or
+  the missions must be done first (that refusal is not remembered: completing the missions later
+  dismisses). The snooze counts toward the limit. A TIMER ring runs again for `minutes`.
+- `Alarm.deleteAfterDismiss` (ACTION_SET_ALARM with EXTRA_SKIP_UI): a one-time alarm that the
+  engine deletes through AlarmRepository once its occurrence is over — dismissed (also on the
+  watch or in advance), stopped automatically, or missed — and then reschedules. Never while it is
+  snoozed, never when the user switched it off while it was snoozed (CANCELLED), never if it
+  repeats. The stored alarm decides (an edit that turns the flag off or makes it repeat wins);
+  the event history is kept.
 - `AlarmEngineHooks.onPreAlarm` receives every pre-alarm kind (upcoming notice, sunrise, smart
-  wake, weather check, prefetch); `onRingUpdated` every state change; `onRingFinished` exactly once.
+  wake, weather check, prefetch); `onRingUpdated` every state change; `onRingFinished` exactly
+  once; `onSunriseStopped` after `stopSunrise`.
+
+## Galaxy Watch (WATCH_ONLY alarms)
+
+The phone stays silent only while the watch rings; whenever that is not known, it rings
+(`ring/WatchOnlyGate`, pure policy `WatchOnlyPolicy`):
+
+- No bridge, no nearby watch, or no answer from `refreshNodes()` within 3 s: ring at once.
+- `WearBridge.confirmsRinging == true`: silent until the watch reports this ring through
+  `watchRinging()` (ring ids). No report within **15 s** of the ring (re)start → the phone rings;
+  with one, it stays silent until **60 s** after the start. Reports are collected for the whole
+  process lifetime from engine start, so one that arrives before the ring session starts counts
+  (up to 10 s before the start: the watch's own schedule may fire a moment early); a report of an
+  earlier session of the same ring (before a snooze) does not.
+- Other bridges: silent for 60 s whenever a nearby watch is found (the former behaviour).
+- Snooze / dismiss on the watch ends the ring, and the silence, earlier.
+
+The bridge must emit the phone's ring id for every ring the watch actually sounds: for a
+RING_STARTED it received and for a ring from its own schedule or snooze (matched by alarm id and
+occurrence when the watch message has no ring id).
+
+## Bundled tones
+
+`ToneUris.builtIn(context, toneId)` → `android.resource://<package>/raw/tone_<id>` (stable across
+updates; unknown ids give the fallback tone), `ToneUris.fallback(context)`, `ToneUris.ids`,
+`ToneUris.isBuiltIn(id)`. This module keeps every `tone_*` from resource shrinking
+(`res/raw/engine_keep.xml`), so pickers need no keep rules of their own.
 
 ## Design notes
 
 - `schedule/TriggerPlanner` (pure): repositories + rings → every AlarmManager registration.
   `schedule/RequestCodes` documents the request-code scheme; `ScheduleLedger` records them all.
 - `ring/RingReducer` (pure): the state machine, with queueing, mission-to-snooze, awake check,
-  timer snooze and auto actions; `engine/RingCoordinator` persists it (RingStateStore + journal),
-  runs the effects and arms the ring timers.
+  timer snooze, custom snooze lengths and auto actions; `engine/RingCoordinator` persists it
+  (RingStateStore + journal), runs the effects, arms the ring timers and owns the ring
+  notification generations (re-announce). `engine/OneTimeAlarms`: switch off / delete after use.
 - Missed alarms, force stops and lost triggers are handled at start (`schedule/MissedAlarmPolicy`,
   boot count) and repaired by the integrity check (watchdog, foreground, boot, time changes).

@@ -14,7 +14,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.ButtonAction
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
-import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -110,30 +109,11 @@ internal class RingSession(
     // --- alarm ----------------------------------------------------------------------------------
 
     private suspend fun startAlarm() {
-        val silentMillis = watchOnlySilence()
-        if (silentMillis > 0) {
-            log.i("Watch nearby: phone silent for ${silentMillis / 1000} s (WATCH_ONLY)")
-            host.onWatchSilent(ring.ringId, true)
-            delay(silentMillis)
-            host.onWatchSilent(ring.ringId, false)
-        }
+        // WATCH_ONLY: silent while a nearby watch rings (WatchOnlyPolicy); rings at once otherwise.
+        val ringId = ring.ringId
+        engine.watchOnlyGate.hold(ring, deps.wear) { silent -> host.onWatchSilent(ringId, silent) }
         if (stopped) return
         startAudible()
-    }
-
-    /**
-     * WATCH_ONLY: while a nearby watch rings, the phone stays silent for [WATCH_ONLY_WINDOW_MILLIS]
-     * after the ring started; no watch (or no answer from the bridge) → ring at once.
-     */
-    private suspend fun watchOnlySilence(): Long {
-        if (ring.alarm.watch.mode != WatchRingMode.WATCH_ONLY) return 0L
-        val wear = deps.wear ?: return 0L
-        if (engine.env.clock.now() - ring.startedAt >= WATCH_ONLY_WINDOW_MILLIS) return 0L
-        val nodes = withContext(Dispatchers.IO) {
-            guardedOrNull("Finding the watch", WATCH_LOOKUP_TIMEOUT_MILLIS, log) { wear.refreshNodes() }
-        } ?: return 0L
-        if (nodes.none { it.nearby }) return 0L
-        return (ring.startedAt + WATCH_ONLY_WINDOW_MILLIS - engine.env.clock.now()).coerceAtLeast(0L)
     }
 
     private suspend fun startAudible() {
@@ -302,8 +282,6 @@ internal class RingSession(
     }
 
     companion object {
-        const val WATCH_ONLY_WINDOW_MILLIS = 60_000L
-        private const val WATCH_LOOKUP_TIMEOUT_MILLIS = 3_000L
         private const val RESOLVE_TIMEOUT_MILLIS = 2_000L
         private const val SPOTIFY_TIMEOUT_MILLIS = 15_000L
         private const val BRIEFING_DELAY_MILLIS = 10_000L
