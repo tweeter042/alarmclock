@@ -18,6 +18,8 @@ import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
 import io.github.tweeter042.alarmclock.feature.ringing.logic.SunriseMath
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.CoroutineContext
 
 /** What the sunrise screen shows. */
 @Immutable
@@ -40,6 +43,8 @@ data class SunriseUiState(
     val appearance: RingAppearance? = null,
     val maxBrightnessPercent: Int = 100,
     val warmToCool: Boolean = true,
+    /** "Stop sunrise" was tapped: the engine is stopping it, then the screen closes. */
+    val stopping: Boolean = false,
     /** The screen closes: the alarm rings, its time has come, the user stopped it or the request is invalid. */
     val finished: Boolean = false,
 ) {
@@ -51,13 +56,18 @@ data class SunriseUiState(
 /**
  * The sunrise before alarm [alarmId] rings at [occurrenceAt]: loads the alarm's sunrise settings
  * and closes the screen when a ring of that alarm starts, at the alarm time, or on "Stop sunrise".
+ *
+ * "Stop sunrise" goes through the engine ([AlarmEngine.stopSunrise]) in [commands] (the
+ * application scope), so the stop completes even when the screen is gone.
  */
 class SunriseViewModel(
     private val alarms: AlarmRepository,
     private val engine: AlarmEngine,
     alarmId: Long,
     occurrenceAt: Long,
+    private val commands: CoroutineScope,
     private val clock: UiClock = UiClock.System,
+    private val commandContext: CoroutineContext = Dispatchers.Main.immediate,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(initialState(alarmId, occurrenceAt))
@@ -77,9 +87,28 @@ class SunriseViewModel(
         start()
     }
 
-    /** "Stop sunrise": the light stops; the alarm still rings at its time. */
+    /**
+     * "Stop sunrise": the engine removes this sunrise's notification, never starts it again and
+     * stops the light ramp (SmartThings); then the screen closes. The alarm still rings at its time.
+     * The screen waits at most [STOP_WAIT_MILLIS] for the engine, and closes even if the engine fails.
+     */
     fun stop() {
-        mutableState.update { it.copy(finished = true) }
+        val target = mutableState.value
+        if (target.finished || target.stopping) return
+        mutableState.update { if (it.isFor(target)) it.copy(stopping = true) else it }
+        val stopping = commands.launch(commandContext) {
+            try {
+                engine.stopSunrise(target.alarmId, target.endAt)
+            } catch (c: CancellationException) {
+                throw c
+            } catch (t: Throwable) {
+                Log.e(TAG, "The engine could not stop the sunrise", t)
+            }
+        }
+        viewModelScope.launch {
+            if (withTimeoutOrNull(STOP_WAIT_MILLIS) { stopping.join() } == null) Log.w(TAG, "Stopping the sunrise takes long; closing the screen")
+            finish(target)
+        }
     }
 
     private fun initialState(alarmId: Long, occurrenceAt: Long): SunriseUiState {
@@ -127,7 +156,7 @@ class SunriseViewModel(
         }
         val sunrise = alarm?.sunrise ?: SunriseConfig()
         mutableState.update { current ->
-            if (current.alarmId != target.alarmId || current.endAt != target.endAt) {
+            if (!current.isFor(target)) {
                 current
             } else {
                 current.copy(
@@ -143,20 +172,24 @@ class SunriseViewModel(
     }
 
     private fun finish(target: SunriseUiState) {
-        mutableState.update { current ->
-            if (current.alarmId == target.alarmId && current.endAt == target.endAt) current.copy(finished = true) else current
-        }
+        mutableState.update { current -> if (current.isFor(target)) current.copy(finished = true) else current }
     }
+
+    /** The same sunrise (alarm and occurrence) as [other]. */
+    private fun SunriseUiState.isFor(other: SunriseUiState): Boolean = alarmId == other.alarmId && endAt == other.endAt
 
     companion object {
         private const val TAG = "AlarmClock/Sunrise"
         private const val LOAD_TIMEOUT_MILLIS = 2_500L
 
+        /** "Stop sunrise" closes the screen once the engine has stopped it, or after this at the latest. */
+        internal const val STOP_WAIT_MILLIS = 2_000L
+
         /** A sunrise request for an alarm time this far in the past is ignored. */
         private const val STALE_MILLIS = 60_000L
 
         fun factory(graph: AppGraph, alarmId: Long, occurrenceAt: Long): ViewModelProvider.Factory = viewModelFactory {
-            initializer { SunriseViewModel(graph.alarms, graph.engine, alarmId, occurrenceAt) }
+            initializer { SunriseViewModel(graph.alarms, graph.engine, alarmId, occurrenceAt, graph.appScope) }
         }
     }
 }

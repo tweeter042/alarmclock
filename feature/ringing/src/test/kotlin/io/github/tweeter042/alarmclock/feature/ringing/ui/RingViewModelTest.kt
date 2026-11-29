@@ -109,10 +109,19 @@ class RingViewModelTest {
             }
 
         fun publish(ring: ActiveRing?) {
-            engine.ring.value = ring
+            engine.ring = ring
+            scope.runCurrent()
+        }
+
+        /** The engine holds [rings], current first. */
+        fun publishAll(vararg rings: ActiveRing) {
+            engine.publish(rings.toList())
             scope.runCurrent()
         }
     }
+
+    /** An engine that already holds [rings] (current first) when the screen opens. */
+    private fun engineWith(vararg rings: ActiveRing) = FakeAlarmEngine().apply { publish(rings.toList()) }
 
     private inline fun <reified T : RingUiState> RingUiState.expect(): T {
         assertTrue("expected ${T::class.simpleName} but was $this", this is T)
@@ -325,12 +334,86 @@ class RingViewModelTest {
 
     @Test
     fun `a queued ring that becomes current is shown before the morning screen`() = runTest(dispatcher) {
-        val h = Harness(this, Samples.ring(alarm = Samples.morningAlarm))
-        h.engine.queued = Samples.ring(ringId = "nap", kind = RingKind.NAP)
+        val queued = Samples.ring(ringId = "nap", kind = RingKind.NAP)
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(Samples.ring(alarm = Samples.morningAlarm), queued))
+        assertEquals("ring-1", h.state.expect<RingUiState.Ringing>().header.ringId)
         h.vm.dismiss("ring-1")
         assertEquals("nap", h.state.expect<RingUiState.Ringing>().header.ringId)
         h.vm.dismiss("nap")
         assertEquals("ring-1", h.state.expect<RingUiState.AfterDismiss>().header.ringId)
+    }
+
+    // --- the engine's other rings -----------------------------------------------------------------
+
+    @Test
+    fun `opened for a snoozed ring that is not the current one, it shows and dismisses that ring`() = runTest(dispatcher) {
+        val earlier = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozeCount = 1, snoozedUntil = NOW + 2 * MINUTE)
+        val later = Samples.ring(state = RingState.SNOOZED, snoozeCount = 1, snoozedUntil = NOW + 9 * MINUTE)
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(earlier, later))
+        val shown = h.state.expect<RingUiState.Snoozed>()
+        assertEquals("ring-1", shown.header.ringId)
+        assertEquals(NOW + 9 * MINUTE, shown.until)
+        assertFalse(shown.confirmation)
+        // It stays until the user decides (no waiting for the ring to arrive).
+        advanceTimeBy(60_000)
+        assertEquals("ring-1", h.state.expect<RingUiState.Snoozed>().header.ringId)
+
+        h.vm.dismiss("ring-1")
+        assertEquals(listOf("dismiss:ring-1"), h.calls)
+        assertEquals("ring-1", h.state.expect<RingUiState.AfterDismiss>().header.ringId)
+        assertEquals("the other alarm stays snoozed", listOf("ring-2"), h.engine.rings.map { it.ringId })
+    }
+
+    @Test
+    fun `a snoozed ring with missions that is not current runs them as the current ring`() = runTest(dispatcher) {
+        val earlier = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozedUntil = NOW + 2 * MINUTE)
+        val later = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.SNOOZED, snoozedUntil = NOW + 9 * MINUTE)
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(earlier, later))
+        assertTrue(h.state.expect<RingUiState.Snoozed>().dismissStartsMission)
+        h.vm.dismiss("ring-1")
+        assertEquals(listOf("startMission:ring-1"), h.calls)
+        assertEquals("ring-1", h.state.expect<RingUiState.Mission>().header.ringId)
+        assertEquals("ring-1", h.engine.ring?.ringId)
+    }
+
+    @Test
+    fun `a requested ring that arrives behind the current one is found, and closes the screen when it ends`() = runTest(dispatcher) {
+        val current = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozedUntil = NOW + 2 * MINUTE)
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(current))
+        assertEquals(RingUiState.Waiting, h.state)
+        advanceTimeBy(1_000)
+        h.publishAll(current, Samples.ring(state = RingState.SNOOZED, snoozedUntil = NOW + 9 * MINUTE))
+        assertEquals("ring-1", h.state.expect<RingUiState.Snoozed>().header.ringId)
+        // Dismissed elsewhere (watch, notification): the other snoozed alarm is not this screen's business.
+        h.publishAll(current)
+        assertEquals(RingUiState.Finished(), h.state)
+    }
+
+    @Test
+    fun `a ring that sounds takes the screen over, then the snoozed ring it was opened for returns`() = runTest(dispatcher) {
+        val snoozed = Samples.ring(state = RingState.SNOOZED, snoozedUntil = NOW + 9 * MINUTE)
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(snoozed))
+        h.state.expect<RingUiState.Snoozed>()
+        h.publishAll(Samples.ring(ringId = "nap", kind = RingKind.NAP), snoozed)
+        assertEquals("nap", h.state.expect<RingUiState.Ringing>().header.ringId)
+        h.vm.dismiss("nap")
+        assertEquals(listOf("dismiss:nap"), h.calls)
+        assertEquals("ring-1", h.state.expect<RingUiState.Snoozed>().header.ringId)
+    }
+
+    @Test
+    fun `snoozing while another ring waits shows that ring, and its morning screen still follows`() = runTest(dispatcher) {
+        val first = Samples.ring(alarm = Samples.morningAlarm)
+        val second = Samples.ring(ringId = "ring-2", alarm = Samples.morningAlarm.copy(id = 8, label = "Gym"))
+        val h = Harness(this, initial = null, requested = "ring-1", engine = engineWith(first, second))
+        h.vm.snooze("ring-1")
+        assertEquals(listOf("snooze:ring-1"), h.calls)
+        assertEquals("ring-2", h.state.expect<RingUiState.Ringing>().header.ringId)
+        // The first ring's snooze confirmation is obsolete: it never closes the screen under the second ring.
+        advanceTimeBy(3_000)
+        assertEquals("ring-2", h.state.expect<RingUiState.Ringing>().header.ringId)
+        h.vm.dismiss("ring-2")
+        assertEquals("ring-2", h.state.expect<RingUiState.AfterDismiss>().header.ringId)
     }
 
     // --- awake check, timers ----------------------------------------------------------------------
@@ -383,12 +466,43 @@ class RingViewModelTest {
     }
 
     @Test
-    fun `leaving the screen leaves the mission, anti-cheat asks to come back`() = runTest(dispatcher) {
+    fun `leaving the screen leaves the mission, anti-cheat brings it back through the engine`() = runTest(dispatcher) {
         val h = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION))
         assertEquals("ring-1", h.vm.onScreenLeft())
         h.state.expect<RingUiState.Ringing>()
-        assertTrue("abandonMission:ring-1" in h.calls)
+        assertEquals(setOf("abandonMission:ring-1", "reannounce:ring-1"), h.calls.toSet())
         assertTrue(h.vm.stillRinging("ring-1"))
+    }
+
+    @Test
+    fun `every time the display turns on, anti-cheat brings the ringing alarm back`() = runTest(dispatcher) {
+        val h = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm))
+        assertEquals("ring-1", h.vm.onScreenLeft())
+        assertTrue(h.vm.onDisplayOn("ring-1"))
+        assertEquals(listOf("reannounce:ring-1", "reannounce:ring-1"), h.calls)
+        // Snoozed (watch, flip, timeout): nothing left to bring back.
+        h.publish(Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.SNOOZED, snoozeCount = 1, snoozedUntil = NOW + 5 * MINUTE))
+        assertFalse(h.vm.onDisplayOn("ring-1"))
+        assertEquals(2, h.calls.size)
+    }
+
+    @Test
+    fun `anti-cheat leaves timers and the awake check alone, and survives a failing engine`() = runTest(dispatcher) {
+        val timer = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm, kind = RingKind.TIMER, ringId = "timer"))
+        assertNull(timer.vm.onScreenLeft())
+        assertTrue(timer.calls.isEmpty())
+        store.clear()
+
+        val prompt = Samples.ring(alarm = Samples.antiCheatAlarm, ringId = "awake", state = RingState.AWAKE_CHECK, awakePromptShowing = true)
+        val awake = Harness(this, prompt)
+        assertNull(awake.vm.onScreenLeft())
+        assertTrue(awake.calls.isEmpty())
+        store.clear()
+
+        val failing = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm))
+        failing.engine.failNext = IllegalStateException("engine gone")
+        assertEquals("ring-1", failing.vm.onScreenLeft())
+        assertEquals(listOf("reannounce:ring-1"), failing.calls)
     }
 
     @Test

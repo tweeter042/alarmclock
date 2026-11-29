@@ -103,6 +103,7 @@
     <string name="ring_briefing_weather">Weather</string>
     <string name="ring_briefing_events">Today\'s events</string>
     <string name="ring_briefing_no_events">Nothing on your calendar today</string>
+    <string name="ring_briefing_calendar_unavailable">Calendar not available</string>
     <plurals name="ring_briefing_events_locked">
         <item quantity="one">%1$s event today. Unlock to see it.</item>
         <item quantity="other">%1$s events today. Unlock to see them.</item>
@@ -122,12 +123,6 @@
     <string name="ring_open_app_stay">Stay here</string>
     <string name="ring_open_app_failed">Couldn\'t open %1$s</string>
     <string name="ring_close">Close</string>
-
-    <!-- Anti-cheat: bring the ring screen back -->
-    <string name="ring_channel_return_name">Back to the alarm</string>
-    <string name="ring_channel_return_desc">Brings the ring screen back when you leave it while an anti-cheat alarm rings</string>
-    <string name="ring_return_title">Your alarm is still ringing</string>
-    <string name="ring_return_text">Tap to go back and turn it off</string>
 
     <!-- Sunrise -->
     <string name="ring_sunrise_title">Sunrise</string>

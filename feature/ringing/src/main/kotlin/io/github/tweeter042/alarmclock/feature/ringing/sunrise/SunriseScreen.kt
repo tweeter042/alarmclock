@@ -51,7 +51,6 @@ import io.github.tweeter042.alarmclock.core.ui.time.rememberZone
 import io.github.tweeter042.alarmclock.feature.ringing.R
 import io.github.tweeter042.alarmclock.feature.ringing.logic.SkyColors
 import io.github.tweeter042.alarmclock.feature.ringing.logic.SunriseMath
-import io.github.tweeter042.alarmclock.feature.ringing.ui.DpSizedClock
 import io.github.tweeter042.alarmclock.feature.ringing.ui.forScript
 import java.time.Instant
 import kotlin.math.roundToInt
@@ -80,8 +79,11 @@ internal fun SunriseScreen(
     val region = LocalRegionSettings.current
     val zone = rememberZone()
     val sky = remember(progress, state.warmToCool) { SunriseMath.sky(progress, state.warmToCool) }
-    val behindClock = Color(SunriseMath.skyAt(sky, CLOCK_POSITION))
-    val content = readableOn(behindClock)
+    val skyBehindClock = SunriseMath.skyAt(sky, CLOCK_POSITION)
+    val behindClock = Color(skyBehindClock)
+    // White on dark sky, near-black on bright sky (simulation colours, not theme colours).
+    val darkContent = SunriseMath.prefersDarkContent(skyBehindClock)
+    val content = if (darkContent) DARK_CONTENT else Color.White
     val title = stringResource(R.string.ring_sunrise_title)
     val alarmAt = stringResource(R.string.ring_sunrise_alarm_at, f.time.time(state.endAt, zone))
     val brightness = stringResource(R.string.ring_sunrise_brightness, f.time.number((SunriseMath.brightness(progress, state.maxBrightnessPercent) * 100).roundToInt()))
@@ -99,6 +101,12 @@ internal fun SunriseScreen(
                 clockGhost = content.copy(alpha = 0.12f),
             ),
         )
+    }
+    // The clock alone also takes the sky as its surface (the analog face draws its dial in it,
+    // which would otherwise stay the theme's, e.g. white under white hands) and is dark or light
+    // with the sky, which faces use to shade their dial, panel and glow.
+    val clockTokens = remember(skyTokens, behindClock, darkContent) {
+        skyTokens.copy(isDark = !darkContent, colors = skyTokens.colors.copy(surface = behindClock, isDark = !darkContent))
     }
 
     SkySystemBars(sky)
@@ -120,7 +128,7 @@ internal fun SunriseScreen(
                         Spacer(Modifier.width(spacing.sm))
                         Text(title, style = AppTheme.typography.titleMedium.forScript(title), color = content)
                     }
-                    DpSizedClock {
+                    CompositionLocalProvider(LocalThemeTokens provides clockTokens) {
                         ClockDisplay(
                             time = Instant.ofEpochMilli(now).atZone(zone).toLocalTime(),
                             use24h = f.time.use24h,
@@ -180,11 +188,8 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 /** Where the clock sits on the sky (fraction of the height from the top). */
 private const val CLOCK_POSITION = 0.4f
 
-/** White on dark sky, near-black on bright sky (simulation colours, not theme colours). */
-private fun readableOn(sky: Color): Color {
-    val argb = (0xFF shl 24) or ((sky.red * 255).roundToInt() shl 16) or ((sky.green * 255).roundToInt() shl 8) or (sky.blue * 255).roundToInt()
-    return if (SunriseMath.prefersDarkContent(argb)) Color(0xDE000000) else Color.White
-}
+/** Text on bright sky: near-black at the usual high-emphasis alpha. */
+private val DARK_CONTENT = Color(0xDE000000)
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSky(sky: SkyColors, progress: Float) {
     val zenith = Color(sky.zenith)

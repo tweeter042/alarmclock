@@ -33,7 +33,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingAppearance
 import io.github.tweeter042.alarmclock.core.ui.AlarmClockRingRoot
 import io.github.tweeter042.alarmclock.core.ui.appGraph
 import io.github.tweeter042.alarmclock.feature.ringing.logic.RingUiState
-import io.github.tweeter042.alarmclock.feature.ringing.platform.RingReturnNotifier
+import io.github.tweeter042.alarmclock.feature.ringing.platform.ObsoleteChannels
 import io.github.tweeter042.alarmclock.feature.ringing.ui.RingActions
 import io.github.tweeter042.alarmclock.feature.ringing.ui.RingScreen
 import io.github.tweeter042.alarmclock.feature.ringing.ui.RingViewModel
@@ -44,18 +44,19 @@ import kotlinx.coroutines.launch
  * awake check, and the morning screen after dismissing).
  *
  * - Shown over the lock screen and turns the screen on; Direct Boot aware; its own task.
- * - Follows `engine.activeRing` through [RingViewModel] (EXTRA_RING_ID; a full-screen intent may
- *   arrive a moment before its ring is published; a queued ring that becomes current is shown).
+ * - Shows the ring of EXTRA_RING_ID through [RingViewModel], current or not (a snoozed alarm opened
+ *   from its notification); a ring that sounds always takes over, and a queued ring that becomes
+ *   current is shown next. A full-screen intent may arrive a moment before its ring is published.
  * - Keeps the screen on while the alarm sounds; back does nothing then (in a mission it returns
  *   to the ring view); volume keys act as configured and never change the volume while ringing.
- * - Anti-cheat: leaving the screen while an anti-cheat alarm rings brings it back through a
- *   full-screen notification ([RingReturnNotifier]), again every time the screen turns on.
+ * - Anti-cheat: leaving the screen while an anti-cheat alarm rings brings it back through the
+ *   engine's ring notification (`AlarmEngine.reannounceRing`, a new full-screen intent), again
+ *   every time the display turns on.
  */
 class RingActivity : ComponentActivity() {
 
     private val graph: AppGraph by lazy { appGraph() }
     private val viewModel: RingViewModel by viewModels { RingViewModel.factory(graph, intent?.ringId()) }
-    private val returnNotifier by lazy { RingReturnNotifier(applicationContext) }
 
     /** The phone is locked (this screen is shown over the lock screen): calendar details stay hidden. */
     private var deviceLocked by mutableStateOf(false)
@@ -110,8 +111,7 @@ class RingActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Back on screen: the anti-cheat reminder has done its job.
-        returnNotifier.cancel()
+        // Back on screen: anti-cheat has done its job.
         stopWatchingScreen()
     }
 
@@ -126,9 +126,9 @@ class RingActivity : ComponentActivity() {
         if (isChangingConfigurations || isFinishing || closing) return
         // The display went off (power key, timeout): the screen comes back with it by itself.
         if (getSystemService(PowerManager::class.java)?.isInteractive != true) return
+        // Anti-cheat: onScreenLeft asks the engine to show the ring screen again.
         val ringId = viewModel.onScreenLeft() ?: return
         Log.i(TAG, "Ring screen left while an anti-cheat alarm rings; bringing it back")
-        returnNotifier.show(ringId)
         watchScreen(ringId)
     }
 
@@ -136,7 +136,8 @@ class RingActivity : ComponentActivity() {
         stopWatchingScreen()
         unlockReceiver?.let { receiver -> runCatching { unregisterReceiver(receiver) } }
         unlockReceiver = null
-        if (isFinishing) returnNotifier.cancel()
+        // Nothing time-critical happens any more: tidy up what earlier versions left behind.
+        if (isFinishing) ObsoleteChannels.remove(applicationContext)
         super.onDestroy()
     }
 
@@ -166,7 +167,6 @@ class RingActivity : ComponentActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            returnNotifier.cancel()
             stopWatchingScreen()
         }
         if (state is RingUiState.Finished) close(state.openApp)
@@ -250,17 +250,12 @@ class RingActivity : ComponentActivity() {
 
     // --- receivers --------------------------------------------------------------------------------
 
-    /** Anti-cheat: every time the screen turns on, the full-screen notification fires again. */
+    /** Anti-cheat: every time the display turns on, the engine re-posts the ring's full-screen notification. */
     private fun watchScreen(ringId: String) {
         stopWatchingScreen()
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (viewModel.stillRinging(ringId)) {
-                    returnNotifier.show(ringId)
-                } else {
-                    returnNotifier.cancel()
-                    stopWatchingScreen()
-                }
+                if (!viewModel.onDisplayOn(ringId)) stopWatchingScreen()
             }
         }
         try {

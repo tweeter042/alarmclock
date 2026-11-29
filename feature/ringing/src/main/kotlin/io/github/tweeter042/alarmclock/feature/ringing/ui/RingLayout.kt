@@ -20,17 +20,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -150,16 +147,4 @@ internal fun IconLine(icon: ImageVector, text: String, modifier: Modifier = Modi
             textAlign = TextAlign.Center,
         )
     }
-}
-
-/**
- * Hosts a big clock at font scale 1. Big clocks are sized in dp (core:designsystem ClockSize)
- * but ClockDisplay derives its AM/PM label size in sp from the digits, which Android's
- * non-linear font scaling blows up at 200 % text until the label no longer fits ("A" instead of
- * "AM"). The clock is already huge, so it simply keeps its designed proportions.
- */
-@Composable
-internal fun DpSizedClock(content: @Composable () -> Unit) {
-    val density = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f), content = content)
 }

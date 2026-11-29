@@ -31,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.ZoneId
+import kotlin.coroutines.EmptyCoroutineContext
 
 class SunriseViewModelTest {
 
@@ -60,7 +61,14 @@ class SunriseViewModelTest {
             override fun now(): Long = NOW + testScheduler.currentTime
             override fun zone(): ZoneId = Samples.ZONE
         }
-        val vm = ViewModelProvider(store, viewModelFactory { initializer { SunriseViewModel(alarms, engine, alarmId, occurrenceAt, clock) } })[SunriseViewModel::class.java]
+        val vm = ViewModelProvider(
+            store,
+            viewModelFactory {
+                initializer {
+                    SunriseViewModel(alarms, engine, alarmId, occurrenceAt, commands = backgroundScope, clock = clock, commandContext = EmptyCoroutineContext)
+                }
+            },
+        )[SunriseViewModel::class.java]
         runCurrent()
         return vm
     }
@@ -104,16 +112,16 @@ class SunriseViewModelTest {
     fun `closes when this alarm starts ringing`() = runTest(dispatcher) {
         val engine = FakeAlarmEngine()
         val vm = viewModel(engine = engine)
-        engine.ring.value = Samples.ring(alarm = Samples.alarm.copy(id = 99))
+        engine.ring = Samples.ring(alarm = Samples.alarm.copy(id = 99))
         runCurrent()
         assertFalse("another alarm", vm.state.value.finished)
-        engine.ring.value = Samples.ring(alarm = sunriseAlarm, state = RingState.SNOOZED)
+        engine.ring = Samples.ring(alarm = sunriseAlarm, state = RingState.SNOOZED)
         runCurrent()
         assertFalse("a snoozed ring", vm.state.value.finished)
-        engine.ring.value = Samples.ring(alarm = sunriseAlarm, kind = RingKind.TIMER)
+        engine.ring = Samples.ring(alarm = sunriseAlarm, kind = RingKind.TIMER)
         runCurrent()
         assertFalse("a timer with the same id", vm.state.value.finished)
-        engine.ring.value = Samples.ring(alarm = sunriseAlarm)
+        engine.ring = Samples.ring(alarm = sunriseAlarm)
         runCurrent()
         assertTrue(vm.state.value.finished)
     }
@@ -128,10 +136,47 @@ class SunriseViewModelTest {
     }
 
     @Test
+    fun `stop asks the engine to stop this sunrise, then closes`() = runTest(dispatcher) {
+        val engine = FakeAlarmEngine()
+        val vm = viewModel(engine = engine)
+        vm.stop()
+        assertTrue("stopping", vm.state.value.stopping)
+        runCurrent()
+        assertEquals(listOf("stopSunrise:${sunriseAlarm.id}@${NOW + 20 * MINUTE}"), engine.calls)
+        assertTrue(vm.state.value.finished)
+        // Asked once, however often the button is tapped.
+        vm.stop()
+        runCurrent()
+        assertEquals(1, engine.calls.size)
+    }
+
+    @Test
+    fun `a failing engine still closes the screen`() = runTest(dispatcher) {
+        val engine = FakeAlarmEngine().apply { failNext = IllegalStateException("engine busy") }
+        val vm = viewModel(engine = engine)
+        vm.stop()
+        runCurrent()
+        assertEquals(1, engine.calls.size)
+        assertTrue(vm.state.value.finished)
+    }
+
+    @Test
+    fun `a stuck engine closes the screen after a moment`() = runTest(dispatcher) {
+        val engine = FakeAlarmEngine().apply { hangStopSunrise = true }
+        val vm = viewModel(engine = engine)
+        vm.stop()
+        advanceTimeBy(SunriseViewModel.STOP_WAIT_MILLIS - 100)
+        assertFalse(vm.state.value.finished)
+        advanceTimeBy(200)
+        assertTrue(vm.state.value.finished)
+    }
+
+    @Test
     fun `stop closes, a new request starts over`() = runTest(dispatcher) {
         val other = Samples.alarm.copy(id = 8, label = "Gym", sunrise = SunriseConfig(enabled = true, durationMinutes = 10))
         val vm = viewModel(alarms = FakeAlarmRepository(listOf(sunriseAlarm, other)))
         vm.stop()
+        runCurrent()
         assertTrue(vm.state.value.finished)
         vm.retarget(8, NOW + 10 * MINUTE)
         runCurrent()

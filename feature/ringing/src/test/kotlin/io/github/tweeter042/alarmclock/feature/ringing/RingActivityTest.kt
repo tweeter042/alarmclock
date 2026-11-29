@@ -2,7 +2,9 @@ package io.github.tweeter042.alarmclock.feature.ringing
 
 import android.Manifest
 import android.app.Application
+import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -20,7 +22,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
-import io.github.tweeter042.alarmclock.feature.ringing.platform.RingReturnNotifier
+import io.github.tweeter042.alarmclock.feature.ringing.platform.ObsoleteChannels
 import io.github.tweeter042.alarmclock.feature.ringing.support.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.ringing.support.FakeAlarmRepository
 import io.github.tweeter042.alarmclock.feature.ringing.support.FakeSettingsRepository
@@ -29,7 +31,7 @@ import io.github.tweeter042.alarmclock.feature.ringing.support.TestAppGraph
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -119,7 +121,7 @@ class RingActivityTest {
 
     @Test
     fun `shows the ring, keeps the screen on and back does not escape`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         compose.onNodeWithText("Dismiss").assertExists()
         compose.onNodeWithText("Wake up").assertExists()
@@ -135,7 +137,7 @@ class RingActivityTest {
     fun `a full-screen intent that arrives early waits for its ring`() {
         val scenario = launch()
         assertFalse("still waiting", scenario.finished())
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         idle()
         compose.onNodeWithText("Dismiss").assertExists()
     }
@@ -143,7 +145,7 @@ class RingActivityTest {
     @Test
     fun `volume keys snooze as configured and never change the volume while ringing`() {
         val alarm = Samples.alarm.copy(dismiss = Samples.alarm.dismiss.copy(volumeButtons = ButtonAction.SNOOZE))
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         val scenario = launch()
         assertEquals(true to true, key(scenario, KeyEvent.KEYCODE_VOLUME_DOWN))
         assertEquals(listOf("snooze:ring-1"), engine.calls)
@@ -153,7 +155,7 @@ class RingActivityTest {
     @Test
     fun `a volume key with nothing configured is swallowed without acting`() {
         val alarm = Samples.alarm.copy(dismiss = Samples.alarm.dismiss.copy(volumeButtons = ButtonAction.NONE))
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         val scenario = launch()
         assertEquals(true to true, key(scenario, KeyEvent.KEYCODE_VOLUME_UP))
         assertTrue(engine.calls.isEmpty())
@@ -161,7 +163,7 @@ class RingActivityTest {
 
     @Test
     fun `dismissing shows the morning screen, closing ends the screen`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         compose.onNodeWithText("Dismiss").performClick()
         idle()
@@ -178,16 +180,16 @@ class RingActivityTest {
 
     @Test
     fun `the screen closes when the ring ends elsewhere`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
-        engine.ring.value = null
+        engine.ring = null
         idle()
         assertTrue("finished", scenario.finished())
     }
 
     @Test
     fun `back from a mission returns to the ring view`() {
-        engine.ring.value = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.MISSION)
+        engine.ring = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.MISSION)
         val scenario = launch()
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         idle()
@@ -196,26 +198,43 @@ class RingActivityTest {
     }
 
     @Test
-    fun `leaving an anti-cheat alarm brings the screen back`() {
-        engine.ring.value = Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION)
+    fun `leaving an anti-cheat alarm brings the screen back through the engine, again when the display turns on`() {
+        engine.ring = Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION)
         val scenario = launch()
         scenario.moveToState(Lifecycle.State.CREATED)
         idle()
         assertTrue("the mission is left", "abandonMission:ring-1" in engine.calls)
+        assertEquals(1, engine.calls.count { it == "reannounce:ring-1" })
         val manager = context.getSystemService(NotificationManager::class.java)
-        val posted = shadowOf(manager).allNotifications
-        assertEquals(1, posted.size)
-        assertNotNull("a full-screen intent re-opens the ring screen", posted.single().fullScreenIntent)
-        assertNotNull(manager.getNotificationChannel(RingReturnNotifier.CHANNEL_ID))
+        assertTrue("the engine's own ring notification does it", shadowOf(manager).allNotifications.isEmpty())
+
+        context.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        idle()
+        assertEquals(2, engine.calls.count { it == "reannounce:ring-1" })
 
         scenario.moveToState(Lifecycle.State.RESUMED)
         idle()
-        assertTrue("back on screen: the reminder is gone", shadowOf(manager).allNotifications.isEmpty())
+        context.sendBroadcast(Intent(Intent.ACTION_SCREEN_ON))
+        idle()
+        assertEquals("back on screen: no more", 2, engine.calls.count { it == "reannounce:ring-1" })
+    }
+
+    @Test
+    fun `the anti-cheat channel of earlier versions is removed`() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(ObsoleteChannels.RING_RETURN, "Back to the alarm", NotificationManager.IMPORTANCE_HIGH))
+        engine.ring = Samples.ring()
+        val scenario = launch()
+        engine.ring = null
+        idle()
+        assertTrue("finished", scenario.finished())
+        scenario.close()
+        assertNull(manager.getNotificationChannel(ObsoleteChannels.RING_RETURN))
     }
 
     @Test
     fun `leaving a plain alarm only leaves`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         scenario.moveToState(Lifecycle.State.CREATED)
         idle()
@@ -243,8 +262,9 @@ class SunriseActivityTest {
         RingTestApplication.graph = TestAppGraph(engine = engine, settings = calmSettings(), alarms = FakeAlarmRepository(listOf(alarm)))
     }
 
+    private val occurrence = System.currentTimeMillis() + 15 * Samples.MINUTE
+
     private fun launch(): ActivityScenario<SunriseActivity> {
-        val occurrence = System.currentTimeMillis() + 15 * Samples.MINUTE
         val scenario = ActivityScenario.launch<SunriseActivity>(RingScreens.sunriseIntent(context, alarm.id, occurrence))
         idle()
         return scenario
@@ -264,16 +284,17 @@ class SunriseActivityTest {
             assertTrue(attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
         }
         compose.onNodeWithText("Stop sunrise").assertExists()
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         idle()
         assertTrue("finished", scenario.finished())
     }
 
     @Test
-    fun `stop sunrise closes the screen`() {
+    fun `stop sunrise stops it in the engine and closes the screen`() {
         val scenario = launch()
         compose.onNodeWithText("Stop sunrise").performClick()
         idle()
+        assertEquals(listOf("stopSunrise:${alarm.id}@$occurrence"), engine.calls)
         assertTrue("finished", scenario.finished())
     }
 }

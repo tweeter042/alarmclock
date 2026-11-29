@@ -120,6 +120,8 @@ class RingStatesScreenshotTest(private val themeId: ThemeId, private val dark: B
         captureRing("morning_locked_$slug", States.morning(), themeId, dark, deviceLocked = true)
         val loading = Briefing("", weather = null, events = emptyList(), quote = null, headlines = emptyList())
         captureRing("morning_no_events_$slug", States.morning(briefing = loading, routine = emptyList()), themeId, dark)
+        val unreadable = loading.copy(quote = Samples.quote, eventsAvailable = false)
+        captureRing("morning_calendar_unavailable_$slug", States.morning(briefing = unreadable, routine = emptyList()), themeId, dark)
     }
 }
 
@@ -180,6 +182,12 @@ class RingThaiScreenshotTest {
     }
 
     @Test
+    fun calendarUnavailable() {
+        val unreadable = Briefing("", weather = Samples.weather.copy(placeName = "กรุงเทพมหานคร"), events = emptyList(), quote = null, headlines = emptyList(), eventsAvailable = false)
+        captureRing("morning_calendar_unavailable_th", States.morning(briefing = unreadable, routine = emptyList(), label = "ตื่นนอน"), region = thai)
+    }
+
+    @Test
     fun sunrise() {
         val state = SunriseUiState(alarmId = 7, endAt = NOW + 15 * MINUTE, startAt = SunriseMath.startAt(NOW + 15 * MINUTE, 30), loading = false, label = "ตื่นนอน")
         captureRoboImage("$OUT/sunrise_th_50.png") {
@@ -209,16 +217,61 @@ class RingLargeTextScreenshotTest {
     }
 }
 
-/** The sunrise at its start, half way and at the alarm time. */
+/**
+ * 200 % text in 12-hour mode: the hero clock keeps its dp size, and its AM/PM label stays whole in
+ * the faces that draw it differently (Brutal's plain digits, the split flaps, the dial, the LCD).
+ * No font-scale workaround: core:designsystem sizes the label from pixels.
+ */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
-class SunriseScreenshotTest(private val percent: Int) {
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+class RingClockLargeTextScreenshotTest(private val themeId: ThemeId) {
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}%")
-        fun frames(): List<Array<Any>> = listOf(arrayOf(0), arrayOf(50), arrayOf(100))
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun themes(): List<Array<Any>> = listOf(ThemeId.BRUTAL, ThemeId.FLIP_CLOCK, ThemeId.ANALOG, ThemeId.RETRO_LCD).map { arrayOf(it) }
+    }
+
+    private val slug = themeId.name.lowercase(Locale.ROOT)
+    private val h12 = RegionSettings(timeFormat = TimeFormatPref.H12)
+    private val large = AccessibilitySettings(largeButtons = true, reduceMotion = true)
+
+    @Before
+    fun zone() = TimeZone.setDefault(TimeZone.getTimeZone(Samples.ZONE))
+
+    @Test
+    fun ringing() = captureRing("ring_large_text_12h_$slug", States.ringing(), themeId, region = h12, accessibility = large)
+
+    @Test
+    fun sunrise() {
+        val end = NOW + 15 * MINUTE
+        val state = SunriseUiState(alarmId = 7, endAt = end, startAt = SunriseMath.startAt(end, 30), loading = false, label = "Wake up")
+        captureRoboImage("$OUT/sunrise_large_text_12h_$slug.png") {
+            RingScreenshotHost(themeId, defaultDark(themeId), region = h12, accessibility = large) {
+                SunriseScreen(state, progress = 0.5f, now = NOW, onStop = {})
+            }
+        }
+    }
+}
+
+/**
+ * The sunrise at its start, half way and at the alarm time; the faces that shade their own dial,
+ * panel or glow (analog, LCD, dot matrix, neon) on the night and the daylight sky.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class SunriseScreenshotTest(private val percent: Int, private val themeId: ThemeId) {
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}% {1}")
+        fun frames(): List<Array<Any>> =
+            listOf(0, 50, 100).map { arrayOf<Any>(it, ThemeId.MINIMAL) } +
+                listOf(ThemeId.ANALOG, ThemeId.RETRO_LCD, ThemeId.PIXEL, ThemeId.NEON).flatMap { theme ->
+                    listOf(0, 100).map { arrayOf<Any>(it, theme) }
+                }
     }
 
     @Before
@@ -229,8 +282,9 @@ class SunriseScreenshotTest(private val percent: Int) {
         val end = NOW + 15 * MINUTE
         val state = SunriseUiState(alarmId = 7, endAt = end, startAt = SunriseMath.startAt(end, 30), loading = false, label = "Wake up")
         val now = state.startAt + (end - state.startAt) * percent / 100
-        captureRoboImage("$OUT/sunrise_$percent.png") {
-            RingScreenshotHost(ThemeId.MINIMAL, dark = false, region = RegionSettings(timeFormat = TimeFormatPref.H12), nowMillis = now) {
+        val name = if (themeId == ThemeId.MINIMAL) "sunrise_$percent" else "sunrise_${themeId.name.lowercase(Locale.ROOT)}_$percent"
+        captureRoboImage("$OUT/$name.png") {
+            RingScreenshotHost(themeId, dark = defaultDark(themeId), region = RegionSettings(timeFormat = TimeFormatPref.H12), nowMillis = now) {
                 SunriseScreen(state, progress = percent / 100f, now = now, onStop = {})
             }
         }
