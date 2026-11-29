@@ -11,6 +11,8 @@ import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.ui.locale.AppLocales
 import io.github.tweeter042.alarmclock.feature.clock.notification.ClockNotificationSync
+import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
+import io.github.tweeter042.alarmclock.feature.connected.ConnectedServicesHost
 import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupScheduler
 import kotlinx.coroutines.launch
 
@@ -23,7 +25,12 @@ import kotlinx.coroutines.launch
  * [workManagerConfiguration] instead of at process start (its startup initializer is removed in
  * the manifest).
  */
-class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, Configuration.Provider {
+class AlarmClockApplication :
+    Application(),
+    AppGraphProvider,
+    AlarmEngineHost,
+    ConnectedServicesHost,
+    Configuration.Provider {
 
     private val graph: DefaultAppGraph by lazy { AppGraphFactory.create(this) }
 
@@ -31,6 +38,9 @@ class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, 
 
     /** The single per-process alarm engine (also used by the engine's receivers and services). */
     override val alarmEngine: DefaultAlarmEngine get() = graph.alarmEngine
+
+    /** feature:connected (its services, workers and activities find it here). */
+    override val connectedServices: ConnectedServices get() = graph.connected
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -54,6 +64,8 @@ class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, 
             // Keeps timer and stopwatch notifications in step with changes made outside the clock
             // screens (engine, watch, widgets) and restores them after a process restart.
             ClockNotificationSync(this, appGraph).start()
+            // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
+            graph.connected.start()
         }
     }
 

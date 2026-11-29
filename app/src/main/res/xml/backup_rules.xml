@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <exclude domain="sharedpref" path="secrets.xml" />
+    <!-- feature:connected: SmartThings sign-in state and cached names, watch sync state (per device). -->
+    <exclude domain="sharedpref" path="conn_smartthings.xml" />
+    <exclude domain="sharedpref" path="conn_wear.xml" />
 </full-backup-content>

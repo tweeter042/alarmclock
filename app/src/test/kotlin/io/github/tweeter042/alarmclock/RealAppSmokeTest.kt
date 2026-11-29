@@ -45,7 +45,8 @@ class RealAppSmokeTest {
         val app = ApplicationProvider.getApplicationContext<AlarmClockApplication>()
         val graph = app.appGraph
 
-        // Wiring: build info from BuildConfig, core:data repositories, the real engine, the integrations.
+        // Wiring: build info from BuildConfig, core:data repositories, the real engine, the
+        // integrations and the connected devices.
         assertEquals(BuildConfig.APPLICATION_ID, graph.buildInfo.applicationId)
         assertEquals(BuildConfig.VERSION_CODE, graph.buildInfo.versionCode)
         assertEquals(BuildConfig.VERSION_NAME, graph.buildInfo.versionName)
@@ -61,6 +62,10 @@ class RealAppSmokeTest {
         listOf(graph.weather, graph.holidayProvider, graph.calendar, graph.speaker, graph.briefing, graph.quotes, graph.news).forEach {
             assertTrue(it.javaClass.name, it.javaClass.name.startsWith("io.github.tweeter042.alarmclock.feature.integrations."))
         }
+        listOf(graph.smartHome, graph.wear, graph.health, graph.music).forEach {
+            assertTrue(it.javaClass.name, it.javaClass.name.startsWith("io.github.tweeter042.alarmclock.feature.connected."))
+        }
+        assertTrue("one set of connected services", app.connectedServices === (graph as DefaultAppGraph).connected)
         assertNull(graph.engine.activeRing.value)
         runBlocking {
             val before = System.currentTimeMillis()

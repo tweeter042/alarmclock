@@ -2,8 +2,13 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="secrets.xml" />
+        <!-- feature:connected: SmartThings sign-in state and cached names, watch sync state (per device). -->
+        <exclude domain="sharedpref" path="conn_smartthings.xml" />
+        <exclude domain="sharedpref" path="conn_wear.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="secrets.xml" />
+        <exclude domain="sharedpref" path="conn_smartthings.xml" />
+        <exclude domain="sharedpref" path="conn_wear.xml" />
     </device-transfer>
 </data-extraction-rules>

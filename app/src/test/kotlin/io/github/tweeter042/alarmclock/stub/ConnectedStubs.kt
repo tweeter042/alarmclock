@@ -20,12 +20,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /*
- * TEMPORARY stand-ins for feature:connected, replaced by the real implementations in the
- * integration wave (feature:integrations is wired in AppGraphFactory). They never touch the
- * network or other apps; calls that would need them fail with [NotAvailableYet].
+ * Inert feature:connected services for the app shell tests (TestAppGraph). The app itself uses
+ * the real ones (AppGraphFactory). They never touch the network or other apps; calls that would
+ * need them fail with [NotAvailableYet].
  */
 
-/** The failure every not-yet-implemented call returns. */
+/** The failure every call of an inert stand-in returns (also used by IntegrationStubs). */
 internal class NotAvailableYet(feature: String) : UnsupportedOperationException("$feature is not available in this build yet")
 
 // --- feature:connected ---------------------------------------------------------------------------
