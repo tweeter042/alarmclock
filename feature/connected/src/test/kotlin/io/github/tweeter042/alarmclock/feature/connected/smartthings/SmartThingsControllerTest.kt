@@ -4,6 +4,7 @@ import io.github.tweeter042.alarmclock.core.model.repository.SecretStore
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsSettings
+import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsApi
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsAuth
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsEndpoints
@@ -22,6 +23,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class SmartThingsControllerTest {
 
@@ -253,5 +255,57 @@ class SmartThingsControllerTest {
         val status = s.controller.status.first()
         assertTrue(status.credentialsRejected)
         assertEquals(SmartThingsException.Kind.UNAUTHORIZED, status.lastFailureKind)
+    }
+
+    @Test
+    fun `a failed connection test says whether only the user can fix it`() = runBlocking {
+        // What the health check reads (LocalizedError.needsUserAction): ERROR or WARNING.
+        val settings = FakeSettingsRepository(AppSettings(smartThings = SmartThingsSettings(enabled = true)))
+        var answer: () -> FakeResponse = { ok(Fixtures.LOCATIONS) }
+        val s = setup(settings, FakeSecretStore(mapOf(SecretStore.SMARTTHINGS_ACCESS_TOKEN to "pat-123456"))) { answer() }
+        suspend fun failure(): LocalizedError? = s.controller.testConnection().exceptionOrNull()?.let { it as LocalizedError }
+
+        assertNull(failure())
+        // An expired or revoked token, or one without the scopes: only a new token or sign-in helps.
+        listOf(401, 403).forEach { code ->
+            answer = { FakeResponse(code) }
+            assertEquals("HTTP $code", true, failure()?.needsUserAction)
+        }
+        // Rate limits, server trouble and a missing network may pass by themselves.
+        listOf(429, 503).forEach { code ->
+            answer = { FakeResponse(code) }
+            assertEquals("HTTP $code", false, failure()?.needsUserAction)
+        }
+        answer = { throw IOException("offline") }
+        assertEquals(SmartThingsException.Kind.NETWORK, (failure() as SmartThingsException).kind)
+        assertEquals(false, failure()?.needsUserAction)
+    }
+
+    @Test
+    fun `an OAuth sign-in whose refresh is refused needs the user`() = runBlocking {
+        val settings = FakeSettingsRepository(
+            AppSettings(
+                smartThings = SmartThingsSettings(
+                    enabled = true,
+                    authMode = SmartThingsAuthMode.OAUTH,
+                    oauthClientId = "client-1",
+                    oauthRedirectUri = SmartThingsOAuth.APP_REDIRECT_URI,
+                    accessTokenExpiresAt = now - 1L,
+                ),
+            ),
+        )
+        val secrets = FakeSecretStore(
+            mapOf(
+                SecretStore.SMARTTHINGS_ACCESS_TOKEN to "old-access",
+                SecretStore.SMARTTHINGS_REFRESH_TOKEN to "old-refresh",
+                SecretStore.SMARTTHINGS_CLIENT_SECRET to "secret-1",
+            ),
+        )
+        val s = setup(settings, secrets) { r -> if (r.path == "/oauth/token") FakeResponse(400, Fixtures.INVALID_GRANT) else api(r) }
+
+        val error = s.controller.testConnection().exceptionOrNull()
+
+        assertEquals(SmartThingsException.Kind.AUTH_EXPIRED, (error as SmartThingsException).kind)
+        assertTrue((error as LocalizedError).needsUserAction)
     }
 }

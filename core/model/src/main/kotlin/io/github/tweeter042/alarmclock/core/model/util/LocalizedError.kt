@@ -9,4 +9,12 @@ package io.github.tweeter042.alarmclock.core.model.util
  */
 interface LocalizedError {
     val messageRes: Int
+
+    /**
+     * True when trying again cannot work until the user acts: a token or sign-in that expired or
+     * was revoked, missing access. False (the default) when the failure may pass by itself
+     * (offline, server busy) or the module does not say. Lets code that only sees the error, like
+     * the health check, tell the two apart.
+     */
+    val needsUserAction: Boolean get() = false
 }

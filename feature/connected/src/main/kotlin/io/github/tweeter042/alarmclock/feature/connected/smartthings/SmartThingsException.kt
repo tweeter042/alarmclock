@@ -58,6 +58,9 @@ class SmartThingsException(
     val isAuthProblem: Boolean
         get() = kind == Kind.UNAUTHORIZED || kind == Kind.AUTH_EXPIRED || kind == Kind.FORBIDDEN || kind == Kind.NOT_CONFIGURED
 
+    /** [isAuthProblem]: the health check reports these as errors that only connecting again fixes. */
+    override val needsUserAction: Boolean get() = isAuthProblem
+
     companion object {
         /** The kind for an HTTP status of the SmartThings API. */
         fun kindForStatus(code: Int): Kind = when (code) {

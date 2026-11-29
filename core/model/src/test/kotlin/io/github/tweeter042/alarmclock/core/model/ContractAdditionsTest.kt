@@ -21,6 +21,7 @@ import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.BedtimeSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import io.github.tweeter042.alarmclock.core.model.util.ModelJson
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -164,5 +165,13 @@ class ContractAdditionsTest {
         RemoteTimerAction.entries.forEach { assertFalse(PhoneClockControl.None.applyTimerAction(1, it)) }
         assertFalse(PhoneClockControl.None.adoptStopwatch(StopwatchState(running = true, startedAt = 1, updatedAt = 2)))
         assertFalse(object : PhoneClockControl {}.adoptStopwatch(StopwatchState()))
+    }
+
+    @Test fun errorsWrittenBeforeMayPassByThemselves() {
+        // The health check reports such failures as warnings, never as "connect again".
+        val older = object : Exception("backup folder gone"), LocalizedError {
+            override val messageRes: Int = 1
+        }
+        assertFalse(older.needsUserAction)
     }
 }
