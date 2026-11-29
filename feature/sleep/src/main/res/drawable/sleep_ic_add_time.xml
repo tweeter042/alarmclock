@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "+15 min" on the sleep timer (notification and media-control action): a clock with a plus. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?android:attr/colorControlNormal"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M11,3a8,8 0,1 0,7.75 10h-2.08A6,6 0,1 1,11 5c0.34,0 0.67,0.03 1,0.08V3.06C11.67,3.02 11.34,3 11,3zM10,7v5.41l3.29,3.3 1.42,-1.42L12,11.59V7h-2zM18,2v3h-3v2h3v3h2V7h3V5h-3V2h-2z" />
+</vector>

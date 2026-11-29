@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels -->
+    <string name="sleep_channel_bedtime_name">Bedtime reminder</string>
+    <string name="sleep_channel_bedtime_desc">A reminder before your bedtime, with sleep sounds and the bedside clock one tap away.</string>
+    <string name="sleep_channel_battery_name">Battery before bed</string>
+    <string name="sleep_channel_battery_desc">Asks you to plug in your phone at bedtime when the battery is low, so your alarm can ring.</string>
+    <string name="sleep_channel_sounds_name">Sleep sounds</string>
+    <string name="sleep_channel_sounds_desc">Shows the sleep sound player while a sound is playing.</string>
+
+    <!-- Bedtime notifications -->
+    <plurals name="sleep_notif_reminder_title">
+        <item quantity="one">Bedtime in %d minute</item>
+        <item quantity="other">Bedtime in %d minutes</item>
+    </plurals>
+    <string name="sleep_notif_reminder_title_now">It’s bedtime</string>
+    <string name="sleep_notif_reminder_text_alarm">Be in bed by %1$s for %2$s of sleep before your %3$s alarm.</string>
+    <string name="sleep_notif_reminder_text">Start winding down and put your phone away by %1$s.</string>
+    <string name="sleep_notif_reminder_text_now">Put your phone away and get some rest.</string>
+    <string name="sleep_notif_action_sounds">Sleep sounds</string>
+    <string name="sleep_notif_action_bedside">Bedside clock</string>
+    <string name="sleep_notif_battery_title">Charge your phone</string>
+    <string name="sleep_notif_battery_text_alarm">Battery is at %1$s. Plug in now so your %2$s alarm can ring.</string>
+    <string name="sleep_notif_battery_text">Battery is at %1$s. Plug in before you go to sleep.</string>
+    <string name="sleep_percent">%1$s%%</string>
+
+    <!-- Sleep sound player -->
+    <string name="sleep_sounds_title">Sleep sounds</string>
+    <string name="sleep_sounds_starting">Starting…</string>
+    <string name="sleep_sounds_paused">Paused</string>
+    <string name="sleep_sounds_fading">Fading out…</string>
+    <string name="sleep_sounds_stops_at">Stops at %1$s</string>
+    <string name="sleep_sounds_until_stopped">Plays until you stop it</string>
+    <string name="sleep_sounds_pause">Pause</string>
+    <string name="sleep_sounds_resume">Play</string>
+    <string name="sleep_sounds_extend">+15 min</string>
+    <string name="sleep_sounds_stop">Stop</string>
+    <string name="sleep_sounds_play">Play</string>
+    <string name="sleep_sounds_section_sound">Sound</string>
+    <string name="sleep_sounds_section_volume">Volume</string>
+    <string name="sleep_sounds_section_timer">Sleep timer</string>
+    <string name="sleep_sounds_section_fade">Fade out</string>
+    <string name="sleep_sounds_timer_forever">Until I stop it</string>
+    <string name="sleep_sounds_timer_forever_short">∞</string>
+    <string name="sleep_sounds_fade_off">Off</string>
+    <string name="sleep_sounds_fade_hint">The sound gets softer over the last part of the timer, so it never stops abruptly.</string>
+    <string name="sleep_sounds_fade_hint_forever">Fading applies when a sleep timer is set.</string>
+    <string name="sleep_sounds_selected">Selected</string>
+    <string name="sleep_sounds_playing">Playing</string>
+    <string name="sleep_sounds_status_stops">Stops at %1$s</string>
+    <string name="sleep_sounds_status_ready">Ready: %1$s</string>
+    <string name="sleep_sounds_footer">Every sound is generated on your phone as it plays, so it never repeats or loops. An alarm always stops the sound before it rings.</string>
+    <string name="sleep_sounds_volume_value">%1$s%%</string>
+
+    <!-- Sound names -->
+    <string name="sleep_sound_white">White noise</string>
+    <string name="sleep_sound_white_desc">Even static that masks other sounds</string>
+    <string name="sleep_sound_pink">Pink noise</string>
+    <string name="sleep_sound_pink_desc">Softer and more balanced than white</string>
+    <string name="sleep_sound_brown">Brown noise</string>
+    <string name="sleep_sound_brown_desc">A deep, steady rumble</string>
+    <string name="sleep_sound_rain">Rain</string>
+    <string name="sleep_sound_rain_desc">Steady rain with drops close by</string>
+    <string name="sleep_sound_ocean">Ocean</string>
+    <string name="sleep_sound_ocean_desc">Slow waves rolling onto the shore</string>
+    <string name="sleep_sound_fan">Fan</string>
+    <string name="sleep_sound_fan_desc">A room fan with a soft hum</string>
+    <string name="sleep_sound_fireplace">Fireplace</string>
+    <string name="sleep_sound_fireplace_desc">Crackling logs and a warm roar</string>
+    <string name="sleep_sound_forest">Forest at night</string>
+    <string name="sleep_sound_forest_desc">Crickets and a light breeze</string>
+
+    <!-- Sleep tab -->
+    <string name="sleep_title">Sleep</string>
+    <string name="sleep_subtitle_bedtime_alarm">Bedtime %1$s · Alarm %2$s</string>
+    <string name="sleep_subtitle_bedtime">Bedtime %1$s</string>
+    <string name="sleep_subtitle_alarm">Alarm %1$s</string>
+    <string name="sleep_tonight_title">Tonight</string>
+    <string name="sleep_tonight_bedtime">Bedtime</string>
+    <string name="sleep_tonight_wake">Wake-up alarm</string>
+    <string name="sleep_tonight_off">Off</string>
+    <string name="sleep_tonight_not_tonight">Not set for tonight</string>
+    <string name="sleep_tonight_no_alarm">No alarm</string>
+    <string name="sleep_tonight_short">%1$s short of your %2$s goal</string>
+    <string name="sleep_tonight_meets_goal">Enough time for your %1$s goal</string>
+    <string name="sleep_tonight_from_now">Counted from now: it’s past your bedtime.</string>
+    <string name="sleep_tonight_no_alarm_body">Set an alarm to see how much sleep you can get tonight.</string>
+    <string name="sleep_tonight_plan_wake">Plan a wake-up time</string>
+    <string name="sleep_tonight_set_bedtime">Set a bedtime</string>
+    <string name="sleep_tonight_ring_cd">%1$s to sleep, %2$s of your %3$s goal</string>
+    <string name="sleep_tonight_ring_none_cd">No alarm set; sleep goal %1$s</string>
+
+    <string name="sleep_last_night_title">Last night</string>
+    <string name="sleep_last_night_asleep">%1$s asleep</string>
+    <string name="sleep_last_night_span">%1$s – %2$s</string>
+    <string name="sleep_last_night_source">From %1$s</string>
+    <string name="sleep_source_samsung_health">Samsung Health</string>
+    <string name="sleep_source_health_connect">Health Connect</string>
+    <string name="sleep_last_night_connect_title">See how you slept</string>
+    <string name="sleep_last_night_connect_body">Connect Health Connect to show the sleep your Galaxy Watch records in Samsung Health.</string>
+    <string name="sleep_last_night_connect_action">Connect</string>
+    <string name="sleep_last_night_none">No sleep recorded last night</string>
+    <string name="sleep_last_night_none_body">Wear your Galaxy Watch to bed. Samsung Health shares the night with Health Connect after it syncs.</string>
+    <string name="sleep_last_night_unavailable">Health Connect isn’t available on this phone.</string>
+    <string name="sleep_last_night_error">Health Connect didn’t answer. Try again later.</string>
+    <string name="sleep_stage_awake">Awake</string>
+    <string name="sleep_stage_rem">REM</string>
+    <string name="sleep_stage_light">Light</string>
+    <string name="sleep_stage_deep">Deep</string>
+    <string name="sleep_stage_sleeping">Asleep</string>
+    <string name="sleep_stage_out_of_bed">Out of bed</string>
+    <string name="sleep_stage_unknown">Unknown</string>
+    <string name="sleep_stages_cd">Sleep stages: %1$s</string>
+    <string name="sleep_stage_entry_cd">%1$s %2$s</string>
+
+    <string name="sleep_smart_title">Smart wake</string>
+    <string name="sleep_smart_on">Wakes you in light sleep up to %1$s before your %2$s alarm.</string>
+    <string name="sleep_smart_off">Off for your next alarm. Turn on Smart wake in the alarm to wake up in light sleep.</string>
+    <string name="sleep_smart_no_alarm">Set an alarm and turn on Smart wake to wake up gently in light sleep.</string>
+    <string name="sleep_smart_watch_connected">%1$s connected</string>
+    <string name="sleep_smart_watch_not_nearby">%1$s isn’t nearby</string>
+    <string name="sleep_smart_watch_none">No Galaxy Watch connected</string>
+    <string name="sleep_smart_watch_needed">Wear your watch to bed: Smart wake uses its sensors.</string>
+    <string name="sleep_smart_phone_source">Uses the phone’s motion sensor: put it on the mattress.</string>
+    <string name="sleep_smart_status_on">On</string>
+    <string name="sleep_smart_status_off">Off</string>
+    <string name="sleep_smart_edit_alarm">Edit alarm</string>
+    <string name="sleep_smart_watch_settings">Watch</string>
+
+    <string name="sleep_now_playing">Now playing</string>
+    <string name="sleep_now_playing_stops">Stops at %1$s</string>
+    <string name="sleep_now_playing_until">Until you stop it</string>
+    <string name="sleep_now_playing_paused">Paused</string>
+
+    <string name="sleep_section_tools">Sleep tools</string>
+    <string name="sleep_action_sounds">Sleep sounds</string>
+    <string name="sleep_action_sounds_hint">Noise, rain, ocean…</string>
+    <string name="sleep_action_calculator">Wake-up calculator</string>
+    <string name="sleep_action_calculator_hint">Sleep in 90-min cycles</string>
+    <string name="sleep_action_bedtime">Bedtime</string>
+    <string name="sleep_action_bedtime_on">Reminder at %1$s</string>
+    <string name="sleep_action_bedtime_off">Reminder off</string>
+    <string name="sleep_action_stats">Sleep stats</string>
+    <string name="sleep_action_stats_hint">Last 7 and 30 days</string>
+
+    <!-- Wake-up calculator -->
+    <string name="sleep_calc_title">Wake-up calculator</string>
+    <string name="sleep_calc_mode_now">Sleep now</string>
+    <string name="sleep_calc_mode_wake">Wake up at…</string>
+    <string name="sleep_calc_now_intro">If you fall asleep around %1$s, wake up at the end of a sleep cycle:</string>
+    <string name="sleep_calc_wake_intro">To wake up at %1$s between cycles, fall asleep at one of these times:</string>
+    <string name="sleep_calc_wake_time">Wake-up time</string>
+    <plurals name="sleep_calc_cycles">
+        <item quantity="one">%d cycle</item>
+        <item quantity="other">%d cycles</item>
+    </plurals>
+    <string name="sleep_calc_cycles_sleep">%1$s · %2$s of sleep</string>
+    <string name="sleep_calc_best">Best for your goal</string>
+    <string name="sleep_calc_too_late">Already passed</string>
+    <string name="sleep_calc_set_alarm_action">Set alarm</string>
+    <string name="sleep_calc_use_bedtime_action">Use as bedtime</string>
+    <string name="sleep_calc_set_alarm">Set alarm for %1$s</string>
+    <string name="sleep_calc_fall_asleep">Time to fall asleep</string>
+    <string name="sleep_calc_fall_asleep_sheet">How long do you usually take to fall asleep?</string>
+    <string name="sleep_calc_fall_asleep_none">Right away</string>
+    <string name="sleep_calc_footer">A sleep cycle lasts about 90 minutes. Waking up at the end of one, rather than in deep sleep, helps you feel less groggy.</string>
+    <string name="sleep_calc_bedtime_saved">Bedtime reminder set for %1$s</string>
+    <string name="sleep_calc_undo">Undo</string>
+    <string name="sleep_calc_tap_alarm_hint">Tap a time to set an alarm.</string>
+    <string name="sleep_calc_tap_bedtime_hint">Tap a time to make it your bedtime.</string>
+    <string name="sleep_calc_tomorrow">tomorrow</string>
+
+    <!-- Bedtime settings -->
+    <string name="sleep_bedtime_title">Bedtime</string>
+    <string name="sleep_bedtime_next">Next reminder: %1$s</string>
+    <string name="sleep_bedtime_next_bedtime">Next bedtime: %1$s</string>
+    <string name="sleep_bedtime_off_subtitle">Reminder off</string>
+    <string name="sleep_bedtime_no_days_subtitle">No days selected</string>
+    <string name="sleep_bedtime_enable">Bedtime reminder</string>
+    <string name="sleep_bedtime_enable_summary">A gentle nudge to start winding down</string>
+    <string name="sleep_bedtime_section_schedule">Schedule</string>
+    <string name="sleep_bedtime_time">Bedtime</string>
+    <string name="sleep_bedtime_days">Days</string>
+    <string name="sleep_bedtime_days_none">Pick at least one day for the reminder.</string>
+    <string name="sleep_bedtime_goal">Sleep goal</string>
+    <string name="sleep_bedtime_reminder">Remind me</string>
+    <string name="sleep_bedtime_reminder_at">At bedtime</string>
+    <plurals name="sleep_bedtime_reminder_before">
+        <item quantity="one">%d minute before</item>
+        <item quantity="other">%d minutes before</item>
+    </plurals>
+    <string name="sleep_bedtime_section_at_bedtime">At bedtime</string>
+    <string name="sleep_bedtime_dnd">Turn on Do Not Disturb</string>
+    <string name="sleep_bedtime_dnd_summary">Silences notifications and calls. Alarms still ring.</string>
+    <string name="sleep_bedtime_dnd_access_title">Allow Do Not Disturb access</string>
+    <string name="sleep_bedtime_dnd_access_body">To switch Do Not Disturb on for you, Android needs your permission. Find this app in the list and allow it.</string>
+    <string name="sleep_bedtime_dnd_access_action">Open settings</string>
+    <string name="sleep_bedtime_dnd_off_at_alarm">Turn it off when I dismiss the alarm</string>
+    <string name="sleep_bedtime_dnd_off_summary">Do Not Disturb ends when you get up</string>
+    <string name="sleep_bedtime_battery">Battery check</string>
+    <string name="sleep_bedtime_battery_summary">Reminds you to charge if the battery is below %1$s</string>
+    <string name="sleep_bedtime_lights">Dim SmartThings lights</string>
+    <string name="sleep_bedtime_lights_summary">Turns the chosen lights down to %1$s at bedtime</string>
+    <string name="sleep_bedtime_time_supporting">%1$s of sleep before a %2$s alarm</string>
+    <string name="sleep_bedtime_footer">Bedtime never changes your alarms: they ring as usual, even with Do Not Disturb on.</string>
+    <string name="sleep_done">Done</string>
+    <string name="sleep_bedtime_goal_supporting">Most adults need 7 to 9 hours.</string>
+
+    <!-- Sleep stats -->
+    <string name="sleep_stats_title">Sleep stats</string>
+    <string name="sleep_stats_week">7 days</string>
+    <string name="sleep_stats_month">30 days</string>
+    <string name="sleep_stats_avg_sleep">Average sleep</string>
+    <string name="sleep_stats_goal_met">Goal reached</string>
+    <string name="sleep_stats_goal_met_value">%1$s of %2$s</string>
+    <string name="sleep_stats_wake_typical">Usual wake-up</string>
+    <string name="sleep_stats_wake_spread">± %1$s</string>
+    <string name="sleep_stats_none_value">–</string>
+    <string name="sleep_stats_duration_title">Sleep duration</string>
+    <string name="sleep_stats_legend_health">Health Connect</string>
+    <string name="sleep_stats_legend_estimated">Estimated</string>
+    <string name="sleep_stats_legend_goal">Goal %1$s</string>
+    <string name="sleep_stats_wake_title">Wake-up time</string>
+    <string name="sleep_stats_wake_regular">Very regular</string>
+    <string name="sleep_stats_wake_fair">Fairly regular</string>
+    <string name="sleep_stats_wake_irregular">Irregular</string>
+    <string name="sleep_stats_wake_caption">Usually around %1$s, give or take %2$s.</string>
+    <string name="sleep_stats_wake_legend_average">Average</string>
+    <string name="sleep_stats_snoozes_title">Snoozes</string>
+    <plurals name="sleep_stats_snoozes_total">
+        <item quantity="one">%d snooze</item>
+        <item quantity="other">%d snoozes</item>
+    </plurals>
+    <string name="sleep_stats_snoozes_per_day">%1$s a day on average</string>
+    <string name="sleep_stats_snoozes_none">No snoozes. Nice work!</string>
+    <string name="sleep_stats_missions_title">Wake-up missions</string>
+    <string name="sleep_stats_missions_avg">%1$s on average to finish them</string>
+    <string name="sleep_stats_missions_none">No wake-up missions in this period.</string>
+    <string name="sleep_stats_empty_title">No sleep data yet</string>
+    <string name="sleep_stats_empty_body">Connect Health Connect to see the sleep your Galaxy Watch records, or turn on the bedtime reminder so the app can estimate your sleep from bedtime and your alarm.</string>
+    <string name="sleep_stats_connect">Connect Health Connect</string>
+    <string name="sleep_stats_set_bedtime">Set a bedtime</string>
+    <string name="sleep_stats_source_title">Where the data comes from</string>
+    <string name="sleep_stats_source_body">Nights come from Health Connect, where Samsung Health shares your Galaxy Watch’s sleep. Without it, they are estimated from your bedtime and when you dismissed your alarm.</string>
+    <string name="sleep_stats_source_action">Health Connect</string>
+    <string name="sleep_stats_no_data">no data</string>
+    <string name="sleep_stats_chart_duration_cd">Sleep per night: %1$s</string>
+    <string name="sleep_stats_chart_wake_cd">Wake-up time per day: %1$s</string>
+    <string name="sleep_stats_chart_snooze_cd">Snoozes per day: %1$s</string>
+    <string name="sleep_stats_chart_mission_cd">Average mission time per day: %1$s</string>
+    <string name="sleep_stats_day_value">%1$s %2$s</string>
+    <string name="sleep_stats_list_separator">, </string>
+</resources>

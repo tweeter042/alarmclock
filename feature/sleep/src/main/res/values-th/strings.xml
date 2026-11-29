@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels -->
+    <string name="sleep_channel_bedtime_name">เตือนเวลาเข้านอน</string>
+    <string name="sleep_channel_bedtime_desc">เตือนก่อนถึงเวลาเข้านอน พร้อมปุ่มเปิดเสียงช่วยนอนและนาฬิกาข้างเตียงได้ในแตะเดียว</string>
+    <string name="sleep_channel_battery_name">แบตเตอรี่ก่อนนอน</string>
+    <string name="sleep_channel_battery_desc">เตือนให้เสียบชาร์จตอนเข้านอนเมื่อแบตเตอรี่เหลือน้อย นาฬิกาปลุกจะได้ดังแน่นอน</string>
+    <string name="sleep_channel_sounds_name">เสียงช่วยนอน</string>
+    <string name="sleep_channel_sounds_desc">แสดงตัวเล่นเสียงช่วยนอนระหว่างที่กำลังเล่นเสียงอยู่</string>
+
+    <!-- Bedtime notifications -->
+    <plurals name="sleep_notif_reminder_title">
+        <item quantity="other">อีก %d นาทีถึงเวลาเข้านอน</item>
+    </plurals>
+    <string name="sleep_notif_reminder_title_now">ได้เวลาเข้านอนแล้ว</string>
+    <string name="sleep_notif_reminder_text_alarm">เข้านอนภายใน %1$s จะได้นอน %2$s ก่อนนาฬิกาปลุกตอน %3$s</string>
+    <string name="sleep_notif_reminder_text">เริ่มผ่อนคลายและวางโทรศัพท์ลงก่อน %1$s</string>
+    <string name="sleep_notif_reminder_text_now">วางโทรศัพท์ลงแล้วพักผ่อนได้เลย</string>
+    <string name="sleep_notif_action_sounds">เสียงช่วยนอน</string>
+    <string name="sleep_notif_action_bedside">นาฬิกาข้างเตียง</string>
+    <string name="sleep_notif_battery_title">ชาร์จโทรศัพท์ก่อนนอน</string>
+    <string name="sleep_notif_battery_text_alarm">แบตเตอรี่เหลือ %1$s เสียบชาร์จตอนนี้เลย นาฬิกาปลุกตอน %2$s จะได้ดังแน่นอน</string>
+    <string name="sleep_notif_battery_text">แบตเตอรี่เหลือ %1$s เสียบชาร์จก่อนเข้านอน</string>
+    <string name="sleep_percent">%1$s%%</string>
+
+    <!-- Sleep sound player -->
+    <string name="sleep_sounds_title">เสียงช่วยนอน</string>
+    <string name="sleep_sounds_starting">กำลังเริ่ม…</string>
+    <string name="sleep_sounds_paused">หยุดชั่วคราว</string>
+    <string name="sleep_sounds_fading">กำลังค่อย ๆ เบาลง…</string>
+    <string name="sleep_sounds_stops_at">หยุดเล่นตอน %1$s</string>
+    <string name="sleep_sounds_until_stopped">เล่นต่อไปจนกว่าคุณจะหยุด</string>
+    <string name="sleep_sounds_pause">หยุดชั่วคราว</string>
+    <string name="sleep_sounds_resume">เล่นต่อ</string>
+    <string name="sleep_sounds_extend">+15 นาที</string>
+    <string name="sleep_sounds_stop">หยุด</string>
+    <string name="sleep_sounds_play">เล่น</string>
+    <string name="sleep_sounds_section_sound">เสียง</string>
+    <string name="sleep_sounds_section_volume">ระดับเสียง</string>
+    <string name="sleep_sounds_section_timer">ตั้งเวลาปิด</string>
+    <string name="sleep_sounds_section_fade">ค่อย ๆ เบาลงก่อนปิด</string>
+    <string name="sleep_sounds_timer_forever">จนกว่าจะกดหยุด</string>
+    <string name="sleep_sounds_timer_forever_short">∞</string>
+    <string name="sleep_sounds_fade_off">ปิด</string>
+    <string name="sleep_sounds_fade_hint">เสียงจะค่อย ๆ เบาลงในช่วงท้ายของเวลาที่ตั้งไว้ ไม่ดับไปทันที</string>
+    <string name="sleep_sounds_fade_hint_forever">การค่อย ๆ เบาลงใช้ได้เมื่อตั้งเวลาปิดไว้</string>
+    <string name="sleep_sounds_selected">เลือกอยู่</string>
+    <string name="sleep_sounds_playing">กำลังเล่น</string>
+    <string name="sleep_sounds_status_stops">หยุดเล่นตอน %1$s</string>
+    <string name="sleep_sounds_status_ready">พร้อมเล่น: %1$s</string>
+    <string name="sleep_sounds_footer">ทุกเสียงสร้างขึ้นบนโทรศัพท์ของคุณระหว่างเล่น จึงไม่มีช่วงวนซ้ำ และเสียงจะหยุดเองก่อนนาฬิกาปลุกดังเสมอ</string>
+    <string name="sleep_sounds_volume_value">%1$s%%</string>
+
+    <!-- Sound names -->
+    <string name="sleep_sound_white">ไวท์นอยส์</string>
+    <string name="sleep_sound_white_desc">เสียงซ่าสม่ำเสมอ ช่วยกลบเสียงรบกวน</string>
+    <string name="sleep_sound_pink">พิงก์นอยส์</string>
+    <string name="sleep_sound_pink_desc">นุ่มนวลและฟังสบายกว่าไวท์นอยส์</string>
+    <string name="sleep_sound_brown">บราวน์นอยส์</string>
+    <string name="sleep_sound_brown_desc">เสียงทุ้มต่ำที่ดังต่อเนื่อง</string>
+    <string name="sleep_sound_rain">ฝนตก</string>
+    <string name="sleep_sound_rain_desc">ฝนตกพรำ ๆ มีหยดน้ำใกล้ตัว</string>
+    <string name="sleep_sound_ocean">คลื่นทะเล</string>
+    <string name="sleep_sound_ocean_desc">คลื่นค่อย ๆ ซัดเข้าฝั่ง</string>
+    <string name="sleep_sound_fan">พัดลม</string>
+    <string name="sleep_sound_fan_desc">พัดลมในห้องกับเสียงมอเตอร์เบา ๆ</string>
+    <string name="sleep_sound_fireplace">เตาผิง</string>
+    <string name="sleep_sound_fireplace_desc">ฟืนแตกเปรี๊ยะกับเสียงไฟอุ่น ๆ</string>
+    <string name="sleep_sound_forest">ป่ายามค่ำคืน</string>
+    <string name="sleep_sound_forest_desc">เสียงจิ้งหรีดกับลมเย็นเบา ๆ</string>
+
+    <!-- Sleep tab -->
+    <string name="sleep_title">การนอน</string>
+    <string name="sleep_subtitle_bedtime_alarm">เข้านอน %1$s · ปลุก %2$s</string>
+    <string name="sleep_subtitle_bedtime">เข้านอน %1$s</string>
+    <string name="sleep_subtitle_alarm">ปลุก %1$s</string>
+    <string name="sleep_tonight_title">คืนนี้</string>
+    <string name="sleep_tonight_bedtime">เวลาเข้านอน</string>
+    <string name="sleep_tonight_wake">นาฬิกาปลุก</string>
+    <string name="sleep_tonight_off">ปิดอยู่</string>
+    <string name="sleep_tonight_not_tonight">คืนนี้ไม่ได้ตั้งไว้</string>
+    <string name="sleep_tonight_no_alarm">ไม่มีการปลุก</string>
+    <string name="sleep_tonight_short">ยังขาดอีก %1$s จากเป้าหมาย %2$s</string>
+    <string name="sleep_tonight_meets_goal">มีเวลานอนพอสำหรับเป้าหมาย %1$s</string>
+    <string name="sleep_tonight_from_now">นับจากตอนนี้ เพราะเลยเวลาเข้านอนแล้ว</string>
+    <string name="sleep_tonight_no_alarm_body">ตั้งนาฬิกาปลุกไว้ แล้วจะเห็นว่าคืนนี้นอนได้นานแค่ไหน</string>
+    <string name="sleep_tonight_plan_wake">วางแผนเวลาตื่น</string>
+    <string name="sleep_tonight_set_bedtime">ตั้งเวลาเข้านอน</string>
+    <string name="sleep_tonight_ring_cd">มีเวลานอน %1$s คิดเป็น %2$s ของเป้าหมาย %3$s</string>
+    <string name="sleep_tonight_ring_none_cd">ยังไม่ได้ตั้งปลุก เป้าหมายการนอน %1$s</string>
+
+    <string name="sleep_last_night_title">เมื่อคืน</string>
+    <string name="sleep_last_night_asleep">หลับ %1$s</string>
+    <string name="sleep_last_night_span">%1$s – %2$s</string>
+    <string name="sleep_last_night_source">จาก %1$s</string>
+    <string name="sleep_source_samsung_health">Samsung Health</string>
+    <string name="sleep_source_health_connect">Health Connect</string>
+    <string name="sleep_last_night_connect_title">ดูว่าคุณนอนหลับเป็นอย่างไร</string>
+    <string name="sleep_last_night_connect_body">เชื่อมต่อ Health Connect เพื่อแสดงการนอนที่ Galaxy Watch บันทึกไว้ใน Samsung Health</string>
+    <string name="sleep_last_night_connect_action">เชื่อมต่อ</string>
+    <string name="sleep_last_night_none">เมื่อคืนไม่มีข้อมูลการนอน</string>
+    <string name="sleep_last_night_none_body">สวม Galaxy Watch ขณะนอน แล้ว Samsung Health จะส่งข้อมูลการนอนไปยัง Health Connect หลังซิงค์</string>
+    <string name="sleep_last_night_unavailable">โทรศัพท์เครื่องนี้ใช้ Health Connect ไม่ได้</string>
+    <string name="sleep_last_night_error">Health Connect ไม่ตอบสนอง โปรดลองใหม่ภายหลัง</string>
+    <string name="sleep_stage_awake">ตื่น</string>
+    <string name="sleep_stage_rem">REM</string>
+    <string name="sleep_stage_light">หลับตื้น</string>
+    <string name="sleep_stage_deep">หลับลึก</string>
+    <string name="sleep_stage_sleeping">หลับ</string>
+    <string name="sleep_stage_out_of_bed">ลุกจากเตียง</string>
+    <string name="sleep_stage_unknown">ไม่ทราบ</string>
+    <string name="sleep_stages_cd">ระยะการนอน: %1$s</string>
+    <string name="sleep_stage_entry_cd">%1$s %2$s</string>
+
+    <string name="sleep_smart_title">ปลุกอัจฉริยะ</string>
+    <string name="sleep_smart_on">ปลุกตอนหลับตื้น เร็วสุด %1$s ก่อนนาฬิกาปลุกตอน %2$s</string>
+    <string name="sleep_smart_off">ปิดอยู่สำหรับการปลุกครั้งถัดไป เปิดปลุกอัจฉริยะในการตั้งค่าการปลุกเพื่อให้ตื่นตอนหลับตื้น</string>
+    <string name="sleep_smart_no_alarm">ตั้งนาฬิกาปลุกแล้วเปิดปลุกอัจฉริยะ เพื่อให้ตื่นอย่างนุ่มนวลตอนหลับตื้น</string>
+    <string name="sleep_smart_watch_connected">เชื่อมต่อ %1$s แล้ว</string>
+    <string name="sleep_smart_watch_not_nearby">%1$s ไม่ได้อยู่ใกล้ ๆ</string>
+    <string name="sleep_smart_watch_none">ไม่ได้เชื่อมต่อ Galaxy Watch</string>
+    <string name="sleep_smart_watch_needed">สวมนาฬิกาขณะนอนด้วย เพราะปลุกอัจฉริยะใช้เซนเซอร์ของนาฬิกา</string>
+    <string name="sleep_smart_phone_source">ใช้เซนเซอร์ตรวจจับการเคลื่อนไหวของโทรศัพท์ วางโทรศัพท์ไว้บนที่นอน</string>
+    <string name="sleep_smart_status_on">เปิด</string>
+    <string name="sleep_smart_status_off">ปิด</string>
+    <string name="sleep_smart_edit_alarm">แก้ไขการปลุก</string>
+    <string name="sleep_smart_watch_settings">นาฬิกา</string>
+
+    <string name="sleep_now_playing">กำลังเล่น</string>
+    <string name="sleep_now_playing_stops">หยุดเล่นตอน %1$s</string>
+    <string name="sleep_now_playing_until">จนกว่าคุณจะหยุด</string>
+    <string name="sleep_now_playing_paused">หยุดชั่วคราว</string>
+
+    <string name="sleep_section_tools">ตัวช่วยการนอน</string>
+    <string name="sleep_action_sounds">เสียงช่วยนอน</string>
+    <string name="sleep_action_sounds_hint">นอยส์ ฝน คลื่นทะเล…</string>
+    <string name="sleep_action_calculator">คำนวณเวลาตื่น</string>
+    <string name="sleep_action_calculator_hint">นอนให้ครบรอบละ 90 นาที</string>
+    <string name="sleep_action_bedtime">เวลาเข้านอน</string>
+    <string name="sleep_action_bedtime_on">เตือนตอน %1$s</string>
+    <string name="sleep_action_bedtime_off">ปิดการเตือน</string>
+    <string name="sleep_action_stats">สถิติการนอน</string>
+    <string name="sleep_action_stats_hint">ย้อนหลัง 7 และ 30 วัน</string>
+
+    <!-- Wake-up calculator -->
+    <string name="sleep_calc_title">คำนวณเวลาตื่น</string>
+    <string name="sleep_calc_mode_now">นอนตอนนี้</string>
+    <string name="sleep_calc_mode_wake">ตื่นตอน…</string>
+    <string name="sleep_calc_now_intro">ถ้าหลับได้ราว %1$s ควรตื่นตอนครบรอบการนอนในเวลาต่อไปนี้</string>
+    <string name="sleep_calc_wake_intro">ถ้าอยากตื่นตอน %1$s ระหว่างรอบการนอน ควรหลับให้ได้ในเวลาต่อไปนี้</string>
+    <string name="sleep_calc_wake_time">เวลาตื่น</string>
+    <plurals name="sleep_calc_cycles">
+        <item quantity="other">%d รอบ</item>
+    </plurals>
+    <string name="sleep_calc_cycles_sleep">%1$s · นอน %2$s</string>
+    <string name="sleep_calc_best">เหมาะกับเป้าหมายของคุณ</string>
+    <string name="sleep_calc_too_late">เลยมาแล้ว</string>
+    <string name="sleep_calc_set_alarm_action">ตั้งปลุก</string>
+    <string name="sleep_calc_use_bedtime_action">ใช้เป็นเวลาเข้านอน</string>
+    <string name="sleep_calc_set_alarm">ตั้งปลุกตอน %1$s</string>
+    <string name="sleep_calc_fall_asleep">เวลาที่ใช้กว่าจะหลับ</string>
+    <string name="sleep_calc_fall_asleep_sheet">ปกติคุณใช้เวลานานแค่ไหนกว่าจะหลับ</string>
+    <string name="sleep_calc_fall_asleep_none">หลับทันที</string>
+    <string name="sleep_calc_footer">การนอนหนึ่งรอบใช้เวลาประมาณ 90 นาที ถ้าตื่นตอนจบรอบแทนที่จะตื่นตอนหลับลึก จะรู้สึกสดชื่นและไม่งัวเงีย</string>
+    <string name="sleep_calc_bedtime_saved">ตั้งเตือนเวลาเข้านอนไว้ที่ %1$s แล้ว</string>
+    <string name="sleep_calc_undo">เลิกทำ</string>
+    <string name="sleep_calc_tap_alarm_hint">แตะเวลาที่ต้องการเพื่อตั้งปลุก</string>
+    <string name="sleep_calc_tap_bedtime_hint">แตะเวลาที่ต้องการเพื่อใช้เป็นเวลาเข้านอน</string>
+    <string name="sleep_calc_tomorrow">พรุ่งนี้</string>
+
+    <!-- Bedtime settings -->
+    <string name="sleep_bedtime_title">เวลาเข้านอน</string>
+    <string name="sleep_bedtime_next">เตือนครั้งถัดไป %1$s</string>
+    <string name="sleep_bedtime_next_bedtime">เข้านอนครั้งถัดไป %1$s</string>
+    <string name="sleep_bedtime_off_subtitle">ปิดการเตือนอยู่</string>
+    <string name="sleep_bedtime_no_days_subtitle">ยังไม่ได้เลือกวัน</string>
+    <string name="sleep_bedtime_enable">เตือนเวลาเข้านอน</string>
+    <string name="sleep_bedtime_enable_summary">เตือนเบา ๆ ให้เริ่มเตรียมตัวเข้านอน</string>
+    <string name="sleep_bedtime_section_schedule">กำหนดการ</string>
+    <string name="sleep_bedtime_time">เวลาเข้านอน</string>
+    <string name="sleep_bedtime_days">วัน</string>
+    <string name="sleep_bedtime_days_none">เลือกอย่างน้อยหนึ่งวันเพื่อรับการเตือน</string>
+    <string name="sleep_bedtime_goal">เป้าหมายการนอน</string>
+    <string name="sleep_bedtime_reminder">เตือนล่วงหน้า</string>
+    <string name="sleep_bedtime_reminder_at">ตรงเวลาเข้านอน</string>
+    <plurals name="sleep_bedtime_reminder_before">
+        <item quantity="other">ก่อน %d นาที</item>
+    </plurals>
+    <string name="sleep_bedtime_section_at_bedtime">เมื่อถึงเวลาเข้านอน</string>
+    <string name="sleep_bedtime_dnd">เปิดโหมดห้ามรบกวน</string>
+    <string name="sleep_bedtime_dnd_summary">ปิดเสียงการแจ้งเตือนและสายโทรเข้า นาฬิกาปลุกยังดังตามปกติ</string>
+    <string name="sleep_bedtime_dnd_access_title">อนุญาตให้เข้าถึงโหมดห้ามรบกวน</string>
+    <string name="sleep_bedtime_dnd_access_body">แอปต้องได้รับอนุญาตจาก Android ก่อนจึงจะเปิดโหมดห้ามรบกวนให้ได้ ค้นหาแอปนี้ในรายการแล้วเปิดสิทธิ์</string>
+    <string name="sleep_bedtime_dnd_access_action">เปิดการตั้งค่า</string>
+    <string name="sleep_bedtime_dnd_off_at_alarm">ปิดโหมดห้ามรบกวนเมื่อปิดนาฬิกาปลุก</string>
+    <string name="sleep_bedtime_dnd_off_summary">โหมดห้ามรบกวนจะปิดเองเมื่อคุณตื่น</string>
+    <string name="sleep_bedtime_battery">ตรวจแบตเตอรี่</string>
+    <string name="sleep_bedtime_battery_summary">เตือนให้ชาร์จเมื่อแบตเตอรี่ต่ำกว่า %1$s</string>
+    <string name="sleep_bedtime_lights">หรี่ไฟ SmartThings</string>
+    <string name="sleep_bedtime_lights_summary">หรี่ไฟที่เลือกลงเหลือ %1$s เมื่อถึงเวลาเข้านอน</string>
+    <string name="sleep_bedtime_time_supporting">นอนได้ %1$s ก่อนนาฬิกาปลุกตอน %2$s</string>
+    <string name="sleep_bedtime_footer">เวลาเข้านอนไม่เปลี่ยนการปลุกของคุณ นาฬิกาปลุกยังดังตามปกติแม้เปิดโหมดห้ามรบกวนอยู่</string>
+    <string name="sleep_done">เสร็จ</string>
+    <string name="sleep_bedtime_goal_supporting">ผู้ใหญ่ส่วนใหญ่ต้องการการนอน 7–9 ชั่วโมง</string>
+
+    <!-- Sleep stats -->
+    <string name="sleep_stats_title">สถิติการนอน</string>
+    <string name="sleep_stats_week">7 วัน</string>
+    <string name="sleep_stats_month">30 วัน</string>
+    <string name="sleep_stats_avg_sleep">นอนเฉลี่ย</string>
+    <string name="sleep_stats_goal_met">ถึงเป้าหมาย</string>
+    <string name="sleep_stats_goal_met_value">%1$s จาก %2$s คืน</string>
+    <string name="sleep_stats_wake_typical">ตื่นตามปกติ</string>
+    <string name="sleep_stats_wake_spread">± %1$s</string>
+    <string name="sleep_stats_none_value">–</string>
+    <string name="sleep_stats_duration_title">ระยะเวลาการนอน</string>
+    <string name="sleep_stats_legend_health">Health Connect</string>
+    <string name="sleep_stats_legend_estimated">ประมาณการ</string>
+    <string name="sleep_stats_legend_goal">เป้าหมาย %1$s</string>
+    <string name="sleep_stats_wake_title">เวลาตื่น</string>
+    <string name="sleep_stats_wake_regular">สม่ำเสมอมาก</string>
+    <string name="sleep_stats_wake_fair">ค่อนข้างสม่ำเสมอ</string>
+    <string name="sleep_stats_wake_irregular">ไม่ค่อยสม่ำเสมอ</string>
+    <string name="sleep_stats_wake_caption">ปกติตื่นราว %1$s คลาดเคลื่อนประมาณ %2$s</string>
+    <string name="sleep_stats_wake_legend_average">ค่าเฉลี่ย</string>
+    <string name="sleep_stats_snoozes_title">การเลื่อนปลุก</string>
+    <plurals name="sleep_stats_snoozes_total">
+        <item quantity="other">เลื่อนปลุก %d ครั้ง</item>
+    </plurals>
+    <string name="sleep_stats_snoozes_per_day">เฉลี่ยวันละ %1$s ครั้ง</string>
+    <string name="sleep_stats_snoozes_none">ไม่ได้เลื่อนปลุกเลย เยี่ยมมาก!</string>
+    <string name="sleep_stats_missions_title">ภารกิจปลุก</string>
+    <string name="sleep_stats_missions_avg">ใช้เวลาเฉลี่ย %1$s ในการทำภารกิจให้สำเร็จ</string>
+    <string name="sleep_stats_missions_none">ไม่มีภารกิจปลุกในช่วงนี้</string>
+    <string name="sleep_stats_empty_title">ยังไม่มีข้อมูลการนอน</string>
+    <string name="sleep_stats_empty_body">เชื่อมต่อ Health Connect เพื่อดูการนอนที่ Galaxy Watch บันทึกไว้ หรือเปิดการเตือนเวลาเข้านอน แอปจะประมาณการการนอนจากเวลาเข้านอนและเวลาที่คุณปิดนาฬิกาปลุก</string>
+    <string name="sleep_stats_connect">เชื่อมต่อ Health Connect</string>
+    <string name="sleep_stats_set_bedtime">ตั้งเวลาเข้านอน</string>
+    <string name="sleep_stats_source_title">ข้อมูลมาจากไหน</string>
+    <string name="sleep_stats_source_body">ข้อมูลแต่ละคืนมาจาก Health Connect ซึ่ง Samsung Health ส่งข้อมูลการนอนจาก Galaxy Watch ไปไว้ ถ้าไม่ได้เชื่อมต่อ แอปจะประมาณการจากเวลาเข้านอนและเวลาที่คุณปิดนาฬิกาปลุก</string>
+    <string name="sleep_stats_source_action">Health Connect</string>
+    <string name="sleep_stats_no_data">ไม่มีข้อมูล</string>
+    <string name="sleep_stats_chart_duration_cd">การนอนแต่ละคืน: %1$s</string>
+    <string name="sleep_stats_chart_wake_cd">เวลาตื่นแต่ละวัน: %1$s</string>
+    <string name="sleep_stats_chart_snooze_cd">การเลื่อนปลุกแต่ละวัน: %1$s</string>
+    <string name="sleep_stats_chart_mission_cd">เวลาทำภารกิจเฉลี่ยแต่ละวัน: %1$s</string>
+    <string name="sleep_stats_day_value">%1$s %2$s</string>
+    <string name="sleep_stats_list_separator">, </string>
+</resources>
