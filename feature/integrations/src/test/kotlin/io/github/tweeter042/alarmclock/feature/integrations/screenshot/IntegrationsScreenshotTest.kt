@@ -186,3 +186,13 @@ class IntegrationsThaiScreenshotTest : IntegrationsScreens() {
     override val dark: Boolean = false
     override val slug: String = "th"
 }
+
+/** Minimal (light) with the system font at 200 %: nothing may be clipped or overlap. */
+@RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+class IntegrationsLargeFontScreenshotTest : IntegrationsScreens() {
+    override val settings: AppSettings = sampleSettings(ThemeId.MINIMAL)
+    override val dark: Boolean = false
+    override val slug: String = "font200"
+}

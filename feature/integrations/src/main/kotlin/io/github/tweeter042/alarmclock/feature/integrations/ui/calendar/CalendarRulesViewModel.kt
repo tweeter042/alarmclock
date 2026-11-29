@@ -29,19 +29,37 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Instant
 
-/** Events and calendars as far as the app may read them. */
-internal class CalendarSnapshot(val permission: Boolean, val calendars: List<CalendarInfo>, val events: List<CalendarEvent>)
+/**
+ * Events and calendars as far as the app may read them. Like the engine, a rule without calendars
+ * sees the calendars visible in the calendar app ([visibleEvents]); a rule with chosen calendars
+ * sees those, visible or not ([allEvents]).
+ */
+internal class CalendarSnapshot(
+    val permission: Boolean,
+    val calendars: List<CalendarInfo>,
+    val visibleEvents: List<CalendarEvent>,
+    val allEvents: List<CalendarEvent>,
+) {
+    fun eventsFor(rule: CalendarAlarmRule): List<CalendarEvent> = if (rule.calendarIds.isEmpty()) visibleEvents else allEvents
+
+    companion object {
+        val NONE = CalendarSnapshot(false, emptyList(), emptyList(), emptyList())
+    }
+}
 
 /** Reads what the rules need: the calendars and the events of the planner's window. */
 internal suspend fun CalendarSource.snapshot(now: Long, clock: UiClock): CalendarSnapshot {
-    if (!hasPermission()) return CalendarSnapshot(false, emptyList(), emptyList())
+    if (!hasPermission()) return CalendarSnapshot.NONE
     return try {
         val window = CalendarRulePlanner.queryWindow(now, clock.zone())
-        CalendarSnapshot(true, calendars(), events(window.first, window.last + 1))
+        val calendars = calendars()
+        val visible = events(window.first, window.last + 1)
+        val all = if (calendars.isEmpty()) visible else events(window.first, window.last + 1, calendars.map { it.id })
+        CalendarSnapshot(true, calendars, visible, all)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        CalendarSnapshot(true, emptyList(), emptyList())
+        CalendarSnapshot(true, emptyList(), emptyList(), emptyList())
     }
 }
 
@@ -62,7 +80,7 @@ internal class CalendarRulesViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CalendarRulesUiState())
     val state: StateFlow<CalendarRulesUiState> = _state.asStateFlow()
-    private var snapshot = CalendarSnapshot(false, emptyList(), emptyList())
+    private var snapshot = CalendarSnapshot.NONE
 
     init {
         viewModelScope.launch {
@@ -87,7 +105,7 @@ internal class CalendarRulesViewModel(
         val now = clock.now()
         val zone = clock.zone()
         val next = _state.value.rules.mapNotNull { rule ->
-            CalendarRulePlanner.nextOccurrence(rule, snapshot.events, now, zone)?.let { rule.id to it }
+            CalendarRulePlanner.nextOccurrence(rule, snapshot.eventsFor(rule), now, zone)?.let { rule.id to it }
         }.toMap()
         _state.update { it.copy(next = next) }
     }
@@ -107,7 +125,7 @@ internal data class RuleEditUiState(
     val baseline: CalendarAlarmRule = rule,
     val permission: Boolean = false,
     val calendars: List<CalendarInfo> = emptyList(),
-    val events: List<CalendarEvent> = emptyList(),
+    val calendarData: CalendarSnapshot = CalendarSnapshot.NONE,
     val alarms: List<Alarm> = emptyList(),
     val defaults: Alarm = Alarm(),
     val saving: Boolean = false,
@@ -119,6 +137,7 @@ internal data class RuleEditUiState(
     fun preview(now: Long, clock: UiClock): Pair<DayPlan, DayPlan> {
         val zone = clock.zone()
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val events = calendarData.eventsFor(rule)
         return CalendarRulePlanner.planFor(rule, events, today, now, zone) to CalendarRulePlanner.planFor(rule, events, today.plusDays(1), now, zone)
     }
 }
@@ -166,7 +185,7 @@ internal class CalendarRuleEditViewModel(
     fun refreshCalendar() {
         viewModelScope.launch {
             val snapshot = calendar.snapshot(clock.now(), clock)
-            _state.update { it.copy(permission = snapshot.permission, calendars = snapshot.calendars, events = snapshot.events) }
+            _state.update { it.copy(permission = snapshot.permission, calendars = snapshot.calendars, calendarData = snapshot) }
         }
     }
 

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Errors (LocalizedError messages of the integrations). -->
     <string name="integ_error_weather_disabled">ปิดข้อมูลสภาพอากาศอยู่</string>
     <string name="integ_error_location_permission">อนุญาตให้เข้าถึงตำแหน่ง เพื่อดูสภาพอากาศตรงที่คุณอยู่</string>
@@ -58,7 +58,7 @@
     <string name="integ_briefing_closing">ขอให้เป็นวันที่ดีนะ</string>
     <!-- Thai voices read "07:30" unreliably: clock times are said in words ("7 นาฬิกา 30 นาที"). -->
     <bool name="integ_speech_time_in_words">true</bool>
-    <string name="integ_speech_time_words">%1$d นาฬิกา %2$d นาที</string>
+    <string name="integ_speech_time_words" tools:ignore="PluralsCandidate">%1$d นาฬิกา %2$d นาที</string>
     <string name="integ_speech_time_on_the_hour">%1$d นาฬิกาตรง</string>
     <string name="integ_speech_condition_clear">ท้องฟ้าแจ่มใส</string>
     <string name="integ_speech_condition_partly_cloudy">มีเมฆบางส่วน</string>

@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.integrations.ui.location
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
 import androidx.compose.foundation.Canvas
@@ -102,6 +103,7 @@ internal fun OsmLocationMap(target: MapTarget, onTap: (Double, Double) -> Unit, 
     val fill = colors.primary.copy(alpha = 0.16f).toArgb()
     val dark = colors.background.luminance() < 0.4f
     val currentTap by rememberUpdatedState(onTap)
+    @SuppressLint("ClickableViewAccessibility") // The listener only stops the form from stealing drags; it handles no clicks.
     val mapView = remember {
         OsmSetup.ensure(context)
         MapView(context).apply {

@@ -8,6 +8,7 @@ import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -303,15 +304,17 @@ private fun PermissionStep(
     val content = LocalContentColor.current
     val alpha = if (enabled || done) 1f else 0.55f
     Row(verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(32.dp).semantics(mergeDescendants = true) {}, contentAlignment = Alignment.Center) {
+        // Grows with the font size (200 %) instead of clipping the step number.
+        Box(Modifier.defaultMinSize(minWidth = 32.dp, minHeight = 32.dp).semantics(mergeDescendants = true) {}, contentAlignment = Alignment.Center) {
             if (done) {
                 Icon(AppIcons.CheckCircle, contentDescription = stringResource(R.string.integ_step_done), tint = toneColor(StatusTone.GOOD), modifier = Modifier.size(28.dp))
             } else {
                 val label = stringResource(R.string.integ_step_number, f.time.number(number))
                 Box(
                     Modifier
-                        .size(28.dp)
+                        .defaultMinSize(minWidth = 28.dp, minHeight = 28.dp)
                         .themedContainer(tokens.shapes.badge, SolidColor(tokens.colors.primary.copy(alpha = alpha)), null, ShadowSpec.None)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
                         .semantics(mergeDescendants = true) { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) {

@@ -1,6 +1,16 @@
 package io.github.tweeter042.alarmclock.feature.integrations.ui.holidays
 
 import android.Manifest
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
+import io.github.tweeter042.alarmclock.feature.integrations.ui.Pill
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -300,6 +310,7 @@ private fun YearSwitcher(state: HolidaysUiState, f: UiFormatters, actions: Holid
 
 @Composable
 private fun HolidayRow(holiday: Holiday, thai: Boolean, f: UiFormatters, actions: HolidaysActions) {
+    val tokens = AppTheme.tokens
     val name = (if (thai) holiday.nameTh else holiday.nameEn).ifBlank { holiday.nameEn }
     val source = stringResource(
         when (holiday.source) {
@@ -309,17 +320,45 @@ private fun HolidayRow(holiday: Holiday, thai: Boolean, f: UiFormatters, actions
         },
     )
     val custom = holiday.source == HolidaySource.CUSTOM
-    AppListItem(
-        headline = name,
-        supporting = stringResource(R.string.integ_dot_join, f.time.dateShort(holiday.date, today = holiday.date), source),
-        leadingIcon = when (holiday.source) {
-            HolidaySource.BUILT_IN -> AppIcons.Flag
-            HolidaySource.CALENDAR -> AppIcons.Calendar
-            HolidaySource.CUSTOM -> AppIcons.Star
-        },
-        onClick = if (custom) ({ actions.onEdit(holiday) }) else ({ actions.onToggle(holiday, !holiday.enabled) }),
-        trailing = { AppSwitch(checked = holiday.enabled, onCheckedChange = { actions.onToggle(holiday, it) }) },
-    )
+    val date = f.time.dateShort(holiday.date, today = holiday.date)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .then(
+                if (custom) {
+                    Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.integ_holiday_edit_title)) { actions.onEdit(holiday) }
+                } else {
+                    Modifier.toggleable(value = holiday.enabled, role = Role.Switch) { actions.onToggle(holiday, it) }
+                },
+            )
+            .padding(horizontal = tokens.spacing.lg, vertical = tokens.spacing.listItem),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LeadingIcon(
+            when (holiday.source) {
+                HolidaySource.BUILT_IN -> AppIcons.Flag
+                HolidaySource.CALENDAR -> AppIcons.Calendar
+                HolidaySource.CUSTOM -> AppIcons.Star
+            },
+            enabled = holiday.enabled,
+        )
+        Spacer(Modifier.width(tokens.spacing.lg))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(tokens.spacing.xxs)) {
+            Text(name, style = tokens.typography.titleMedium.thaiSafe(name), color = tokens.colors.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(tokens.spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(tokens.spacing.xxs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(date, style = tokens.typography.bodyMedium.thaiSafe(date), color = tokens.colors.onSurfaceVariant)
+                Pill(source, emphasized = custom)
+            }
+        }
+        Spacer(Modifier.width(tokens.spacing.md))
+        // The whole row toggles (custom rows: the switch alone; the row opens the editor).
+        AppSwitch(checked = holiday.enabled, onCheckedChange = if (custom) ({ actions.onToggle(holiday, it) }) else null)
+    }
 }
 
 /** The form of a holiday of the user's own. Names: [name] in the UI language, [otherName] in the other. */

@@ -30,6 +30,7 @@ import io.github.tweeter042.alarmclock.feature.integrations.location.GeofenceSta
 import io.github.tweeter042.alarmclock.feature.integrations.testing.TestTime
 import io.github.tweeter042.alarmclock.feature.integrations.ui.Templates
 import io.github.tweeter042.alarmclock.feature.integrations.ui.calendar.CalendarRulesUiState
+import io.github.tweeter042.alarmclock.feature.integrations.ui.calendar.CalendarSnapshot
 import io.github.tweeter042.alarmclock.feature.integrations.ui.calendar.RuleEditUiState
 import io.github.tweeter042.alarmclock.feature.integrations.ui.holidays.HolidaysUiState
 import io.github.tweeter042.alarmclock.feature.integrations.ui.location.LocationAlarmsUiState
@@ -152,7 +153,7 @@ internal class ScreenshotStates(private val settings: AppSettings) {
         baseline = workRule,
         permission = true,
         calendars = calendars(),
-        events = events,
+        calendarData = CalendarSnapshot(true, calendars(), events, events),
         alarms = emptyList(),
         defaults = Alarm(),
     )

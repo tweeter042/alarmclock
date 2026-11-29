@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Errors (LocalizedError messages of the integrations). -->
     <string name="integ_error_weather_disabled">Weather is turned off.</string>
     <string name="integ_error_location_permission">Allow location access to get the weather where you are.</string>
@@ -60,7 +60,7 @@
     <string name="integ_briefing_closing">Have a great day!</string>
     <!-- Speech engines read "7:30 AM" well in English: clock times are not spelled out. -->
     <bool name="integ_speech_time_in_words">false</bool>
-    <string name="integ_speech_time_words">%1$d hours %2$d minutes</string>
+    <string name="integ_speech_time_words" tools:ignore="PluralsCandidate">%1$d hours %2$d minutes</string>
     <string name="integ_speech_time_on_the_hour">%1$d o’clock</string>
     <string name="integ_speech_condition_clear">clear</string>
     <string name="integ_speech_condition_partly_cloudy">partly cloudy</string>
