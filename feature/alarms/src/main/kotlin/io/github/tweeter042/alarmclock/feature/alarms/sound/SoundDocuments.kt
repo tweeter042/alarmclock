@@ -8,6 +8,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Log
 import io.github.tweeter042.alarmclock.core.model.alarm.PlaylistItem
+import androidx.core.net.toUri
 
 /**
  * Android plumbing of the sound picker: the system alarm-sound picker, persisted access to
@@ -24,7 +25,7 @@ internal object SoundDocuments {
             .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
             .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Settings.System.DEFAULT_ALARM_ALERT_URI)
             .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, title)
-            .apply { existing?.let { putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(it)) } }
+            .apply { existing?.let { putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, it.toUri()) } }
 
     /** The URI chosen in the ringtone picker's result, if any. */
     fun pickedRingtone(data: Intent?): Uri? =

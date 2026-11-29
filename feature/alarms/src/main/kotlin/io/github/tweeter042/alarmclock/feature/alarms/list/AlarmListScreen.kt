@@ -66,9 +66,9 @@ import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSection
 import io.github.tweeter042.alarmclock.feature.alarms.ui.dayAndTimeLabel
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberDayTimeLabel
 import androidx.compose.foundation.layout.BoxWithConstraints
-import java.util.Locale
 import io.github.tweeter042.alarmclock.feature.alarms.ui.GroupSwatch
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberWidestText
+import androidx.compose.ui.platform.LocalConfiguration
 
 /** Callbacks of [AlarmListScreen]. */
 @Immutable
@@ -279,7 +279,7 @@ private fun GroupHeader(
             // text, long names): the switch beside it still shows whether the group is on.
             val shownName = when {
                 tokens.traits.bracketedLabels -> "# ${group.name}"
-                tokens.traits.uppercaseLabels -> group.name.uppercase(Locale.getDefault())
+                tokens.traits.uppercaseLabels -> group.name.uppercase(LocalConfiguration.current.locales[0])
                 else -> group.name
             }
             val nameWidth = rememberWidestText(listOf(shownName), tokens.typography.sectionLabel)

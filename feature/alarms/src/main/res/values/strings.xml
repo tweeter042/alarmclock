@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Alarm list -->
     <string name="alarms_title">Alarms</string>
     <string name="alarms_header_next">Next alarm %1$s · %2$s</string>
@@ -215,7 +215,8 @@
     <string name="alarms_rotation_preset_2_2">2 on, 2 off</string>
     <string name="alarms_rotation_preset_3_3">3 on, 3 off</string>
     <string name="alarms_rotation_preset_5_2">5 on, 2 off</string>
-    <string name="alarms_rotation_preset_2_2_3">2-2-3</string>
+    <!-- The name of the shift pattern (2 on, 2 off, 3 on…), not a range. -->
+    <string name="alarms_rotation_preset_2_2_3" tools:ignore="TypographyDashes">2-2-3</string>
     <string name="alarms_rotation_length">Cycle length</string>
     <plurals name="alarms_rotation_days">
         <item quantity="one">%d day</item>

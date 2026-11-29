@@ -59,8 +59,8 @@ import io.github.tweeter042.alarmclock.feature.alarms.ui.titleRes
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.text.font.FontWeight
-import java.util.Locale
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberWidestText
+import androidx.compose.ui.platform.LocalConfiguration
 
 /**
  * A collapsible editor section: a themed card whose header (icon, title, and the current values
@@ -253,7 +253,7 @@ internal fun <T> SegmentedChoice(
         FieldLabel(label)
         BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.lg, vertical = tokens.spacing.xs)) {
             // As the segments draw them: bold when selected, upper case in some themes.
-            val shown = if (tokens.traits.uppercaseLabels) labels.map { it.uppercase(Locale.getDefault()) } else labels
+            val shown = if (tokens.traits.uppercaseLabels) labels.map { it.uppercase(LocalConfiguration.current.locales[0]) } else labels
             val widest = rememberWidestText(shown, tokens.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
             val segment = maxWidth / labels.size.coerceAtLeast(1) - SEGMENT_INSETS
             if (widest <= segment) {

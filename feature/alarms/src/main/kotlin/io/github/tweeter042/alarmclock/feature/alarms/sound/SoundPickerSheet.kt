@@ -79,6 +79,7 @@ import io.github.tweeter042.alarmclock.feature.alarms.ui.toneName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.core.net.toUri
 
 private enum class SoundPage { MAIN, PLAYLIST, SPOTIFY }
 
@@ -299,7 +300,7 @@ private fun MainPage(
             selected = !sound.vibrateOnly && ringtone != null,
             playKey = ringtone?.let { "uri:${it.uri}" },
             player = player,
-            onPlay = { ringtone?.let { preview("uri:${it.uri}", Uri.parse(it.uri), toggle = true) } },
+            onPlay = { ringtone?.let { preview("uri:${it.uri}", it.uri.toUri(), toggle = true) } },
             onClick = {
                 player.stop()
                 try {
@@ -319,7 +320,7 @@ private fun MainPage(
             selected = !sound.vibrateOnly && file != null,
             playKey = file?.let { "uri:${it.uri}" },
             player = player,
-            onPlay = { file?.let { preview("uri:${it.uri}", Uri.parse(it.uri), toggle = true) } },
+            onPlay = { file?.let { preview("uri:${it.uri}", it.uri.toUri(), toggle = true) } },
             onClick = {
                 player.stop()
                 try {
@@ -437,7 +438,7 @@ private fun PlaylistPage(
             val key = "uri:${item.uri}"
             AppListItem(
                 headline = item.title.ifBlank { item.uri.substringAfterLast('/') },
-                leading = { PlayButton(item.title, playing = player.playingKey == key) { player.toggle(key, Uri.parse(item.uri), sound.volumePercent, sound.overrideSystemVolume) } },
+                leading = { PlayButton(item.title, playing = player.playingKey == key) { player.toggle(key, item.uri.toUri(), sound.volumePercent, sound.overrideSystemVolume) } },
                 trailing = {
                     Row {
                         AppIconButton(

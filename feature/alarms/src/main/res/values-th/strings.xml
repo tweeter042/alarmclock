@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Alarm list -->
     <string name="alarms_title">นาฬิกาปลุก</string>
     <string name="alarms_header_next">ปลุกครั้งถัดไปใน%1$s · %2$s</string>
@@ -206,7 +206,8 @@
     <string name="alarms_rotation_preset_2_2">ทำ 2 หยุด 2</string>
     <string name="alarms_rotation_preset_3_3">ทำ 3 หยุด 3</string>
     <string name="alarms_rotation_preset_5_2">ทำ 5 หยุด 2</string>
-    <string name="alarms_rotation_preset_2_2_3">2-2-3</string>
+    <!-- The name of the shift pattern (2 on, 2 off, 3 on…), not a range. -->
+    <string name="alarms_rotation_preset_2_2_3" tools:ignore="TypographyDashes">2-2-3</string>
     <string name="alarms_rotation_length">ความยาวรอบ</string>
     <plurals name="alarms_rotation_days">
         <item quantity="other">%d วัน</item>
