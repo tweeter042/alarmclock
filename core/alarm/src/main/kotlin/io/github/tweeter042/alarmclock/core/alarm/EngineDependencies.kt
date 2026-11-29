@@ -27,7 +27,8 @@ import io.github.tweeter042.alarmclock.core.model.service.WearBridge
  * @property holidays holiday dates for "skip holidays"; when null the engine reads the enabled
  *   holidays of the holiday repository directly.
  * @property calendar calendar events for calendar alarm rules (used only while it has permission).
- * @property wear Galaxy Watch bridge: nearby-watch detection for WATCH_ONLY alarms and the health check.
+ * @property wear Galaxy Watch bridge: nearby-watch detection and ring confirmations
+ *   (WearBridge.confirmsRinging / watchRinging) for WATCH_ONLY alarms, and the health check.
  * @property music experimental Spotify playback as an alarm sound.
  */
 data class EngineDependencies(
