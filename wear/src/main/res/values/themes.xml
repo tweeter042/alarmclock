@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Black window until Compose draws (OLED; matches every synced palette's watch background). -->
+    <style name="Theme.AlarmClock.Wear" parent="@android:style/Theme.DeviceDefault">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+    </style>
+
+    <!-- The ring screen cannot be swiped away (Snooze or Dismiss end it). -->
+    <style name="Theme.AlarmClock.Wear.Ring">
+        <item name="android:windowSwipeToDismiss">false</item>
+    </style>
+</resources>
