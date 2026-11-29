@@ -199,9 +199,9 @@ class PhoneWearBridge internal constructor(
     }
 
     override suspend fun ringStopped(ringId: String, outcome: RingOutcome) {
-        val ref = ringRef(ringId)
-        rings.remove(ringId)
+        val seen = rings.remove(ringId)
         if (!settings.current().watch.syncEnabled) return
+        val ref = seen ?: ringRef(ringId)
         broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearPayloads.stopped(ringId, ref.alarmId, ref.occurrenceAt, outcome)))
     }
 
