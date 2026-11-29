@@ -1,0 +1,125 @@
+package io.github.tweeter042.alarmclock.wear.schedule
+
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.wear.Fixtures
+import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
+import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
+import io.github.tweeter042.alarmclock.wear.data.LocalNap
+import io.github.tweeter042.alarmclock.wear.data.SmartWakeResult
+import io.github.tweeter042.alarmclock.wear.data.SmartWakeSession
+import io.github.tweeter042.alarmclock.wear.data.WatchState
+import io.github.tweeter042.alarmclock.wear.ring.RingBook
+import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
+import io.github.tweeter042.alarmclock.wear.ring.RingKey
+import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingSpec
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SchedulePlannerTest {
+    private val now = Fixtures.NOW
+    private val six = Fixtures.tomorrowAt(6, 30)
+
+    private fun state(vararg alarms: io.github.tweeter042.alarmclock.shared.wear.WearAlarm) = WatchState(alarms = Fixtures.payload(*alarms))
+
+    @Test
+    fun `alarms the watch owns are registered at the phone's occurrence`() {
+        val plan = SchedulePlanner.plan(
+            state(
+                Fixtures.alarm(1L, 6, 30),
+                Fixtures.alarm(2L, 7, 0, mode = WatchRingMode.WATCH_ONLY),
+                Fixtures.alarm(3L, 8, 0, mode = WatchRingMode.PHONE_ONLY),
+                Fixtures.alarm(4L, 9, 0, enabled = false),
+                Fixtures.alarm(5L, 10, 0, next = null),
+            ),
+            now,
+        )
+        assertEquals(
+            listOf(WatchTrigger(TriggerType.ALARM, 1L, six, six), WatchTrigger(TriggerType.ALARM, 2L, Fixtures.tomorrowAt(7, 0), Fixtures.tomorrowAt(7, 0))),
+            plan.triggers,
+        )
+        assertTrue(plan.dueNow.isEmpty())
+        assertTrue(plan.triggers.all { it.isRing })
+    }
+
+    @Test
+    fun `occurrences already rung or ringing are not registered again`() {
+        val base = state(Fixtures.alarm(1L))
+        val ringing = RingDecisions.startLocal(RingBook(), RingKey.alarm(1L, six), RingOrigin.SCHEDULE, RingSpec("x"), six).book
+        assertTrue(SchedulePlanner.plan(base.copy(rings = ringing), now).triggers.isEmpty())
+        val handled = RingDecisions.userDismiss(ringing, ringing.sounding!!.seq, six + MINUTE).book
+        assertTrue(SchedulePlanner.plan(base.copy(rings = handled), now).triggers.isEmpty())
+    }
+
+    @Test
+    fun `an occurrence missed by a few minutes rings now, an old one does not`() {
+        val missed = state(Fixtures.alarm(1L, next = now - 4 * MINUTE))
+        assertEquals(listOf(TriggerType.ALARM), SchedulePlanner.plan(missed, now).dueNow.map { it.type })
+        val old = state(Fixtures.alarm(1L, next = now - SchedulePlanner.MISSED_GRACE_MILLIS - MINUTE))
+        val plan = SchedulePlanner.plan(old, now)
+        assertTrue(plan.dueNow.isEmpty())
+        assertTrue(plan.triggers.isEmpty())
+    }
+
+    @Test
+    fun `snoozes, the watch nap and running timers are registered`() {
+        val ringing = RingDecisions.startLocal(RingBook(), RingKey.alarm(1L, six), RingOrigin.SCHEDULE, RingSpec("x"), now).book
+        val snoozed = RingDecisions.userSnooze(ringing, ringing.sounding!!.seq, now).book
+        val timer = TimerLogic.create(3L, 10 * MINUTE, now)
+        val paused = TimerLogic.pause(TimerLogic.create(4L, 10 * MINUTE, now), now + MINUTE)
+        val plan = SchedulePlanner.plan(
+            WatchState(rings = snoozed, nap = LocalNap(20, now, now + 20 * MINUTE), timers = listOf(timer, paused)),
+            now,
+        )
+        assertEquals(
+            listOf(
+                WatchTrigger(TriggerType.SNOOZE, snoozed.active.single().seq, now + 5 * MINUTE, six),
+                WatchTrigger(TriggerType.TIMER, 3L, now + 10 * MINUTE),
+                WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, now + 20 * MINUTE),
+            ),
+            plan.triggers,
+        )
+    }
+
+    @Test
+    fun `a timer that ended while the watch was off rings now`() {
+        val timer = TimerLogic.create(3L, MINUTE, now - 30 * MINUTE)
+        assertEquals(listOf(WatchTrigger(TriggerType.TIMER, 3L, now - 29 * MINUTE)), SchedulePlanner.plan(WatchState(timers = listOf(timer)), now).dueNow)
+    }
+
+    @Test
+    fun `smart wake windows open with an exact alarm, also for phone-only alarms`() {
+        val plan = SchedulePlanner.plan(
+            state(Fixtures.alarm(1L, smartWake = true, window = 30), Fixtures.alarm(2L, 7, 0, mode = WatchRingMode.PHONE_ONLY, smartWake = true, window = 20)),
+            now,
+        )
+        val windows = plan.triggers.filter { it.type == TriggerType.SMART_WAKE }
+        assertEquals(
+            listOf(WatchTrigger(TriggerType.SMART_WAKE, 1L, six - 30 * MINUTE, six), WatchTrigger(TriggerType.SMART_WAKE, 2L, Fixtures.tomorrowAt(6, 40), Fixtures.tomorrowAt(7, 0))),
+            windows,
+        )
+        assertTrue(windows.none { it.isRing })
+        assertNull(plan.smartWakeNow)
+    }
+
+    @Test
+    fun `an open window without monitoring starts smart wake now`() {
+        val inWindow = six - 10 * MINUTE
+        val base = state(Fixtures.alarm(1L, smartWake = true, window = 30))
+        assertEquals(SmartWakeTarget(1L, six, six - 30 * MINUTE), SchedulePlanner.plan(base, inWindow).smartWakeNow)
+
+        val monitored = base.copy(smartWake = SmartWakeSession(1L, six, six - 30 * MINUTE, inWindow - MINUTE, inWindow - MINUTE))
+        assertNull(SchedulePlanner.plan(monitored, inWindow).smartWakeNow)
+
+        val stale = base.copy(smartWake = SmartWakeSession(1L, six, six - 30 * MINUTE, inWindow - 20 * MINUTE, inWindow - 10 * MINUTE))
+        assertEquals(1L, SchedulePlanner.plan(stale, inWindow).smartWakeNow?.alarmId)
+
+        val finished = base.copy(lastSmartWake = SmartWakeResult(1L, six))
+        assertNull(SchedulePlanner.plan(finished, inWindow).smartWakeNow)
+
+        // Too close to the alarm to be worth it.
+        assertNull(SchedulePlanner.plan(base, six - MINUTE).smartWakeNow)
+    }
+}

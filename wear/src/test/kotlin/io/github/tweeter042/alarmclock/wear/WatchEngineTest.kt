@@ -1,0 +1,271 @@
+package io.github.tweeter042.alarmclock.wear
+
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearAppearancePayload
+import io.github.tweeter042.alarmclock.shared.wear.WearCodec
+import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearPaths
+import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
+import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
+import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
+import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
+import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
+import io.github.tweeter042.alarmclock.wear.data.MemoryWatchStore
+import io.github.tweeter042.alarmclock.wear.data.SmartWakeReason
+import io.github.tweeter042.alarmclock.wear.ring.HandledBy
+import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingPhase
+import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
+import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
+import io.github.tweeter042.alarmclock.wear.sync.ItemChange
+import io.github.tweeter042.alarmclock.wear.sync.NapResult
+import io.github.tweeter042.alarmclock.wear.sync.PhoneCommands
+import io.github.tweeter042.alarmclock.wear.sync.WatchSync
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WatchEngineTest {
+    private val clock = FakeClock()
+    private val store = MemoryWatchStore()
+    private val phone = FakePhoneLink()
+    private val registrar = FakeRegistrar()
+    private val hosts = FakeHosts()
+    private val engine = WatchEngine(store, phone, registrar, hosts, clock)
+    private val sync = WatchSync(engine, phone)
+    private val commands = PhoneCommands(engine, phone)
+    private val six = Fixtures.tomorrowAt(6, 30)
+
+    private fun alarmsItem(payload: WearAlarmsPayload) = ItemChange(WearPaths.ALARMS, WearCodec.encode(WearAlarmsPayload.serializer(), payload))
+
+    private inline fun <reified T> lastSent(path: String, serializer: kotlinx.serialization.KSerializer<T>): T =
+        WearCodec.decode(serializer, phone.sent.last { it.first == path }.second)
+
+    @Test
+    fun `synced alarms are registered and re-registered when they change`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L), Fixtures.alarm(2L, 7, 0, mode = WatchRingMode.PHONE_ONLY)))))
+        assertEquals(listOf(TriggerType.ALARM to 1L), registrar.registered.map { it.type to it.id })
+        assertEquals(registrar.registered, store.value.scheduled)
+        assertTrue(hosts.surfaceRefreshes > 0)
+
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, enabled = false), generatedAt = Fixtures.NOW + 1_000L))))
+        assertTrue(registrar.registered.isEmpty())
+        assertEquals(listOf(1L), registrar.cancelled.map { it.id })
+    }
+
+    @Test
+    fun `deleting the alarms item (watch sync off) cancels everything`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
+        sync.onItems(listOf(ItemChange(WearPaths.ALARMS, null)))
+        assertNull(store.value.alarms)
+        assertTrue(registrar.registered.isEmpty())
+    }
+
+    @Test
+    fun `the phone language and palette are applied`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(language = "th"))))
+        assertEquals(listOf("th"), hosts.languages)
+        val palette = ThemeCatalog.palette(ThemeId.NEON, null).dark
+        val appearance = WearAppearancePayload(ThemeId.NEON, "cyberpunk", true, palette)
+        sync.onItems(listOf(ItemChange(WearPaths.APPEARANCE, WearCodec.encode(WearAppearancePayload.serializer(), appearance))))
+        assertEquals(appearance, store.value.appearance)
+        sync.onItems(listOf(ItemChange(WearPaths.APPEARANCE, null)))
+        assertNull(store.value.appearance)
+    }
+
+    @Test
+    fun `malformed data from the phone is ignored`() = runTest {
+        sync.onItems(listOf(ItemChange(WearPaths.ALARMS, "not json".encodeToByteArray())))
+        sync.onMessage(WearPaths.MSG_RING_STARTED, byteArrayOf(1, 2, 3))
+        assertNull(store.value.alarms)
+        assertTrue(store.value.rings.active.isEmpty())
+    }
+
+    @Test
+    fun `the watch alarm rings, tells the phone, and the phone's ring of it is the same ring`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.SCHEDULE, ring.origin)
+        assertTrue(hosts.ringing!!.anyRinging)
+        val ringing = lastSent(WearPaths.MSG_WATCH_RINGING, WearRingAction.serializer())
+        assertEquals(WearRingAction(null, 1L, six, six), ringing)
+
+        clock.advance(2_000L)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(1L, six, ringId = "abc")))
+        assertEquals(1, store.value.rings.active.size)
+        assertEquals("abc", store.value.rings.sounding!!.ringId)
+
+        clock.advance(30_000L)
+        engine.dismiss(ring.seq)
+        assertNull(store.value.rings.sounding)
+        assertEquals(WearRingAction("abc", 1L, six, clock.nowMillis), lastSent(WearPaths.MSG_WATCH_DISMISS, WearRingAction.serializer()))
+        assertEquals(HandledBy.WATCH_DISMISS, store.value.rings.handled.single().by)
+        assertFalse(hosts.ringing!!.anyRinging)
+    }
+
+    @Test
+    fun `a stale trigger for an occurrence the phone moved does not ring`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, next = six + 5 * MINUTE)))))
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        assertNull(store.value.rings.sounding)
+    }
+
+    @Test
+    fun `RING_STOPPED from the phone stops the watch`() = runTest {
+        clock.nowMillis = six
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(1L, six, ringId = "abc")))
+        assertEquals(RingOrigin.PHONE, store.value.rings.sounding!!.origin)
+        sync.onMessage(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("abc", 1L, six, RingOutcome.DISMISSED)))
+        assertNull(store.value.rings.sounding)
+    }
+
+    @Test
+    fun `a snooze on the watch re-registers the ring and rings again at its end`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        val seq = store.value.rings.sounding!!.seq
+        engine.snooze(seq)
+        assertEquals(RingPhase.SNOOZED, store.value.rings.bySeq(seq)!!.phase)
+        assertTrue(phone.paths.contains(WearPaths.MSG_WATCH_SNOOZE))
+        val snooze = registrar.registered.single { it.type == TriggerType.SNOOZE }
+        assertEquals(six + 5 * MINUTE, snooze.at)
+
+        clock.nowMillis = snooze.at
+        engine.triggerFired(TriggerType.SNOOZE, seq, six)
+        assertEquals(RingPhase.RINGING, store.value.rings.bySeq(seq)!!.phase)
+    }
+
+    @Test
+    fun `missed occurrences ring right away at boot`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
+        clock.nowMillis = six + 3 * MINUTE
+        engine.systemEvent("BOOT_COMPLETED")
+        assertEquals(1L, store.value.rings.sounding!!.alarmId)
+    }
+
+    @Test
+    fun `a switch flipped on the watch is sent to the phone, or snaps back without it`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L), generatedAt = Fixtures.NOW - 10_000L))))
+        assertTrue(commands.toggleAlarm(1L, enabled = false))
+        assertEquals(WearToggleAlarm(1L, false), lastSent(WearPaths.MSG_TOGGLE_ALARM, WearToggleAlarm.serializer()))
+        assertEquals(1, store.value.pendingToggles.size)
+
+        phone.reachable = false
+        assertFalse(commands.toggleAlarm(1L, enabled = true))
+        assertTrue(store.value.pendingToggles.isEmpty())
+        assertEquals(false, store.value.phone.reachable)
+    }
+
+    @Test
+    fun `a nap goes to the phone, or rings on the watch when the phone is away`() = runTest {
+        assertEquals(NapResult.OnPhone(20), commands.nap(20))
+        assertEquals(WearNapRequest(20), lastSent(WearPaths.MSG_NAP, WearNapRequest.serializer()))
+        assertNull(store.value.nap)
+
+        phone.reachable = false
+        val result = commands.nap(10) as NapResult.OnWatch
+        assertEquals(Fixtures.NOW + 10 * MINUTE, result.until)
+        assertEquals(result.until, registrar.registered.single { it.type == TriggerType.NAP }.at)
+
+        clock.nowMillis = result.until
+        engine.triggerFired(TriggerType.NAP, 0L, result.until)
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.LOCAL_NAP, ring.origin)
+        engine.dismiss(ring.seq)
+        assertNull(store.value.nap)
+        // A watch nap is the watch's business: nothing is sent for it.
+        assertFalse(phone.paths.contains(WearPaths.MSG_WATCH_DISMISS))
+    }
+
+    @Test
+    fun `timers ring on the watch, add a minute and go away when stopped`() = runTest {
+        engine.startTimer(3 * MINUTE)
+        val timer = store.value.timers.single()
+        assertEquals(timer.endAt, registrar.registered.single { it.type == TriggerType.TIMER }.at)
+        assertEquals(listOf(3 * MINUTE), store.value.recentTimerMillis)
+
+        clock.nowMillis = timer.endAt!!
+        engine.triggerFired(TriggerType.TIMER, timer.id, timer.endAt!!)
+        assertEquals(TimerStatus.RINGING, store.value.timers.single().status)
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.LOCAL_TIMER, ring.origin)
+
+        engine.snooze(ring.seq)
+        val extended = store.value.timers.single()
+        assertEquals(TimerStatus.RUNNING, extended.status)
+        assertEquals(clock.nowMillis + MINUTE, extended.endAt)
+        assertNull(store.value.rings.sounding)
+
+        clock.nowMillis = extended.endAt!!
+        engine.triggerFired(TriggerType.TIMER, timer.id, extended.endAt!!)
+        engine.dismiss(store.value.rings.sounding!!.seq)
+        assertTrue(store.value.timers.isEmpty())
+    }
+
+    @Test
+    fun `smart wake rings the watch and tells the phone once light sleep is found`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, smartWake = true, window = 30)))))
+        val target = SmartWakeTarget(1L, six, six - 30 * MINUTE)
+        clock.nowMillis = six - 30 * MINUTE
+        engine.triggerFired(TriggerType.SMART_WAKE, 1L, six)
+        assertEquals(listOf(target), hosts.smartWakes)
+        assertTrue(engine.smartWakeStarted(target, heartRate = true))
+        assertEquals(1L, store.value.smartWake!!.alarmId)
+
+        clock.nowMillis = six - 12 * MINUTE
+        assertTrue(engine.smartWakeHeartbeat(target))
+        engine.smartWakeDetected(target, SmartWakeReason.MOVEMENT)
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.SMART_WAKE, ring.origin)
+        assertEquals(six, ring.occurrenceAt)
+        val trigger = lastSent(WearPaths.MSG_SMART_WAKE_TRIGGER, WearSmartWakeTrigger.serializer())
+        assertEquals(WearSmartWakeTrigger(1L, six, clock.nowMillis, "movement"), trigger)
+        assertNull(store.value.smartWake)
+        assertEquals(SmartWakeReason.MOVEMENT, store.value.lastSmartWake!!.reason)
+        // The regular alarm of that occurrence no longer rings separately.
+        assertTrue(registrar.registered.none { it.type == TriggerType.ALARM })
+    }
+
+    @Test
+    fun `smart wake for a phone-only alarm only tells the phone`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, mode = WatchRingMode.PHONE_ONLY, smartWake = true)))))
+        val target = SmartWakeTarget(1L, six, six - 30 * MINUTE)
+        clock.nowMillis = six - 20 * MINUTE
+        assertTrue(engine.smartWakeStarted(target, heartRate = false))
+        engine.smartWakeDetected(target, SmartWakeReason.HEART_RATE)
+        assertNull(store.value.rings.sounding)
+        assertTrue(phone.paths.contains(WearPaths.MSG_SMART_WAKE_TRIGGER))
+    }
+
+    @Test
+    fun `smart wake stops when the alarm changes`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, smartWake = true)))))
+        val target = SmartWakeTarget(1L, six, six - 30 * MINUTE)
+        clock.nowMillis = six - 20 * MINUTE
+        assertTrue(engine.smartWakeStarted(target, heartRate = false))
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, enabled = false, smartWake = true), generatedAt = Fixtures.NOW + 5_000L))))
+        assertFalse(engine.smartWakeHeartbeat(target))
+        engine.smartWakeEnded(target)
+        assertNull(store.value.smartWake)
+    }
+
+    @Test
+    fun `tile presses are handled once`() = runTest {
+        assertTrue(engine.claimTileClick("nap/123"))
+        assertFalse(engine.claimTileClick("nap/123"))
+        assertTrue(engine.claimTileClick("nap/456"))
+    }
+}
