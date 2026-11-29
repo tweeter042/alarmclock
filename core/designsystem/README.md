@@ -76,7 +76,7 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 | `AppChip`, `AppFilterChip` | |
 | `DayOfWeekSelector(selectedDays, onSelectedDaysChange, firstDayOfWeek)` | ISO days (1 = Monday); `firstDayOfWeek = 0` uses the locale. |
 | `AppSegmentedButtons(options, selectedIndex, onSelect, enabled, icons)` | Adapts by itself when a label does not fit its equal segment (200 % text, Thai): labels wrap onto two lines between words, otherwise the options stack one per row. Never build your own fallback. |
-| `AppListItem`, `SettingsSwitchRow`, `SettingsValueRow`, `SettingsNavRow` | One UI rows: value in the accent colour under the title. |
+| `AppListItem`, `SettingsSwitchRow`, `SettingsValueRow`, `SettingsNavRow` | One UI rows: value in the accent colour under the title. Destructive rows: `AppListItem(…, leadingIcon = AppIcons.Delete, leadingIconTone = LeadingIconTone.Danger)`. |
 | `LeadingIcon(icon, enabled, tint, tone)` | Icon tile of list rows. `tone = LeadingIconTone.Danger` for destructive rows (delete, reset): a readable error tile/icon pair in every theme. Prefer it to an error `tint`, which can vanish on a theme's tile. |
 | `SectionHeader(text, modifier, action)` | The title has priority: it wraps (two lines beside a compact action such as an icon button, else up to three with the action moved below, at the end). |
 | `AppTextField(value, onValueChange, label, placeholder, supportingText, errorText, …)` | Label above the field. |

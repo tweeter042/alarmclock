@@ -56,7 +56,8 @@ class ListsScreenshotTest {
                                 AppListItem(
                                     headline = "Delete all alarms",
                                     supporting = "This can't be undone",
-                                    leading = { LeadingIcon(AppIcons.Delete, tone = LeadingIconTone.Danger) },
+                                    leadingIcon = AppIcons.Delete,
+                                    leadingIconTone = LeadingIconTone.Danger,
                                     onClick = {},
                                 )
                                 AppListItem(

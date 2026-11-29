@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -43,8 +44,9 @@ import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import java.util.Locale
 
 /**
- * A list row: optional leading icon (in a themed container) or custom [leading] slot,
- * headline, supporting text and a [trailing] slot. Clickable when [onClick] is set.
+ * A list row: optional leading icon (in a themed container, [leadingIconTone] Danger for
+ * destructive rows) or custom [leading] slot, headline, supporting text and a [trailing] slot.
+ * Clickable when [onClick] is set.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -60,6 +62,7 @@ fun AppListItem(
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     supportingColor: Color = Color.Unspecified,
+    leadingIconTone: LeadingIconTone = LeadingIconTone.Default,
 ) {
     val tokens = AppTheme.tokens
     val c = tokens.colors
@@ -86,6 +89,7 @@ fun AppListItem(
         trailing = trailing,
         enabled = enabled,
         supportingColor = if (supportingColor == Color.Unspecified) c.onSurfaceVariant else supportingColor,
+        leadingIconTone = leadingIconTone,
     )
 }
 
@@ -100,6 +104,7 @@ private fun ListRowLayout(
     trailing: (@Composable () -> Unit)?,
     enabled: Boolean,
     supportingColor: Color,
+    leadingIconTone: LeadingIconTone = LeadingIconTone.Default,
 ) {
     val tokens = AppTheme.tokens
     val c = tokens.colors
@@ -118,7 +123,7 @@ private fun ListRowLayout(
                 Spacer(Modifier.width(tokens.spacing.lg))
             }
             leadingIcon != null -> {
-                LeadingIcon(leadingIcon, enabled)
+                LeadingIcon(leadingIcon, enabled, tone = leadingIconTone)
                 Spacer(Modifier.width(tokens.spacing.lg))
             }
         }
@@ -315,7 +320,7 @@ fun SectionHeader(
         val action = measurables.getOrNull(1)?.measure(Constraints(maxWidth = width))
         if (action == null) {
             val t = title.measure(Constraints(maxWidth = width))
-            return@Layout layout(width, t.height + below) { t.placeRelative(0, 0) }
+            return@Layout layout(width, constraints.constrainHeight(t.height + below)) { t.placeRelative(0, 0) }
         }
         val gap = SectionActionGap.roundToPx()
         val room = width - action.width - gap
@@ -334,7 +339,7 @@ fun SectionHeader(
         when (arrangement) {
             SectionHeaderLayout.ActionBeside -> {
                 val t = title.measure(Constraints(maxWidth = room))
-                val height = maxOf(t.height + below, action.height)
+                val height = constraints.constrainHeight(maxOf(t.height + below, action.height))
                 layout(width, height) {
                     t.placeRelative(0, (height - t.height - below) / 2)
                     action.placeRelative(width - action.width, (height - action.height) / 2)
@@ -343,7 +348,7 @@ fun SectionHeader(
             SectionHeaderLayout.ActionBelow -> {
                 val t = title.measure(Constraints(maxWidth = width))
                 val actionTop = t.height + below + SectionActionBelowGap.roundToPx()
-                layout(width, actionTop + action.height) {
+                layout(width, constraints.constrainHeight(actionTop + action.height)) {
                     t.placeRelative(0, 0)
                     action.placeRelative(width - action.width, actionTop)
                 }
