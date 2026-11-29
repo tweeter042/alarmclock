@@ -8,6 +8,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.wear.WatchEngine
 import io.github.tweeter042.alarmclock.wear.WatchLog
 import kotlinx.serialization.KSerializer
@@ -47,6 +48,7 @@ class WatchSync(private val engine: WatchEngine, private val phone: PhoneLink) {
             WearPaths.MSG_RING_SNOOZED -> decode(WearRingSnoozed.serializer(), data, "ring snoozed")?.let { engine.phoneRingSnoozed(it) }
             WearPaths.MSG_RING_STOPPED -> decode(WearRingStopped.serializer(), data, "ring stopped")?.let { engine.phoneRingStopped(it) }
             WearPaths.MSG_SMART_WAKE_START -> decode(WearSmartWakeRequest.serializer(), data, "smart wake")?.let { engine.smartWakeRequested(it) }
+            WearPaths.MSG_TEST_VIBRATION -> decode(WearTestVibration.serializer(), data, "test vibration")?.let { engine.testVibration(it) }
             else -> WatchLog.sync.i("Ignored message ${path.substringAfterLast('/')}")
         }
     }

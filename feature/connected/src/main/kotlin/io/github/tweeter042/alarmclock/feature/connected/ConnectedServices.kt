@@ -42,6 +42,7 @@ import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartTh
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsAuth
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsEndpoints
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.smartThingsHttpClient
+import io.github.tweeter042.alarmclock.feature.connected.sunrise.SmartThingsSunriseBackend
 import io.github.tweeter042.alarmclock.feature.connected.sunrise.SunriseLights
 import io.github.tweeter042.alarmclock.feature.connected.wear.GmsWearDataLayer
 import io.github.tweeter042.alarmclock.feature.connected.wear.PhoneWearBridge
@@ -134,6 +135,7 @@ class ConnectedServices(
             palette = ::watchPalette,
             syncStore = PrefsWearSyncStore(appContext),
             scope = appScope,
+            engine = deps.engine,
         )
     }
 
@@ -142,11 +144,17 @@ class ConnectedServices(
     }
 
     internal val watchMessages: WatchMessageHandler by lazy {
-        WatchMessageHandler(engine = deps.engine, alarms = deps.alarms, syncEverything = { wearSync.syncEverything() })
+        WatchMessageHandler(
+            engine = deps.engine,
+            alarms = deps.alarms,
+            syncEverything = { wearSync.syncEverything() },
+            reportRinging = wearBridge::watchReportedRinging,
+            scope = appScope,
+        )
     }
 
     internal val sunrise: SunriseLights by lazy {
-        SunriseLights(appContext, smartThings, deps.alarms, deps.engine, notifier, appScope)
+        SunriseLights(appContext, SmartThingsSunriseBackend(smartThings), deps.alarms, deps.engine, notifier, appScope)
     }
 
     /** SmartThings scenes and lights (`AppGraph.smartHome`). */
@@ -228,6 +236,7 @@ class ConnectedServices(
         override suspend fun beginSunrise(alarm: Alarm, occurrenceAt: Long) = sunrise.begin(alarm, occurrenceAt)
         override fun sunriseRingStarted(alarmId: Long) = sunrise.ringStarted(alarmId)
         override fun stopSunrise(alarmId: Long) = sunrise.stop(alarmId)
+        override fun sunriseStopped(alarmId: Long, occurrenceAt: Long) = sunrise.stopOccurrence(alarmId, occurrenceAt)
         override fun sceneFailed(error: Throwable) = notifier.showFailure(ConnectedNotifier.Failure.SCENE, error)
     }
 

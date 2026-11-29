@@ -45,18 +45,17 @@ class WatchText(private val context: Context, private val zone: ZoneId = ZoneId.
 
     /** What a ring is called when it has no label. */
     fun ringTitle(ring: WatchRing): String = ring.label.ifBlank {
-        when {
-            ring.origin == RingOrigin.TEST -> res.getString(R.string.wear_ring_title_test)
-            ring.origin == RingOrigin.SMART_WAKE -> res.getString(R.string.wear_ring_title_smart_wake)
-            else -> kindTitle(ring.key.kind)
-        }
+        if (ring.origin == RingOrigin.SMART_WAKE) res.getString(R.string.wear_ring_title_smart_wake) else kindTitle(ring.key.kind)
     }
+
+    /** Title of the test vibration: the phone's label ("Test alarm"), else "Test vibration". */
+    fun testTitle(label: String): String = label.ifBlank { res.getString(R.string.wear_ring_title_test) }
 
     fun kindTitle(kind: RingKind): String = res.getString(
         when (kind) {
             RingKind.NAP -> R.string.wear_ring_title_nap
             RingKind.TIMER -> R.string.wear_ring_title_timer
-            RingKind.TEST -> R.string.wear_ring_title_test
+            RingKind.TEST -> R.string.wear_ring_title_test_alarm
             RingKind.ALARM, RingKind.CALENDAR, RingKind.LOCATION -> R.string.wear_ring_title_alarm
         },
     )

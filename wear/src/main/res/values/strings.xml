@@ -114,6 +114,8 @@
     <string name="wear_ring_title_nap">Nap over</string>
     <string name="wear_ring_title_timer">Time\'s up</string>
     <string name="wear_ring_title_test">Test vibration</string>
+    <!-- A test ring of an alarm started on the phone (alarm editor, health check) -->
+    <string name="wear_ring_title_test_alarm">Test alarm</string>
     <string name="wear_ring_title_smart_wake">Good morning</string>
     <string name="wear_ring_smart_wake_detail">You\'re in light sleep</string>
     <string name="wear_action_snooze">Snooze</string>
@@ -127,6 +129,9 @@
     <string name="wear_ring_finish_on_phone_detail">The watch stops when your phone does.</string>
     <!-- %1$s = time ("07:05") -->
     <string name="wear_ring_snoozed_until">Snoozed until %1$s</string>
+
+    <!-- Test vibration sent from the phone's watch settings (a short buzz, no alarm) -->
+    <string name="wear_test_body">This is how alarms feel on your watch.</string>
 
     <!-- Missions on the watch -->
     <!-- %1$d = current problem, %2$d = number of problems -->

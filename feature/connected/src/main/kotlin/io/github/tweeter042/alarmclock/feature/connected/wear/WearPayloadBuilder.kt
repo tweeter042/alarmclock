@@ -19,6 +19,7 @@ import io.github.tweeter042.alarmclock.core.ui.format.uses24Hour
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
 import io.github.tweeter042.alarmclock.feature.connected.internal.guarded
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
+import kotlinx.coroutines.flow.first
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -51,7 +52,7 @@ internal class RepeatSummaries(private val context: Context) {
 }
 
 /**
- * Builds the ALARMS data item: every alarm with its next occurrence computed like the engine does
+ * Builds the ALARMS data item: every alarm with its next occurrences computed like the engine does
  * (groups, holidays, skips, handled occurrences), repeat summaries in both languages, the next ring
  * across all sources and the user's 12/24 h and language.
  */
@@ -81,7 +82,11 @@ internal class WearPayloadBuilder(
             events.between(now - HANDLED_WINDOW_MILLIS, now + HANDLED_WINDOW_MILLIS)
         }.orEmpty()
         val engineNow = runCatching { engine() }.getOrNull()
-        val handled = WearOccurrences.handled(history, engineNow?.activeRing?.value)
+        val rings = engineNow?.let { e ->
+            guarded(ConnLog.WEAR, "Reading rings", READ_TIMEOUT_MILLIS) { e.observeRings().first() }
+                ?: listOfNotNull(e.activeRing.value)
+        }.orEmpty()
+        val handled = WearOccurrences.handled(history, rings)
         val occurrences = WearOccurrences.all(alarmList, now, z, groups, holidays, handled)
         return WearPayloads.alarms(
             alarms = alarmList,

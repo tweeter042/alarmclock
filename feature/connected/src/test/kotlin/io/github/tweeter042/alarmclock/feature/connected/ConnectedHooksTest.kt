@@ -70,6 +70,9 @@ class ConnectedHooksTest {
         override fun stopSunrise(alarmId: Long) {
             events += "sunrise:stop:$alarmId"
         }
+        override fun sunriseStopped(alarmId: Long, occurrenceAt: Long) {
+            events += "sunrise:stopped:$alarmId:$occurrenceAt"
+        }
         override fun sceneFailed(error: Throwable) {
             failures += error
         }
@@ -184,6 +187,16 @@ class ConnectedHooksTest {
         hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SMART_WAKE_START, 7, occurrence, 0L), smart.copy(smartWake = smart.smartWake.copy(source = SmartWakeSource.PHONE)))
         hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.UPCOMING_NOTICE, 7, occurrence, 0L), alarm)
         assertEquals(listOf("sunrise:begin:7", "watch:smart:7:$occurrence:${occurrence - 1_800_000L}"), targets.events.toList())
+    }
+
+    @Test
+    fun `stop sunrise stops that occurrence's light ramp and nothing else`() = runTest {
+        val home = FakeHome()
+        val targets = RecordingTargets()
+        ConnectedHooks(home, targets).onSunriseStopped(alarmId = 7, occurrenceAt = 1_000L)
+        assertEquals(listOf("sunrise:stopped:7:1000"), targets.events.toList())
+        // The watch and the scenes are not involved: the alarm still rings at its time.
+        assertTrue(home.scenes.isEmpty())
     }
 
     @Test

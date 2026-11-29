@@ -100,7 +100,7 @@ data class TileContent(
             if (subject != null) {
                 val alarm = subject.alarm
                 val time = WatchFormats.clock(alarm.hour, alarm.minute, use24h, texts.amPm)
-                val next = alarm.nextOccurrenceAt?.takeIf { subject.enabled && !subject.pending && it > now }
+                val next = NextAlarms.nextRing(state, alarm, now)?.takeIf { subject.enabled && !subject.pending }
                 val detail = when {
                     subject.pending -> texts.updating
                     !subject.enabled -> texts.off

@@ -30,6 +30,8 @@ internal interface ConnectedTargets {
     suspend fun beginSunrise(alarm: Alarm, occurrenceAt: Long)
     fun sunriseRingStarted(alarmId: Long)
     fun stopSunrise(alarmId: Long)
+    /** The user stopped the sunrise of this occurrence: stop its light ramp, lights stay as they are. */
+    fun sunriseStopped(alarmId: Long, occurrenceAt: Long)
     fun sceneFailed(error: Throwable)
 }
 
@@ -42,6 +44,8 @@ internal interface ConnectedTargets {
  * - dismissed (also when an awake check follows) / finished → the watch stops, the "on dismiss"
  *   scene runs (dismissed by the user only), the sunrise ramp stops;
  * - SUNRISE_START → sunrise lights; SMART_WAKE_START → the watch starts watching for light sleep;
+ * - "Stop sunrise" (AlarmEngine.stopSunrise) → that occurrence's light ramp stops where it is (the
+ *   lights are not switched off; the alarm still rings);
  * - every reschedule → the watch gets the new schedule.
  *
  * Every call is bounded by [CALL_TIMEOUT_MILLIS] (below the engine's own hook timeout) and never
@@ -109,6 +113,10 @@ class ConnectedHooks internal constructor(
 
     override suspend fun onScheduleChanged(next: NextAlarm?, alarms: List<Alarm>) = guard("onScheduleChanged") {
         targets.syncWatchAlarms(alarms, next)
+    }
+
+    override suspend fun onSunriseStopped(alarmId: Long, occurrenceAt: Long) = guard("onSunriseStopped") {
+        targets.sunriseStopped(alarmId, occurrenceAt)
     }
 
     private suspend fun ended(ring: ActiveRing, outcome: RingOutcome) {

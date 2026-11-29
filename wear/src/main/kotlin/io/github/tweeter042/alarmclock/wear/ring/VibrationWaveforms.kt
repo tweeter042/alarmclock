@@ -3,12 +3,15 @@ package io.github.tweeter042.alarmclock.wear.ring
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 
 /**
- * A repeating waveform for `VibrationEffect.createWaveform(timings, amplitudes, repeat)`:
- * segment i lasts [timings]`[i]` ms at amplitude [amplitudes]`[i]` (0 = off); loops from [repeatIndex].
+ * A waveform for `VibrationEffect.createWaveform(timings, amplitudes, repeat)`: segment i lasts
+ * [timings]`[i]` ms at amplitude [amplitudes]`[i]` (0 = off); loops from [repeatIndex] (-1 = plays once).
  */
 class Waveform(val timings: LongArray, val amplitudes: IntArray, val repeatIndex: Int) {
-    /** Length of one repeating cycle in ms. */
-    val cycleMillis: Long get() = timings.drop(repeatIndex).sum()
+    /** Length of one repeating cycle in ms (0 for a waveform that plays once). */
+    val cycleMillis: Long get() = if (repeatIndex < 0) 0L else timings.drop(repeatIndex).sum()
+
+    /** Length of the whole waveform once through, in ms. */
+    val totalMillis: Long get() = timings.sum()
 }
 
 /**
@@ -41,6 +44,28 @@ object VibrationWaveforms {
             repeatFromHere()
             on(900); off(400)
         }
+    }
+
+    /**
+     * [pattern] played once for [durationMillis] (its opening, then its cycle again and again) and
+     * then off by itself: a one-shot waveform (repeat index -1) for the test vibration.
+     */
+    fun finite(pattern: VibrationPattern, durationMillis: Long): Waveform {
+        val base = of(pattern)
+        if (base.cycleMillis <= 0L || durationMillis <= 0L) return Waveform(longArrayOf(0L), intArrayOf(0), -1)
+        val timings = ArrayList<Long>()
+        val amplitudes = ArrayList<Int>()
+        var total = 0L
+        val cycle = base.repeatIndex until base.timings.size
+        val order = (0 until base.repeatIndex).asSequence() + generateSequence { cycle }.flatMap { it.asSequence() }
+        for (i in order) {
+            val ms = minOf(base.timings[i], durationMillis - total)
+            timings += ms
+            amplitudes += base.amplitudes[i]
+            total += ms
+            if (total >= durationMillis) break
+        }
+        return Waveform(timings.toLongArray(), amplitudes.toIntArray(), -1)
     }
 
     private const val DOT = 220L

@@ -73,7 +73,10 @@ internal class ConnectedNotifier(private val context: Context) {
             .build()
     }
 
-    /** Tells the user that the lights or a scene did not work (the alarm rings regardless). */
+    /**
+     * Tells the user that the lights or a scene did not work (the alarm rings regardless). Tapping
+     * it opens the SmartThings screen, where the connection can be checked and fixed.
+     */
     fun showFailure(failure: Failure, error: Throwable) {
         ensureChannels()
         val reason = (error as? LocalizedError)?.let { context.getString(it.messageRes) } ?: context.getString(R.string.conn_st_error_network)
@@ -91,7 +94,7 @@ internal class ConnectedNotifier(private val context: Context) {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_ERROR)
-            .setContentIntent(openApp())
+            .setContentIntent(openSmartThings())
             .build()
         val manager = NotificationManagerCompat.from(context)
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -112,12 +115,21 @@ internal class ConnectedNotifier(private val context: Context) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
+    // Its own request code: PendingIntents that differ only in extras would otherwise be one.
+    private fun openSmartThings(): PendingIntent = PendingIntent.getActivity(
+        context,
+        REQUEST_OPEN_SMARTTHINGS,
+        MainIntents.openRoute(context, MainIntents.ROUTE_SMARTTHINGS).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
     companion object {
         const val CHANNEL_SUNRISE = "conn_sunrise"
         const val CHANNEL_SMART_HOME = "conn_smart_home"
         const val ID_SUNRISE = 0x5E01
         private const val ID_FAILURE_BASE = 0x5E10
         private const val REQUEST_OPEN_APP = 0x5E20
+        private const val REQUEST_OPEN_SMARTTHINGS = 0x5E21
 
         fun failureId(failure: Failure): Int = ID_FAILURE_BASE + failure.ordinal
     }

@@ -185,11 +185,11 @@ class WatchRingService : LifecycleService() {
             .setSilent(true)
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
-        if (ring.snoozeAllowed && ring.origin != RingOrigin.TEST) {
+        if (RingRules.canSnooze(ring)) {
             val label = if (ring.origin == RingOrigin.LOCAL_TIMER) context.getString(R.string.wear_action_add_minute) else context.getString(R.string.wear_action_snooze)
             builder.addAction(R.drawable.wear_ic_snooze, label, RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_SNOOZE, ring.seq))
         }
-        if (ring.missions.isEmpty()) {
+        if (RingRules.missions(ring).isEmpty()) {
             val label = if (ring.origin == RingOrigin.LOCAL_TIMER) context.getString(R.string.wear_action_stop) else context.getString(R.string.wear_action_dismiss)
             builder.addAction(R.drawable.wear_ic_alarm_off, label, RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_DISMISS, ring.seq))
         } else {

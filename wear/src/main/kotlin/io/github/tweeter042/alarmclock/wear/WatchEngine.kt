@@ -13,6 +13,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchLogic
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchState
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
@@ -29,6 +30,7 @@ import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
 import io.github.tweeter042.alarmclock.wear.ring.RingEffect
 import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingPolicy
 import io.github.tweeter042.alarmclock.wear.ring.RingResult
 import io.github.tweeter042.alarmclock.wear.ring.RingSpec
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
@@ -36,6 +38,7 @@ import io.github.tweeter042.alarmclock.wear.schedule.SchedulePlanner
 import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
 import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
 import io.github.tweeter042.alarmclock.wear.schedule.WatchTrigger
+import io.github.tweeter042.alarmclock.wear.schedule.hasOccurrence
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.sync.PhoneLink
 import kotlinx.coroutines.NonCancellable
@@ -56,6 +59,9 @@ interface EngineHosts {
 
     /** The phone app's language arrived ("en" / "th"). */
     fun languageChanged(language: String)
+
+    /** "Test vibration on watch": vibrate for a moment and say so on the screen (in [language]); no ring. */
+    fun testVibration(test: WearTestVibration, language: String)
 }
 
 /**
@@ -110,8 +116,8 @@ class WatchEngine(
 
     suspend fun phoneRingStarted(payload: WearRingPayload) {
         change("ring started on the phone") { state, now ->
-            val minutes = if (payload.kind == RingKind.ALARM) state.alarm(payload.alarmId)?.ringDurationMinutes else null
-            ringChange(state, RingDecisions.phoneStarted(state.rings, payload, minutes ?: RingSpec.DEFAULT_RING_MINUTES, now))
+            val alarm = if (payload.kind == RingKind.ALARM) state.alarm(payload.alarmId) else null
+            ringChange(state, RingDecisions.phoneStarted(state.rings, payload, alarm, now))
         }
     }
 
@@ -128,6 +134,20 @@ class WatchEngine(
         hosts.startSmartWake(SmartWakeTarget(request.alarmId, request.occurrenceAt, request.windowStartAt))
     }
 
+    /**
+     * MSG_TEST_VIBRATION: a short vibration and a "Test" screen, no ring and no change to the
+     * state. Skipped while an alarm rings here (its vibration must not be cut short by a test).
+     */
+    suspend fun testVibration(test: WearTestVibration) {
+        val state = store.current()
+        if (state.rings.anyRinging) {
+            WatchLog.ring.i("Test vibration skipped: an alarm is ringing")
+            return
+        }
+        WatchLog.ring.i("Test vibration from the phone")
+        runCatching { hosts.testVibration(test, state.language) }.onFailure { WatchLog.ring.w("Test vibration failed", it) }
+    }
+
     // --- AlarmManager --------------------------------------------------------------------------------
 
     suspend fun triggerFired(type: TriggerType, id: Long, occurrenceAt: Long) {
@@ -135,7 +155,8 @@ class WatchEngine(
             // The window opened: the plan starts monitoring it (see SchedulePlanner.smartWakeNow).
             TriggerType.SMART_WAKE -> reschedule("smart-wake window")
             TriggerType.ALARM -> change("alarm") { state, now ->
-                val alarm = state.alarm(id)?.takeIf { SchedulePlanner.owns(it) && it.nextOccurrenceAt == occurrenceAt }
+                // Any of the alarm's upcoming occurrences; a stale registration for a moved one does not ring.
+                val alarm = state.alarm(id)?.takeIf { SchedulePlanner.owns(it) && it.hasOccurrence(occurrenceAt) }
                     ?: return@change Change(state)
                 ringChange(state, RingDecisions.startLocal(state.rings, RingKey.alarm(id, occurrenceAt), RingOrigin.SCHEDULE, RingSpec.of(alarm), now))
             }
@@ -280,7 +301,7 @@ class WatchEngine(
         lock.withLock {
             store.update { s ->
                 val alarm = s.alarm(target.alarmId)
-                allowed = alarm != null && alarm.enabled && alarm.smartWake && alarm.nextOccurrenceAt == target.occurrenceAt &&
+                allowed = alarm != null && alarm.enabled && alarm.smartWake && alarm.hasOccurrence(target.occurrenceAt) &&
                     now < target.occurrenceAt && !s.rings.isKnown(RingKey.alarm(target.alarmId, target.occurrenceAt))
                 if (!allowed) s else s.copy(smartWake = SmartWakeSession(target.alarmId, target.occurrenceAt, target.windowStartAt, now, now, heartRate))
             }
@@ -295,7 +316,7 @@ class WatchEngine(
         lock.withLock {
             store.update { s ->
                 val alarm = s.alarm(target.alarmId)
-                keepGoing = alarm != null && alarm.enabled && alarm.smartWake && alarm.nextOccurrenceAt == target.occurrenceAt &&
+                keepGoing = alarm != null && alarm.enabled && alarm.smartWake && alarm.hasOccurrence(target.occurrenceAt) &&
                     now < target.occurrenceAt && !s.rings.isKnown(RingKey.alarm(target.alarmId, target.occurrenceAt))
                 val session = s.smartWake
                 if (session != null && session.matches(target.alarmId, target.occurrenceAt)) s.copy(smartWake = session.copy(heartbeatAt = now)) else s
@@ -308,7 +329,7 @@ class WatchEngine(
     suspend fun smartWakeDetected(target: SmartWakeTarget, reason: SmartWakeReason) {
         var tell = false
         change("light sleep") { state, now ->
-            val alarm = state.alarm(target.alarmId)?.takeIf { it.enabled && it.nextOccurrenceAt == target.occurrenceAt }
+            val alarm = state.alarm(target.alarmId)?.takeIf { it.enabled && it.hasOccurrence(target.occurrenceAt) }
             val ended = state.copy(smartWake = null, lastSmartWake = SmartWakeResult(target.alarmId, target.occurrenceAt, now, reason))
             if (alarm == null || now >= target.occurrenceAt) return@change Change(ended)
             tell = true
@@ -395,6 +416,14 @@ class WatchEngine(
         private const val TIMER_EARLY_TOLERANCE_MILLIS = 1_500L
 
         val NAP_SPEC = RingSpec(label = "", vibration = VibrationPattern.ESCALATING, sound = false, snoozeAllowed = true, snoozeMinutes = 5, ringMinutes = 10)
-        val TIMER_SPEC = RingSpec(label = "", vibration = VibrationPattern.RAPID, sound = true, snoozeAllowed = true, snoozeMinutes = 1, ringMinutes = 5)
+        val TIMER_SPEC = RingSpec(
+            label = "",
+            vibration = VibrationPattern.RAPID,
+            sound = true,
+            snoozeAllowed = true,
+            snoozeMinutes = 1,
+            ringMinutes = 5,
+            policy = RingPolicy.TIMER,
+        )
     }
 }

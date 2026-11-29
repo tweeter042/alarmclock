@@ -73,19 +73,41 @@ jumps to the maximum when the alarm starts ringing early, stops when the ring en
 occurrence is no longer pending, and stops on credential problems or three failed steps in a row
 (then a `conn_smart_home` notice says so; the alarm rings as usual).
 
+"Stop sunrise" (`AlarmEngine.stopSunrise` → `AlarmEngineHooks.onSunriseStopped(alarmId,
+occurrenceAt)` → `SunriseLights.stopOccurrence`) stops the ramp of that occurrence only — also one
+that is still starting (reading the lights) — and never starts it again; the lights stay at their
+current level (nothing is switched off). The foreground service (or the in-process fallback) ends
+with its last ramp. SmartThings is reached through `SunriseLightsBackend` (the controller in the
+app, a fake in tests).
+
 ## Galaxy Watch (phone side)
 
-- DataClient items: `ALARMS` (`WearAlarmsPayload`: every alarm with `nextOccurrenceAt` computed
-  like the engine — groups, holidays, skips, handled occurrences — and repeat summaries in English
-  and Thai) and `APPEARANCE` (theme, palette, dark colours; removed when the watch should not
-  follow the phone). Unchanged payloads are not pushed again; sync off removes the alarms.
-- Messages to reachable watches with `alarmclock_watch`: ring started / snoozed / stopped (not for
-  `PHONE_ONLY` alarms), smart-wake start. The "test vibration" is a short `TEST` ring.
+- DataClient items: `ALARMS` (`WearAlarmsPayload`: every alarm with its occurrences computed like
+  the engine — groups, holidays, skip next, handled occurrences and every ring the engine holds —
+  as `nextOccurrenceAt` plus `upcomingOccurrences` (the next ones the engine would ring one after
+  the other, at most 7 within 14 days; a one-time alarm has one), its missions with their settings
+  (`missionConfigs`: type, difficulty, count, in order, phone-only codes left out), what happens
+  when nobody answers (`autoAction`, `snoozeEnabled`, `snoozeMaxCount`, snooze mode and steps), and
+  repeat summaries in English and Thai) and `APPEARANCE` (theme, palette, dark colours; removed
+  when the watch should not follow the phone). Unchanged payloads are not pushed again; sync off
+  removes the alarms. Thirty alarms with a week of occurrences each stay well below 40 KB.
+- Messages to reachable watches with `alarmclock_watch`: ring started (with the ring's missions,
+  difficulty already raised for its snoozes, and its snooze count) / snoozed / stopped (not for
+  `PHONE_ONLY` alarms), smart-wake start, and the test vibration (`MSG_TEST_VIBRATION`: a short
+  buzz and a "Test" screen on the watch, no ring). Snoozed / stopped name the alarm and occurrence
+  from the ring the bridge saw start or, after the phone app restarted, from the rings the engine
+  holds (`observeRings`), so the watch can also stop a ring it started itself.
+- Ring confirmations (WATCH_ONLY): `confirmsRinging` is true (every watch `refreshNodes` reports
+  runs this app; without one the engine rings at once). `MSG_WATCH_RINGING` from the watch comes
+  out of `watchRinging()` as the phone's ring id — taken from the message, or (the watch rang from
+  its own schedule) the ring of that alarm and occurrence, waited for in the background for up to
+  20 s when it has not started yet. No replay: only reports that arrive while the engine listens
+  count.
 - `PhoneWearListenerService` (path prefix `/alarmclock`): snooze, dismiss
-  (`DISMISSED_ON_WATCH`; a watch that rang on its own is matched by alarm + occurrence, waiting
-  up to 20 s for the phone's ring), smart-wake trigger (only for a pending occurrence inside its
-  window), request sync, alarm on/off, nap. Decisions are pure (`WatchMessages`). The watch can
-  dismiss only alarms whose missions it can run (math, shake).
+  (`DISMISSED_ON_WATCH`; matched among every ring the engine holds, by ring id, else by alarm +
+  occurrence, waiting up to 20 s for the phone's ring), ringing, smart-wake trigger (only for a
+  pending occurrence inside its window), request sync, alarm on/off, nap. Decisions are pure
+  (`WatchMessages`). The watch can dismiss only alarms whose missions it can run (math, shake).
 - `res/values/wear.xml` declares the phone capability `alarmclock_phone`.
 
 ## Health Connect
@@ -109,12 +131,15 @@ dismissing.
 ## Notifications
 
 Small icon `@drawable/ds_ic_notification`; channels `conn_sunrise` (silent, foreground service) and
-`conn_smart_home` (lights or scene did not work).
+`conn_smart_home` (lights or scene did not work; tapping it opens the SmartThings screen,
+`MainIntents.ROUTE_SMARTTHINGS`).
 
 ## Tests
 
 `./gradlew :feature:connected:testDebugUnitTest` — SmartThings JSON fixtures, command JSON, token
-refresh against a fake OkHttp interceptor, controller, sunrise ramp and runner (virtual time),
-wear payloads (Robolectric for the EN/TH summaries), watch message decisions and handler, Health
-Connect mapping, music links and launcher, engine hooks, view models, and Roborazzi screenshots
+refresh against a fake OkHttp interceptor, controller, sunrise ramp, runner and "stop sunrise"
+(virtual time), wear payloads and the occurrence lists (repeating, one-time, rotation, holidays,
+skip next, handled), the bridge (Robolectric for the EN/TH summaries), watch message decisions and
+handler (confirmations), notices, Health Connect mapping, music links and launcher, engine hooks,
+view models, and Roborazzi screenshots
 (`build/screenshots-out/conn_*.png`: Minimal, Neon, Brutal, Thai).

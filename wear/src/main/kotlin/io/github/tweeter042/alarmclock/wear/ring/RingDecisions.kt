@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.wear.ring
 
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.shared.wear.WearAlarm
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
@@ -33,6 +34,10 @@ data class RingResult(val book: RingBook, val effects: List<RingEffect> = emptyL
  * and a RING_STARTED for an occurrence the watch already finished rings again — except right after
  * the watch itself snoozed or dismissed it (the phone had not heard yet): then the watch repeats
  * its answer, now with the phone's ring id.
+ *
+ * Whenever a ring starts sounding on the watch — its own or the phone's — the watch tells the
+ * phone (MSG_WATCH_RINGING), and only then: the phone keeps a WATCH_ONLY alarm silent on that
+ * confirmation alone.
  */
 object RingDecisions {
     /** A RING_STARTED this soon after the watch's own snooze/dismiss is the phone catching up. */
@@ -41,11 +46,8 @@ object RingDecisions {
     /** The phone's own automatic action normally arrives first; the watch waits this much longer. */
     const val AUTO_GRACE_MILLIS = 60_000L
 
-    /** Unanswered rings snooze themselves this often (when snoozing is allowed), then go quiet. */
-    const val MAX_AUTO_SNOOZES = 3
-
-    /** A test ring stops by itself after this long even if RING_STOPPED never arrives. */
-    const val TEST_RING_MAX_MILLIS = 30_000L
+    /** Rings stored by older versions (no [WatchRing.policy]) snooze themselves this often, then go quiet. */
+    const val LEGACY_MAX_AUTO_SNOOZES = WearAlarm.LEGACY_SNOOZE_MAX_COUNT
 
     const val TIMER_EXTEND_MILLIS = 60_000L
 
@@ -61,12 +63,16 @@ object RingDecisions {
     fun startLocal(book: RingBook, key: RingKey, origin: RingOrigin, spec: RingSpec, now: Long): RingResult {
         if (book.isKnown(key)) return RingResult(book)
         val (ring, next) = newRing(book, key, null, origin, spec, now)
-        val effects = if (key.local) emptyList() else listOf(RingEffect.Tell(WearPaths.MSG_WATCH_RINGING, action(ring, now)))
+        val effects = if (key.local) emptyList() else listOf(ringing(ring, now))
         return RingResult(next.copy(active = next.active + ring), effects)
     }
 
-    /** RING_STARTED from the phone. [ringMinutes] comes from the synced alarm when known. */
-    fun phoneStarted(book: RingBook, payload: WearRingPayload, ringMinutes: Int, now: Long): RingResult {
+    /**
+     * RING_STARTED from the phone. [alarm] is the synced alarm of an ALARM ring (its ring duration,
+     * automatic action and snooze rules), null when the watch does not have it.
+     */
+    fun phoneStarted(book: RingBook, payload: WearRingPayload, alarm: WearAlarm?, now: Long): RingResult {
+        val synced = alarm?.takeIf { payload.kind == RingKind.ALARM && it.id == payload.alarmId }
         val spec = RingSpec(
             label = payload.label,
             missions = payload.missions,
@@ -74,14 +80,18 @@ object RingDecisions {
             sound = payload.watchSound,
             snoozeAllowed = payload.snoozeAllowed,
             snoozeMinutes = payload.snoozeMinutes.coerceAtLeast(1),
-            ringMinutes = ringMinutes.coerceAtLeast(1),
+            ringMinutes = (synced?.ringDurationMinutes ?: RingSpec.DEFAULT_RING_MINUTES).coerceAtLeast(1),
+            // Already raised for the phone's snoozes so far (SnoozeMode.HARDER_EACH_TIME).
+            missionSettings = payload.missionConfigs,
+            missionSnoozes = payload.snoozeCount,
+            snoozeCount = payload.snoozeCount,
+            policy = when {
+                synced != null -> RingPolicy.of(synced)
+                payload.kind == RingKind.TIMER -> RingPolicy.TIMER
+                else -> RingPolicy.unknown(payload.snoozeAllowed, payload.snoozeMinutes)
+            },
         )
         val key = RingKey(payload.kind, payload.alarmId, payload.occurrenceAt)
-        if (payload.kind == RingKind.TEST) {
-            val others = book.copy(active = book.active.filterNot { it.origin == RingOrigin.TEST })
-            val (ring, next) = newRing(others, key, payload.ringId, RingOrigin.TEST, spec.copy(snoozeAllowed = false, missions = emptyList()), now)
-            return RingResult(next.copy(active = next.active + ring))
-        }
 
         val existing = find(book, payload.ringId, payload.alarmId, payload.occurrenceAt)
         if (existing != null) {
@@ -91,15 +101,20 @@ object RingDecisions {
                 missions = payload.missions,
                 snoozeAllowed = payload.snoozeAllowed,
                 snoozeMinutes = spec.snoozeMinutes,
+                ringMinutes = spec.ringMinutes,
+                missionSettings = spec.missionSettings,
+                missionSnoozes = spec.missionSnoozes,
+                snoozeCount = maxOf(existing.snoozeCount, payload.snoozeCount),
+                policy = spec.policy,
             )
             return when {
                 // Already ringing here (the watch's own alarm or an earlier message): ring once.
-                existing.ringing -> RingResult(replace(book, updated))
+                existing.ringing -> RingResult(replace(book, updated), listOf(ringing(updated, now)))
                 // The watch snoozed a moment ago and the phone had not heard: say it again.
                 existing.snoozedBy == SnoozedBy.WATCH && existing.snoozedAt != null && now - existing.snoozedAt <= RACE_WINDOW_MILLIS ->
                     RingResult(replace(book, updated), listOf(RingEffect.Tell(WearPaths.MSG_WATCH_SNOOZE, action(updated, now))))
                 // The phone rings again after a snooze: ring with it.
-                else -> RingResult(replace(book, updated.ringingAgain(now)))
+                else -> updated.ringingAgain(now).let { again -> RingResult(replace(book, again), listOf(ringing(again, now))) }
             }
         }
 
@@ -115,13 +130,12 @@ object RingDecisions {
             current = book.copy(handled = book.handled - handled)
         }
         val (ring, next) = newRing(current, key, payload.ringId, RingOrigin.PHONE, spec, now)
-        return RingResult(next.copy(active = next.active + ring))
+        return RingResult(next.copy(active = next.active + ring), listOf(ringing(ring, now)))
     }
 
     /** RING_SNOOZED from the phone: stop ringing until [WearRingSnoozed.until]. */
     fun phoneSnoozed(book: RingBook, message: WearRingSnoozed, now: Long): RingResult {
         val ring = find(book, message.ringId, message.alarmId, message.occurrenceAt) ?: return RingResult(book)
-        if (ring.origin == RingOrigin.TEST) return RingResult(remove(book, ring))
         val snoozed = ring.copy(
             ringId = message.ringId,
             phase = RingPhase.SNOOZED,
@@ -144,7 +158,6 @@ object RingDecisions {
             return RingResult(withHandled(book, HandledRing(key, HandledBy.PHONE_STOP, now, message.ringId), now))
         }
         val rest = remove(book, ring)
-        if (ring.origin == RingOrigin.TEST) return RingResult(rest)
         return RingResult(withHandled(rest, HandledRing(ring.key, HandledBy.PHONE_STOP, now, message.ringId), now))
     }
 
@@ -152,8 +165,9 @@ object RingDecisions {
     fun snoozeDue(book: RingBook, seq: Long, now: Long): RingResult {
         val ring = book.bySeq(seq) ?: return RingResult(book)
         if (ring.ringing) return RingResult(book)
-        val effects = if (ring.key.local) emptyList() else listOf(RingEffect.Tell(WearPaths.MSG_WATCH_RINGING, action(ring, now)))
-        return RingResult(replace(book, ring.ringingAgain(now)), effects)
+        val again = ring.ringingAgain(now)
+        val effects = if (ring.key.local) emptyList() else listOf(ringing(again, now))
+        return RingResult(replace(book, again), effects)
     }
 
     /** Snooze pressed on the watch (or "+1 minute" on a timer). */
@@ -161,16 +175,15 @@ object RingDecisions {
         val ring = book.bySeq(seq) ?: return RingResult(book)
         if (!ring.ringing) return RingResult(book)
         return when (ring.origin) {
-            RingOrigin.TEST -> RingResult(remove(book, ring))
             RingOrigin.LOCAL_TIMER -> RingResult(
                 withHandled(remove(book, ring), HandledRing(ring.key, HandledBy.WATCH_DISMISS, now), now),
                 listOf(RingEffect.ExtendTimer(ring.alarmId, TIMER_EXTEND_MILLIS)),
             )
             else -> {
-                if (!ring.snoozeAllowed) return RingResult(book)
+                if (!RingRules.canSnooze(ring)) return RingResult(book)
                 val snoozed = ring.copy(
                     phase = RingPhase.SNOOZED,
-                    snoozedUntil = now + ring.snoozeMinutes.coerceAtLeast(1) * 60_000L,
+                    snoozedUntil = now + RingRules.snoozeMinutes(ring) * 60_000L,
                     snoozedAt = now,
                     snoozedBy = SnoozedBy.WATCH,
                     snoozeCount = ring.snoozeCount + 1,
@@ -186,7 +199,6 @@ object RingDecisions {
         val ring = book.bySeq(seq) ?: return RingResult(book)
         val rest = remove(book, ring)
         return when (ring.origin) {
-            RingOrigin.TEST -> RingResult(rest)
             RingOrigin.LOCAL_TIMER -> RingResult(
                 withHandled(rest, HandledRing(ring.key, HandledBy.WATCH_DISMISS, now), now),
                 listOf(RingEffect.ResetTimer(ring.alarmId)),
@@ -200,19 +212,28 @@ object RingDecisions {
     }
 
     /** When an unanswered ring snoozes or silences itself. */
-    fun autoTimeoutAt(ring: WatchRing): Long =
-        if (ring.origin == RingOrigin.TEST) ring.startedAt + TEST_RING_MAX_MILLIS
-        else ring.startedAt + ring.ringMinutes.coerceIn(1, 60) * 60_000L + AUTO_GRACE_MILLIS
+    fun autoTimeoutAt(ring: WatchRing): Long = ring.startedAt + ring.ringMinutes.coerceIn(1, 60) * 60_000L + AUTO_GRACE_MILLIS
 
-    /** Nobody answered ring [seq]: snooze it (up to [MAX_AUTO_SNOOZES] times) or go quiet. */
+    /**
+     * What an unanswered ring does after its ring duration: the snooze length, or null to go quiet.
+     * Like the phone (DismissConfig.autoAction, SnoozeConfig.maxCount over every snooze of the
+     * ring); a watch timer goes quiet; rings stored by older versions keep the former rule.
+     */
+    fun autoSnoozeMinutes(ring: WatchRing): Int? {
+        if (ring.origin == RingOrigin.LOCAL_TIMER) return null
+        ring.policy?.let { return it.autoSnoozeMinutes(ring.snoozeCount) }
+        return ring.snoozeMinutes.coerceAtLeast(1).takeIf { ring.snoozeAllowed && ring.autoSnoozes < LEGACY_MAX_AUTO_SNOOZES }
+    }
+
+    /** Nobody answered ring [seq]: snooze it ([autoSnoozeMinutes]) or go quiet. */
     fun autoTimeout(book: RingBook, seq: Long, now: Long): RingResult {
         val ring = book.bySeq(seq) ?: return RingResult(book)
         if (!ring.ringing || now < autoTimeoutAt(ring)) return RingResult(book)
-        if (ring.origin == RingOrigin.TEST) return RingResult(remove(book, ring))
-        if (ring.snoozeAllowed && ring.autoSnoozes < MAX_AUTO_SNOOZES && ring.origin != RingOrigin.LOCAL_TIMER) {
+        val minutes = autoSnoozeMinutes(ring)
+        if (minutes != null) {
             val snoozed = ring.copy(
                 phase = RingPhase.SNOOZED,
-                snoozedUntil = now + ring.snoozeMinutes.coerceAtLeast(1) * 60_000L,
+                snoozedUntil = now + minutes * 60_000L,
                 snoozedAt = now,
                 snoozedBy = SnoozedBy.AUTO,
                 snoozeCount = ring.snoozeCount + 1,
@@ -232,6 +253,8 @@ object RingDecisions {
     /** Drops old handled occurrences and rings that can no longer be live. */
     fun prune(book: RingBook, now: Long): RingBook {
         val active = book.active.filter { ring ->
+            // The former test-vibration ring (older versions): never a real alarm.
+            if (ring.origin == RingOrigin.TEST) return@filter false
             when (ring.phase) {
                 RingPhase.RINGING -> now - ring.startedAt <= STALE_MILLIS
                 RingPhase.SNOOZED -> (ring.snoozedUntil ?: ring.startedAt) + STALE_MILLIS >= now
@@ -244,6 +267,9 @@ object RingDecisions {
     /** The action message for [ring] (ring id null while the phone's id is unknown). */
     fun action(ring: WatchRing, now: Long): WearRingAction = WearRingAction(ring.ringId, ring.alarmId, ring.occurrenceAt, now)
 
+    /** "The watch rings [ring] now" for the phone (WATCH_ONLY alarms stay silent there on it). */
+    private fun ringing(ring: WatchRing, now: Long) = RingEffect.Tell(WearPaths.MSG_WATCH_RINGING, action(ring, now))
+
     // --- helpers -------------------------------------------------------------------------------------
 
     /** Matches a phone message: by ring id, else by (alarm id, occurrence) among phone-correlated rings. */
@@ -251,7 +277,7 @@ object RingDecisions {
         if (ringId != null) book.active.firstOrNull { it.ringId == ringId }?.let { return it }
         if (alarmId == 0L && occurrenceAt == 0L) return null
         return book.active.firstOrNull {
-            !it.key.local && it.origin != RingOrigin.TEST && it.key.sourceId == alarmId && it.key.occurrenceAt == occurrenceAt &&
+            !it.key.local && it.key.sourceId == alarmId && it.key.occurrenceAt == occurrenceAt &&
                 (it.ringId == null || ringId == null || it.ringId == ringId)
         }
     }
@@ -270,6 +296,10 @@ object RingDecisions {
             snoozeMinutes = spec.snoozeMinutes.coerceAtLeast(1),
             ringMinutes = spec.ringMinutes.coerceAtLeast(1),
             startedAt = now,
+            snoozeCount = spec.snoozeCount.coerceAtLeast(0),
+            missionSettings = spec.missionSettings,
+            missionSnoozes = spec.missionSnoozes.coerceAtLeast(0),
+            policy = spec.policy,
         )
         return ring to book.copy(nextSeq = book.nextSeq + 1)
     }

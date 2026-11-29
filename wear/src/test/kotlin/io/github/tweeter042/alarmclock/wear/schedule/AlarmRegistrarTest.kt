@@ -2,7 +2,10 @@ package io.github.tweeter042.alarmclock.wear.schedule
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.wear.Fixtures
@@ -76,5 +79,35 @@ class AlarmRegistrarTest {
     fun `the kick is an exact alarm a moment from now`() {
         registrar.kick(500L)
         assertEquals(Fixtures.NOW + 500L, alarms.scheduledAlarms.single().triggerAtMs)
+    }
+
+    @Test
+    fun `every occurrence of the week is its own alarm and a new schedule replaces them`() {
+        val week = (0L..6L).map { WatchTrigger(TriggerType.ALARM, 1L, six + it * 24 * 60 * MINUTE, six + it * 24 * 60 * MINUTE) }
+        registrar.apply(week, previous = emptyList())
+        assertEquals(week.map { it.at }, alarms.scheduledAlarms.map { it.triggerAtMs }.sorted())
+        assertTrue(alarms.scheduledAlarms.all { it.alarmClockInfo != null })
+
+        val later = week.drop(3)
+        registrar.apply(later, previous = week)
+        assertEquals(later.map { it.at }, alarms.scheduledAlarms.map { it.triggerAtMs }.sorted())
+    }
+
+    @Test
+    fun `the one-per-alarm registration of an older version is cancelled`() {
+        // What the previous version registered: one PendingIntent per alarm id, no occurrence in its data.
+        val legacyIntent = Intent(context, WatchAlarmReceiver::class.java)
+            .setAction(WatchAlarmReceiver.ACTION_TRIGGER)
+            .setData(Uri.parse("alarmclock-watch://trigger/alarm/1"))
+        val legacy = PendingIntent.getBroadcast(context, AndroidAlarmRegistrar.requestCode(TriggerType.ALARM, 1L), legacyIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        context.getSystemService(AlarmManager::class.java).setAlarmClock(AlarmManager.AlarmClockInfo(six, null), legacy)
+        assertEquals(1, alarms.scheduledAlarms.size)
+
+        val current = WatchTrigger(TriggerType.ALARM, 1L, six, six)
+        registrar.apply(listOf(current), previous = listOf(current))
+        val left = alarms.scheduledAlarms
+        assertEquals(1, left.size)
+        assertTrue(left.single().operation != legacy)
+        assertEquals(six, left.single().triggerAtMs)
     }
 }

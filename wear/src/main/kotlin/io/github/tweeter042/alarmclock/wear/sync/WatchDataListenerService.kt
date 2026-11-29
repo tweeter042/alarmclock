@@ -13,8 +13,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Everything the phone sends: state items (ALARMS, APPEARANCE: delivered again after a reconnect)
- * and ring messages (RING_STARTED / RING_SNOOZED / RING_STOPPED / SMART_WAKE_START), plus phone
- * reachability changes. Google Play services keeps this service bound while a callback runs, so
+ * and messages (RING_STARTED / RING_SNOOZED / RING_STOPPED / SMART_WAKE_START / TEST_VIBRATION),
+ * plus phone reachability changes. Google Play services keeps this service bound while a callback runs, so
  * the work is done before returning (bounded) and cannot be frozen half way.
  */
 class WatchDataListenerService : WearableListenerService() {

@@ -1,6 +1,8 @@
 package io.github.tweeter042.alarmclock.wear.schedule
 
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.wear.Fixtures
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
@@ -121,5 +123,78 @@ class SchedulePlannerTest {
 
         // Too close to the alarm to be worth it.
         assertNull(SchedulePlanner.plan(base, six - MINUTE).smartWakeNow)
+    }
+
+    // --- a week of occurrences ------------------------------------------------------------------
+
+    private val week = (0L..4L).map { Fixtures.dayAt(it) } + Fixtures.dayAt(7) + Fixtures.dayAt(8)
+
+    @Test
+    fun `every upcoming occurrence is registered, each on its own`() {
+        val plan = SchedulePlanner.plan(state(Fixtures.alarm(1L, upcoming = week)), now)
+        assertEquals(week.map { WatchTrigger(TriggerType.ALARM, 1L, it, it) }, plan.triggers)
+        assertEquals(week.size, plan.triggers.map { it.identity }.toSet().size)
+    }
+
+    @Test
+    fun `past occurrences are dropped and one missed by minutes rings now`() {
+        val upcoming = listOf(now - 24 * 60 * MINUTE, now - 4 * MINUTE) + week
+        val plan = SchedulePlanner.plan(state(Fixtures.alarm(1L, next = upcoming.first(), upcoming = upcoming)), now)
+        assertEquals(listOf(now - 4 * MINUTE), plan.dueNow.map { it.occurrenceAt })
+        assertEquals(week, plan.triggers.map { it.occurrenceAt })
+    }
+
+    @Test
+    fun `days later without the phone the remaining occurrences still ring`() {
+        // Synced on Sunday; it is Wednesday morning and the phone was never heard from since.
+        val wednesday = Fixtures.dayAt(2, 5, 0)
+        val plan = SchedulePlanner.plan(state(Fixtures.alarm(1L, upcoming = week)), wednesday)
+        assertEquals(week.drop(2), plan.triggers.map { it.occurrenceAt })
+        assertTrue(plan.dueNow.isEmpty())
+    }
+
+    @Test
+    fun `occurrences already rung or handled by the phone are not registered again, later ones are`() {
+        val monday = week.first()
+        val stoppedOnPhone = RingDecisions.phoneStopped(RingBook(), WearRingStopped("abc", 1L, monday, RingOutcome.DISMISSED), now).book
+        val plan = SchedulePlanner.plan(state(Fixtures.alarm(1L, upcoming = week)).copy(rings = stoppedOnPhone), now)
+        assertEquals(week.drop(1), plan.triggers.map { it.occurrenceAt })
+    }
+
+    @Test
+    fun `phone-only and switched-off alarms register none of their occurrences`() {
+        val plan = SchedulePlanner.plan(
+            state(Fixtures.alarm(1L, mode = WatchRingMode.PHONE_ONLY, upcoming = week), Fixtures.alarm(2L, enabled = false, upcoming = week)),
+            now,
+        )
+        assertTrue(plan.triggers.isEmpty())
+    }
+
+    @Test
+    fun `the next occurrence alone counts when it is beyond the phone's two weeks`() {
+        val far = Fixtures.dayAt(30)
+        val plan = SchedulePlanner.plan(state(Fixtures.alarm(1L, next = far, upcoming = emptyList())), now)
+        assertEquals(listOf(WatchTrigger(TriggerType.ALARM, 1L, far, far)), plan.triggers)
+    }
+
+    @Test
+    fun `the soonest occurrences are registered when there are very many`() {
+        val alarms = (1L..40L).map { id -> Fixtures.alarm(id, next = week.first() + id * MINUTE, upcoming = week.map { it + id * MINUTE }) }
+        val plan = SchedulePlanner.plan(state(*alarms.toTypedArray()), now)
+        val rings = plan.triggers.filter { it.type == TriggerType.ALARM }
+        assertEquals(SchedulePlanner.MAX_ALARM_TRIGGERS, rings.size)
+        val soonest = alarms.flatMap { it.upcomingOccurrences }.sorted().take(SchedulePlanner.MAX_ALARM_TRIGGERS)
+        assertEquals(soonest, rings.map { it.at })
+    }
+
+    @Test
+    fun `smart wake watches the window of the next occurrence that has not rung`() {
+        val monday = week.first()
+        val alarm = Fixtures.alarm(1L, smartWake = true, window = 30, upcoming = week)
+        val rung = RingDecisions.startLocal(RingBook(), RingKey.alarm(1L, monday), RingOrigin.SMART_WAKE, RingSpec("x"), monday - 10 * MINUTE).book
+        val dismissed = RingDecisions.userDismiss(rung, rung.sounding!!.seq, monday - 9 * MINUTE).book
+        val plan = SchedulePlanner.plan(state(alarm).copy(rings = dismissed), monday - 5 * MINUTE)
+        val windows = plan.triggers.filter { it.type == TriggerType.SMART_WAKE }
+        assertEquals(listOf(WatchTrigger(TriggerType.SMART_WAKE, 1L, week[1] - 30 * MINUTE, week[1])), windows)
     }
 }

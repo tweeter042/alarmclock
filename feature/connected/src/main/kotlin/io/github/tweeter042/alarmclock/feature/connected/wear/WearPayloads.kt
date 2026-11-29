@@ -8,6 +8,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozePolicy
+import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
+import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
@@ -15,9 +17,11 @@ import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarm
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarmsPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearAppearancePayload
+import io.github.tweeter042.alarmclock.shared.wear.WearMission
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -27,34 +31,50 @@ internal data class RepeatSummary(val en: String, val th: String)
 
 /**
  * Phone → watch payloads (pure). The phone owns the schedule: every alarm carries its next
- * occurrence as the engine computes it, so the watch can ring on its own when the phone is away.
+ * occurrences as the engine computes them (up to a week of them), its missions and what happens
+ * when nobody answers, so the watch can keep ringing on its own while the phone is away.
  */
 internal object WearPayloads {
 
-    fun alarm(alarm: Alarm, nextOccurrenceAt: Long?, summary: RepeatSummary): WearAlarm = WearAlarm(
-        id = alarm.id,
-        enabled = alarm.enabled,
-        hour = alarm.time.hour,
-        minute = alarm.time.minute,
-        label = alarm.label,
-        repeatSummaryEn = summary.en,
-        repeatSummaryTh = summary.th,
-        nextOccurrenceAt = if (alarm.enabled) nextOccurrenceAt else null,
-        watchMode = alarm.watch.mode,
-        watchSound = alarm.watch.watchSound,
-        vibration = alarm.vibration.pattern,
-        snoozeAllowed = snoozeAllowed(alarm, snoozeCount = 0),
-        snoozeMinutes = SnoozePolicy.nextDurationMinutes(alarm.snooze, 0),
-        ringDurationMinutes = alarm.dismiss.ringDurationMinutes,
-        missions = alarm.missions.map { it.type },
-        smartWake = alarm.smartWake.enabled && alarm.smartWake.source == SmartWakeSource.WATCH,
-        smartWakeWindowMinutes = alarm.smartWake.windowMinutes,
-    )
+    /**
+     * [alarm] for the watch. [upcoming] are its next occurrences (holidays, groups, skips and
+     * handled rings already applied, ascending); the first one is the next occurrence.
+     */
+    fun alarm(alarm: Alarm, upcoming: List<Long>, summary: RepeatSummary, now: Long): WearAlarm {
+        val occurrences = if (alarm.enabled) upcoming else emptyList()
+        return WearAlarm(
+            id = alarm.id,
+            enabled = alarm.enabled,
+            hour = alarm.time.hour,
+            minute = alarm.time.minute,
+            label = alarm.label,
+            repeatSummaryEn = summary.en,
+            repeatSummaryTh = summary.th,
+            nextOccurrenceAt = occurrences.firstOrNull(),
+            watchMode = alarm.watch.mode,
+            watchSound = alarm.watch.watchSound,
+            vibration = alarm.vibration.pattern,
+            snoozeAllowed = snoozeAllowed(alarm, snoozeCount = 0),
+            snoozeMinutes = SnoozePolicy.nextDurationMinutes(alarm.snooze, 0),
+            ringDurationMinutes = alarm.dismiss.ringDurationMinutes,
+            missions = alarm.missions.map { it.type },
+            smartWake = alarm.smartWake.enabled && alarm.smartWake.source == SmartWakeSource.WATCH,
+            smartWakeWindowMinutes = alarm.smartWake.windowMinutes,
+            upcomingOccurrences = WearAlarm.upcomingForWatch(occurrences, now),
+            missionConfigs = missions(alarm, snoozeCount = 0),
+            autoAction = alarm.dismiss.autoAction,
+            snoozeEnabled = alarm.snooze.enabled,
+            snoozeMaxCount = alarm.snooze.maxCount.coerceAtLeast(0),
+            snoozeMode = alarm.snooze.mode,
+            snoozeDecreaseStepMinutes = alarm.snooze.decreaseStepMinutes,
+            snoozeMinDurationMinutes = alarm.snooze.minDurationMinutes,
+        )
+    }
 
     /** Every saved alarm (sorted by time of day), with the next ring across all sources. */
     fun alarms(
         alarms: List<Alarm>,
-        occurrences: Map<Long, Long?>,
+        occurrences: Map<Long, List<Long>>,
         summaries: (Alarm) -> RepeatSummary,
         next: NextAlarm?,
         use24h: Boolean,
@@ -64,7 +84,7 @@ internal object WearPayloads {
         alarms = alarms
             .filter { it.id > 0L }
             .sortedWith(compareBy<Alarm>({ it.time.minuteOfDay }, { it.id }))
-            .map { alarm(it, occurrences[it.id], summaries(it)) },
+            .map { alarm(it, occurrences[it.id].orEmpty(), summaries(it), now) },
         next = next,
         use24h = use24h,
         language = if (language.startsWith("th")) "th" else "en",
@@ -83,7 +103,22 @@ internal object WearPayloads {
         missions = ring.alarm.missions.map { it.type },
         vibration = ring.alarm.vibration.pattern,
         watchSound = ring.alarm.watch.watchSound,
+        missionConfigs = missions(ring.alarm, ring.snoozeCount),
+        snoozeCount = ring.snoozeCount,
     )
+
+    /**
+     * The missions as the watch runs them, in order: type, difficulty (raised for [snoozeCount]
+     * snoozes with SnoozeMode.HARDER_EACH_TIME, like the phone) and count. Every mission is listed,
+     * also those only the phone can run (the watch then asks to finish on the phone); the
+     * phone-only parts (registered codes, photos, stylus) stay on the phone.
+     */
+    fun missions(alarm: Alarm, snoozeCount: Int): List<WearMission> = alarm.missions.map { mission ->
+        WearMission.of(mission.copy(difficulty = SnoozePolicy.effectiveDifficulty(alarm, mission, snoozeCount)))
+    }
+
+    /** "Test vibration on watch": a short buzz in the basic pattern, labelled [label]. */
+    fun testVibration(label: String, now: Long) = WearTestVibration(label = label, vibration = VibrationPattern.BASIC, sentAt = now)
 
     fun snoozed(ringId: String, alarmId: Long, occurrenceAt: Long, until: Long) = WearRingSnoozed(ringId, alarmId, occurrenceAt, until)
 
@@ -101,18 +136,20 @@ internal object WearPayloads {
 }
 
 /**
- * Next occurrence per alarm exactly as the engine plans it (core:alarm TriggerPlanner): the
- * schedule calculator with holidays and the alarm's group, skipping occurrences that were already
- * handled (rung, dismissed in advance, rung early by smart wake or the weather).
+ * Occurrences per alarm exactly as the engine plans them (core:alarm TriggerPlanner): the schedule
+ * calculator with holidays, the alarm's group and its skip-next, skipping occurrences that were
+ * already handled (rung, dismissed in advance, rung early by smart wake or the weather, or held by
+ * the engine right now).
  */
 internal object WearOccurrences {
 
-    /** Handled occurrences: events with an outcome plus the ring the engine holds now. */
-    fun handled(events: List<AlarmEvent>, active: ActiveRing?): Set<Pair<Long, Long>> = buildSet {
+    /** Handled occurrences: events with an outcome plus every ring the engine holds (like the engine). */
+    fun handled(events: List<AlarmEvent>, rings: List<ActiveRing>): Set<Pair<Long, Long>> = buildSet {
         events.filter { it.outcome != null && it.kind == RingKind.ALARM }.forEach { add(it.sourceId to it.occurrenceAt) }
-        if (active != null && active.kind == RingKind.ALARM) add(active.sourceId to active.occurrenceAt)
+        rings.filter { it.kind == RingKind.ALARM }.forEach { add(it.sourceId to it.occurrenceAt) }
     }
 
+    /** The next occurrence the engine rings (the first of [upcoming]). */
     fun next(
         alarm: Alarm,
         now: Long,
@@ -120,23 +157,47 @@ internal object WearOccurrences {
         groups: List<AlarmGroup>,
         holidays: Set<LocalDate>,
         handled: Set<Pair<Long, Long>>,
-    ): Long? {
+    ): Long? = upcoming(alarm, now, zone, groups, holidays, handled, limit = 1).firstOrNull()
+
+    /**
+     * Up to [limit] occurrences of [alarm] after [now], ascending, in the order the engine would
+     * ring them: each one is the engine's next occurrence once the previous one is over. A
+     * one-time alarm has one (the engine switches it off after it rang); handled occurrences and
+     * the skipped one (skip next) are left out.
+     */
+    fun upcoming(
+        alarm: Alarm,
+        now: Long,
+        zone: ZoneId,
+        groups: List<AlarmGroup>,
+        holidays: Set<LocalDate>,
+        handled: Set<Pair<Long, Long>>,
+        limit: Int = WearAlarm.MAX_UPCOMING_OCCURRENCES,
+    ): List<Long> {
         val groupEnabled = alarm.groupId?.let { id -> groups.firstOrNull { it.id == id }?.enabled } ?: true
+        val result = ArrayList<Long>(limit.coerceAtLeast(0))
         var after = Instant.ofEpochMilli(now).atZone(zone)
-        repeat(MAX_HANDLED_SKIPS) {
+        var skips = 0
+        while (result.size < limit) {
             val next = AlarmScheduleCalculator.nextOccurrence(
                 alarm = alarm,
                 after = after,
                 isHoliday = { it in holidays },
                 groupEnabled = groupEnabled,
-            ) ?: return null
+            ) ?: break
             val millis = next.toInstant().toEpochMilli()
-            if ((alarm.id to millis) !in handled) return millis
+            if ((alarm.id to millis) in handled) {
+                if (++skips >= MAX_HANDLED_SKIPS) break
+            } else {
+                result += millis
+                if (!alarm.repeat.isRepeating) break
+            }
             after = next
         }
-        return null
+        return result
     }
 
+    /** [upcoming] for every alarm (empty for alarms that do not ring). */
     fun all(
         alarms: List<Alarm>,
         now: Long,
@@ -144,7 +205,8 @@ internal object WearOccurrences {
         groups: List<AlarmGroup>,
         holidays: Set<LocalDate>,
         handled: Set<Pair<Long, Long>>,
-    ): Map<Long, Long?> = alarms.associate { it.id to next(it, now, zone, groups, holidays, handled) }
+    ): Map<Long, List<Long>> = alarms.associate { it.id to upcoming(it, now, zone, groups, holidays, handled) }
 
-    private const val MAX_HANDLED_SKIPS = 8
+    /** Like the engine (TriggerPlanner): give up after this many handled occurrences in a row. */
+    private const val MAX_HANDLED_SKIPS = 16
 }

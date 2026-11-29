@@ -103,11 +103,17 @@ class FakeAlarmEngine(active: ActiveRing? = null) : AlarmEngine {
 
     val calls = CopyOnWriteArrayList<Call>()
     val ring = MutableStateFlow(active)
+
+    /** Every ring the engine holds; null = only [ring] (like the interface's default). */
+    val allRings = MutableStateFlow<List<ActiveRing>?>(null)
     val next = MutableStateFlow<NextAlarm?>(null)
     var occurrences: Map<Long, Long?> = emptyMap()
     var snoozeResult = true
 
     override val activeRing: StateFlow<ActiveRing?> = ring.asStateFlow()
+    override fun observeRings(): Flow<List<ActiveRing>> =
+        kotlinx.coroutines.flow.combine(ring, allRings) { current, all -> all ?: listOfNotNull(current) }
+    override fun ring(ringId: String): ActiveRing? = (allRings.value ?: listOfNotNull(ring.value)).firstOrNull { it.ringId == ringId }
     override val nextAlarm: StateFlow<NextAlarm?> = next.asStateFlow()
     override suspend fun rescheduleAll(reason: String) = Unit
     override suspend fun nextOccurrenceOf(alarmId: Long): Long? = occurrences[alarmId]

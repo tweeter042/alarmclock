@@ -99,6 +99,7 @@
     <string name="wear_ring_title_nap">หมดเวลางีบ</string>
     <string name="wear_ring_title_timer">หมดเวลา</string>
     <string name="wear_ring_title_test">ทดสอบการสั่น</string>
+    <string name="wear_ring_title_test_alarm">ทดสอบนาฬิกาปลุก</string>
     <string name="wear_ring_title_smart_wake">อรุณสวัสดิ์</string>
     <string name="wear_ring_smart_wake_detail">ตอนนี้คุณหลับตื้นอยู่</string>
     <string name="wear_action_snooze">เลื่อนปลุก</string>
@@ -110,6 +111,8 @@
     <string name="wear_ring_finish_on_phone">ทำภารกิจให้เสร็จบนโทรศัพท์</string>
     <string name="wear_ring_finish_on_phone_detail">นาฬิกาจะหยุดสั่นเมื่อโทรศัพท์หยุดปลุก</string>
     <string name="wear_ring_snoozed_until">เลื่อนปลุกถึง %1$s</string>
+
+    <string name="wear_test_body">เวลาปลุก นาฬิกาจะสั่นแบบนี้</string>
 
     <!-- Missions on the watch -->
     <string name="wear_mission_progress">ข้อ %1$d จาก %2$d</string>

@@ -23,7 +23,15 @@ class WatchVibrator(context: Context) {
     @Volatile private var running = false
 
     fun start(pattern: VibrationPattern) {
-        val waveform = VibrationWaveforms.of(pattern)
+        vibrate(VibrationWaveforms.of(pattern))
+    }
+
+    /** [pattern] for [durationMillis], then it stops by itself (the test vibration). */
+    fun playFor(pattern: VibrationPattern, durationMillis: Long) {
+        vibrate(VibrationWaveforms.finite(pattern, durationMillis))
+    }
+
+    private fun vibrate(waveform: Waveform) {
         val device = vibrator ?: return
         if (!device.hasVibrator()) return
         val amplitudes = if (device.hasAmplitudeControl()) {

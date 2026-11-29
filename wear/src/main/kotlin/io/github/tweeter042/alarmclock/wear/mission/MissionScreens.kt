@@ -44,17 +44,18 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
 import androidx.wear.compose.material3.TextButtonDefaults
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.wear.R
 import io.github.tweeter042.alarmclock.wear.ui.common.rotaryVerticalScroll
 import io.github.tweeter042.alarmclock.wear.ui.theme.LocalWearLook
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 
-/** Math on the watch: [count] sums, each answered by tapping one of four answers. */
+/** Math on the watch: [count] sums of [difficulty], each answered by tapping one of four answers. */
 @Composable
-fun MathMission(count: Int, onDone: () -> Unit, random: Random = remember { Random.Default }) {
+fun MathMission(count: Int, difficulty: MissionDifficulty, onDone: () -> Unit, random: Random = remember { Random.Default }) {
     var solved by rememberSaveable { mutableIntStateOf(0) }
-    var problem by remember { mutableStateOf(MathProblems.next(random)) }
+    var problem by remember { mutableStateOf(MathProblems.next(random, difficulty)) }
     var wrong by remember { mutableStateOf(false) }
     LaunchedEffect(wrong) {
         if (wrong) {
@@ -70,10 +71,10 @@ fun MathMission(count: Int, onDone: () -> Unit, random: Random = remember { Rand
         onAnswer = { answer ->
             if (answer == problem.answer) {
                 solved++
-                if (solved >= count) onDone() else problem = MathProblems.next(random)
+                if (solved >= count) onDone() else problem = MathProblems.next(random, difficulty)
             } else {
                 wrong = true
-                problem = MathProblems.next(random)
+                problem = MathProblems.next(random, difficulty)
             }
         },
     )
@@ -109,13 +110,17 @@ fun MathMissionContent(problem: MathProblem, step: Int, count: Int, wrong: Boole
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                 )
+                val plus = stringResource(R.string.wear_op_plus)
+                val sum = "${problem.left} $op ${problem.right}"
                 Text(
-                    text = "${problem.left} $op ${problem.right}",
+                    // A product with something added: the product first, the addition below it.
+                    text = problem.plus?.let { "$sum\n$plus $it" } ?: sum,
                     modifier = Modifier.padding(vertical = 2.dp).semantics { heading() },
-                    style = MaterialTheme.typography.displaySmall.let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
+                    style = (if (problem.plus == null) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge)
+                        .let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
                     color = look.clockDigit,
                     textAlign = TextAlign.Center,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
                 problem.options.chunked(2).forEach { pair ->
                     Row(modifier = Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -140,15 +145,15 @@ private fun AnswerButton(option: Int, onAnswer: (Int) -> Unit) {
     }
 }
 
-/** Shake on the watch: [target] wrist shakes, counted from the accelerometer. */
+/** Shake on the watch: [target] wrist shakes, as vigorous as [difficulty] asks, from the accelerometer. */
 @Composable
-fun ShakeMission(target: Int, onDone: () -> Unit) {
+fun ShakeMission(target: Int, difficulty: MissionDifficulty, onDone: () -> Unit) {
     val context = LocalContext.current
     var count by rememberSaveable { mutableIntStateOf(0) }
-    DisposableEffect(Unit) {
+    DisposableEffect(difficulty) {
         val manager = context.getSystemService(SensorManager::class.java)
         val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        val counter = ShakeCounter()
+        val counter = ShakeCounter.forDifficulty(difficulty)
         var done = false
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {

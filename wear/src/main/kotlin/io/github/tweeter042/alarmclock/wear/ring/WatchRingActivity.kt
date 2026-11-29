@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,8 +22,6 @@ import androidx.wear.compose.material3.TimeText
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.wear.WatchGraph
 import io.github.tweeter042.alarmclock.wear.mission.MathMission
-import io.github.tweeter042.alarmclock.wear.mission.MathProblems
-import io.github.tweeter042.alarmclock.wear.mission.ShakeCounter
 import io.github.tweeter042.alarmclock.wear.mission.ShakeMission
 import io.github.tweeter042.alarmclock.wear.ui.WearAppRoot
 import io.github.tweeter042.alarmclock.wear.watchGraph
@@ -32,8 +31,9 @@ import kotlinx.coroutines.launch
 /**
  * The ring screen on the watch (shown over the lock screen, turns the screen on, Direct-Boot
  * aware): what rings, the time, a big Snooze and Dismiss. Watch missions (math, shake) run here
- * before Dismiss; for missions only the phone can run it says so and keeps going until the phone
- * reports the alarm stopped. Back does not leave a ringing alarm.
+ * before Dismiss, with the difficulty and count set on the phone; for missions only the phone can
+ * run it says so and keeps going until the phone reports the alarm stopped. Back does not leave a
+ * ringing alarm.
  */
 class WatchRingActivity : ComponentActivity() {
 
@@ -93,13 +93,14 @@ private fun RingRoute(graph: WatchGraph, onFinished: () -> Unit) {
         // The process scope: the message to the phone must go out even as this screen closes.
         val dismiss = { graph.scope.launch { graph.engine.dismiss(ring.seq) } }
         when {
-            step != null && step < missions.size -> when (missions[step]) {
-                MissionType.SHAKE -> ShakeMission(target = ShakeCounter.target(), onDone = {
-                    if (step + 1 >= missions.size) dismiss() else missionStep = step + 1
-                })
-                else -> MathMission(count = MathProblems.count(), onDone = {
-                    if (step + 1 >= missions.size) dismiss() else missionStep = step + 1
-                })
+            // Keyed by the step: two missions of one kind in a row each start from scratch.
+            step != null && step < missions.size -> key(step) {
+                val mission = missions[step]
+                val next = { if (step + 1 >= missions.size) dismiss() else missionStep = step + 1 }
+                when (mission.type) {
+                    MissionType.SHAKE -> ShakeMission(target = mission.count, difficulty = mission.difficulty, onDone = { next() })
+                    else -> MathMission(count = mission.count, difficulty = mission.difficulty, onDone = { next() })
+                }
             }
             else -> RingScreen(
                 ring = ring,
