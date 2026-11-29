@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,9 +127,6 @@ private fun CityList(state: WorldClockUiState, actions: WorldClockActions, reord
         val order = pendingOrder ?: return@remember state.cities
         order.mapNotNull(byId::get) + state.cities.filter { it.clock.id !in order }
     }
-    LaunchedEffect(state.cities) {
-        if (pendingOrder == state.cities.map { it.clock.id }) pendingOrder = null
-    }
     val reorder = rememberDragReorderState(
         listState = listState,
         onMove = { from, to ->
@@ -139,6 +137,21 @@ private fun CityList(state: WorldClockUiState, actions: WorldClockActions, reord
         },
         canMove = { it is Long },
     )
+    // Once no drag is in progress, every new list from the repository is the truth again.
+    LaunchedEffect(state.cities) {
+        if (reorder.draggingKey == null) pendingOrder = null
+    }
+    // The drag handle keeps the first lambda it gets: it reads the saved order through state.
+    val savedIds by rememberUpdatedState(state.cities.map { it.clock.id })
+    val onDragEnd: () -> Unit = {
+        val order = pendingOrder
+        when {
+            order == null -> Unit
+            // Dropped where it started: nothing to save, nothing will come back.
+            order == savedIds -> pendingOrder = null
+            else -> actions.onReorder(order)
+        }
+    }
 
     LazyColumn(
         state = listState,
@@ -173,7 +186,7 @@ private fun CityList(state: WorldClockUiState, actions: WorldClockActions, reord
                     canMoveDown = index < shown.lastIndex,
                     onMove = { delta -> actions.onMove(city, delta) },
                     reorder = reorder,
-                    onDragEnd = { pendingOrder?.let(actions.onReorder) },
+                    onDragEnd = onDragEnd,
                     modifier = rowModifier.then(if (reorder.draggingKey == id) Modifier.draggedItem(reorder, id) else Modifier.animateItem()),
                 )
             } else {

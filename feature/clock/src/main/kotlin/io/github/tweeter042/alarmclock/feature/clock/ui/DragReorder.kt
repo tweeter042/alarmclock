@@ -73,7 +73,10 @@ internal fun rememberDragReorderState(
 internal fun Modifier.draggedItem(state: DragReorderState, key: Any): Modifier =
     if (state.draggingKey == key) zIndex(1f).graphicsLayer { translationY = state.offset } else this
 
-/** Makes this element the drag handle of the item [key]. */
+/**
+ * Makes this element the drag handle of the item [key]. [onDragEnd] is captured once per
+ * ([state], [key]): read values that change through `State` (e.g. `rememberUpdatedState`).
+ */
 internal fun Modifier.dragHandle(state: DragReorderState, key: Any, onDragEnd: () -> Unit): Modifier =
     pointerInput(state, key) {
         detectVerticalDragGestures(
