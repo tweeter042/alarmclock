@@ -38,6 +38,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.CardFill
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ColorContrast
 import io.github.tweeter042.alarmclock.core.designsystem.theme.HeaderDecor
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
+import io.github.tweeter042.alarmclock.core.designsystem.theme.ThemeTokens
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import java.util.Locale
 
@@ -155,32 +156,88 @@ private fun ListRowLayout(
     }
 }
 
-/** The themed icon container used in list rows and settings. */
+/** Colour role of a [LeadingIcon]. */
+enum class LeadingIconTone {
+    /** The theme's regular icon tile. */
+    Default,
+
+    /** Destructive rows (delete, reset, remove): an error-coloured tile and a readable icon on it. */
+    Danger,
+}
+
+/**
+ * The themed icon container used in list rows and settings. [tone] picks a readable tile and icon
+ * pair for the theme (use [LeadingIconTone.Danger] for destructive rows rather than an error
+ * [tint], which can vanish on some themes' tiles). [tint] still overrides the icon colour.
+ */
 @Composable
-fun LeadingIcon(icon: ImageVector, enabled: Boolean = true, tint: Color = Color.Unspecified) {
+fun LeadingIcon(
+    icon: ImageVector,
+    enabled: Boolean = true,
+    tint: Color = Color.Unspecified,
+    tone: LeadingIconTone = LeadingIconTone.Default,
+) {
     val tokens = AppTheme.tokens
+    val colors = leadingIconColors(tokens, tone)
+    val iconTint = when {
+        !enabled -> tokens.colors.disabledContent
+        tint != Color.Unspecified -> tint
+        else -> colors.icon
+    }
+    val containerModifier = when (colors.container) {
+        LeadingIconContainer.None -> Modifier
+        LeadingIconContainer.Outlined -> Modifier.themedContainer(tokens.shapes.iconContainer, null, colors.border, ShadowSpec.None)
+        LeadingIconContainer.Filled -> Modifier.themedContainer(tokens.shapes.iconContainer, SolidColor(colors.fill), colors.border, ShadowSpec.None)
+    }
+    val plain = colors.container == LeadingIconContainer.None
+    Box(Modifier.size(40.dp).then(containerModifier), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(if (plain) 26.dp else 22.dp))
+    }
+}
+
+/** How a [LeadingIcon] is contained: bare icon (Terminal, Paper), outlined tile (AMOLED) or filled tile. */
+internal enum class LeadingIconContainer { None, Outlined, Filled }
+
+/** Tile and icon colours of a [LeadingIcon]; [fill] is meaningful for filled tiles only. */
+internal data class LeadingIconColors(
+    val container: LeadingIconContainer,
+    val fill: Color,
+    val border: ContainerBorder?,
+    val icon: Color,
+)
+
+/**
+ * The [LeadingIcon] colours of [tone] in a theme. Danger icons reach 4.5:1 against their tile (or,
+ * without a tile, against the cards and the page they sit on).
+ */
+internal fun leadingIconColors(tokens: ThemeTokens, tone: LeadingIconTone): LeadingIconColors {
     val c = tokens.colors
     val plain = tokens.traits.bracketedLabels || tokens.traits.headerDecor == HeaderDecor.Masthead
     val outlined = tokens.traits.cardFill == CardFill.Outline
-    val iconTint = when {
-        tint != Color.Unspecified -> tint
-        plain || outlined -> c.primary
-        tokens.border.outlineFilledControls -> c.onAccent
-        else -> c.onPrimaryContainer
-    }.let { if (enabled) it else c.disabledContent }
-    val containerModifier = when {
-        plain -> Modifier
-        outlined -> Modifier.themedContainer(tokens.shapes.iconContainer, null, ContainerBorder(1.dp, c.outline), ShadowSpec.None)
-        tokens.border.outlineFilledControls -> Modifier.themedContainer(
-            tokens.shapes.iconContainer,
-            SolidColor(c.accent),
-            ContainerBorder(maxOf(tokens.border.width - 0.5.dp, 1.5.dp), tokens.border.color),
-            ShadowSpec.None,
-        )
-        else -> Modifier.themedContainer(tokens.shapes.iconContainer, SolidColor(c.primaryContainer), null, ShadowSpec.None)
-    }
-    Box(Modifier.size(40.dp).then(containerModifier), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(if (plain) 26.dp else 22.dp))
+    val filledControls = tokens.border.outlineFilledControls
+    val tileBorder = if (filledControls) ContainerBorder(maxOf(tokens.border.width - 0.5.dp, 1.5.dp), tokens.border.color) else null
+    return when (tone) {
+        LeadingIconTone.Default -> when {
+            plain -> LeadingIconColors(LeadingIconContainer.None, Color.Transparent, null, c.primary)
+            outlined -> LeadingIconColors(LeadingIconContainer.Outlined, Color.Transparent, ContainerBorder(1.dp, c.outline), c.primary)
+            filledControls -> LeadingIconColors(LeadingIconContainer.Filled, c.accent, tileBorder, c.onAccent)
+            else -> LeadingIconColors(LeadingIconContainer.Filled, c.primaryContainer, null, c.onPrimaryContainer)
+        }
+        LeadingIconTone.Danger -> {
+            // Rows sit on cards or straight on the page: the error ink must read on both.
+            val card = if (c.card.alpha < 1f) c.surface else c.card
+            val worse = if (ColorContrast.ratio(c.error, card) < ColorContrast.ratio(c.error, c.background)) card else c.background
+            val ink = ColorContrast.ensure(c.error, worse, 4.5f)
+            when {
+                plain -> LeadingIconColors(LeadingIconContainer.None, Color.Transparent, null, ink)
+                outlined -> LeadingIconColors(LeadingIconContainer.Outlined, Color.Transparent, ContainerBorder(1.dp, ink), ink)
+                filledControls -> LeadingIconColors(LeadingIconContainer.Filled, c.error, tileBorder, ColorContrast.ensure(c.onError, c.error, 4.5f))
+                else -> {
+                    val tile = c.material.errorContainer
+                    LeadingIconColors(LeadingIconContainer.Filled, tile, null, ColorContrast.ensure(c.material.onErrorContainer, tile, 4.5f))
+                }
+            }
+        }
     }
 }
 
