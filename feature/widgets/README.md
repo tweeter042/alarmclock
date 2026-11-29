@@ -30,9 +30,17 @@ unlock after a reboot.
 - Themes: `theme/WidgetThemeSpec` takes the user's theme, palette (light and dark, so "follow
   system" needs no update), dark mode and high contrast; `WidgetStyle` holds each design
   language's corner radius, outline, hard shadow, label case and fonts. Material You with the
-  wallpaper palette uses Android 14+ dynamic colour resources. Big times are layouts with the
-  theme's bundled clock font (`res/layout/widget_time_*`, `widget_textclock_*`), sized by
-  `TimeFit` (measured with the same font file).
+  wallpaper palette uses `WidgetColor.Dynamic` roles of the wallpaper tonal palette: following
+  the system's dark mode they come from Glance's default (dynamic) theme and the module's
+  `widget_dyn_*` colours, which the launcher looks up, so a new wallpaper shows at once; pinned
+  light/dark and switch colours (Glance's `Switch` rejects resource colours) are looked up when
+  the widget updates. Big times are layouts with the theme's bundled clock font
+  (`res/layout/widget_time_*`, `widget_textclock_*`), sized by `TimeFit` (measured with the same
+  font file).
+- Large text (up to 200 %): `glance/WidgetMeasure` measures text, buttons and times at the
+  user's font size, and each layout drops what matters least (header, second line, countdown or
+  date, a button's label) until the big time is readable; tight buttons lose padding, then text
+  size (never below 100 %). Boards at 200 %: `WidgetLargeTextScreenshotTest`.
 - Times that change by themselves ("in 7 h 23 min", dates, timers ending) are redrawn by
   `refresh/WidgetTicker`: one non-waking `RTC` alarm at the next moment a text changes.
 - Buttons run `ActionCallback`s (`WidgetActions`, unit tested with fakes).
