@@ -47,6 +47,7 @@ import io.github.tweeter042.alarmclock.engine.LazySpeaker
 import io.github.tweeter042.alarmclock.engine.LazyWeatherProvider
 import io.github.tweeter042.alarmclock.engine.LazyWearBridge
 import io.github.tweeter042.alarmclock.engine.WidgetRefreshHooks
+import io.github.tweeter042.alarmclock.feature.clock.remote.ClockRemoteControl
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedDependencies
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.integrations.IntegrationServices
@@ -103,6 +104,11 @@ object AppGraphFactory {
                 holidays = data.holidays,
                 holidayProvider = holidayProvider,
                 engine = { engineRef.get() },
+                // Timers and the stopwatch shared with the watch: the watch's requests go through
+                // feature:clock's controllers, exactly like the clock screens.
+                timers = data.timers,
+                stopwatch = data.stopwatch,
+                clock = ClockRemoteControl(app, data.timers, data.stopwatch, data.settings) { engineRef.get() },
             ),
             appScope,
         )

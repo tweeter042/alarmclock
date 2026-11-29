@@ -18,9 +18,11 @@ import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.core.model.service.PlaceResult
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
@@ -120,6 +122,8 @@ internal class LazyWearBridge(create: () -> WearBridge) : LazyStandIn<WearBridge
 
     override val confirmsRinging: Boolean get() = delegate.confirmsRinging
     override fun watchRinging(): Flow<String> = delegate.watchRinging()
+    override fun watchTimers(): Flow<WatchTimers> = delegate.watchTimers()
+    override suspend fun sendWatchTimerAction(timerId: Long, action: RemoteTimerAction): Boolean = delegate.sendWatchTimerAction(timerId, action)
 }
 
 internal class LazyMusicLauncher(create: () -> MusicLauncher) : LazyStandIn<MusicLauncher>("MusicLauncher", create), MusicLauncher {

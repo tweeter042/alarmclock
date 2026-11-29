@@ -51,11 +51,10 @@ class ClockRemoteControl internal constructor(
         stopwatch: StopwatchRepository,
         settings: SettingsRepository,
         engine: () -> AlarmEngine?,
-        now: () -> Long = System::currentTimeMillis,
     ) : this(
         timers = timers,
-        newTimerController = { engine()?.let { TimerController(timers, it, SystemTimerNotifier(NotificationPoster(context, settings), now), now) } },
-        newStopwatchController = { StopwatchController(stopwatch, SystemStopwatchNotifier(NotificationPoster(context, settings), now), now) },
+        newTimerController = { engine()?.let { TimerController(timers, it, SystemTimerNotifier(NotificationPoster(context, settings))) } },
+        newStopwatchController = { StopwatchController(stopwatch, SystemStopwatchNotifier(NotificationPoster(context, settings))) },
     )
 
     private val stopwatch: StopwatchController by lazy(newStopwatchController)
