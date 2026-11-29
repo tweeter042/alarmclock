@@ -119,8 +119,8 @@
         "th": "ภารกิจ: โจทย์เลข 4 ระดับความยาก เขย่าเครื่อง สแกน QR โค้ดหรือบาร์โค้ดที่ลงทะเบียนไว้ ถ่ายรูปวัตถุที่ลงทะเบียนไว้ (ประมวลผลบนเครื่อง) เดินให้ครบจำนวนก้าว พิมพ์ประโยค และเกมความจำ"
       },
       {
-        "en": "S Pen handwriting mission in Thai or English, and hover the S Pen over an alarm to see its details.",
-        "th": "ภารกิจเขียนลายมือด้วย S Pen ได้ทั้งภาษาไทยและอังกฤษ และชี้ S Pen เหนือปลุกเพื่อดูรายละเอียดได้"
+        "en": "S Pen handwriting mission in Thai or English, which can be set to accept only the S Pen.",
+        "th": "ภารกิจเขียนลายมือด้วย S Pen ได้ทั้งภาษาไทยและอังกฤษ และตั้งให้รับเฉพาะการเขียนด้วย S Pen ได้"
       },
       {
         "en": "An \"Are you awake?\" check after you dismiss, and an anti-cheat mode that keeps ringing until the missions are done.",
@@ -187,8 +187,8 @@
         "th": "ไทล์ในแผงด่วนและทางลัดของแอป สำหรับงีบ ตัวจับเวลา และปลุกถัดไป"
       },
       {
-        "en": "Works with \"set an alarm\" requests from Google Assistant and other apps, and with Samsung Modes and Routines.",
-        "th": "รองรับคำสั่งตั้งปลุกจาก Google Assistant และแอปอื่น ๆ รวมถึงโหมดและรูทีนของ Samsung"
+        "en": "Works with \"set an alarm\" requests from Google Assistant and other apps. Tasker, MacroDroid and other automation apps can turn alarm groups or all alarms on and off, start a nap or skip the next alarm, for example together with a Samsung routine.",
+        "th": "รองรับคำสั่งตั้งปลุกจาก Google Assistant และแอปอื่น ๆ และให้ Tasker, MacroDroid หรือแอปสั่งงานอัตโนมัติอื่น ๆ เปิดหรือปิดกลุ่มปลุกหรือปลุกทั้งหมด เริ่มงีบ หรือข้ามการปลุกครั้งถัดไปได้ เช่น ใช้ร่วมกับรูทีนของ Samsung"
       },
       {
         "en": "Your next alarm on the Always On Display and the lock screen.",
@@ -243,8 +243,8 @@
         "th": "ปลุกอัจฉริยะด้วยเซนเซอร์ตรวจจับการเคลื่อนไหวและอัตราการเต้นของหัวใจบนนาฬิกา ทำภารกิจบนนาฬิกาได้ พร้อมไทล์และคอมพลิเคชัน"
       },
       {
-        "en": "Timer and stopwatch on the watch, kept in sync with your phone.",
-        "th": "ตัวจับเวลาและนาฬิกาจับเวลาบนนาฬิกา ซิงก์กับโทรศัพท์ให้ตรงกัน"
+        "en": "Naps, timers and a stopwatch on the watch itself; naps and timers ring on your wrist even without the phone.",
+        "th": "ตั้งงีบ ตัวจับเวลา และนาฬิกาจับเวลาบนนาฬิกาได้เอง โดยงีบและตัวจับเวลาดังที่ข้อมือได้แม้ไม่มีโทรศัพท์"
       },
       {
         "en": "SmartThings: lights that slowly brighten from warm to daylight before your alarm, scenes when an alarm rings or is dismissed, and dimming at bedtime.",
@@ -267,8 +267,12 @@
         "th": "แต่ละธีมมีหลายคู่สี ทั้งแบบสว่างและมืด พร้อมดูตัวอย่างจริงก่อนใช้"
       },
       {
-        "en": "Separate fonts for the clock digits and for text, with Thai always displayed correctly.",
-        "th": "เลือกฟอนต์ตัวเลขนาฬิกาและฟอนต์ข้อความแยกกันได้ และแสดงภาษาไทยได้ถูกต้องเสมอ"
+        "en": "Separate fonts for the clock digits and for text, with Thai always displayed correctly, plus your own .ttf or .otf fonts.",
+        "th": "เลือกฟอนต์ตัวเลขนาฬิกาและฟอนต์ข้อความแยกกันได้ แสดงภาษาไทยได้ถูกต้องเสมอ และนำเข้าฟอนต์ .ttf หรือ .otf ของคุณเองได้"
+      },
+      {
+        "en": "Choose the app icon: Sunrise, Midnight, Daylight or Neon.",
+        "th": "เลือกไอคอนแอปได้ ทั้งแบบรุ่งอรุณ เที่ยงคืน กลางวัน และนีออน"
       },
       {
         "en": "English and Thai, switchable in the app or in Android's app language settings.",
