@@ -1,0 +1,58 @@
+package io.github.tweeter042.alarmclock.wear.sync
+
+import io.github.tweeter042.alarmclock.shared.wear.WearCodec
+import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearPaths
+import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
+import io.github.tweeter042.alarmclock.wear.WatchEngine
+
+/** Result of a nap request from the watch. */
+sealed interface NapResult {
+    /** The phone set the nap (it rings on both, like any phone nap). */
+    data class OnPhone(val minutes: Int) : NapResult
+
+    /** The phone was out of reach: the watch rings by itself at [until]. */
+    data class OnWatch(val minutes: Int, val until: Long) : NapResult
+}
+
+/**
+ * The watch's requests to the phone (switch an alarm, nap, sync, open the app), with the watch's
+ * fallbacks: switches are shown flipped at once (optimistic) and snap back when the phone cannot be
+ * reached; a nap becomes a watch nap when the phone is away.
+ */
+class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLink) {
+
+    /** Returns false when no phone got the request (the switch snapped back). */
+    suspend fun toggleAlarm(alarmId: Long, enabled: Boolean, fromTile: Boolean = false): Boolean {
+        engine.setPendingToggle(alarmId, enabled, fromTile)
+        val delivered = phone.send(WearPaths.MSG_TOGGLE_ALARM, WearCodec.encode(WearToggleAlarm.serializer(), WearToggleAlarm(alarmId, enabled)))
+        if (!delivered) engine.clearPendingToggle(alarmId)
+        engine.recordPhone(reachable = delivered, name = null)
+        return delivered
+    }
+
+    suspend fun nap(minutes: Int): NapResult {
+        val length = minutes.coerceIn(1, WatchEngine.MAX_NAP_MINUTES)
+        val delivered = phone.send(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), WearNapRequest(length)))
+        engine.recordPhone(reachable = delivered, name = null)
+        if (delivered) return NapResult.OnPhone(length)
+        return NapResult.OnWatch(length, engine.startLocalNap(length))
+    }
+
+    /** Asks the phone to push everything again; false when it could not be reached. */
+    suspend fun requestSync(): Boolean {
+        engine.recordSyncRequest()
+        val delivered = phone.send(WearPaths.MSG_REQUEST_SYNC, ByteArray(0))
+        engine.recordPhone(reachable = delivered, name = null)
+        return delivered
+    }
+
+    suspend fun openOnPhone(): Boolean = phone.openOnPhone()
+
+    /** Checks whether a phone with the app is in reach (and remembers its name). */
+    suspend fun checkPhone(): Boolean {
+        val phones = phone.phones()
+        engine.recordPhone(reachable = phones.isNotEmpty(), name = phones.firstOrNull()?.name)
+        return phones.isNotEmpty()
+    }
+}

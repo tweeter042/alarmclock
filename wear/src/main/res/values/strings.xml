@@ -1,4 +1,181 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Alarm Clock</string>
+
+    <!-- Home: next alarm and the alarm list -->
+    <string name="wear_next_alarm">Next alarm</string>
+    <string name="wear_no_next_alarm">No alarms on</string>
+    <string name="wear_not_synced_title">Not synced yet</string>
+    <string name="wear_not_synced_body">Open Alarm Clock on your phone to bring your alarms here.</string>
+    <string name="wear_alarms">Alarms</string>
+    <string name="wear_no_alarms">No alarms yet. Add one on your phone.</string>
+    <!-- %1$s = alarm label, %2$s = repeat summary ("Work · Weekdays") -->
+    <string name="wear_label_and_repeat">%1$s · %2$s</string>
+    <!-- %1$s = day ("Tomorrow"), %2$s = time until ("in 7 h 12 min") -->
+    <string name="wear_day_and_until">%1$s · %2$s</string>
+    <!-- %1$s = day ("Today"), %2$s = time ("22:31") -->
+    <string name="wear_day_and_time">%1$s %2$s</string>
+    <!-- Content description of an alarm switch: %1$s = time, %2$s = label or repeat -->
+    <string name="wear_alarm_description">Alarm %1$s, %2$s</string>
+    <string name="wear_alarm_on">On</string>
+    <string name="wear_alarm_off">Off</string>
+    <string name="wear_alarm_phone_only">Rings on the phone only</string>
+    <string name="wear_alarm_watch_only">Watch only</string>
+    <string name="wear_alarm_smart_wake">Smart wake</string>
+    <string name="wear_alarm_updating">Updating…</string>
+    <string name="wear_nap">Nap</string>
+    <string name="wear_timers">Timers</string>
+    <string name="wear_timer">Timer</string>
+    <string name="wear_stopwatch">Stopwatch</string>
+    <string name="wear_info">Watch &amp; sync</string>
+    <string name="wear_open_on_phone">Open on phone</string>
+    <string name="wear_open_on_phone_failed">Couldn\'t open the app on your phone</string>
+    <string name="wear_phone_unreachable">Phone not reachable</string>
+    <string name="wear_toggle_failed">The alarm wasn\'t changed. Bring your phone closer and try again.</string>
+    <string name="wear_allow_notifications">Allow notifications</string>
+    <string name="wear_allow_notifications_why">Needed to show the alarm screen when an alarm rings.</string>
+    <string name="wear_allow_full_screen">Allow the alarm screen</string>
+    <string name="wear_allow_full_screen_why">Lets a ringing alarm show over the watch face.</string>
+    <string name="wear_allow_sensors">Allow sensors</string>
+    <string name="wear_allow_sensors_why">Smart wake reads movement and heart rate in the half hour before the alarm.</string>
+    <string name="wear_allow_background_sensors">Allow heart rate in the background</string>
+
+    <!-- Nap -->
+    <!-- Under the number on a nap button ("20" / "min") -->
+    <string name="wear_minutes_unit">min</string>
+    <string name="wear_nap_on_phone">Nap set</string>
+    <!-- %1$s = "20 min" -->
+    <string name="wear_nap_on_phone_detail">Your phone and watch ring in %1$s</string>
+    <string name="wear_nap_on_watch">Nap set on your watch</string>
+    <!-- %1$s = time ("14:20") -->
+    <string name="wear_nap_until">Nap until %1$s</string>
+    <string name="wear_nap_on_watch_detail">Your phone is out of reach, so the watch rings by itself.</string>
+    <string name="wear_nap_cancel">Cancel nap</string>
+
+    <!-- Timers -->
+    <string name="wear_timer_new">New timer</string>
+    <string name="wear_timer_pause">Pause</string>
+    <string name="wear_timer_resume">Resume</string>
+    <string name="wear_timer_delete">Delete</string>
+    <string name="wear_timer_paused">Paused</string>
+    <!-- %1$s = time ("14:20") -->
+    <string name="wear_timer_ends_at">Ends at %1$s</string>
+    <!-- %1$s = "4 min 30 s" -->
+    <string name="wear_timer_paused_left">%1$s left · paused</string>
+    <string name="wear_timer_quick">Quick start</string>
+    <string name="wear_timer_limit">Up to 6 timers at a time</string>
+    <plurals name="wear_timers_running">
+        <item quantity="one">%1$d timer</item>
+        <item quantity="other">%1$d timers</item>
+    </plurals>
+
+    <!-- Stopwatch -->
+    <string name="wear_stopwatch_start">Start</string>
+    <string name="wear_stopwatch_pause">Pause</string>
+    <string name="wear_stopwatch_resume">Resume</string>
+    <string name="wear_stopwatch_lap">Lap</string>
+    <string name="wear_stopwatch_reset">Reset</string>
+    <!-- %1$d = lap number -->
+    <string name="wear_stopwatch_lap_number">Lap %1$d</string>
+
+    <!-- Watch & sync -->
+    <string name="wear_info_phone">Phone</string>
+    <string name="wear_phone_connected">Connected</string>
+    <!-- %1$s = phone name -->
+    <string name="wear_phone_connected_name">Connected · %1$s</string>
+    <string name="wear_phone_not_reachable">Not reachable</string>
+    <string name="wear_phone_checking">Checking…</string>
+    <string name="wear_check_phone">Check connection</string>
+    <string name="wear_info_last_sync">Last sync</string>
+    <string name="wear_never">Never</string>
+    <string name="wear_info_watch_alarms">Ring on this watch</string>
+    <plurals name="wear_watch_alarms_count">
+        <item quantity="one">%1$d alarm</item>
+        <item quantity="other">%1$d alarms</item>
+    </plurals>
+    <string name="wear_info_smart_wake">Smart wake</string>
+    <!-- %1$s = time ("06:12"), %2$s = reason ("movement") -->
+    <string name="wear_smart_wake_last">Woke you at %1$s · %2$s</string>
+    <string name="wear_smart_wake_on_time">No light sleep found · rang on time</string>
+    <!-- %1$s = alarm time -->
+    <string name="wear_smart_wake_watching">Watching until %1$s</string>
+    <string name="wear_smart_wake_none">Not used yet</string>
+    <string name="wear_smart_wake_reason_movement">movement</string>
+    <string name="wear_smart_wake_reason_heart_rate">heart rate</string>
+    <string name="wear_info_sensors">Sensors</string>
+    <string name="wear_sensors_allowed">Motion and heart rate</string>
+    <string name="wear_sensors_motion_only">Motion only</string>
+    <string name="wear_info_version">App version</string>
+    <string name="wear_sync_now">Sync now</string>
+    <string name="wear_sync_requested">Sync requested</string>
+
+    <!-- Ringing -->
+    <string name="wear_ring_title_alarm">Alarm</string>
+    <string name="wear_ring_title_nap">Nap over</string>
+    <string name="wear_ring_title_timer">Time\'s up</string>
+    <string name="wear_ring_title_test">Test vibration</string>
+    <string name="wear_ring_title_smart_wake">Good morning</string>
+    <string name="wear_ring_smart_wake_detail">You\'re in light sleep</string>
+    <string name="wear_action_snooze">Snooze</string>
+    <!-- %1$d = minutes -->
+    <string name="wear_action_snooze_minutes">Snooze %1$d min</string>
+    <string name="wear_action_dismiss">Dismiss</string>
+    <string name="wear_action_stop">Stop</string>
+    <string name="wear_action_add_minute">+1 min</string>
+    <string name="wear_action_open">Open</string>
+    <string name="wear_ring_finish_on_phone">Finish the mission on your phone</string>
+    <string name="wear_ring_finish_on_phone_detail">The watch stops when your phone does.</string>
+    <!-- %1$s = time ("07:05") -->
+    <string name="wear_ring_snoozed_until">Snoozed until %1$s</string>
+
+    <!-- Missions on the watch -->
+    <!-- %1$d = current problem, %2$d = number of problems -->
+    <string name="wear_mission_progress">%1$d of %2$d</string>
+    <string name="wear_mission_wrong">Not quite. Here\'s another one.</string>
+    <string name="wear_mission_shake_title">Shake your wrist</string>
+    <!-- %1$d = shakes done, %2$d = shakes needed -->
+    <string name="wear_mission_shake_progress">%1$d / %2$d</string>
+    <!-- %1$d = the number on the answer button -->
+    <string name="wear_mission_answer">Answer %1$d</string>
+    <string name="wear_op_plus" translatable="false">+</string>
+    <string name="wear_op_minus" translatable="false">−</string>
+    <string name="wear_op_times" translatable="false">×</string>
+
+    <!-- Notifications -->
+    <string name="wear_channel_ring">Ringing alarms</string>
+    <string name="wear_channel_ring_description">Shows the alarm screen when an alarm rings on the watch.</string>
+    <string name="wear_channel_status">Timers, stopwatch and naps</string>
+    <string name="wear_channel_status_description">Running timers, the stopwatch, snoozed alarms and naps.</string>
+    <string name="wear_channel_smart_wake">Smart wake</string>
+    <string name="wear_channel_smart_wake_description">Shown while the watch looks for light sleep before an alarm.</string>
+    <!-- %1$s = alarm time -->
+    <string name="wear_smart_wake_notification">Waking you in light sleep before %1$s</string>
+
+    <!-- Tile -->
+    <string name="wear_tile_label">Next alarm</string>
+    <string name="wear_tile_description">See your next alarm, switch it, or take a 20-minute nap.</string>
+    <string name="wear_tile_turn_off">Turn off</string>
+    <string name="wear_tile_turn_on">Turn on</string>
+    <string name="wear_tile_nap">Nap 20 min</string>
+    <string name="wear_tile_off">Off</string>
+
+    <!-- Complication -->
+    <string name="wear_complication_label">Next alarm</string>
+    <string name="wear_complication_none">None</string>
+    <!-- %1$s = time and label ("06:30 Work") -->
+    <string name="wear_complication_description">Next alarm %1$s</string>
+
+    <!-- Time and duration formatting -->
+    <string name="wear_am">AM</string>
+    <string name="wear_pm">PM</string>
+    <string name="wear_today">Today</string>
+    <string name="wear_tomorrow">Tomorrow</string>
+    <string name="wear_in_days_hours">in %1$d d %2$d h</string>
+    <string name="wear_in_hours_minutes">in %1$d h %2$d min</string>
+    <string name="wear_in_hours">in %1$d h</string>
+    <string name="wear_in_minutes">in %1$d min</string>
+    <string name="wear_in_moment">in under a minute</string>
+    <string name="wear_duration_hours">%1$d h</string>
+    <string name="wear_duration_minutes">%1$d min</string>
+    <string name="wear_duration_seconds">%1$d s</string>
 </resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tile preview in the tile picker: the alarm icon on a dark round tile. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FF1C1C1E" />
+            <size
+                android:width="192dp"
+                android:height="192dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="56dp"
+        android:drawable="@drawable/wear_ic_alarm"
+        android:left="56dp"
+        android:right="56dp"
+        android:top="56dp" />
+</layer-list>

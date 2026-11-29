@@ -140,6 +140,7 @@ roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit
 # [feature-widgets]
 # [feature-settings]
 # [wear]
+wear-remote-interactions = { module = "androidx.wear:wear-remote-interactions", version = "1.2.0" }
 # [app]
 
 [plugins]

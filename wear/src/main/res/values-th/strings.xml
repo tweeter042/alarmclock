@@ -1,4 +1,156 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">นาฬิกาปลุก</string>
+
+    <!-- Home: next alarm and the alarm list -->
+    <string name="wear_next_alarm">ปลุกถัดไป</string>
+    <string name="wear_no_next_alarm">ไม่มีปลุกที่เปิดอยู่</string>
+    <string name="wear_not_synced_title">ยังไม่ได้ซิงก์</string>
+    <string name="wear_not_synced_body">เปิดแอปนาฬิกาปลุกบนโทรศัพท์ เพื่อดึงรายการปลุกมาที่นาฬิกา</string>
+    <string name="wear_alarms">รายการปลุก</string>
+    <string name="wear_no_alarms">ยังไม่มีปลุก เพิ่มได้จากโทรศัพท์</string>
+    <string name="wear_label_and_repeat">%1$s · %2$s</string>
+    <string name="wear_day_and_until">%1$s · %2$s</string>
+    <string name="wear_day_and_time">%1$s %2$s</string>
+    <string name="wear_alarm_description">ปลุก %1$s, %2$s</string>
+    <string name="wear_alarm_on">เปิด</string>
+    <string name="wear_alarm_off">ปิด</string>
+    <string name="wear_alarm_phone_only">ดังเฉพาะโทรศัพท์</string>
+    <string name="wear_alarm_watch_only">เฉพาะนาฬิกา</string>
+    <string name="wear_alarm_smart_wake">ปลุกอัจฉริยะ</string>
+    <string name="wear_alarm_updating">กำลังอัปเดต…</string>
+    <string name="wear_nap">งีบ</string>
+    <string name="wear_timers">ตัวจับเวลา</string>
+    <string name="wear_timer">ตัวจับเวลา</string>
+    <string name="wear_stopwatch">นาฬิกาจับเวลา</string>
+    <string name="wear_info">นาฬิกาและการซิงก์</string>
+    <string name="wear_open_on_phone">เปิดบนโทรศัพท์</string>
+    <string name="wear_open_on_phone_failed">เปิดแอปบนโทรศัพท์ไม่ได้</string>
+    <string name="wear_phone_unreachable">ติดต่อโทรศัพท์ไม่ได้</string>
+    <string name="wear_toggle_failed">ปลุกยังไม่ถูกเปลี่ยน ลองนำโทรศัพท์มาใกล้ ๆ แล้วลองอีกครั้ง</string>
+    <string name="wear_allow_notifications">อนุญาตการแจ้งเตือน</string>
+    <string name="wear_allow_notifications_why">จำเป็นสำหรับแสดงหน้าจอปลุกตอนที่ปลุกดัง</string>
+    <string name="wear_allow_full_screen">อนุญาตหน้าจอปลุก</string>
+    <string name="wear_allow_full_screen_why">ให้ปลุกที่กำลังดังแสดงทับหน้าปัดนาฬิกาได้</string>
+    <string name="wear_allow_sensors">อนุญาตเซ็นเซอร์</string>
+    <string name="wear_allow_sensors_why">ปลุกอัจฉริยะจะอ่านการเคลื่อนไหวและอัตราการเต้นหัวใจในช่วงครึ่งชั่วโมงก่อนเวลาปลุก</string>
+    <string name="wear_allow_background_sensors">อนุญาตให้อ่านอัตราการเต้นหัวใจเบื้องหลัง</string>
+
+    <!-- Nap -->
+    <string name="wear_minutes_unit">นาที</string>
+    <string name="wear_nap_on_phone">ตั้งงีบแล้ว</string>
+    <string name="wear_nap_on_phone_detail">โทรศัพท์และนาฬิกาจะปลุกในอีก %1$s</string>
+    <string name="wear_nap_on_watch">ตั้งงีบบนนาฬิกาแล้ว</string>
+    <string name="wear_nap_until">งีบถึง %1$s</string>
+    <string name="wear_nap_on_watch_detail">โทรศัพท์อยู่ไกลเกินไป นาฬิกาจะปลุกเอง</string>
+    <string name="wear_nap_cancel">ยกเลิกการงีบ</string>
+
+    <!-- Timers -->
+    <string name="wear_timer_new">ตั้งเวลาใหม่</string>
+    <string name="wear_timer_pause">หยุดชั่วคราว</string>
+    <string name="wear_timer_resume">นับต่อ</string>
+    <string name="wear_timer_delete">ลบ</string>
+    <string name="wear_timer_paused">หยุดชั่วคราว</string>
+    <string name="wear_timer_ends_at">ครบเวลา %1$s</string>
+    <string name="wear_timer_paused_left">เหลือ %1$s · หยุดชั่วคราว</string>
+    <string name="wear_timer_quick">เริ่มเร็ว</string>
+    <string name="wear_timer_limit">ตั้งได้พร้อมกันสูงสุด 6 ตัว</string>
+    <plurals name="wear_timers_running">
+        <item quantity="other">ตัวจับเวลา %1$d ตัว</item>
+    </plurals>
+
+    <!-- Stopwatch -->
+    <string name="wear_stopwatch_start">เริ่ม</string>
+    <string name="wear_stopwatch_pause">หยุด</string>
+    <string name="wear_stopwatch_resume">จับต่อ</string>
+    <string name="wear_stopwatch_lap">รอบ</string>
+    <string name="wear_stopwatch_reset">รีเซ็ต</string>
+    <string name="wear_stopwatch_lap_number">รอบที่ %1$d</string>
+
+    <!-- Watch & sync -->
+    <string name="wear_info_phone">โทรศัพท์</string>
+    <string name="wear_phone_connected">เชื่อมต่ออยู่</string>
+    <string name="wear_phone_connected_name">เชื่อมต่ออยู่ · %1$s</string>
+    <string name="wear_phone_not_reachable">ติดต่อไม่ได้</string>
+    <string name="wear_phone_checking">กำลังตรวจสอบ…</string>
+    <string name="wear_check_phone">ตรวจการเชื่อมต่อ</string>
+    <string name="wear_info_last_sync">ซิงก์ล่าสุด</string>
+    <string name="wear_never">ยังไม่เคย</string>
+    <string name="wear_info_watch_alarms">ปลุกที่นาฬิกาดังเอง</string>
+    <plurals name="wear_watch_alarms_count">
+        <item quantity="other">%1$d รายการ</item>
+    </plurals>
+    <string name="wear_info_smart_wake">ปลุกอัจฉริยะ</string>
+    <string name="wear_smart_wake_last">ปลุกตอน %1$s · %2$s</string>
+    <string name="wear_smart_wake_on_time">ไม่พบช่วงหลับตื้น · ปลุกตามเวลาเดิม</string>
+    <string name="wear_smart_wake_watching">กำลังเฝ้าดูจนถึง %1$s</string>
+    <string name="wear_smart_wake_none">ยังไม่ได้ใช้</string>
+    <string name="wear_smart_wake_reason_movement">ขยับตัว</string>
+    <string name="wear_smart_wake_reason_heart_rate">อัตราการเต้นหัวใจ</string>
+    <string name="wear_info_sensors">เซ็นเซอร์</string>
+    <string name="wear_sensors_allowed">การเคลื่อนไหวและอัตราการเต้นหัวใจ</string>
+    <string name="wear_sensors_motion_only">เฉพาะการเคลื่อนไหว</string>
+    <string name="wear_info_version">เวอร์ชันแอป</string>
+    <string name="wear_sync_now">ซิงก์ตอนนี้</string>
+    <string name="wear_sync_requested">ส่งคำขอซิงก์แล้ว</string>
+
+    <!-- Ringing -->
+    <string name="wear_ring_title_alarm">ปลุก</string>
+    <string name="wear_ring_title_nap">หมดเวลางีบ</string>
+    <string name="wear_ring_title_timer">หมดเวลา</string>
+    <string name="wear_ring_title_test">ทดสอบการสั่น</string>
+    <string name="wear_ring_title_smart_wake">อรุณสวัสดิ์</string>
+    <string name="wear_ring_smart_wake_detail">ตอนนี้คุณหลับตื้นอยู่</string>
+    <string name="wear_action_snooze">เลื่อนปลุก</string>
+    <string name="wear_action_snooze_minutes">เลื่อน %1$d นาที</string>
+    <string name="wear_action_dismiss">ปิดปลุก</string>
+    <string name="wear_action_stop">หยุด</string>
+    <string name="wear_action_add_minute">+1 นาที</string>
+    <string name="wear_action_open">เปิด</string>
+    <string name="wear_ring_finish_on_phone">ทำภารกิจให้เสร็จบนโทรศัพท์</string>
+    <string name="wear_ring_finish_on_phone_detail">นาฬิกาจะหยุดสั่นเมื่อโทรศัพท์หยุดปลุก</string>
+    <string name="wear_ring_snoozed_until">เลื่อนปลุกถึง %1$s</string>
+
+    <!-- Missions on the watch -->
+    <string name="wear_mission_progress">ข้อ %1$d จาก %2$d</string>
+    <string name="wear_mission_wrong">ยังไม่ถูก ลองข้อใหม่</string>
+    <string name="wear_mission_shake_title">เขย่าข้อมือ</string>
+    <string name="wear_mission_shake_progress">%1$d / %2$d</string>
+    <string name="wear_mission_answer">คำตอบ %1$d</string>
+
+    <!-- Notifications -->
+    <string name="wear_channel_ring">ปลุกที่กำลังดัง</string>
+    <string name="wear_channel_ring_description">แสดงหน้าจอปลุกเมื่อปลุกดังบนนาฬิกา</string>
+    <string name="wear_channel_status">ตัวจับเวลา นาฬิกาจับเวลา และการงีบ</string>
+    <string name="wear_channel_status_description">ตัวจับเวลาที่กำลังนับ นาฬิกาจับเวลา ปลุกที่เลื่อนไว้ และการงีบ</string>
+    <string name="wear_channel_smart_wake">ปลุกอัจฉริยะ</string>
+    <string name="wear_channel_smart_wake_description">แสดงขณะที่นาฬิกากำลังหาช่วงหลับตื้นก่อนเวลาปลุก</string>
+    <string name="wear_smart_wake_notification">จะปลุกตอนหลับตื้น ก่อน %1$s</string>
+
+    <!-- Tile -->
+    <string name="wear_tile_label">ปลุกถัดไป</string>
+    <string name="wear_tile_description">ดูปลุกถัดไป เปิดหรือปิด หรืองีบ 20 นาที</string>
+    <string name="wear_tile_turn_off">ปิด</string>
+    <string name="wear_tile_turn_on">เปิด</string>
+    <string name="wear_tile_nap">งีบ 20 นาที</string>
+    <string name="wear_tile_off">ปิดอยู่</string>
+
+    <!-- Complication -->
+    <string name="wear_complication_label">ปลุกถัดไป</string>
+    <string name="wear_complication_none">ไม่มี</string>
+    <string name="wear_complication_description">ปลุกถัดไป %1$s</string>
+
+    <!-- Time and duration formatting -->
+    <string name="wear_am">ก่อนเที่ยง</string>
+    <string name="wear_pm">หลังเที่ยง</string>
+    <string name="wear_today">วันนี้</string>
+    <string name="wear_tomorrow">พรุ่งนี้</string>
+    <string name="wear_in_days_hours">อีก %1$d วัน %2$d ชม.</string>
+    <string name="wear_in_hours_minutes">อีก %1$d ชม. %2$d นาที</string>
+    <string name="wear_in_hours">อีก %1$d ชม.</string>
+    <string name="wear_in_minutes">อีก %1$d นาที</string>
+    <string name="wear_in_moment">อีกไม่ถึงนาที</string>
+    <string name="wear_duration_hours">%1$d ชม.</string>
+    <string name="wear_duration_minutes">%1$d นาที</string>
+    <string name="wear_duration_seconds">%1$d วินาที</string>
 </resources>
