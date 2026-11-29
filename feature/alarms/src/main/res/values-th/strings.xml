@@ -26,6 +26,7 @@
     <string name="alarms_card_more">ตัวเลือกเพิ่มเติมของการปลุก %1$s</string>
     <string name="alarms_card_edit">แก้ไข</string>
     <string name="alarms_card_select">เลือก</string>
+    <string name="alarms_card_deselect">เลิกเลือก</string>
     <string name="alarms_feature_missions">ภารกิจปลุก</string>
     <string name="alarms_feature_smart_wake">ปลุกอัจฉริยะ</string>
     <string name="alarms_feature_sunrise">แสงรุ่งอรุณ</string>
@@ -40,6 +41,9 @@
     <string name="alarms_card_state_next">เปิดอยู่ ดังครั้งถัดไป %1$s</string>
     <string name="alarms_card_state_no_ring">เปิดอยู่ แต่ยังไม่มีรอบที่จะดัง</string>
     <string name="alarms_card_state_group_off">เปิดอยู่ แต่กลุ่มของการปลุกนี้ปิดอยู่</string>
+    <!-- ตอนเลือกหลายรายการ: บอกก่อนว่าเลือกแถวนี้อยู่หรือไม่ ตามด้วยสถานะข้างบน -->
+    <string name="alarms_card_state_selected">เลือกอยู่ %1$s</string>
+    <string name="alarms_card_state_not_selected">ไม่ได้เลือก %1$s</string>
 
     <!-- การ์ดรายละเอียดเมื่อชี้ S Pen หรือเมาส์เหนือการปลุก -->
     <string name="alarms_hover_next">%1$s · %2$s</string>

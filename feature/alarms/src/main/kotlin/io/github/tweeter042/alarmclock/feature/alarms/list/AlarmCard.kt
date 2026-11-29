@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
@@ -69,8 +70,9 @@ import java.time.LocalTime
  * and the on/off switch. In multi-select mode the switch becomes a checkbox.
  *
  * TalkBack reads the row as one item with the essentials: label, time, repeat, indicators and
- * badges, then its state — on or off, and when it rings next ([nextRingAt], null when it won't).
- * The S Pen hover card adds the details for pointer users only.
+ * badges, then its state — on or off, and when it rings next ([nextRingAt], null when it won't);
+ * in multi-select the state starts with "Selected" or "Not selected", and a double tap is
+ * announced as "Select" or "Deselect". The S Pen hover card adds the details for pointer users only.
  */
 @Composable
 internal fun AlarmCard(
@@ -98,22 +100,34 @@ internal fun AlarmCard(
     val active = alarm.enabled && groupOffName == null
     val features = AlarmListLogic.features(alarm)
 
-    val state = when {
+    val alarmState = when {
         !alarm.enabled -> stringResource(R.string.alarms_off)
         groupOffName != null -> stringResource(R.string.alarms_card_state_group_off)
         nextRingAt != null -> stringResource(R.string.alarms_card_state_next, formatters.time.dayAndTime(nextRingAt, zone, nowMillis))
         else -> stringResource(R.string.alarms_card_state_no_ring)
     }
+    // A custom state description replaces the "selected / not selected" TalkBack would say for
+    // `selected`, so in multi-select the selection leads the row's state.
+    val state = if (selectionMode) {
+        stringResource(if (selected) R.string.alarms_card_state_selected else R.string.alarms_card_state_not_selected, alarmState)
+    } else {
+        alarmState
+    }
 
     val editLabel = stringResource(R.string.alarms_card_edit)
     val selectLabel = stringResource(R.string.alarms_card_select)
+    val deselectLabel = stringResource(R.string.alarms_card_deselect)
     val deleteLabel = stringResource(R.string.alarms_actions_delete)
     val duplicateLabel = stringResource(R.string.alarms_actions_duplicate)
 
     AppCard(
         onClick = onClick,
         onLongClick = onLongClick,
-        onClickLabel = if (selectionMode) selectLabel else editLabel,
+        onClickLabel = when {
+            !selectionMode -> editLabel
+            selected -> deselectLabel
+            else -> selectLabel
+        },
         variant = if (selected) AppCardVariant.Emphasis else AppCardVariant.Default,
         contentPadding = PaddingValues(start = AppTheme.spacing.lg, end = AppTheme.spacing.xs, top = AppTheme.spacing.md, bottom = AppTheme.spacing.md),
         modifier = modifier
@@ -194,7 +208,9 @@ internal fun AlarmCard(
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 if (selectionMode) {
-                    Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+                    // Decorative: the row's state says whether it is selected (a text-style
+                    // checkbox, "[x]", would otherwise be read out as part of the row).
+                    Box(Modifier.size(56.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
                         AppCheckbox(checked = selected, onCheckedChange = null)
                     }
                 } else {

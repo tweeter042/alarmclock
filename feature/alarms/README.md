@@ -46,7 +46,9 @@ subtitle. Compose receives S Pen hover as ordinary hover events (`ACTION_HOVER_*
   or a nap.
 - The card is an extra for pointer users. TalkBack hears the essentials from the row itself:
   label, time, repeat, indicators and badges as content, and as its state "On, next ring Tuesday
-  at 06:30", "Off", "On, but its group is off" (and selected or not in multi-select).
+  at 06:30", "Off", "On, but its group is off". In multi-select the state starts with the
+  selection ("Selected, On, next ring …", "Not selected, Off": a custom state description
+  replaces TalkBack's own "selected"), and a double tap is announced as "Select" or "Deselect".
 
 ## Notes
 

@@ -4,10 +4,16 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -57,6 +63,8 @@ class AlarmHoverCardTest {
     private val toggled = mutableListOf<Pair<Alarm, Boolean>>()
     private val selectionStarted = mutableListOf<Alarm>()
 
+    private var listState by mutableStateOf(SampleData.listState())
+
     private val wakeUpRow get() = compose.onNodeWithTag(AlarmsTestTags.alarm(SampleData.wakeUp.id))
     private val card get() = compose.onNodeWithTag(AlarmsTestTags.HOVER_CARD)
 
@@ -70,7 +78,7 @@ class AlarmHoverCardTest {
         )
         compose.setContent {
             ScreenshotHost(SampleData.settings(ThemeId.MINIMAL, use24h = true), dark = false) {
-                AlarmListScreen(SampleData.listState(), actions, remember { SnackbarHostState() }, topActions = {})
+                AlarmListScreen(listState, actions, remember { SnackbarHostState() }, topActions = {})
             }
         }
         compose.waitForIdle()
@@ -198,6 +206,44 @@ class AlarmHoverCardTest {
             .assert(spoken("Weekdays"))
         row("Gym").assert(state("Off")).assert(spoken("Tue, Thu"))
         row("Night shift").assert(state("On, but its group is off"))
+    }
+
+    @Test
+    fun `in multi-select TalkBack hears whether a row is selected and what a double tap does`() {
+        compose.mainClock.autoAdvance = true
+        compose.runOnIdle { listState = SampleData.listState(selection = setOf(SampleData.wakeUp.id)) }
+        compose.waitForIdle()
+        fun row(label: String) = compose.onNode(hasText(label) and hasClickAction())
+        fun state(text: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
+        fun doubleTap(label: String) = SemanticsMatcher("double tap to \"$label\"") { node ->
+            node.config.getOrNull(SemanticsActions.OnClick)?.label == label
+        }
+        // A custom state description replaces TalkBack's own "selected / not selected", so the
+        // selection must be part of it.
+        row("Wake up")
+            .assert(state("Selected, On, next ring Tuesday at 06:30"))
+            .assert(doubleTap("Deselect"))
+        row("Gym").assert(state("Not selected, Off")).assert(doubleTap("Select"))
+        row("Night shift").assert(state("Not selected, On, but its group is off"))
+
+        // What TalkBack gets: the node info Compose builds for each row.
+        fun info(label: String): AccessibilityNodeInfo {
+            val id = row(label).fetchSemanticsNode().id
+            val content = compose.activity.findViewById<ViewGroup>(android.R.id.content)
+            val owner = (content.getChildAt(0) as ViewGroup).getChildAt(0)
+            return requireNotNull(owner.accessibilityNodeProvider?.createAccessibilityNodeInfo(id))
+        }
+        fun AccessibilityNodeInfo.clickLabel() = actionList.firstOrNull { it.id == AccessibilityNodeInfo.ACTION_CLICK }?.label?.toString()
+        with(info("Wake up")) {
+            assertEquals(true, isChecked)
+            assertEquals("Selected, On, next ring Tuesday at 06:30", stateDescription?.toString())
+            assertEquals("Deselect", clickLabel())
+        }
+        with(info("Gym")) {
+            assertEquals(false, isChecked)
+            assertEquals("Not selected, Off", stateDescription?.toString())
+            assertEquals("Select", clickLabel())
+        }
     }
 
     private var hoverDownTime = 0L

@@ -27,6 +27,7 @@
     <string name="alarms_card_more">More options for the %1$s alarm</string>
     <string name="alarms_card_edit">Edit</string>
     <string name="alarms_card_select">Select</string>
+    <string name="alarms_card_deselect">Deselect</string>
     <string name="alarms_feature_missions">Wake-up missions</string>
     <string name="alarms_feature_smart_wake">Smart wake</string>
     <string name="alarms_feature_sunrise">Sunrise</string>
@@ -41,6 +42,9 @@
     <string name="alarms_card_state_next">On, next ring %1$s</string>
     <string name="alarms_card_state_no_ring">On, no ring coming up</string>
     <string name="alarms_card_state_group_off">On, but its group is off</string>
+    <!-- In multi-select: whether the row is selected, then one of the states above -->
+    <string name="alarms_card_state_selected">Selected, %1$s</string>
+    <string name="alarms_card_state_not_selected">Not selected, %1$s</string>
 
     <!-- S Pen / mouse hover card of an alarm -->
     <string name="alarms_hover_next">%1$s · %2$s</string>
