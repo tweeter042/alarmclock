@@ -356,6 +356,13 @@
     <string name="alarms_playlist_remove">ลบ %1$s</string>
     <string name="alarms_playlist_up">เลื่อน %1$s ขึ้น</string>
     <string name="alarms_playlist_down">เลื่อน %1$s ลง</string>
+    <string name="alarms_playlist_full">เพลย์ลิสต์หนึ่งมีเพลงได้สูงสุด %1$s เพลง</string>
+    <plurals name="alarms_playlist_left_out">
+        <item quantity="other">เพิ่มไม่ได้ %1$s เพลง เพราะเพลย์ลิสต์หนึ่งมีเพลงได้สูงสุด %2$s เพลง</item>
+    </plurals>
+    <plurals name="alarms_sound_files_limit">
+        <item quantity="other">เพิ่มไม่ได้ %1$s ไฟล์ เพราะการปลุกทั้งหมดใช้ไฟล์เสียงรวมกันได้สูงสุด %2$s ไฟล์ ลองนำไฟล์ออกจากการปลุกอื่นก่อน</item>
+    </plurals>
     <string name="alarms_spotify_title">Spotify (ทดลองใช้)</string>
     <string name="alarms_spotify_body">วางลิงก์จากเมนูแชร์ของ Spotify ได้ทั้งเพลง อัลบั้ม เพลย์ลิสต์ ศิลปิน หรือพอดแคสต์</string>
     <string name="alarms_spotify_fallback">การปลุกจะเริ่มด้วยเสียงสำรองเสมอ แล้วจึงเปลี่ยนเป็น Spotify เมื่อเริ่มเล่นได้ ถ้า Spotify เปิดไม่ได้ (ไม่มีแอป ไม่ได้ลงชื่อเข้าใช้ หรือไม่มีอินเทอร์เน็ต) เสียงสำรองจะดังต่อไป</string>

@@ -376,6 +376,15 @@
     <string name="alarms_playlist_remove">Remove %1$s</string>
     <string name="alarms_playlist_up">Move %1$s up</string>
     <string name="alarms_playlist_down">Move %1$s down</string>
+    <string name="alarms_playlist_full">A playlist holds up to %1$s songs.</string>
+    <plurals name="alarms_playlist_left_out">
+        <item quantity="one">%1$s song not added: a playlist holds up to %2$s songs.</item>
+        <item quantity="other">%1$s songs not added: a playlist holds up to %2$s songs.</item>
+    </plurals>
+    <plurals name="alarms_sound_files_limit">
+        <item quantity="one">%1$s file not added: your alarms can use up to %2$s sound files in all. Remove some from other alarms first.</item>
+        <item quantity="other">%1$s files not added: your alarms can use up to %2$s sound files in all. Remove some from other alarms first.</item>
+    </plurals>
     <string name="alarms_spotify_title">Spotify (experimental)</string>
     <string name="alarms_spotify_body">Paste a link from Spotify\'s Share menu: a song, album, playlist, artist or podcast.</string>
     <string name="alarms_spotify_fallback">The alarm always starts with a backup tone and switches to Spotify once it plays. If Spotify can\'t start (no app, not signed in, no internet), the backup tone keeps ringing.</string>

@@ -2,8 +2,11 @@ package io.github.tweeter042.alarmclock.feature.alarms.edit
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.PlaylistItem
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozeConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.SoundSource
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -58,6 +61,7 @@ class AlarmEditorViewModelTest {
         saved: SavedStateHandle = SavedStateHandle(),
         holidays: Set<LocalDate> = emptySet(),
         engine: FakeAlarmEngine = FakeAlarmEngine(repo, nowMillis = { TestTime.NOW_MILLIS }),
+        droppedSounds: MutableList<Set<String>> = mutableListOf(),
     ): Harness {
         val vm = AlarmEditorViewModel(
             route = route,
@@ -67,6 +71,7 @@ class AlarmEditorViewModelTest {
             settings = FakeSettingsRepository(settings),
             holidayProvider = FakeHolidayProvider(holidays),
             clock = FixedUiClock(TestTime.NOW_MILLIS, TestTime.ZONE),
+            onSoundsDropped = { droppedSounds += it },
         )
         val events = mutableListOf<EditorEvent>()
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -177,6 +182,25 @@ class AlarmEditorViewModelTest {
         assertTrue(h.ready.editor.isDirty)
         h.vm.save()
         assertFalse(h.repo.getAlarm(8)!!.deleteAfterDismiss)
+    }
+
+    @Test
+    fun `saving tells which sound files the stored alarm no longer plays`() = runTest {
+        val playlist = SoundSource.Playlist(listOf(PlaylistItem("content://docs/a", "A"), PlaylistItem("content://docs/b", "B")))
+        val repo = FakeAlarmRepository(listOf(stored.copy(sound = SoundConfig(source = playlist))))
+        val dropped = mutableListOf<Set<String>>()
+        val h = harness(repo = repo, droppedSounds = dropped)
+        // "B" leaves the playlist, "C" joins it: only "B" is no longer played.
+        val edited = SoundSource.Playlist(listOf(PlaylistItem("content://docs/a", "A"), PlaylistItem("content://docs/c", "C")))
+        h.vm.onAction(EditorAction.UpdateSound(h.ready.alarm.sound.copy(source = edited)))
+        h.vm.save()
+        assertEquals(listOf(setOf("content://docs/b")), dropped)
+        assertEquals(edited, h.repo.getAlarm(4)?.sound?.source)
+
+        // A new alarm had no stored sound.
+        val fresh = mutableListOf<Set<String>>()
+        harness(route = AlarmEditRoute(alarmId = 0), droppedSounds = fresh).vm.save()
+        assertEquals(emptyList<Set<String>>(), fresh)
     }
 
     @Test

@@ -56,6 +56,29 @@ subtitle. Compose receives S Pen hover as ordinary hover events (`ACTION_HOVER_*
   selection ("Selected, On, next ring …", "Not selected, Off": a custom state description
   replaces TalkBack's own "selected"), and a double tap is announced as "Select" or "Deselect".
 
+## Sound files
+
+An audio file or a playlist plays documents picked with the system's document picker; the app
+keeps lasting read access to each (a persisted URI grant). Android keeps at most 512 such grants
+per app and, past that, silently drops the oldest — the backup folder's or an alarm's sound,
+which then rings the fallback tone. `sound/AlarmSoundAccess` (rules in `sound/SoundGrants`,
+unit tested) keeps that from happening:
+
+- A playlist holds at most 100 songs, and the picker takes no grant that would bring the app past
+  500 (a song another alarm plays already costs nothing); it says how many files it left out.
+  Access is taken only for the files that are added.
+- It records the grants it takes (preferences `alarms_sound_grants`; grants from before the record
+  were all alarm sounds and are taken over) and only ever gives back those.
+- Saving an alarm gives back at once the access to files the stored alarm played and no longer
+  does, unless another alarm, the alarm defaults, a calendar or location rule, or a ring the engine
+  holds (a snoozed ring plays the sound it started with) still plays them.
+- A minute after app start (after the first unlock, from :app, once the engine has restored its
+  rings) and before the picker takes new grants it gives back the grants nothing has used for a
+  week — not sooner: an unsaved editor draft, kept across process death, may hold a file picked
+  for it, and a deleted alarm may come back with Undo — and takes again, once a day, the grants
+  in use and those of the rest of the app (the backup folder), so the oldest grants are always
+  unused ones. Nothing is given back while the alarms, rules, settings or rings cannot be read.
+
 ## Notes
 
 - New alarms start from `settings.alarmDefaults` at the next round half hour (or the preset

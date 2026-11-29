@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -65,6 +66,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.BuiltInTones
 import io.github.tweeter042.alarmclock.core.model.alarm.PlaylistItem
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundSource
+import io.github.tweeter042.alarmclock.core.ui.LocalAppGraph
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
 import io.github.tweeter042.alarmclock.feature.alarms.R
 import io.github.tweeter042.alarmclock.feature.alarms.edit.HelpText
@@ -190,6 +192,7 @@ private fun MainPage(
     onDone: () -> Unit,
 ) {
     val context = LocalContext.current
+    val access = rememberSoundAccess()
     val scope = rememberCoroutineScope()
     val tokens = AppTheme.tokens
     val formatters = rememberUiFormatters()
@@ -197,6 +200,7 @@ private fun MainPage(
     var error by remember { mutableStateOf<String?>(null) }
     val previewFailed = stringResource(R.string.alarms_picker_preview_failed)
     val fileFailed = stringResource(R.string.alarms_picker_file_failed)
+    val overLimit = soundFilesLimitText(1)
     val noRingtoneApp = stringResource(R.string.alarms_picker_no_ringtone_app)
     val noFileApp = stringResource(R.string.alarms_picker_no_file_app)
     val pickerTitle = stringResource(R.string.alarms_picker_ringtones)
@@ -223,11 +227,12 @@ private fun MainPage(
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             scope.launch {
-                val item = withContext(Dispatchers.IO) { SoundDocuments.playlistItems(context, listOf(uri)).firstOrNull() }
-                if (item == null) {
-                    error = fileFailed
-                } else {
-                    onSoundChange(current.copy(source = SoundSource.LocalFile(item.uri, item.title), vibrateOnly = false))
+                val added = access.add(listOf(uri), current = emptyList(), max = 1)
+                val item = added.items.firstOrNull()
+                when {
+                    item != null -> onSoundChange(current.copy(source = SoundSource.LocalFile(item.uri, item.title), vibrateOnly = false))
+                    added.overLimit > 0 -> error = overLimit
+                    else -> error = fileFailed
                 }
             }
         }
@@ -411,27 +416,29 @@ private fun PlaylistPage(
     onUse: (SoundConfig) -> Unit,
     onBack: () -> Unit,
 ) {
-    val context = LocalContext.current
+    val access = rememberSoundAccess()
     val scope = rememberCoroutineScope()
     val tokens = AppTheme.tokens
+    val formatters = rememberUiFormatters()
     val initial = sound.source as? SoundSource.Playlist
     var items by rememberSaveable(stateSaver = PlaylistSaver) { mutableStateOf(initial?.items.orEmpty()) }
     var shuffle by rememberSaveable { mutableStateOf(initial?.shuffle ?: true) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<PlaylistNotice?>(null) }
     val noFileApp = stringResource(R.string.alarms_picker_no_file_app)
-    val fileFailed = stringResource(R.string.alarms_picker_file_failed)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) {
             scope.launch {
-                val added = withContext(Dispatchers.IO) { SoundDocuments.playlistItems(context, uris) }
-                if (added.isEmpty()) error = fileFailed
-                items = (items + added).distinctBy { it.uri }
+                // Only the files that fit get lasting access (the playlist's and the app's limits).
+                val added = access.add(uris, current = items.map { it.uri }, max = SoundGrants.PLAYLIST_MAX)
+                items = (items + added.items).distinctBy { it.uri }
+                notice = PlaylistNotice.of(added)
             }
         }
     }
+    val full = items.size >= SoundGrants.PLAYLIST_MAX
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         PageHeader(stringResource(R.string.alarms_playlist_title), onBack = onBack)
-        error?.let { HelpText(it) }
+        notice?.let { HelpText(it.text(noFileApp)) }
         if (items.isEmpty()) {
             HelpText(stringResource(R.string.alarms_playlist_empty), Modifier.padding(horizontal = tokens.spacing.sm, vertical = tokens.spacing.md))
         }
@@ -466,6 +473,12 @@ private fun PlaylistPage(
                 },
             )
         }
+        if (full) {
+            HelpText(
+                formatters.time.localize(stringResource(R.string.alarms_playlist_full, SoundGrants.PLAYLIST_MAX)),
+                Modifier.padding(horizontal = tokens.spacing.sm),
+            )
+        }
         Row(Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.lg, vertical = tokens.spacing.sm)) {
             AppButton(
                 text = stringResource(R.string.alarms_playlist_add),
@@ -474,9 +487,10 @@ private fun PlaylistPage(
                         launcher.launch(arrayOf(AUDIO_MIME))
                     } catch (e: ActivityNotFoundException) {
                         Log.w("AlarmClock/Alarms", "No document picker", e)
-                        error = noFileApp
+                        notice = PlaylistNotice.NoFileApp
                     }
                 },
+                enabled = !full,
                 variant = AppButtonVariant.Secondary,
                 leadingIcon = AppIcons.Add,
             )
@@ -498,6 +512,48 @@ private fun PlaylistPage(
             size = AppButtonSize.Large,
             modifier = Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.xl, vertical = tokens.spacing.md),
         )
+    }
+}
+
+/** Lasting access to the audio documents the picker adds (see [AlarmSoundAccess]). */
+@Composable
+private fun rememberSoundAccess(): AlarmSoundAccess {
+    val context = LocalContext.current
+    val graph = LocalAppGraph.current
+    return remember(context, graph) { AlarmSoundAccess(context, graph) }
+}
+
+/** "1 file not added: alarms can use up to 500 sound files in all. …" */
+@Composable
+private fun soundFilesLimitText(count: Int): String = rememberUiFormatters().time.localize(
+    pluralStringResource(R.plurals.alarms_sound_files_limit, count, count, SoundGrants.MAX_HELD),
+)
+
+/** What the playlist page says after adding songs. */
+private sealed interface PlaylistNotice {
+    data object NoFileApp : PlaylistNotice
+    data object Failed : PlaylistNotice
+    data class OverPlaylist(val count: Int) : PlaylistNotice
+    data class OverLimit(val count: Int) : PlaylistNotice
+
+    @Composable
+    fun text(noFileApp: String): String = when (this) {
+        NoFileApp -> noFileApp
+        Failed -> stringResource(R.string.alarms_picker_file_failed)
+        is OverPlaylist -> rememberUiFormatters().time.localize(
+            pluralStringResource(R.plurals.alarms_playlist_left_out, count, count, SoundGrants.PLAYLIST_MAX),
+        )
+        is OverLimit -> soundFilesLimitText(count)
+    }
+
+    companion object {
+        /** The most useful thing to say about [added] (nothing when every file was added). */
+        fun of(added: AddedSounds): PlaylistNotice? = when {
+            added.overLimit > 0 -> OverLimit(added.overLimit)
+            added.overPlaylist > 0 -> OverPlaylist(added.overPlaylist)
+            added.failed > 0 -> Failed
+            else -> null
+        }
     }
 }
 

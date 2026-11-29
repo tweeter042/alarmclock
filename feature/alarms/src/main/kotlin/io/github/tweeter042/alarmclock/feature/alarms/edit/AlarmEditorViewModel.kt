@@ -23,6 +23,7 @@ import io.github.tweeter042.alarmclock.feature.alarms.model.EditorState
 import io.github.tweeter042.alarmclock.feature.alarms.model.EditorValidation
 import io.github.tweeter042.alarmclock.feature.alarms.model.GroupOrdering
 import io.github.tweeter042.alarmclock.feature.alarms.model.NewAlarmDefaults
+import io.github.tweeter042.alarmclock.feature.alarms.sound.SoundGrants
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -88,6 +89,9 @@ sealed interface EditorEvent {
  * [EditorReducer] and mirrored into [savedState] (JSON), so unsaved edits survive rotation and
  * process death. New alarms start from Settings › Alarm defaults with the route's preset time or
  * the next round half hour.
+ *
+ * @param onSoundsDropped after a save: the sound files the stored alarm played and no longer
+ *   does (`AlarmSoundAccess.forget` gives their lasting access back if nothing else uses them).
  */
 class AlarmEditorViewModel(
     private val route: AlarmEditRoute,
@@ -97,6 +101,7 @@ class AlarmEditorViewModel(
     private val settings: SettingsRepository,
     private val holidayProvider: HolidayProvider,
     private val clock: UiClock = UiClock.System,
+    private val onSoundsDropped: (Set<String>) -> Unit = {},
 ) : ViewModel() {
 
     private val editor = MutableStateFlow(restore())
@@ -152,7 +157,9 @@ class AlarmEditorViewModel(
         viewModelScope.launch {
             try {
                 val toSave = AlarmRules.forSaving(current.alarm)
+                val stored = if (current.isNew) null else storedAlarm(current.alarm.id)
                 val id = repository.upsert(toSave)
+                stored?.let { onSoundsDropped(SoundGrants.uris(it.sound) - SoundGrants.uris(toSave.sound)) }
                 val nextAt = try {
                     engine.nextOccurrenceOf(id)
                 } catch (e: CancellationException) {
@@ -175,6 +182,16 @@ class AlarmEditorViewModel(
                 busy.value = false
             }
         }
+    }
+
+    /** The alarm as stored before this save (null if unreadable: then no sound access is given back). */
+    private suspend fun storedAlarm(id: Long): Alarm? = try {
+        repository.getAlarm(id)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "Stored alarm unreadable before saving", e)
+        null
     }
 
     /** Deletes the alarm being edited (asked for confirmation by the screen). */

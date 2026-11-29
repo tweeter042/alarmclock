@@ -9,6 +9,7 @@ import io.github.tweeter042.alarmclock.core.data.DeviceStorage
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.ui.locale.AppLocales
+import io.github.tweeter042.alarmclock.feature.alarms.sound.AlarmSoundAccess
 import io.github.tweeter042.alarmclock.feature.clock.notification.ClockNotificationSync
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServicesHost
@@ -16,6 +17,7 @@ import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupSchedul
 import io.github.tweeter042.alarmclock.feature.widgets.WidgetsApi
 import io.github.tweeter042.alarmclock.startup.UnlockedStartup
 import io.github.tweeter042.alarmclock.widgets.WidgetSettingsSync
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -45,7 +47,7 @@ class AlarmClockApplication :
     /** feature:connected (its services, workers and activities find it here). */
     override val connectedServices: ConnectedServices get() = graph.connected
 
-    /** Language sync, automatic backups, clock notifications and connected devices: once unlocked. */
+    /** Language sync, automatic backups, clock notifications, connected devices and file access: once unlocked. */
     internal val unlockedStartup: UnlockedStartup by lazy { UnlockedStartup(this) { startUnlocked() } }
 
     override val workManagerConfiguration: Configuration
@@ -87,6 +89,16 @@ class AlarmClockApplication :
         step("clock notifications") { ClockNotificationSync(this, appGraph).start() }
         // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
         step("connected devices") { graph.connected.start() }
+        // Android keeps 512 persisted file grants per app and silently drops the oldest: gives back
+        // the alarm sounds' grants nothing uses and takes those in use (and the backup folder's)
+        // again — a minute later, once the engine has restored its rings (a snoozed ring plays
+        // the sound it started with).
+        step("alarm sound access") {
+            appGraph.appScope.launch {
+                delay(SOUND_ACCESS_DELAY_MILLIS)
+                AlarmSoundAccess(this@AlarmClockApplication, appGraph).maintain()
+            }
+        }
     }
 
     private inline fun step(name: String, block: () -> Unit) {
@@ -114,5 +126,6 @@ class AlarmClockApplication :
 
     private companion object {
         const val TAG = "AlarmClock/App"
+        const val SOUND_ACCESS_DELAY_MILLIS = 60_000L
     }
 }

@@ -2,6 +2,8 @@ package io.github.tweeter042.alarmclock.feature.alarms.screenshot
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -20,6 +22,7 @@ import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmActionsContent
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListMenuContent
 import io.github.tweeter042.alarmclock.feature.alarms.list.NapContent
 import io.github.tweeter042.alarmclock.feature.alarms.list.alarmActionsTitle
+import io.github.tweeter042.alarmclock.feature.alarms.sound.SoundGrants
 import io.github.tweeter042.alarmclock.feature.alarms.sound.SoundPickerSheet
 import io.github.tweeter042.alarmclock.feature.alarms.testing.SampleData
 import io.github.tweeter042.alarmclock.feature.alarms.testing.ScreenshotHost
@@ -103,6 +106,21 @@ class AlarmsOverlayScreenshotTest(private val themeId: ThemeId, private val dark
         compose.onNodeWithText("Playlist", useUnmergedTree = true).performScrollTo().performClick()
         settle()
         captureScreenRoboImage("$OUT/alarms_sheet_playlist_$slug.png")
+    }
+
+    @Test
+    fun soundPickerPlaylistFull() {
+        val songs = (1..SoundGrants.PLAYLIST_MAX).map { PlaylistItem("content://a/$it", "Song $it") }
+        val sound = SoundConfig(source = SoundSource.Playlist(songs, shuffle = true))
+        compose.setContent { ScreenshotHost(settings, dark) { SoundPickerSheet(sound = sound, onSoundChange = {}, onDismiss = {}) } }
+        settle()
+        compose.onNodeWithText("Playlist", useUnmergedTree = true).performScrollTo().performClick()
+        settle()
+        // A full playlist says so and takes no more songs.
+        compose.onNodeWithText("A playlist holds up to 100 songs.").assertExists()
+        compose.onNodeWithText("Add songs", ignoreCase = true).performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+        settle()
+        captureScreenRoboImage("$OUT/alarms_sheet_playlist_full_$slug.png")
     }
 
     @Test

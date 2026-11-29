@@ -298,6 +298,11 @@ one notification and one vibration). The stopwatch is one for both: last writer 
   notifications are per process.
 - Errors shown to users implement `core.model.util.LocalizedError` (string resource id), e.g. backup
   failures, so any UI module can display them in English or Thai.
+- Persisted URI grants: Android keeps 512 per app and silently drops the oldest beyond that. The
+  alarm sounds' read grants belong to feature:alarms' `AlarmSoundAccess` (playlists of at most 100
+  songs, at most 500 grants in all, unused ones given back, the rest — the backup folder too —
+  taken again so they stay the newest; :app runs it after the first unlock). It gives back only
+  grants it recorded taking; another module's grants are its own to release.
 
 ### 5.4 Kotlin & architecture
 

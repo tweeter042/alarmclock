@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -25,6 +26,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.WatchRoute
 import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.feature.alarms.R
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsResults
+import io.github.tweeter042.alarmclock.feature.alarms.sound.AlarmSoundAccess
 import kotlinx.coroutines.launch
 
 /** The editor destination: ViewModel, results for the list, snackbars and navigation. */
@@ -32,8 +34,13 @@ import kotlinx.coroutines.launch
 internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostController) {
     val graph = LocalAppGraph.current
     val clock = LocalUiClock.current
+    val context = LocalContext.current
     val vm: AlarmEditorViewModel = viewModel {
-        AlarmEditorViewModel(route, createSavedStateHandle(), graph.alarms, graph.engine, graph.settings, graph.holidayProvider, clock)
+        val sounds = AlarmSoundAccess(context, graph)
+        AlarmEditorViewModel(
+            route, createSavedStateHandle(), graph.alarms, graph.engine, graph.settings, graph.holidayProvider, clock,
+            onSoundsDropped = sounds::forget,
+        )
     }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
