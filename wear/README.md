@@ -101,15 +101,17 @@ watch's).
   otherwise Pause / Resume, +1 min and Delete (`phoneTimerActions`; no Reset: a reset timer is
   idle on the phone and would vanish from the watch like a Delete) — each a request to the phone
   (`PhoneCommands.phoneTimer`; "Phone not reachable" when no phone got it); the screen closes when
-  the timer stops or leaves the phone's active list. While the phone is out of reach (`WatchState.phoneConnected`)
-  or a running timer is a minute past its end without news (`WearTimer.isStaleAt`), it shows
+  the timer stops or leaves the phone's active list. While the phone is out of reach
+  (`WatchState.phoneConnected`) or a running timer is a minute past its end without news
+  (`WearTimer.isStaleAt`), it shows
   `--:--` and "Not connected" and the buttons are off.
 - **A phone timer that is up** rings on the phone only: the phone's RING_STARTED for it is not
   rung here (`WearRingPayload.ringsOnWatch()`), unless it is WATCH_ONLY (the phone stays silent
   for it) or the phone is older. A WATCH_ONLY one rings with +1 min (the phone allows it:
   `snoozeAllowed`) and Stop like the watch's own timers: +1 min snoozes it here for a minute and
   tells the phone (MSG_WATCH_SNOOZE), which runs the timer a minute more; when it is up again,
-  that new ring replaces whatever is left of the earlier one (one timer, one ring). Instead `OngoingNotifier` posts one notification per ringing
+  that new ring replaces whatever is left of the earlier one (one timer, one ring). For the
+  others `OngoingNotifier` posts one notification per ringing
   phone timer (`PhoneTimers.alerts`, tag `wear_phone_timer`) on the channel `wear_phone_timers`
   (high importance, no sound, one 600 ms vibration, only-alert-once) with Stop and +1 min
   (`RingActionReceiver` → the phone) and opening the timers. It goes when the phone stops it, or
