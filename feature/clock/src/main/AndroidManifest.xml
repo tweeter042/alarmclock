@@ -1,3 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    World clock, timers, stopwatch and the bedside clock. The screens live in the app's
+    MainActivity (navigation destinations); this manifest only adds the notification action
+    receivers. They are not exported: only this app's notification PendingIntents reach them.
+    Direct Boot aware because timers and the stopwatch live in device-protected storage, so their
+    notification buttons keep working on a locked phone. Default process (Room and DataStore
+    change notifications are per process).
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Ongoing timer and stopwatch notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16 Live Updates: running timers and the stopwatch may be promoted (One UI Now Bar). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <application>
+        <receiver
+            android:name=".notification.TimerActionReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".notification.StopwatchActionReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+    </application>
 </manifest>
