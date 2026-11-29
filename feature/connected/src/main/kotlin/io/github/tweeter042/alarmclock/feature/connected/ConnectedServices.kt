@@ -135,6 +135,7 @@ class ConnectedServices(
             palette = ::watchPalette,
             syncStore = PrefsWearSyncStore(appContext),
             scope = appScope,
+            engine = deps.engine,
         )
     }
 
@@ -143,7 +144,13 @@ class ConnectedServices(
     }
 
     internal val watchMessages: WatchMessageHandler by lazy {
-        WatchMessageHandler(engine = deps.engine, alarms = deps.alarms, syncEverything = { wearSync.syncEverything() })
+        WatchMessageHandler(
+            engine = deps.engine,
+            alarms = deps.alarms,
+            syncEverything = { wearSync.syncEverything() },
+            reportRinging = wearBridge::watchReportedRinging,
+            scope = appScope,
+        )
     }
 
     internal val sunrise: SunriseLights by lazy {

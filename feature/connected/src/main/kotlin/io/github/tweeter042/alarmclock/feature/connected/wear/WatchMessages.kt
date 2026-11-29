@@ -23,6 +23,9 @@ internal sealed interface WatchDecision {
     /** The phone's ring for this occurrence may start any second (clocks differ a little): wait for it. */
     data class WaitForRing(val alarmId: Long, val occurrenceAt: Long) : WatchDecision
 
+    /** The watch rings phone ring [ringId] (WATCH_ONLY: the phone may stay silent). */
+    data class Ringing(val ringId: String) : WatchDecision
+
     data class SmartWake(val alarmId: Long) : WatchDecision
     data class SetEnabled(val alarmId: Long, val enabled: Boolean) : WatchDecision
     data class StartNap(val minutes: Int) : WatchDecision
@@ -37,9 +40,6 @@ internal sealed interface WatchDecision {
  */
 internal object WatchMessages {
 
-    /** Ring ids of the "test vibration" ring the phone sends; actions on it are ignored. */
-    const val TEST_RING_PREFIX = "watch-test-"
-
     /** How far apart the watch's and the phone's ring of the same occurrence may start. */
     const val RING_MATCH_WINDOW_MILLIS: Long = 2 * 60_000L
 
@@ -49,23 +49,19 @@ internal object WatchMessages {
     const val MAX_NAP_MINUTES = 180
 
     /**
-     * WATCH_SNOOZE / WATCH_DISMISS. [active] is the engine's current ring; [nextOccurrence] the
-     * alarm's next pending occurrence; [waited] is true once the handler already waited for the
-     * phone's ring to appear.
+     * WATCH_SNOOZE / WATCH_DISMISS. [rings] are every ring the engine holds (current first);
+     * [nextOccurrence] the alarm's next pending occurrence; [waited] is true once the handler
+     * already waited for the phone's ring to appear.
      */
     fun ringAction(
         action: WearRingAction,
         dismiss: Boolean,
-        active: ActiveRing?,
+        rings: List<ActiveRing>,
         nextOccurrence: Long?,
         now: Long,
         waited: Boolean,
     ): WatchDecision {
-        if (action.ringId?.startsWith(TEST_RING_PREFIX) == true) return WatchDecision.Ignore("test ring")
-        val ring = active?.takeIf { a ->
-            (action.ringId != null && a.ringId == action.ringId) ||
-                (a.sourceId == action.alarmId && a.occurrenceAt == action.occurrenceAt && a.kind != RingKind.TIMER && a.kind != RingKind.TEST)
-        }
+        val ring = matching(action, rings)
         if (ring != null) return actOn(ring, dismiss)
 
         val near = abs(action.occurrenceAt - now) <= RING_MATCH_WINDOW_MILLIS
@@ -76,6 +72,15 @@ internal object WatchMessages {
         return WatchDecision.Ignore("no matching ring")
     }
 
+    /**
+     * The phone ring a snooze or dismiss from the watch is about: the one with its ring id, else
+     * (the watch rang on its own) the ring of that alarm and occurrence — not a timer or test ring
+     * that happens to share the id.
+     */
+    fun matching(action: WearRingAction, rings: List<ActiveRing>): ActiveRing? =
+        action.ringId?.let { id -> rings.firstOrNull { it.ringId == id } }
+            ?: rings.firstOrNull { it.sourceId == action.alarmId && it.occurrenceAt == action.occurrenceAt && it.kind != RingKind.TIMER && it.kind != RingKind.TEST }
+
     private fun actOn(ring: ActiveRing, dismiss: Boolean): WatchDecision = when {
         ring.state == RingState.FINISHED -> WatchDecision.Ignore("ring finished")
         // Already dismissed on the phone; the awake check is the phone's business.
@@ -84,6 +89,22 @@ internal object WatchMessages {
         dismiss -> WatchDecision.Dismiss(ring.ringId)
         ring.state == RingState.SNOOZED -> WatchDecision.Ignore("already snoozed")
         else -> WatchDecision.Snooze(ring.ringId)
+    }
+
+    /**
+     * WATCH_RINGING: the phone ring the watch reports ringing. A report with the phone's ring id is
+     * taken as it is; one without (the watch rang from its own schedule or snooze) names the phone
+     * ring of that alarm and occurrence among [rings] (every ring the engine holds), waiting for it
+     * when it may start any second. Only the phone ring the watch really rings is reported, so the
+     * phone never stays silent for a ring the watch does not sound.
+     */
+    fun ringing(action: WearRingAction, rings: List<ActiveRing>, now: Long, waited: Boolean): WatchDecision {
+        action.ringId?.takeIf { it.isNotBlank() }?.let { return WatchDecision.Ringing(it) }
+        val ring = rings.firstOrNull { it.kind == RingKind.ALARM && it.sourceId == action.alarmId && it.occurrenceAt == action.occurrenceAt && it.state != RingState.FINISHED }
+        if (ring != null) return WatchDecision.Ringing(ring.ringId)
+        val near = abs(action.occurrenceAt - now) <= RING_MATCH_WINDOW_MILLIS
+        if (!waited && near) return WatchDecision.WaitForRing(action.alarmId, action.occurrenceAt)
+        return WatchDecision.Ignore("no phone ring to confirm")
     }
 
     /** The watch may dismiss when it can run every mission itself (math, shake) or there are none. */

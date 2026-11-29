@@ -17,11 +17,16 @@ import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 
 class WatchMessagesTest {
 
@@ -33,7 +38,12 @@ class WatchMessagesTest {
     private fun action(ringId: String? = "ring-1", alarmId: Long = 1, occurrenceAt: Long = occurrence) = WearRingAction(ringId, alarmId, occurrenceAt, now)
 
     private fun decide(action: WearRingAction, dismiss: Boolean, active: ActiveRing?, next: Long? = null, waited: Boolean = false) =
-        WatchMessages.ringAction(action, dismiss, active, next, now, waited)
+        WatchMessages.ringAction(action, dismiss, listOfNotNull(active), next, now, waited)
+
+    private val reports = CopyOnWriteArrayList<String>()
+
+    private fun handler(engine: FakeAlarmEngine, alarms: FakeAlarmRepository = FakeAlarmRepository(listOf(alarm)), scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined), ringWaitMillis: Long = WatchMessageHandler.RING_WAIT_MILLIS, sync: suspend () -> Unit = {}) =
+        WatchMessageHandler({ engine }, alarms, syncEverything = sync, reportRinging = { reports += it }, scope = scope, clock = { now }, ringWaitMillis = ringWaitMillis)
 
     @Test
     fun `snooze and dismiss act on the ring the watch names`() {
@@ -91,8 +101,48 @@ class WatchMessagesTest {
         assertEquals(WatchDecision.Dismiss("ring-1"), decide(action(), dismiss = true, active = ring.copy(state = RingState.SNOOZED)))
         // The awake check is answered on the phone only.
         assertTrue(decide(action(), dismiss = true, active = ring.copy(state = RingState.AWAKE_CHECK)) is WatchDecision.Ignore)
-        val test = action(ringId = WatchMessages.TEST_RING_PREFIX + "abc")
-        assertTrue(decide(test, dismiss = true, active = ring) is WatchDecision.Ignore)
+        // A test ring ("Test alarm") the watch rings too is stopped from the watch like any ring.
+        val test = ring.copy(ringId = "test-1", kind = RingKind.TEST)
+        assertEquals(WatchDecision.Dismiss("test-1"), decide(action(ringId = "test-1"), dismiss = true, active = test))
+        // … but a watch alarm of the same id and time is not that test ring.
+        assertTrue(decide(action(ringId = null), dismiss = true, active = test, waited = true) is WatchDecision.Ignore)
+    }
+
+    @Test
+    fun `a ring that is not the current one is found among all the engine's rings`() {
+        val current = ActiveRing("ring-2", RingKind.ALARM, sourceId = 2, alarm = alarm.copy(id = 2), occurrenceAt = occurrence, startedAt = occurrence)
+        val parked = ring.copy(state = RingState.SNOOZED, snoozedUntil = now + 300_000L)
+        val rings = listOf(current, parked)
+        assertEquals(WatchDecision.Dismiss("ring-1"), WatchMessages.ringAction(action(), dismiss = true, rings, null, now, waited = false))
+        assertEquals(WatchDecision.Dismiss("ring-1"), WatchMessages.ringAction(action(ringId = null), dismiss = true, rings, null, now, waited = false))
+        assertEquals(WatchDecision.Snooze("ring-2"), WatchMessages.ringAction(action(ringId = "ring-2", alarmId = 2), dismiss = false, rings, null, now, waited = false))
+    }
+
+    // --- the watch rings: confirmations for WATCH_ONLY ---------------------------------------------
+
+    @Test
+    fun `a ringing report with the phone's ring id confirms that ring`() {
+        assertEquals(WatchDecision.Ringing("ring-1"), WatchMessages.ringing(action(), emptyList(), now, waited = false))
+    }
+
+    @Test
+    fun `a ringing report from the watch's own schedule names the phone ring of that occurrence`() {
+        assertEquals(WatchDecision.Ringing("ring-1"), WatchMessages.ringing(action(ringId = null), listOf(ring), now, waited = false))
+        // A snoozed phone ring rings again with the watch's own snooze.
+        assertEquals(WatchDecision.Ringing("ring-1"), WatchMessages.ringing(action(ringId = null), listOf(ring.copy(state = RingState.SNOOZED)), now, waited = false))
+        // Not the alarm's other occurrence, not a timer or a finished ring of the same id.
+        val other = ring.copy(occurrenceAt = occurrence - 86_400_000L)
+        val timer = ring.copy(ringId = "timer", kind = RingKind.TIMER)
+        val finished = ring.copy(state = RingState.FINISHED)
+        assertTrue(WatchMessages.ringing(action(ringId = null), listOf(other, timer, finished), now, waited = true) is WatchDecision.Ignore)
+    }
+
+    @Test
+    fun `a ringing report a little before the phone's ring waits for it, an old one is ignored`() {
+        assertEquals(WatchDecision.WaitForRing(1, occurrence), WatchMessages.ringing(action(ringId = null), emptyList(), now, waited = false))
+        assertTrue(WatchMessages.ringing(action(ringId = null), emptyList(), now, waited = true) is WatchDecision.Ignore)
+        val stale = action(ringId = null, occurrenceAt = now - 60 * 60_000L)
+        assertTrue(WatchMessages.ringing(stale, emptyList(), now, waited = false) is WatchDecision.Ignore)
     }
 
     @Test
@@ -129,7 +179,7 @@ class WatchMessagesTest {
     @Test
     fun `handler dismisses on the engine with the watch outcome`() = runBlocking {
         val engine = FakeAlarmEngine(ring)
-        val handler = WatchMessageHandler({ engine }, FakeAlarmRepository(listOf(alarm)), syncEverything = {}, clock = { now })
+        val handler = handler(engine)
         handler.handle(WearPaths.MSG_WATCH_DISMISS, WearCodec.encode(WearRingAction.serializer(), action()))
         handler.handle(WearPaths.MSG_WATCH_SNOOZE, WearCodec.encode(WearRingAction.serializer(), action()))
         assertEquals(
@@ -141,7 +191,7 @@ class WatchMessagesTest {
     @Test
     fun `handler waits for the phone ring when the watch was a little early`() = runBlocking {
         val engine = FakeAlarmEngine(null)
-        val handler = WatchMessageHandler({ engine }, FakeAlarmRepository(listOf(alarm)), syncEverything = {}, clock = { now }, ringWaitMillis = 5_000L)
+        val handler = handler(engine, ringWaitMillis = 5_000L)
         val job = launch { handler.handle(WearPaths.MSG_WATCH_DISMISS, WearCodec.encode(WearRingAction.serializer(), action(ringId = null))) }
         kotlinx.coroutines.delay(100)
         engine.ring.value = ring
@@ -156,7 +206,7 @@ class WatchMessagesTest {
         val engine = FakeAlarmEngine(null).apply { occurrences = mapOf(1L to target) }
         val alarms = FakeAlarmRepository(listOf(smart))
         var synced = 0
-        val handler = WatchMessageHandler({ engine }, alarms, syncEverything = { synced++ }, clock = { now })
+        val handler = handler(engine, alarms, sync = { synced++ })
 
         handler.handle(WearPaths.MSG_SMART_WAKE_TRIGGER, WearCodec.encode(WearSmartWakeTrigger.serializer(), WearSmartWakeTrigger(1, target, now, "movement")))
         handler.handle(WearPaths.MSG_TOGGLE_ALARM, WearCodec.encode(WearToggleAlarm.serializer(), WearToggleAlarm(1, false)))
@@ -168,5 +218,42 @@ class WatchMessagesTest {
         assertEquals(listOf(FakeAlarmEngine.Call.TriggerNow(RingKind.ALARM, 1), FakeAlarmEngine.Call.Nap(15)), engine.calls.toList())
         assertEquals(listOf(1L to false), alarms.enabledCalls)
         assertEquals(1, synced)
+    }
+
+    @Test
+    fun `handler reports the rings the watch confirms`() = runBlocking {
+        val engine = FakeAlarmEngine(ring)
+        val handler = handler(engine)
+        handler.handle(WearPaths.MSG_WATCH_RINGING, WearCodec.encode(WearRingAction.serializer(), action()))
+        handler.handle(WearPaths.MSG_WATCH_RINGING, WearCodec.encode(WearRingAction.serializer(), action(ringId = null)))
+        handler.handle(WearPaths.MSG_WATCH_RINGING, "not json".encodeToByteArray())
+        assertEquals(listOf("ring-1", "ring-1"), reports.toList())
+        // Confirming changes nothing on the engine.
+        assertTrue(engine.calls.isEmpty())
+    }
+
+    @Test
+    fun `a watch that rang first is reported once the phone's ring starts, without holding up other messages`() = runBlocking {
+        val engine = FakeAlarmEngine(null)
+        val waits = CoroutineScope(Dispatchers.Default)
+        val handler = handler(engine, scope = waits, ringWaitMillis = 5_000L)
+        // Returns at once although the phone ring has not started yet.
+        withTimeout(1_000L) { handler.handle(WearPaths.MSG_WATCH_RINGING, WearCodec.encode(WearRingAction.serializer(), action(ringId = null))) }
+        assertTrue(reports.isEmpty())
+        engine.ring.value = ring
+        withTimeout(3_000L) { while (reports.isEmpty()) kotlinx.coroutines.delay(10) }
+        assertEquals(listOf("ring-1"), reports.toList())
+        waits.cancel()
+    }
+
+    @Test
+    fun `a ringing report for a phone ring that never starts confirms nothing`() = runBlocking {
+        val engine = FakeAlarmEngine(null)
+        val waits = CoroutineScope(Dispatchers.Default)
+        val handler = handler(engine, scope = waits, ringWaitMillis = 200L)
+        handler.handle(WearPaths.MSG_WATCH_RINGING, WearCodec.encode(WearRingAction.serializer(), action(ringId = null)))
+        kotlinx.coroutines.delay(600L)
+        assertTrue(reports.isEmpty())
+        waits.cancel()
     }
 }

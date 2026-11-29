@@ -34,18 +34,23 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -95,7 +100,7 @@ class PhoneWearBridgeTest {
         val palette: (ThemeId, String, Boolean) -> PaletteColors = { theme, id, dark ->
             ThemeCatalog.palette(theme, id).let { if (dark) it.dark else it.light }
         }
-        val bridge = PhoneWearBridge(layer, repo, payloads, palette, MemoryWearSyncStore(), CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), clock = { now })
+        val bridge = PhoneWearBridge(layer, repo, payloads, palette, MemoryWearSyncStore(), CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), clock = { now }, engine = { engine })
         return Setup(bridge, layer, repo, engine)
     }
 
@@ -116,6 +121,22 @@ class PhoneWearBridgeTest {
         val wearWeekend = payload.alarms.first { it.id == 2L }
         assertEquals("Weekends", wearWeekend.repeatSummaryEn)
         assertEquals(WatchRingMode.PHONE_ONLY, wearWeekend.watchMode)
+        // A week of occurrences for the watch to ring on its own: Mon–Fri, then Mon and Tue.
+        assertEquals(listOf(30, 1, 2, 3, 4, 7, 8), wearWork.upcomingOccurrences.map { Instant.ofEpochMilli(it).atZone(zone).dayOfMonth })
+        assertEquals(wearWork.nextOccurrenceAt, wearWork.upcomingOccurrences.first())
+    }
+
+    @Test
+    fun `occurrences the engine holds a ring for are left out`() = runBlocking {
+        val s = setup()
+        val monday = ZonedDateTime.of(LocalDate.of(2026, 11, 30).atTime(6, 30), zone).toInstant().toEpochMilli()
+        // Rung early (smart wake) and snoozed: the watch must not ring Monday again at 06:30.
+        val early = ActiveRing("ring-1", RingKind.ALARM, 1, work, occurrenceAt = monday, startedAt = now, state = RingState.SNOOZED, snoozedUntil = now + 300_000L)
+        s.engine.allRings.value = listOf(early)
+        s.bridge.syncAlarms(listOf(work), next = null)
+        val wearWork = alarmsPayload(s.layer).alarms.single()
+        assertFalse(monday in wearWork.upcomingOccurrences)
+        assertEquals(ZonedDateTime.of(LocalDate.of(2026, 12, 1).atTime(6, 30), zone).toInstant().toEpochMilli(), wearWork.nextOccurrenceAt)
     }
 
     @Test
@@ -212,17 +233,60 @@ class PhoneWearBridgeTest {
     }
 
     @Test
-    fun `the test vibration is a short TEST ring that stops by itself, no watch is an error`() = runBlocking {
+    fun `the test vibration is a test vibration message, not a ring, no watch is an error`() = runBlocking {
         val s = setup()
         val reached = s.bridge.testVibration("Test alarm")
         assertEquals(1, reached.getOrThrow())
-        val payload = WearCodec.decode(WearRingPayload.serializer(), s.layer.messages.first().third)
-        assertEquals(RingKind.TEST, payload.kind)
-        assertTrue(payload.ringId.startsWith(WatchMessages.TEST_RING_PREFIX))
-        assertFalse(payload.snoozeAllowed)
+        val message = s.layer.messages.single()
+        assertEquals(WearPaths.MSG_TEST_VIBRATION, message.second)
+        val payload = WearCodec.decode(WearTestVibration.serializer(), message.third)
+        assertEquals("Test alarm", payload.label)
+        assertEquals(now, payload.sentAt)
+        assertTrue(payload.safeDurationMillis in 1_000L..WearTestVibration.MAX_DURATION_MILLIS)
 
         s.layer.watches = emptyList()
         assertTrue(s.bridge.testVibration("Test alarm").exceptionOrNull() is NoWatchException)
+        // Nothing else was sent (no ring, no stop).
+        assertEquals(1, s.layer.messages.size)
+    }
+
+    @Test
+    fun `snooze and stop name the alarm and occurrence from the engine's rings after a restart`() = runBlocking {
+        val s = setup()
+        // The bridge never saw this ring start (the phone app restarted); the engine still holds it.
+        s.engine.allRings.value = listOf(ActiveRing("ring-9", RingKind.ALARM, 1, work, occurrenceAt = now - 60_000L, startedAt = now - 60_000L, state = RingState.SNOOZED))
+        s.bridge.ringSnoozed("ring-9", until = now + 300_000L)
+        s.bridge.ringStopped("ring-9", RingOutcome.DISMISSED)
+        val snoozed = WearCodec.decode(WearRingSnoozed.serializer(), s.layer.messages.first { it.second == WearPaths.MSG_RING_SNOOZED }.third)
+        assertEquals(WearRingSnoozed("ring-9", 1L, now - 60_000L, now + 300_000L), snoozed)
+        val stopped = WearCodec.decode(WearRingStopped.serializer(), s.layer.messages.first { it.second == WearPaths.MSG_RING_STOPPED }.third)
+        assertEquals(WearRingStopped("ring-9", 1L, now - 60_000L, RingOutcome.DISMISSED), stopped)
+
+        // A ring nobody knows any more still goes out by its id (the watch matches that first).
+        s.bridge.ringStopped("gone", RingOutcome.CANCELLED)
+        val unknown = WearCodec.decode(WearRingStopped.serializer(), s.layer.messages.last().third)
+        assertEquals(WearRingStopped("gone", 0L, 0L, RingOutcome.CANCELLED), unknown)
+    }
+
+    @Test
+    fun `the bridge confirms rings and hands the watch's reports to the engine as they arrive`() = runBlocking {
+        val s = setup()
+        assertTrue(s.bridge.confirmsRinging)
+        val seen = CopyOnWriteArrayList<String>()
+        val collector = launch(Dispatchers.Unconfined) { s.bridge.watchRinging().collect { seen += it } }
+        s.bridge.watchReportedRinging("ring-1")
+        s.bridge.watchReportedRinging("")
+        s.bridge.watchReportedRinging("ring-1")
+        withTimeout(1_000L) { while (seen.size < 2) delay(5L) }
+        assertEquals(listOf("ring-1", "ring-1"), seen.toList())
+        collector.cancel()
+        // No replay: a report from before the engine listened does not confirm a later ring.
+        s.bridge.watchReportedRinging("ring-2")
+        val late = CopyOnWriteArrayList<String>()
+        val second = launch(Dispatchers.Unconfined) { s.bridge.watchRinging().collect { late += it } }
+        delay(50L)
+        assertTrue(late.isEmpty())
+        second.cancel()
     }
 
     @Test

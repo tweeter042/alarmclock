@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.connected.wear
 
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
@@ -13,19 +14,27 @@ import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 
 /**
  * Executes watch → phone messages ([WatchMessages] decides, the engine acts):
  * WATCH_SNOOZE / WATCH_DISMISS → engine.snooze / engine.dismiss(DISMISSED_ON_WATCH),
- * SMART_WAKE_TRIGGER → engine.triggerNow, REQUEST_SYNC → push everything, TOGGLE_ALARM →
+ * WATCH_RINGING → [reportRinging] (the bridge's watchRinging(), which keeps a WATCH_ONLY phone ring
+ * silent), SMART_WAKE_TRIGGER → engine.triggerNow, REQUEST_SYNC → push everything, TOGGLE_ALARM →
  * alarms.setEnabled, NAP → engine.startNap. Unknown or malformed messages are ignored.
+ *
+ * @param scope where a ringing report waits for the phone ring it belongs to, so the listener
+ *   service returns at once (a snooze or dismiss right after it is not held up).
  */
 internal class WatchMessageHandler(
     private val engine: () -> AlarmEngine?,
     private val alarms: AlarmRepository,
     private val syncEverything: suspend () -> Unit,
+    private val reportRinging: (String) -> Unit,
+    private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val ringWaitMillis: Long = RING_WAIT_MILLIS,
 ) {
@@ -40,7 +49,7 @@ internal class WatchMessageHandler(
                 WatchMessages.toggle(request, guarded(ConnLog.WEAR, "Loading the alarm", READ_TIMEOUT_MILLIS) { alarms.getAlarm(request.alarmId) })
             }
             WearPaths.MSG_NAP -> decode(WearNapRequest.serializer(), data)?.let(WatchMessages::nap)
-            WearPaths.MSG_WATCH_RINGING -> WatchDecision.Ignore("watch ringing (informational)")
+            WearPaths.MSG_WATCH_RINGING -> decode(WearRingAction.serializer(), data)?.let { ringing(it) }
             else -> WatchDecision.Ignore("unknown path")
         } ?: WatchDecision.Ignore("malformed message")
         execute(decision)
@@ -48,19 +57,36 @@ internal class WatchMessageHandler(
 
     private suspend fun ringAction(action: WearRingAction, dismiss: Boolean): WatchDecision {
         val engine = engine() ?: return WatchDecision.Ignore("no engine")
-        var decision = WatchMessages.ringAction(action, dismiss, engine.activeRing.value, nextOccurrence(engine, action.alarmId), clock(), waited = false)
+        var decision = WatchMessages.ringAction(action, dismiss, rings(engine), nextOccurrence(engine, action.alarmId), clock(), waited = false)
         if (decision is WatchDecision.WaitForRing) {
             // The watch rang a few seconds before the phone: wait for the phone's ring of this occurrence.
             guarded(ConnLog.WEAR, "Waiting for the phone ring", ringWaitMillis) {
-                engine.activeRing.first { ring ->
-                    ring != null && ((action.ringId != null && ring.ringId == action.ringId) ||
-                        (ring.sourceId == action.alarmId && ring.occurrenceAt == action.occurrenceAt))
-                }
+                engine.observeRings().first { rings -> WatchMessages.matching(action, rings) != null }
             }
-            decision = WatchMessages.ringAction(action, dismiss, engine.activeRing.value, nextOccurrence(engine, action.alarmId), clock(), waited = true)
+            decision = WatchMessages.ringAction(action, dismiss, rings(engine), nextOccurrence(engine, action.alarmId), clock(), waited = true)
         }
         return decision
     }
+
+    /**
+     * WATCH_RINGING. A report without the phone's ring id whose ring has not started yet waits for
+     * it in [scope] (up to [ringWaitMillis]) and is reported then; nothing waits here.
+     */
+    private suspend fun ringing(action: WearRingAction): WatchDecision {
+        val engine = engine() ?: return WatchMessages.ringing(action, emptyList(), clock(), waited = true)
+        val decision = WatchMessages.ringing(action, rings(engine), clock(), waited = false)
+        if (decision !is WatchDecision.WaitForRing) return decision
+        scope.launch {
+            val matching = guarded(ConnLog.WEAR, "Waiting for the phone ring", ringWaitMillis) {
+                engine.observeRings().first { rings -> WatchMessages.ringing(action, rings, clock(), waited = true) is WatchDecision.Ringing }
+            }
+            execute(WatchMessages.ringing(action, matching.orEmpty(), clock(), waited = true))
+        }
+        return WatchDecision.Ignore("waiting for the phone ring")
+    }
+
+    private suspend fun rings(engine: AlarmEngine): List<ActiveRing> =
+        guarded(ConnLog.WEAR, "Reading rings", READ_TIMEOUT_MILLIS) { engine.observeRings().first() } ?: listOfNotNull(engine.activeRing.value)
 
     private suspend fun smartWake(trigger: WearSmartWakeTrigger): WatchDecision {
         val engine = engine() ?: return WatchDecision.Ignore("no engine")
@@ -94,6 +120,10 @@ internal class WatchMessageHandler(
                 engine.startNap(decision.minutes)
             }
             WatchDecision.Sync -> guardedRun(ConnLog.WEAR, "Sync for the watch", SYNC_TIMEOUT_MILLIS) { syncEverything() }
+            is WatchDecision.Ringing -> {
+                reportRinging(decision.ringId)
+                true
+            }
             is WatchDecision.WaitForRing -> false
             is WatchDecision.Ignore -> {
                 ConnLog.i(ConnLog.WEAR, "Watch message ignored: ${decision.reason}")

@@ -5,10 +5,9 @@ import androidx.core.content.edit
 import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
-import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
-import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
+import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
@@ -26,22 +25,25 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingSnoozed
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeRequest
+import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /** What the Galaxy Watch screen shows about the watch connection. */
@@ -72,7 +74,10 @@ interface WatchAccount {
     /** Pushes alarms and appearance now. Returns the number of watches with the app in reach. */
     suspend fun syncNow(): Result<Int>
 
-    /** Makes the watch vibrate with a short test ring labelled [label]. Returns the watches reached. */
+    /**
+     * Makes the watch vibrate for a few seconds and show [label] (MSG_TEST_VIBRATION; no ring, no
+     * effect on its alarms). Returns the watches reached.
+     */
     suspend fun testVibration(label: String): Result<Int>
 }
 
@@ -109,13 +114,19 @@ internal class PrefsWearSyncStore(context: Context) : WearSyncStore {
 /**
  * The phone side of the Galaxy Watch bridge (protocol: shared:wearprotocol).
  *
- * - State as DataClient items: [WearPaths.ALARMS] (every alarm with its next occurrence) and
+ * - State as DataClient items: [WearPaths.ALARMS] (every alarm with its next occurrences) and
  *   [WearPaths.APPEARANCE] (theme and palette colours). Unchanged state is not pushed again.
  * - Events as messages to every reachable watch with the app (capability
- *   [WearPaths.CAPABILITY_WATCH]): ring started / snoozed / stopped and smart-wake start.
+ *   [WearPaths.CAPABILITY_WATCH]): ring started / snoozed / stopped, smart-wake start and the
+ *   test vibration.
+ * - Ring confirmations: the watch reports every ring it sounds (MSG_WATCH_RINGING, see
+ *   [WatchMessageHandler]); they come out of [watchRinging] for the engine's WATCH_ONLY rings.
  *
  * Every call is bounded and never throws; a watch that is away simply misses a message (the
  * watch rings from its own schedule anyway).
+ *
+ * @param engine the alarm engine (it may not exist yet): the rings it holds give the alarm and
+ *   occurrence of a ring id this bridge has not seen start (e.g. after the phone app restarted).
  */
 class PhoneWearBridge internal constructor(
     private val dataLayer: WearDataLayer,
@@ -125,9 +136,16 @@ class PhoneWearBridge internal constructor(
     private val syncStore: WearSyncStore,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val engine: () -> AlarmEngine? = { null },
 ) : WearBridge, WatchAccount {
 
     private class RingRef(val alarmId: Long, val occurrenceAt: Long)
+
+    /**
+     * Ring ids the watch reported ringing. No replay: a report is only meaningful when it arrives
+     * (the engine stamps it with its own clock), so a late collector must not see old ones.
+     */
+    private val ringingReports = MutableSharedFlow<String>(extraBufferCapacity = REPORT_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     private val nodesState = MutableStateFlow<List<WearNode>>(emptyList())
     private val statusState = MutableStateFlow(WatchStatus(lastSyncAt = null))
@@ -175,13 +193,14 @@ class PhoneWearBridge internal constructor(
     }
 
     override suspend fun ringSnoozed(ringId: String, until: Long) {
-        val ref = rings[ringId] ?: RingRef(0L, 0L)
         if (!settings.current().watch.syncEnabled) return
+        val ref = ringRef(ringId)
         broadcast(WearPaths.MSG_RING_SNOOZED, WearCodec.encode(WearRingSnoozed.serializer(), WearPayloads.snoozed(ringId, ref.alarmId, ref.occurrenceAt, until)))
     }
 
     override suspend fun ringStopped(ringId: String, outcome: RingOutcome) {
-        val ref = rings.remove(ringId) ?: RingRef(0L, 0L)
+        val ref = ringRef(ringId)
+        rings.remove(ringId)
         if (!settings.current().watch.syncEnabled) return
         broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearPayloads.stopped(ringId, ref.alarmId, ref.occurrenceAt, outcome)))
     }
@@ -189,6 +208,23 @@ class PhoneWearBridge internal constructor(
     override suspend fun startSmartWake(alarmId: Long, occurrenceAt: Long, windowStartAt: Long) {
         if (!settings.current().watch.syncEnabled) return
         broadcast(WearPaths.MSG_SMART_WAKE_START, WearCodec.encode(WearSmartWakeRequest.serializer(), WearSmartWakeRequest(alarmId, occurrenceAt, windowStartAt)))
+    }
+
+    /**
+     * Every watch this bridge reports ([refreshNodes]: reachable nodes with the
+     * [WearPaths.CAPABILITY_WATCH] capability) runs this app's watch build, which reports every
+     * ring it sounds (MSG_WATCH_RINGING). A watch without the app is never reported, so the engine
+     * finds no nearby watch and rings at once; the flag itself therefore never needs a lookup
+     * (the engine reads it on the ring path).
+     */
+    override val confirmsRinging: Boolean get() = true
+
+    /** Ring ids the watch reports ringing, as they arrive (hot; see [WearBridge.watchRinging]). */
+    override fun watchRinging(): Flow<String> = ringingReports.asSharedFlow()
+
+    /** The watch rings phone ring [ringId] (MSG_WATCH_RINGING, resolved by [WatchMessageHandler]). */
+    internal fun watchReportedRinging(ringId: String) {
+        if (ringId.isNotBlank()) ringingReports.tryEmit(ringId)
     }
 
     /** Snooze with the full ring (used by the engine hooks). */
@@ -238,28 +274,9 @@ class PhoneWearBridge internal constructor(
     }
 
     override suspend fun testVibration(label: String): Result<Int> {
-        val now = clock()
-        val ringId = WatchMessages.TEST_RING_PREFIX + UUID.randomUUID()
-        val payload = WearRingPayload(
-            ringId = ringId,
-            alarmId = 0L,
-            occurrenceAt = now,
-            kind = RingKind.TEST,
-            label = label,
-            startedAt = now,
-            snoozeAllowed = false,
-            snoozeMinutes = 0,
-            missions = emptyList(),
-            vibration = VibrationPattern.BASIC,
-            watchSound = false,
-        )
-        val reached = broadcast(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), payload))
-        if (reached == 0) return Result.failure(NoWatchException())
-        scope.launch {
-            delay(TEST_RING_MILLIS)
-            broadcast(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped(ringId, 0L, now, RingOutcome.DISMISSED)))
-        }
-        return Result.success(reached)
+        val payload = WearPayloads.testVibration(label, clock())
+        val reached = broadcast(WearPaths.MSG_TEST_VIBRATION, WearCodec.encode(WearTestVibration.serializer(), payload))
+        return if (reached == 0) Result.failure(NoWatchException()) else Result.success(reached)
     }
 
     // --- pushing state -------------------------------------------------------------------------------
@@ -320,6 +337,21 @@ class PhoneWearBridge internal constructor(
     private suspend fun tellWatch(ring: ActiveRing): Boolean =
         settings.current().watch.syncEnabled && ring.alarm.watch.mode != WatchRingMode.PHONE_ONLY
 
+    /**
+     * Alarm and occurrence of [ringId]: from the ring this bridge saw start, else from the rings the
+     * engine holds (persisted, so this also works after the phone app restarted). The watch matches
+     * a stop by ring id first, by alarm and occurrence for a ring it started itself; (0, 0) only
+     * when neither knows the ring.
+     */
+    private suspend fun ringRef(ringId: String): RingRef {
+        rings[ringId]?.let { return it }
+        val engine = runCatching { engine() }.getOrNull() ?: return UNKNOWN_RING
+        val ring = runCatching { engine.ring(ringId) }.getOrNull()
+            ?: guarded(ConnLog.WEAR, "Reading rings", LOOKUP_TIMEOUT_MILLIS) { engine.observeRings().first() }?.firstOrNull { it.ringId == ringId }
+            ?: return UNKNOWN_RING
+        return RingRef(ring.sourceId, ring.occurrenceAt)
+    }
+
     /** Sends to every reachable watch with the app, in parallel. Returns how many received it. */
     private suspend fun broadcast(path: String, data: ByteArray): Int {
         val targets = guarded(ConnLog.WEAR, "Finding watches", LOOKUP_TIMEOUT_MILLIS) { dataLayer.watchNodes() }
@@ -337,6 +369,7 @@ class PhoneWearBridge internal constructor(
         const val LOOKUP_TIMEOUT_MILLIS = 4_000L
         const val SEND_TIMEOUT_MILLIS = 4_000L
         const val PUSH_TIMEOUT_MILLIS = 6_000L
-        const val TEST_RING_MILLIS = 6_000L
+        private const val REPORT_BUFFER = 32
+        private val UNKNOWN_RING = RingRef(0L, 0L)
     }
 }
