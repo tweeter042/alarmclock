@@ -84,15 +84,16 @@ internal fun soundName(alarm: Alarm, formatters: UiFormatters = rememberUiFormat
     }
 }
 
-/** "Sunrise chime · 2 missions". */
+/** "Sunrise chime · 2 missions" (the count in the user's numerals; the sound name as it is). */
 @Composable
-internal fun templateSummary(alarm: Alarm): String {
-    val sound = soundName(alarm)
+internal fun templateSummary(alarm: Alarm, formatters: UiFormatters = rememberUiFormatters()): String {
+    val sound = soundName(alarm, formatters)
     val missions = alarm.missions.size
     return if (missions == 0) {
         sound
     } else {
-        stringResource(R.string.integ_dot_join, sound, pluralStringResource(R.plurals.integ_template_missions, missions, missions))
+        val count = formatters.time.localize(pluralStringResource(R.plurals.integ_template_missions, missions, missions))
+        stringResource(R.string.integ_dot_join, sound, count)
     }
 }
 

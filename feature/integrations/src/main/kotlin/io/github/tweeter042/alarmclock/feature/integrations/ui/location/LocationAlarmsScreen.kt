@@ -228,13 +228,15 @@ internal fun LocationAlarmsScreen(state: LocationAlarmsUiState, permissions: Loc
 
 @Composable
 private fun GeofenceStatusCard(status: GeofenceStatus, alarms: List<LocationAlarm>) {
+    val f = rememberUiFormatters()
     val enabled = alarms.count { it.enabled }
     val (text, tone) = when {
         enabled == 0 -> stringResource(R.string.integ_location_status_idle) to StatusTone.NEUTRAL
         status.state == GeofenceState.LOCATION_OFF -> stringResource(R.string.integ_location_status_off) to StatusTone.ERROR
         status.state == GeofenceState.ERROR -> stringResource(R.string.integ_location_status_error, (status.errorCode ?: 0).toString()) to StatusTone.WARNING
         status.state == GeofenceState.NEEDS_PERMISSION -> stringResource(R.string.integ_location_status_permission) to StatusTone.WARNING
-        else -> pluralStringResource(R.plurals.integ_location_status_active, enabled, enabled) to StatusTone.GOOD
+        // The count in the user's numerals (the plural takes an Int: localize the result).
+        else -> f.time.localize(pluralStringResource(R.plurals.integ_location_status_active, enabled, enabled)) to StatusTone.GOOD
     }
     AppCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = AppTheme.spacing.xs)) {
         StatusLine(text, tone)

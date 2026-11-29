@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.integrations.ui.holidays
 
 import android.Manifest
+import android.content.res.Resources
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.heightIn
@@ -107,6 +108,7 @@ internal fun HolidaysRoute(navController: NavHostController) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources by rememberUpdatedState(LocalResources.current)
+    val formatters by rememberUpdatedState(rememberUiFormatters())
     var choosing by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<HolidayDraft?>(null) }
 
@@ -125,14 +127,7 @@ internal fun HolidaysRoute(navController: NavHostController) {
         onPauseOrDispose { }
     }
     LaunchedEffect(vm) {
-        vm.events.collect { event ->
-            val message = when (event) {
-                is HolidaysEvent.Imported -> resources.getQuantityString(R.plurals.integ_holidays_imported, event.count, event.count)
-                is HolidaysEvent.Failed -> (event.error as? LocalizedError)?.let { resources.getString(it.messageRes) }
-                    ?: resources.getString(R.string.integ_error_parse)
-            }
-            snackbar.showSnackbar(message)
-        }
+        vm.events.collect { event -> snackbar.showSnackbar(holidaysEventMessage(event, resources, formatters)) }
     }
 
     HolidaysScreen(
@@ -181,6 +176,13 @@ internal fun HolidaysRoute(navController: NavHostController) {
             onDismiss = { editing = null },
         )
     }
+}
+
+/** The snackbar text for [event]: "Imported 12 holidays" with the count in the user's numerals. */
+internal fun holidaysEventMessage(event: HolidaysEvent, resources: Resources, formatters: UiFormatters): String = when (event) {
+    is HolidaysEvent.Imported -> formatters.time.localize(resources.getQuantityString(R.plurals.integ_holidays_imported, event.count, event.count))
+    is HolidaysEvent.Failed -> (event.error as? LocalizedError)?.let { resources.getString(it.messageRes) }
+        ?: resources.getString(R.string.integ_error_parse)
 }
 
 @Composable

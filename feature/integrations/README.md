@@ -111,5 +111,6 @@ weather adjustment).
 
 `./gradlew :feature:integrations:testDebugUnitTest` — JVM tests for all pure logic (fixtures in
 `src/test/resources/fixtures`), Robolectric for resources, feeds, preferences and WorkManager,
-ViewModel tests with fakes, and Roborazzi screenshots in Minimal (light), Neon (dark), Thai and
+ViewModel tests with fakes, counts in Thai numerals (`ThaiNumeralsTest`: location status, template
+missions, holiday import), and Roborazzi screenshots in Minimal (light), Neon (dark), Thai and
 200 % font (`build/screenshots-out/integ_*.png`).
