@@ -85,7 +85,7 @@ class ClockNotificationFactory(
             .setSortKey(timer.createdAt.toString().padStart(SORT_KEY_LENGTH, '0'))
         if (running) {
             builder
-                .setContentText(context.getString(R.string.clock_notif_timer_ends, formatters.time.time(endAt!!, zone)))
+                .setContentText(context.getString(R.string.clock_notif_timer_ends, formatters.time.time(endAt, zone)))
                 .setOngoing(true)
                 .setWhen(endAt)
                 .setShowWhen(true)
@@ -166,7 +166,8 @@ class ClockNotificationFactory(
     private fun action(titleRes: Int, action: String, timerId: Long): NotificationCompat.Action {
         val intent = TimerActionReceiver.intent(context, action, timerId)
         val pending = PendingIntent.getBroadcast(context, TimerActionReceiver.requestCode(action), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Action.Builder(0, context.getString(titleRes), pending).build()
+        // "+1 min" in the user's numerals.
+        return NotificationCompat.Action.Builder(0, formatters.time.localize(context.getString(titleRes)), pending).build()
     }
 
     private fun stopwatchAction(titleRes: Int, action: String): NotificationCompat.Action {

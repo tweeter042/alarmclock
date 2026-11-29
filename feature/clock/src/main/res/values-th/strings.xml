@@ -14,8 +14,6 @@
     <string name="clock_action_save">บันทึก</string>
     <string name="clock_action_cancel">ยกเลิก</string>
     <string name="clock_action_done">เสร็จสิ้น</string>
-    <string name="clock_action_share">แชร์</string>
-    <string name="clock_action_close">ปิด</string>
 
     <!-- Notifications -->
     <string name="clock_channel_timers_name">ตัวจับเวลา</string>
@@ -53,13 +51,11 @@
     <string name="clock_timer_rename_placeholder">เช่น ต้มไข่</string>
     <string name="clock_timer_deleted">ลบตัวจับเวลาแล้ว</string>
     <string name="clock_timer_error">บันทึกตัวจับเวลาไม่ได้ ลองอีกครั้ง</string>
-    <string name="clock_timer_start_new_cd">เริ่มจับเวลา %1$s</string>
     <string name="clock_preset_add">เพิ่มตัวจับเวลาด่วน</string>
     <string name="clock_preset_new_title">ตัวจับเวลาด่วนใหม่</string>
     <string name="clock_preset_edit_title">แก้ไขตัวจับเวลาด่วน</string>
     <string name="clock_preset_name">ชื่อ</string>
     <string name="clock_preset_name_placeholder">เช่น ชงชา</string>
-    <string name="clock_preset_delete">ลบตัวจับเวลาด่วน</string>
     <string name="clock_preset_edit_action">แก้ไข</string>
     <string name="clock_preset_start_cd">เริ่ม %1$s %2$s</string>
     <string name="clock_preset_deleted">ลบตัวจับเวลาด่วนแล้ว</string>
@@ -70,7 +66,6 @@
     <string name="clock_stopwatch_col_lap">รอบ</string>
     <string name="clock_stopwatch_col_lap_time">เวลารอบ</string>
     <string name="clock_stopwatch_col_total">เวลารวม</string>
-    <string name="clock_stopwatch_lap_number">รอบที่ %1$s</string>
     <string name="clock_stopwatch_current_lap">รอบที่ %1$s · %2$s</string>
     <string name="clock_stopwatch_fastest">เร็วที่สุด</string>
     <string name="clock_stopwatch_slowest">ช้าที่สุด</string>

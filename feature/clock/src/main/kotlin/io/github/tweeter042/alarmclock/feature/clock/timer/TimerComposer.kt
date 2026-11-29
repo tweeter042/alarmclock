@@ -19,7 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -110,6 +112,7 @@ private fun PresetTile(preset: TimerPreset, onClick: () -> Unit, onLongClick: ()
     val length = formatters.duration.durationWithSeconds(preset.durationMs)
     val name = preset.label.ifBlank { length }
     val description = stringResource(R.string.clock_preset_start_cd, name, formatters.duration.durationWithSeconds(preset.durationMs, DurationStyle.LONG))
+    val editLabel = stringResource(R.string.clock_preset_edit_action)
     AppCard(
         onClick = onClick,
         onLongClick = onLongClick,
@@ -118,7 +121,11 @@ private fun PresetTile(preset: TimerPreset, onClick: () -> Unit, onLongClick: ()
         contentPadding = PaddingValues(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.md),
         modifier = Modifier
             .widthIn(min = 104.dp, max = 200.dp)
-            .semantics { contentDescription = description },
+            .semantics {
+                contentDescription = description
+                // Holding is hard to discover with a screen reader: "Edit" is an action too.
+                customActions = listOf(CustomAccessibilityAction(editLabel) { onLongClick(); true })
+            },
     ) {
         // The card's description says it all ("Start Tea, 3 minutes").
         Column(Modifier.clearAndSetSemantics { }) {

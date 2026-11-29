@@ -23,7 +23,9 @@ import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.component.TopLevelActions
 import io.github.tweeter042.alarmclock.core.ui.navigation.BedsideClockRoute
 import io.github.tweeter042.alarmclock.feature.clock.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The World clock tab destination: ViewModel, sheets, reorder mode and the undo snackbar. */
 @Composable
@@ -57,6 +59,9 @@ internal fun WorldClockDestination(navController: NavHostController) {
             }
         }
     }
+
+    // The add-city search indexes a few hundred zones: do it now, off the main thread.
+    LaunchedEffect(Unit) { withContext(Dispatchers.Default) { CitySearch.warmUp() } }
 
     // Leaving reorder mode once fewer than two cities are left.
     LaunchedEffect(state.cities.size) { if (state.loaded && state.cities.size < 2) reordering = false }

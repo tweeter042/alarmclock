@@ -51,6 +51,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -109,7 +111,8 @@ internal fun BedsideClockScreen(
 ) {
     NightTheme {
         val toggleLabel = stringResource(if (controlsVisible) R.string.clock_bedside_hide_controls else R.string.clock_bedside_show_controls)
-        ThemedBackground(modifier.fillMaxSize().testTag(ClockTestTags.BEDSIDE)) {
+        val title = stringResource(R.string.clock_bedside_title)
+        ThemedBackground(modifier.fillMaxSize().testTag(ClockTestTags.BEDSIDE).semantics { paneTitle = title }) {
             Box(
                 Modifier
                     .fillMaxSize()

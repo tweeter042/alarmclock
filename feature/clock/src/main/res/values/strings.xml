@@ -14,8 +14,6 @@
     <string name="clock_action_save">Save</string>
     <string name="clock_action_cancel">Cancel</string>
     <string name="clock_action_done">Done</string>
-    <string name="clock_action_share">Share</string>
-    <string name="clock_action_close">Close</string>
 
     <!-- Notifications -->
     <string name="clock_channel_timers_name">Timers</string>
@@ -55,13 +53,11 @@
     <string name="clock_timer_rename_placeholder">e.g. Pasta</string>
     <string name="clock_timer_deleted">Timer deleted</string>
     <string name="clock_timer_error">The timer could not be saved. Try again.</string>
-    <string name="clock_timer_start_new_cd">Start a %1$s timer</string>
     <string name="clock_preset_add">Add preset</string>
     <string name="clock_preset_new_title">New preset</string>
     <string name="clock_preset_edit_title">Edit preset</string>
     <string name="clock_preset_name">Name</string>
     <string name="clock_preset_name_placeholder">e.g. Tea</string>
-    <string name="clock_preset_delete">Delete preset</string>
     <string name="clock_preset_edit_action">Edit</string>
     <string name="clock_preset_start_cd">Start %1$s, %2$s</string>
     <string name="clock_preset_deleted">Preset deleted</string>
@@ -72,7 +68,6 @@
     <string name="clock_stopwatch_col_lap">Lap</string>
     <string name="clock_stopwatch_col_lap_time">Lap time</string>
     <string name="clock_stopwatch_col_total">Total</string>
-    <string name="clock_stopwatch_lap_number">Lap %1$s</string>
     <string name="clock_stopwatch_current_lap">Lap %1$s · %2$s</string>
     <string name="clock_stopwatch_fastest">Fastest</string>
     <string name="clock_stopwatch_slowest">Slowest</string>

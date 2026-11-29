@@ -32,6 +32,15 @@ object CitySearch {
     }
 
     /**
+     * Builds the search index (normalized names, the device's other zones and their rules) so the
+     * first keystroke does not pay for it. Call off the main thread; safe to call more than once.
+     */
+    fun warmUp() {
+        catalogIndex.size
+        extraZoneIndex.size
+    }
+
+    /**
      * Results for [query]: every city (sorted by name in the current language) when the query is
      * blank, else the matches ranked best first.
      */

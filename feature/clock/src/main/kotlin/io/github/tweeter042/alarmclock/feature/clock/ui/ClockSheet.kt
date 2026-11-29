@@ -19,6 +19,8 @@ internal fun ClockSheet(
     title: String? = null,
     content: @Composable ColumnScope.(close: (after: () -> Unit) -> Unit) -> Unit,
 ) {
+    // The same sheet state AppBottomSheet creates by default (deprecated in Material 3 1.5, kept for parity).
+    @Suppress("DEPRECATION")
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val close: (() -> Unit) -> Unit = { after ->
