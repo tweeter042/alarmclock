@@ -19,7 +19,6 @@ import io.github.tweeter042.alarmclock.core.model.settings.BedtimeSettings
 import io.github.tweeter042.alarmclock.core.model.settings.SleepSound
 import io.github.tweeter042.alarmclock.core.model.settings.SleepSoundSettings
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
-import io.github.tweeter042.alarmclock.feature.sleep.calculator.CalculatorPreferences
 import io.github.tweeter042.alarmclock.feature.sleep.calculator.WakeCalculatorViewModel
 import io.github.tweeter042.alarmclock.feature.sleep.home.LastNightState
 import io.github.tweeter042.alarmclock.feature.sleep.home.SleepViewModel
@@ -39,6 +38,7 @@ import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeSettingsReposit
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeSleepSoundPlayer
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeWearBridge
 import io.github.tweeter042.alarmclock.feature.sleep.testing.MainDispatcherRule
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -132,32 +132,76 @@ class ViewModelTest {
 
     // --- Calculator ----------------------------------------------------------------------------
 
-    private class MemoryPreferences(var value: Int = 15) : CalculatorPreferences {
-        override fun fallAsleepMinutes(): Int = value
-        override fun setFallAsleepMinutes(minutes: Int) {
-            value = minutes
-        }
-    }
+    private fun settingsWithFallAsleep(minutes: Int) =
+        FakeSettingsRepository(AppSettings(bedtime = BedtimeSettings(fallAsleepMinutes = minutes)))
 
     @Test
-    fun `calculator remembers the time to fall asleep and prefills the next alarm`() = runTest {
-        val prefs = MemoryPreferences(20)
+    fun `calculator shows the time to fall asleep from the settings and prefills the next alarm`() = runTest {
+        val settings = settingsWithFallAsleep(20)
         val engine = FakeAlarmEngine(NextAlarm(RingKind.ALARM, 1, at(30, 6, 45), ""))
-        val vm = WakeCalculatorViewModel(FakeSettingsRepository(), engine, prefs) { zone }
+        val vm = WakeCalculatorViewModel(settings, engine) { zone }
         vm.state.test {
             val state = expectMostRecentItem()
+            assertTrue(state.loaded)
             assertEquals(20, state.fallAsleepMinutes)
             assertEquals(AlarmTime(6, 45), state.suggestedWake)
             vm.setFallAsleepMinutes(30)
             assertEquals(30, awaitItem().fallAsleepMinutes)
         }
-        assertEquals(30, prefs.value)
+        // Saved in the settings (backed up with them), nowhere else.
+        assertEquals(30, settings.state.value.bedtime.fallAsleepMinutes)
+    }
+
+    @Test
+    fun `the time to fall asleep stays in its valid range`() = runTest {
+        val settings = settingsWithFallAsleep(15)
+        val vm = WakeCalculatorViewModel(settings, FakeAlarmEngine()) { zone }
+        vm.setFallAsleepMinutes(90)
+        assertEquals(BedtimeSettings.FALL_ASLEEP_MINUTES_RANGE.last, settings.state.value.bedtime.fallAsleepMinutes)
+        vm.setFallAsleepMinutes(-5)
+        assertEquals(0, settings.state.value.bedtime.fallAsleepMinutes)
+        // A hand-edited backup is shown within the range too.
+        settings.state.value = AppSettings(bedtime = BedtimeSettings(fallAsleepMinutes = 500))
+        assertEquals(60, vm.state.first { it.loaded }.fallAsleepMinutes)
+    }
+
+    @Test
+    fun `the calculator shows and saves the time only after the old preference moved`() = runTest {
+        val settings = settingsWithFallAsleep(BedtimeSettings.DEFAULT_FALL_ASLEEP_MINUTES)
+        val gate = CompletableDeferred<Unit>()
+        val vm = WakeCalculatorViewModel(
+            settings,
+            FakeAlarmEngine(),
+            migrateFallAsleep = {
+                gate.await()
+                settings.update { it.copy(bedtime = it.bedtime.copy(fallAsleepMinutes = 25)) }
+            },
+        ) { zone }
+        vm.state.test {
+            assertFalse(expectMostRecentItem().loaded)
+            // A choice made meanwhile is saved after the move, so the move cannot replace it.
+            vm.setFallAsleepMinutes(10)
+            assertEquals(BedtimeSettings.DEFAULT_FALL_ASLEEP_MINUTES, settings.state.value.bedtime.fallAsleepMinutes)
+            gate.complete(Unit)
+            assertEquals(10, expectMostRecentItem().fallAsleepMinutes)
+        }
+        assertEquals(10, settings.state.value.bedtime.fallAsleepMinutes)
+    }
+
+    @Test
+    fun `a failed move of the old preference does not stop the calculator`() = runTest {
+        val settings = settingsWithFallAsleep(20)
+        val vm = WakeCalculatorViewModel(settings, FakeAlarmEngine(), migrateFallAsleep = { error("disk full") }) { zone }
+        val state = vm.state.first { it.loaded }
+        assertEquals(20, state.fallAsleepMinutes)
+        vm.setFallAsleepMinutes(5)
+        assertEquals(5, settings.state.value.bedtime.fallAsleepMinutes)
     }
 
     @Test
     fun `using a suggestion as bedtime turns the reminder on and can be undone`() = runTest {
         val settings = FakeSettingsRepository(AppSettings(bedtime = BedtimeSettings(enabled = false, time = AlarmTime(23, 0), days = emptySet())))
-        val vm = WakeCalculatorViewModel(settings, FakeAlarmEngine(), MemoryPreferences()) { zone }
+        val vm = WakeCalculatorViewModel(settings, FakeAlarmEngine()) { zone }
         var previous: BedtimeSettings? = null
         vm.useAsBedtime(AlarmTime(22, 15)) { previous = it }
         val bedtime = settings.state.value.bedtime

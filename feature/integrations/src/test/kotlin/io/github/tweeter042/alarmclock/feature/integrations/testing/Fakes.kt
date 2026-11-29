@@ -30,6 +30,7 @@ import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarReader
 import io.github.tweeter042.alarmclock.feature.integrations.common.HttpBody
 import io.github.tweeter042.alarmclock.feature.integrations.common.HttpFetcher
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationClock
@@ -178,13 +179,17 @@ class FakeCalendarSource(
     var calendarList: List<CalendarInfo> = emptyList(),
     var eventList: List<CalendarEvent> = emptyList(),
     var holidayEventList: List<HolidayEvent> = emptyList(),
-) : CalendarSource, HolidayEventSource {
+    /** False: the provider fails (like ContentCalendarSource: no events, or null from readEvents). */
+    var readable: Boolean = true,
+) : CalendarSource, CalendarReader, HolidayEventSource {
     var eventQueries = 0
     override fun hasPermission(): Boolean = permission
     override suspend fun calendars(): List<CalendarInfo> = if (permission) calendarList else emptyList()
-    override suspend fun events(fromMillis: Long, toMillis: Long, calendarIds: List<Long>): List<CalendarEvent> {
+    override suspend fun events(fromMillis: Long, toMillis: Long, calendarIds: List<Long>): List<CalendarEvent> =
+        readEvents(fromMillis, toMillis, calendarIds).orEmpty()
+    override suspend fun readEvents(fromMillis: Long, toMillis: Long, calendarIds: List<Long>): List<CalendarEvent>? {
         eventQueries++
-        if (!permission) return emptyList()
+        if (!permission || !readable) return null
         return eventList.filter { it.end > fromMillis && it.begin < toMillis && (calendarIds.isEmpty() || it.calendarId in calendarIds) }
     }
     override suspend fun holidayEvents(fromMillis: Long, toMillis: Long, calendarIds: List<Long>): List<HolidayEvent> =

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import io.github.tweeter042.alarmclock.core.ui.appGraph
+import io.github.tweeter042.alarmclock.feature.sleep.calculator.FallAsleepMigration
 import io.github.tweeter042.alarmclock.feature.sleep.internal.SleepTrace
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -28,12 +29,18 @@ class BedtimeReceiver : BroadcastReceiver() {
     }
 }
 
-/** Re-registers the bedtime triggers after a reboot, an app update and clock or time-zone changes. */
+/**
+ * Re-registers the bedtime triggers after a reboot, an app update and clock or time-zone changes;
+ * after the first unlock (BOOT_COMPLETED) it also finishes the move of the calculator's old
+ * preference into the settings ([FallAsleepMigration]).
+ */
 class SleepBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in HANDLED) return
         runAsync(context, "reschedule after ${intent.action?.substringAfterLast('.')}") {
             BedtimeController.create(context).reschedule()
+            // The first unlock: the calculator's old preference (credential-encrypted) can be moved now.
+            if (intent.action == Intent.ACTION_BOOT_COMPLETED) FallAsleepMigration.create(context).runSafely()
         }
     }
 

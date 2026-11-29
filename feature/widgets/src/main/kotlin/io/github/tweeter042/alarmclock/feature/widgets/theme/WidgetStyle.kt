@@ -1,5 +1,8 @@
 package io.github.tweeter042.alarmclock.feature.widgets.theme
 
+import io.github.tweeter042.alarmclock.core.designsystem.theme.CornerSpec
+import io.github.tweeter042.alarmclock.core.designsystem.theme.SurfaceShadow
+import io.github.tweeter042.alarmclock.core.designsystem.theme.SurfaceTokens
 import io.github.tweeter042.alarmclock.core.model.font.FontIds
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
@@ -39,8 +42,13 @@ enum class WidgetClockFont(val fontId: String) {
 
 /**
  * How one design language looks on an app widget, as far as RemoteViews can show it: corner
- * radius, outline, a hard offset shadow (drawn as a second layer), fonts and label style. The
- * values follow core:designsystem's design languages (card radius, border width, shadow kind).
+ * radius, outline, a hard offset shadow (drawn as a second layer), fonts and label style.
+ *
+ * The shapes, the outline, the shadow and the frosted fill are core:designsystem's
+ * [SurfaceTokens] (the same definitions as `AppTheme.shapes`, `AppTheme.border` and
+ * `AppTheme.shadow`), so widgets follow the app without repeating its numbers; fonts and label
+ * style are the widget's own reading of the design language (RemoteViews cannot load the app's
+ * fonts for ordinary text).
  *
  * Distances are in dp.
  */
@@ -72,57 +80,68 @@ data class WidgetStyle(
     fun title(title: String): String = titlePrefix + title
 
     companion object {
-        const val PILL: Float = 999f
+        /** A radius larger than any widget: fully rounded ends. */
+        const val PILL: Float = CornerSpec.PILL_RADIUS_DP
 
-        fun of(themeId: ThemeId): WidgetStyle = when (themeId) {
-            ThemeId.MINIMAL -> WidgetStyle(
-                cornerRadius = 22f, controlRadius = PILL, borderWidth = 1f,
-                font = WidgetFont.SANS, clockFont = WidgetClockFont.INTER,
+        /**
+         * The style of [themeId]. With [highContrast] outlines are at least 1.5 dp, as the app
+         * draws them.
+         */
+        fun of(themeId: ThemeId, highContrast: Boolean = false): WidgetStyle {
+            // The shadow does not depend on dark mode for the hard shadows widgets can draw.
+            val tokens = SurfaceTokens.of(themeId, highContrast = highContrast)
+            val hardShadow = tokens.shadow as? SurfaceShadow.Hard
+
+            fun style(
+                font: WidgetFont,
+                clockFont: WidgetClockFont,
+                titleFont: WidgetFont = font,
+                boldTitles: Boolean = false,
+                uppercaseLabels: Boolean = false,
+                titlePrefix: String = "",
+                systemCorners: Boolean = false,
+            ) = WidgetStyle(
+                cornerRadius = tokens.card.uniformRadiusDp,
+                controlRadius = tokens.control.uniformRadiusDp,
+                borderWidth = tokens.borderWidthDp,
+                shadowX = hardShadow?.xDp ?: 0f,
+                shadowY = hardShadow?.yDp ?: 0f,
+                font = font,
+                titleFont = titleFont,
+                clockFont = clockFont,
+                boldTitles = boldTitles,
+                uppercaseLabels = uppercaseLabels,
+                titlePrefix = titlePrefix,
+                frosted = tokens.frosted,
+                systemCorners = systemCorners,
             )
-            ThemeId.BRUTAL -> WidgetStyle(
-                cornerRadius = 0f, controlRadius = 0f, borderWidth = 2.5f, shadowX = 5f, shadowY = 5f,
-                font = WidgetFont.SANS, clockFont = WidgetClockFont.SPACE_MONO, boldTitles = true, uppercaseLabels = true,
-            )
-            ThemeId.RETRO_LCD -> WidgetStyle(
-                cornerRadius = 6f, controlRadius = 6f, borderWidth = 2f, shadowY = 3f,
-                font = WidgetFont.MONO, clockFont = WidgetClockFont.SHARE_TECH_MONO, boldTitles = true, uppercaseLabels = true,
-            )
-            ThemeId.FLIP_CLOCK -> WidgetStyle(
-                cornerRadius = 14f, controlRadius = 10f, borderWidth = 0f,
-                font = WidgetFont.SANS_CONDENSED, clockFont = WidgetClockFont.OSWALD, boldTitles = true, uppercaseLabels = true,
-            )
-            ThemeId.GLASS -> WidgetStyle(
-                cornerRadius = 28f, controlRadius = PILL, borderWidth = 1f,
-                font = WidgetFont.SANS_LIGHT, clockFont = WidgetClockFont.PROMPT, frosted = true,
-            )
-            ThemeId.MATERIAL_YOU -> WidgetStyle(
-                cornerRadius = 24f, controlRadius = PILL, borderWidth = 0f,
-                font = WidgetFont.SANS, clockFont = WidgetClockFont.ANUPHAN, systemCorners = true,
-            )
-            ThemeId.TERMINAL -> WidgetStyle(
-                cornerRadius = 0f, controlRadius = 0f, borderWidth = 1f,
-                font = WidgetFont.MONO, clockFont = WidgetClockFont.JETBRAINS_MONO, titlePrefix = "> ",
-            )
-            ThemeId.NEON -> WidgetStyle(
-                cornerRadius = 6f, controlRadius = 6f, borderWidth = 1.5f,
-                font = WidgetFont.SANS, clockFont = WidgetClockFont.ORBITRON, boldTitles = true, uppercaseLabels = true,
-            )
-            ThemeId.PAPER -> WidgetStyle(
-                cornerRadius = 2f, controlRadius = 2f, borderWidth = 1f,
-                font = WidgetFont.SERIF, clockFont = WidgetClockFont.DM_SERIF_DISPLAY, boldTitles = true, uppercaseLabels = true,
-            )
-            ThemeId.PIXEL -> WidgetStyle(
-                cornerRadius = 0f, controlRadius = 0f, borderWidth = 3f, shadowX = 4f, shadowY = 4f,
-                font = WidgetFont.MONO, clockFont = WidgetClockFont.PRESS_START_2P, uppercaseLabels = true,
-            )
-            ThemeId.ANALOG -> WidgetStyle(
-                cornerRadius = 20f, controlRadius = PILL, borderWidth = 1f,
-                font = WidgetFont.SANS, titleFont = WidgetFont.SERIF, clockFont = WidgetClockFont.PLAYFAIR_DISPLAY, boldTitles = true,
-            )
-            ThemeId.AMOLED -> WidgetStyle(
-                cornerRadius = 20f, controlRadius = PILL, borderWidth = 1f,
-                font = WidgetFont.SANS_LIGHT, clockFont = WidgetClockFont.OSWALD,
-            )
+
+            return when (themeId) {
+                ThemeId.MINIMAL -> style(font = WidgetFont.SANS, clockFont = WidgetClockFont.INTER)
+                ThemeId.BRUTAL -> style(
+                    font = WidgetFont.SANS, clockFont = WidgetClockFont.SPACE_MONO, boldTitles = true, uppercaseLabels = true,
+                )
+                ThemeId.RETRO_LCD -> style(
+                    font = WidgetFont.MONO, clockFont = WidgetClockFont.SHARE_TECH_MONO, boldTitles = true, uppercaseLabels = true,
+                )
+                ThemeId.FLIP_CLOCK -> style(
+                    font = WidgetFont.SANS_CONDENSED, clockFont = WidgetClockFont.OSWALD, boldTitles = true, uppercaseLabels = true,
+                )
+                ThemeId.GLASS -> style(font = WidgetFont.SANS_LIGHT, clockFont = WidgetClockFont.PROMPT)
+                ThemeId.MATERIAL_YOU -> style(font = WidgetFont.SANS, clockFont = WidgetClockFont.ANUPHAN, systemCorners = true)
+                ThemeId.TERMINAL -> style(font = WidgetFont.MONO, clockFont = WidgetClockFont.JETBRAINS_MONO, titlePrefix = "> ")
+                ThemeId.NEON -> style(
+                    font = WidgetFont.SANS, clockFont = WidgetClockFont.ORBITRON, boldTitles = true, uppercaseLabels = true,
+                )
+                ThemeId.PAPER -> style(
+                    font = WidgetFont.SERIF, clockFont = WidgetClockFont.DM_SERIF_DISPLAY, boldTitles = true, uppercaseLabels = true,
+                )
+                ThemeId.PIXEL -> style(font = WidgetFont.MONO, clockFont = WidgetClockFont.PRESS_START_2P, uppercaseLabels = true)
+                ThemeId.ANALOG -> style(
+                    font = WidgetFont.SANS, titleFont = WidgetFont.SERIF, clockFont = WidgetClockFont.PLAYFAIR_DISPLAY, boldTitles = true,
+                )
+                ThemeId.AMOLED -> style(font = WidgetFont.SANS_LIGHT, clockFont = WidgetClockFont.OSWALD)
+            }
         }
 
         /**

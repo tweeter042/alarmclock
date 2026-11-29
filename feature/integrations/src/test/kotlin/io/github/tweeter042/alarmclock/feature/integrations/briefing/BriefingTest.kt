@@ -188,6 +188,67 @@ class DefaultBriefingComposerTest {
         assertEquals(2, briefing.headlines.size)
         assertTrue(briefing.spokenText, briefing.spokenText.startsWith("Good morning. It’s 07:30."))
         assertEquals("cached weather first", 0, weatherProvider.refreshCalls)
+        assertTrue(briefing.eventsAvailable)
+    }
+
+    @Test
+    fun `a calendar without events today is read, not unknown`() = runTest {
+        calendar.eventList = emptyList()
+        val briefing = composer().compose(everything, clock.now, "en")
+        assertTrue(briefing.eventsAvailable)
+        assertTrue(briefing.events.isEmpty())
+        assertTrue(briefing.spokenText, briefing.spokenText.contains("Your calendar is clear today."))
+    }
+
+    @Test
+    fun `without calendar permission the events are unknown`() = runTest {
+        calendar.permission = false
+        val briefing = composer().compose(everything, clock.now, "en")
+        assertFalse(briefing.eventsAvailable)
+        assertTrue(briefing.events.isEmpty())
+        assertFalse(briefing.spokenText, briefing.spokenText.contains("calendar is clear"))
+        assertFalse(briefing.spokenText, briefing.spokenText.contains("event"))
+        assertEquals("the calendar is not asked", 0, calendar.eventQueries)
+    }
+
+    @Test
+    fun `a failing calendar provider makes the events unknown, not empty`() = runTest {
+        calendar.readable = false
+        val briefing = composer().compose(everything, clock.now, "en")
+        assertFalse(briefing.eventsAvailable)
+        assertTrue(briefing.events.isEmpty())
+        assertFalse(briefing.spokenText, briefing.spokenText.contains("calendar is clear"))
+    }
+
+    @Test
+    fun `a calendar that throws makes the events unknown`() = runTest {
+        val throwing = object : io.github.tweeter042.alarmclock.core.model.service.CalendarSource by calendar {
+            override suspend fun events(fromMillis: Long, toMillis: Long, calendarIds: List<Long>): List<CalendarEvent> =
+                throw IllegalStateException("provider died")
+        }
+        val briefing = DefaultBriefingComposer(context, settings, weatherProvider, throwing, cache, FakeQuotes(), news, clock) { unlocked }
+            .compose(everything, clock.now, "en")
+        assertFalse(briefing.eventsAvailable)
+        assertTrue(briefing.events.isEmpty())
+        assertEquals(weather, briefing.weather)
+    }
+
+    @Test
+    fun `when the provider fails the events read before the alarm are used`() = runTest {
+        composer().compose(everything, clock.now, "en") // reads and caches the events
+        calendar.readable = false
+        val briefing = composer().compose(everything, clock.now, "en")
+        assertTrue(briefing.eventsAvailable)
+        assertEquals(4, briefing.events.size)
+    }
+
+    @Test
+    fun `before the first unlock with nothing prefetched the events are unknown`() = runTest {
+        unlocked = false
+        val briefing = composer().compose(everything, clock.now, "en")
+        assertFalse(briefing.eventsAvailable)
+        assertTrue(briefing.events.isEmpty())
+        assertEquals("the locked calendar is not asked", 0, calendar.eventQueries)
     }
 
     @Test
@@ -197,6 +258,7 @@ class DefaultBriefingComposerTest {
         unlocked = false
         val briefing = composer().compose(everything, clock.now, "th")
         assertEquals(4, briefing.events.size)
+        assertTrue(briefing.eventsAvailable)
         assertTrue(briefing.spokenText, briefing.spokenText.contains("วันนี้มีนัดหมาย 4 รายการ"))
     }
 
@@ -209,6 +271,7 @@ class DefaultBriefingComposerTest {
         val briefing = composer().compose(everything.copy(briefing = BriefingConfig(enabled = true, includeQuote = false)), clock.now, "en")
         assertNull(briefing.weather)
         assertTrue(briefing.events.isEmpty())
+        assertFalse(briefing.eventsAvailable)
         assertNull(briefing.quote)
         assertTrue(briefing.headlines.isEmpty())
         assertEquals(1, weatherProvider.refreshCalls)

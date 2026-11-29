@@ -57,15 +57,18 @@ data class AlarmClockResult(
  *
  * - SET_ALARM always ends with an enabled alarm: an identical one (same time, days and label, and
  *   the same sound/vibration when those were asked for) is switched on again instead of adding a
- *   duplicate, unless its group is off. New alarms start from Settings › alarm defaults.
+ *   duplicate, unless its group is off (it keeps its own settings, including whether it deletes
+ *   itself after ringing). New alarms start from Settings › alarm defaults. A new one-time alarm
+ *   set with EXTRA_SKIP_UI deletes itself once it has rung (`Alarm.deleteAfterDismiss`), as the
+ *   platform clock does; with the editor shown, or with days, it stays.
  * - SET_TIMER starts an identical idle timer if there is one, otherwise a new timer.
  * - DISMISS_ALARM: a ringing alarm is dismissed unless it has a wake-up mission (the mission is the
  *   only way to turn it off, as on the ring screen); an upcoming alarm is dismissed in advance
  *   (a repeating alarm skips that ring, a one-time alarm is switched off) if it rings within 24
  *   hours. Several matches open the alarm list so the user can choose.
- * - SNOOZE_ALARM snoozes the ringing alarm with its own snooze settings (the engine decides whether
- *   snoozing is allowed). EXTRA_ALARM_SNOOZE_DURATION is validated but the engine API has no custom
- *   length yet, so the alarm's own length is used.
+ * - SNOOZE_ALARM snoozes the ringing alarm for EXTRA_ALARM_SNOOZE_DURATION minutes (1–60), or
+ *   for the alarm's own snooze length without it. The engine decides whether snoozing is allowed
+ *   (snooze off, limit reached, missions first) with the alarm's own rules either way.
  */
 class AlarmClockCommandHandler(
     private val alarms: AlarmRepository,
@@ -100,6 +103,8 @@ class AlarmClockCommandHandler(
         val time = command.time ?: return AlarmClockResult(true, null, OpenScreen.NewAlarm)
         val defaults = settings.current().alarmDefaults
         val repeat: RepeatRule = if (command.days.isEmpty()) RepeatRule.Once() else RepeatRule.Weekly(command.days)
+        // Platform parity: a one-time alarm set without showing it to the user removes itself after use.
+        val deleteAfterDismiss = command.skipUi && repeat is RepeatRule.Once
         val sound = sound(defaults.sound, command.ringtone)
         val vibration = vibration(defaults.vibration, command.vibrate, command.ringtone)
         val groups = alarms.getGroups().associateBy { it.id }
@@ -128,6 +133,7 @@ class AlarmClockCommandHandler(
                     vibration = vibration,
                     createdAt = 0L,
                     updatedAt = 0L,
+                    deleteAfterDismiss = deleteAfterDismiss,
                 ),
             )
         }
@@ -264,9 +270,10 @@ class AlarmClockCommandHandler(
     private suspend fun snooze(minutes: Int?): AlarmClockResult {
         val ring = engine.activeRing.value?.takeIf { isAlarmRing(it) && (it.state == RingState.RINGING || it.state == RingState.MISSION) }
             ?: return AlarmClockResult(false, AlarmClockMessage.NothingToSnooze)
-        if (minutes != null) WidgetLog.i("SNOOZE_ALARM asked for $minutes min; the alarm's own snooze length is used")
-        if (!engine.snooze(ring.ringId)) return AlarmClockResult(false, AlarmClockMessage.SnoozeNotAllowed)
-        val until = engine.activeRing.value?.takeIf { it.ringId == ring.ringId }?.snoozedUntil
+        val snoozed = if (minutes != null) engine.snooze(ring.ringId, minutes) else engine.snooze(ring.ringId)
+        if (!snoozed) return AlarmClockResult(false, AlarmClockMessage.SnoozeNotAllowed)
+        // The snoozed ring may no longer be the current one (another alarm was waiting), so ask for it by id.
+        val until = engine.ring(ring.ringId)?.snoozedUntil
         return AlarmClockResult(true, AlarmClockMessage.Snoozed(until))
     }
 

@@ -65,7 +65,6 @@ import io.github.tweeter042.alarmclock.feature.sleep.ui.ButtonRow
 import io.github.tweeter042.alarmclock.feature.sleep.ui.CardTitle
 import io.github.tweeter042.alarmclock.feature.sleep.ui.LegendDot
 import io.github.tweeter042.alarmclock.feature.sleep.ui.Pill
-import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepIcons
 import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepScaffold
 import io.github.tweeter042.alarmclock.feature.sleep.ui.isLargeFont
 import io.github.tweeter042.alarmclock.feature.sleep.ui.rememberSleepChartColors
@@ -146,7 +145,7 @@ private fun NowPlayingCard(playback: SoundPlaybackState, f: UiFormatters, zone: 
     }
     AppCard(onClick = onOpen, modifier = Modifier.fillMaxWidth(), variant = AppCardVariant.Emphasis, onClickLabel = stringResource(R.string.sleep_sounds_title)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LeadingIcon(SleepIcons.sound(playback.sound))
+            LeadingIcon(SoundCatalog.icon(playback.sound))
             Spacer(Modifier.width(tokens.spacing.lg))
             Column(Modifier.weight(1f)) {
                 val label = stringResource(R.string.sleep_now_playing)
@@ -495,7 +494,7 @@ private fun watchLine(watch: WearNode?): String = when {
 private fun SleepTools(state: SleepUiState, f: UiFormatters, actions: SleepActions) {
     val bedtime = state.settings.bedtime
     val tools = listOf(
-        Tool(SleepIcons.sound(state.settings.sleepSounds.lastSound), stringResource(R.string.sleep_action_sounds), stringResource(R.string.sleep_action_sounds_hint), actions.onOpenSounds),
+        Tool(SoundCatalog.icon(state.settings.sleepSounds.lastSound), stringResource(R.string.sleep_action_sounds), stringResource(R.string.sleep_action_sounds_hint), actions.onOpenSounds),
         Tool(AppIcons.Math, stringResource(R.string.sleep_action_calculator), stringResource(R.string.sleep_action_calculator_hint), actions.onOpenCalculator),
         Tool(
             AppIcons.Bedtime,
@@ -503,7 +502,7 @@ private fun SleepTools(state: SleepUiState, f: UiFormatters, actions: SleepActio
             if (bedtime.enabled) stringResource(R.string.sleep_action_bedtime_on, f.time.time(bedtime.time)) else stringResource(R.string.sleep_action_bedtime_off),
             actions.onOpenBedtime,
         ),
-        Tool(SleepIcons.Stats, stringResource(R.string.sleep_action_stats), stringResource(R.string.sleep_action_stats_hint), actions.onOpenStats),
+        Tool(AppIcons.BarChart, stringResource(R.string.sleep_action_stats), stringResource(R.string.sleep_action_stats_hint), actions.onOpenStats),
     )
     val spacing = AppTheme.spacing
     val columns = if (isLargeFont()) 1 else 2

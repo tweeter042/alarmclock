@@ -1,7 +1,5 @@
 package io.github.tweeter042.alarmclock.feature.sleep.calculator
 
-import android.content.Context
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
@@ -11,42 +9,24 @@ import io.github.tweeter042.alarmclock.core.model.settings.BedtimeSettings
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.feature.sleep.internal.SleepTrace
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.ZoneId
-
-/** The calculator's own preference (the time it takes to fall asleep); not part of the app settings. */
-interface CalculatorPreferences {
-    fun fallAsleepMinutes(): Int
-    fun setFallAsleepMinutes(minutes: Int)
-}
-
-class PrefsCalculatorPreferences(context: Context) : CalculatorPreferences {
-    private val prefs by lazy { (context.applicationContext ?: context).getSharedPreferences(FILE, Context.MODE_PRIVATE) }
-
-    override fun fallAsleepMinutes(): Int =
-        runCatching { prefs.getInt(KEY_FALL_ASLEEP, SleepCycles.DEFAULT_FALL_ASLEEP_MINUTES) }.getOrDefault(SleepCycles.DEFAULT_FALL_ASLEEP_MINUTES)
-
-    override fun setFallAsleepMinutes(minutes: Int) {
-        runCatching { prefs.edit { putInt(KEY_FALL_ASLEEP, minutes) } }
-    }
-
-    private companion object {
-        const val FILE = "sleep_calculator"
-        const val KEY_FALL_ASLEEP = "fall_asleep_minutes"
-    }
-}
 
 enum class CalculatorMode { SLEEP_NOW, WAKE_AT }
 
 data class CalculatorUiState(
     val loaded: Boolean = false,
-    val fallAsleepMinutes: Int = SleepCycles.DEFAULT_FALL_ASLEEP_MINUTES,
+    /** `settings.bedtime.fallAsleepMinutes` (valid range). */
+    val fallAsleepMinutes: Int = BedtimeSettings.DEFAULT_FALL_ASLEEP_MINUTES,
     val goalMinutes: Int = BedtimeSettings().sleepGoalMinutes,
     /** Prefill of "Wake up at…": the next alarm's time, else 07:00. */
     val suggestedWake: AlarmTime = DEFAULT_WAKE,
@@ -57,32 +37,60 @@ data class CalculatorUiState(
     }
 }
 
+/**
+ * The wake-up calculator. The time to fall asleep is `settings.bedtime.fallAsleepMinutes` (backed
+ * up with the settings); [migrateFallAsleep] moves the value older builds kept in their own
+ * preferences into the settings ([FallAsleepMigration]) before it is shown or changed.
+ */
 class WakeCalculatorViewModel(
     private val settings: SettingsRepository,
     engine: AlarmEngine,
-    private val preferences: CalculatorPreferences,
+    migrateFallAsleep: suspend () -> Unit = {},
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
-    private val fallAsleep = MutableStateFlow(preferences.fallAsleepMinutes().coerceIn(0, 120))
+    /** Completes once the old preference is in the settings (or failed: it is retried at the next start). */
+    private val migrated: Deferred<Unit> = viewModelScope.async {
+        try {
+            migrateFallAsleep()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            SleepTrace.e("Time to fall asleep not moved to the settings", e)
+        }
+    }
 
-    val state: StateFlow<CalculatorUiState> = combine(
-        settings.settings.catch { e -> if (e is CancellationException) throw e else emit(AppSettings()) },
-        engine.nextAlarm,
-        fallAsleep,
-    ) { s, next, fall ->
-        CalculatorUiState(
-            loaded = true,
-            fallAsleepMinutes = fall,
-            goalMinutes = s.bedtime.sleepGoalMinutes,
-            suggestedWake = next?.let { SleepCycles.timeOf(it.triggerAt, zone()) } ?: CalculatorUiState.DEFAULT_WAKE,
-            bedtime = s.bedtime,
+    val state: StateFlow<CalculatorUiState> = flow {
+        migrated.await()
+        emitAll(
+            combine(
+                settings.settings.catch { e -> if (e is CancellationException) throw e else emit(AppSettings()) },
+                engine.nextAlarm,
+            ) { s, next ->
+                CalculatorUiState(
+                    loaded = true,
+                    fallAsleepMinutes = s.bedtime.validFallAsleepMinutes,
+                    goalMinutes = s.bedtime.sleepGoalMinutes,
+                    suggestedWake = next?.let { SleepCycles.timeOf(it.triggerAt, zone()) } ?: CalculatorUiState.DEFAULT_WAKE,
+                    bedtime = s.bedtime,
+                )
+            },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalculatorUiState())
 
+    /** Saves the time to fall asleep in the settings (clamped to [BedtimeSettings.FALL_ASLEEP_MINUTES_RANGE]). */
     fun setFallAsleepMinutes(minutes: Int) {
-        val value = minutes.coerceIn(0, 120)
-        fallAsleep.value = value
-        preferences.setFallAsleepMinutes(value)
+        val value = minutes.coerceIn(BedtimeSettings.FALL_ASLEEP_MINUTES_RANGE)
+        viewModelScope.launch {
+            // After the one-time move, so the old preference can never replace this choice.
+            migrated.await()
+            try {
+                settings.update { it.copy(bedtime = it.bedtime.copy(fallAsleepMinutes = value)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                SleepTrace.e("Time to fall asleep could not be saved", e)
+            }
+        }
     }
 
     /**

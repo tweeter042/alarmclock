@@ -9,6 +9,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.SleepSound
 import io.github.tweeter042.alarmclock.core.model.settings.SleepSoundSettings
+import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
+import io.github.tweeter042.alarmclock.core.ui.navigation.SleepSoundsRoute
 import io.github.tweeter042.alarmclock.feature.sleep.bedtime.SleepChannels
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeAppGraph
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeSettingsRepository
@@ -74,6 +76,16 @@ class SleepSoundServiceTest {
         assertEquals(SleepChannels.SOUNDS, notification.channelId)
         assertEquals(listOf("Pause", "+15 min", "Stop"), notification.actions.map { it.title.toString() })
         assertEquals("Rain", notification.extras.getString(Notification.EXTRA_TITLE))
+    }
+
+    @Test
+    fun `tapping the player notification opens the sleep sounds screen`() {
+        start(SleepSoundService.playIntent(app, PlayRequest(SleepSound.RAIN, 60, 30, 60)))
+        val notification = assertNotNullAndGet(foregroundNotification())
+        val opened = shadowOf(notification.contentIntent).savedIntent
+        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, opened.component?.className)
+        assertEquals(MainIntents.ROUTE_SLEEP_SOUNDS, opened.getStringExtra(MainIntents.EXTRA_OPEN_ROUTE))
+        assertEquals(SleepSoundsRoute, MainIntents.destinationOf(opened))
     }
 
     @Test

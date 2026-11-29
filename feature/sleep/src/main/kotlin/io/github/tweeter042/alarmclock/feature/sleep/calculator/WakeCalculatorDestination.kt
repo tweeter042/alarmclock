@@ -28,7 +28,10 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun WakeCalculatorDestination(navController: NavHostController) {
     val context = LocalContext.current.applicationContext
-    val vm = appViewModel { graph -> WakeCalculatorViewModel(graph.settings, graph.engine, PrefsCalculatorPreferences(context)) }
+    val vm = appViewModel { graph ->
+        val migration = FallAsleepMigration.create(context, graph.settings)
+        WakeCalculatorViewModel(graph.settings, graph.engine, migrateFallAsleep = { migration.run() })
+    }
     val state by vm.state.collectAsStateWithLifecycle()
     val f = rememberUiFormatters()
     val resources = LocalResources.current

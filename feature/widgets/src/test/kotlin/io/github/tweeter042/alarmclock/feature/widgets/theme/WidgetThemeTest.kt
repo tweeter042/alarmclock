@@ -1,5 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.widgets.theme
 
+import io.github.tweeter042.alarmclock.core.designsystem.theme.SurfaceShadow
+import io.github.tweeter042.alarmclock.core.designsystem.theme.SurfaceTokens
 import io.github.tweeter042.alarmclock.core.model.font.FontIds
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
@@ -86,6 +88,52 @@ class WidgetThemeTest {
         val colors = WidgetColors.from(WidgetThemeSpec.from(AppearanceSettings(), AccessibilitySettings(highContrast = true)))
         assertEquals(colors.onBackground, colors.muted)
         assertEquals(colors.onBackground, colors.outline)
+    }
+
+    @Test
+    fun `shapes, outline and shadow are the design system's tokens`() {
+        for (id in ThemeId.entries) for (hc in listOf(false, true)) {
+            val style = WidgetStyle.of(id, highContrast = hc)
+            val tokens = SurfaceTokens.of(id, highContrast = hc)
+            val where = "$id hc=$hc"
+            assertEquals(where, tokens.card.uniformRadiusDp, style.cornerRadius)
+            assertEquals(where, tokens.control.uniformRadiusDp, style.controlRadius)
+            assertEquals(where, tokens.borderWidthDp, style.borderWidth)
+            assertEquals(where, tokens.hasHardShadow, style.hasShadow)
+            val hard = tokens.shadow as? SurfaceShadow.Hard
+            assertEquals(where, hard?.xDp ?: 0f, style.shadowX)
+            assertEquals(where, hard?.yDp ?: 0f, style.shadowY)
+            assertEquals(where, tokens.frosted, style.frosted)
+        }
+    }
+
+    @Test
+    fun `the widget shapes of the design languages`() {
+        fun shape(id: ThemeId) = WidgetStyle.of(id).let { listOf(it.cornerRadius, it.controlRadius, it.borderWidth, it.shadowX, it.shadowY) }
+        val pill = WidgetStyle.PILL
+        assertEquals(listOf(22f, pill, 1f, 0f, 0f), shape(ThemeId.MINIMAL))
+        assertEquals(listOf(0f, 0f, 2.5f, 5f, 5f), shape(ThemeId.BRUTAL))
+        assertEquals(listOf(6f, 6f, 2f, 0f, 3f), shape(ThemeId.RETRO_LCD))
+        assertEquals(listOf(14f, 10f, 0f, 0f, 0f), shape(ThemeId.FLIP_CLOCK))
+        assertEquals(listOf(28f, pill, 1f, 0f, 0f), shape(ThemeId.GLASS))
+        assertEquals(listOf(16f, pill, 0f, 0f, 0f), shape(ThemeId.MATERIAL_YOU))
+        assertEquals(listOf(0f, 0f, 1f, 0f, 0f), shape(ThemeId.TERMINAL))
+        // Cut corners become small, still angular radii.
+        assertEquals(listOf(6.5f, 4.5f, 1.5f, 0f, 0f), shape(ThemeId.NEON))
+        assertEquals(listOf(2f, 2f, 1f, 0f, 0f), shape(ThemeId.PAPER))
+        // Stepped corners stay square.
+        assertEquals(listOf(0f, 0f, 3f, 4f, 4f), shape(ThemeId.PIXEL))
+        assertEquals(listOf(20f, pill, 1f, 0f, 0f), shape(ThemeId.ANALOG))
+        assertEquals(listOf(20f, pill, 1f, 0f, 0f), shape(ThemeId.AMOLED))
+    }
+
+    @Test
+    fun `high contrast outlines are at least one and a half dp, as in the app`() {
+        val hc = AccessibilitySettings(highContrast = true)
+        assertEquals(1.5f, WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MINIMAL), hc).style.borderWidth)
+        assertEquals(1.5f, WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU), hc).style.borderWidth)
+        assertEquals(2.5f, WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.BRUTAL), hc).style.borderWidth)
+        assertEquals(0f, WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU)).style.borderWidth)
     }
 
     @Test

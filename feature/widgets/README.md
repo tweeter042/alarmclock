@@ -29,7 +29,9 @@ unlock after a reboot.
   what is shown.
 - Themes: `theme/WidgetThemeSpec` takes the user's theme, palette (light and dark, so "follow
   system" needs no update), dark mode and high contrast; `WidgetStyle` holds each design
-  language's corner radius, outline, hard shadow, label case and fonts. Material You with the
+  language's corner radius, outline, hard shadow, label case and fonts. Corners, outline (at
+  least 1.5 dp in high contrast), hard shadow and the frosted fill are read from
+  core:designsystem's `SurfaceTokens`, never repeated here. Material You with the
   wallpaper palette uses `WidgetColor.Dynamic` roles of the wallpaper tonal palette: following
   the system's dark mode they come from Glance's default (dynamic) theme and the module's
   `widget_dyn_*` colours, which the launcher looks up, so a new wallpaper shows at once; pinned
@@ -50,9 +52,10 @@ unlock after a reboot.
 ## Tiles (`tile/`)
 
 `NextAlarmTileService` (next ring; tap → `SkipNextConfirmActivity`, a themed bottom sheet, or the
-app for naps/calendar alarms/snoozes) and `NapTileService` (20-minute nap, on while a nap is set,
-toggleable). Both are active tiles updated through `requestListeningState`; long-press opens the
-app (`TilePreferencesActivity`).
+alarm list for naps/calendar alarms/snoozes) and `NapTileService` (20-minute nap, on while a nap
+is set, toggleable). Both are active tiles updated through `requestListeningState`; long-press
+opens the alarm list (`TilePreferencesActivity`). Every "open the alarms" entry point (widgets,
+tiles, the skip sheet, `SHOW_ALARMS`) uses `alarmListIntent` (`MainIntents.ROUTE_ALARMS`).
 
 ## Shortcuts (`shortcut/`, `res/xml/widget_shortcuts.xml`)
 
@@ -82,4 +85,5 @@ confirms with a toast; also the target of the shortcuts) run `AutomationExecutor
 `./gradlew :feature:widgets:testDebugUnitTest` — parsers, handlers, mappers, ticks and theme on
 the JVM; shortcuts, tiles, texts (EN/TH) and the entry points with Robolectric; Roborazzi boards
 of the real Glance output (`GlanceAppWidget.compose` → `RemoteViews.apply`) in Minimal, Neon,
-Thai, Thai numerals and all 12 themes, plus the skip sheet, in `build/screenshots-out/`.
+Thai, Thai numerals and all 12 themes (also in high contrast), plus the skip sheet, in
+`build/screenshots-out/`.

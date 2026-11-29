@@ -4,10 +4,15 @@ import android.app.Application
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.model.time.IsoDays
+import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationActivity
 import io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationContract
@@ -65,17 +70,67 @@ class EntryPointsTest {
         assertEquals(AlarmTime(6, 45), alarm.time)
         assertEquals("Gym", alarm.label)
         assertEquals(RepeatRule.Weekly(setOf(IsoDays.MONDAY, IsoDays.WEDNESDAY, IsoDays.FRIDAY)), alarm.repeat)
+        // It repeats, so it stays after ringing.
+        assertFalse(alarm.deleteAfterDismiss)
         assertTrue(ShadowToast.getTextOfLatestToast().startsWith("Alarm set: "))
+        assertNull(startedActivity())
+    }
+
+    @Test
+    fun `a one-time alarm set with skip ui deletes itself after use`() = runBlocking {
+        alarmClock(
+            Intent(AlarmClockApi.ACTION_SET_ALARM)
+                .putExtra(AlarmClockApi.EXTRA_HOUR, 5)
+                .putExtra(AlarmClockApi.EXTRA_MINUTES, 30)
+                .putExtra(AlarmClockApi.EXTRA_SKIP_UI, true),
+        )
+        val alarm = alarms.getAlarms().single()
+        assertEquals(RepeatRule.Once(), alarm.repeat)
+        assertTrue(alarm.deleteAfterDismiss)
         assertNull(startedActivity())
     }
 
     @Test
     fun `set alarm without skip ui opens the new alarm's editor`() = runBlocking {
         alarmClock(Intent(AlarmClockApi.ACTION_SET_ALARM).putExtra(AlarmClockApi.EXTRA_HOUR, 7))
-        val id = alarms.getAlarms().single().id
+        val alarm = alarms.getAlarms().single()
         val started = startedActivity()!!
         assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, started.component?.className)
-        assertEquals(id, started.getLongExtra(MainIntents.EXTRA_OPEN_ALARM_ID, -1))
+        assertEquals(alarm.id, started.getLongExtra(MainIntents.EXTRA_OPEN_ALARM_ID, -1))
+        // Shown to the user, it is an ordinary alarm.
+        assertFalse(alarm.deleteAfterDismiss)
+    }
+
+    @Test
+    fun `show alarms opens the alarm list`() {
+        alarmClock(Intent(AlarmClockApi.ACTION_SHOW_ALARMS))
+        val started = startedActivity()!!
+        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, started.component?.className)
+        assertEquals(MainIntents.ROUTE_ALARMS, started.getStringExtra(MainIntents.EXTRA_OPEN_ROUTE))
+        assertEquals(AlarmsRoute, MainIntents.destinationOf(started))
+    }
+
+    @Test
+    fun `snooze alarm uses the snooze length asked for`() {
+        val alarm = Alarm(id = 3, time = AlarmTime(6, 0))
+        graph.engine.ring.value = ActiveRing(
+            ringId = "r3", kind = RingKind.ALARM, sourceId = alarm.id, alarm = alarm,
+            occurrenceAt = graph.clock.now, startedAt = graph.clock.now, state = RingState.RINGING,
+        )
+        alarmClock(Intent(AlarmClockApi.ACTION_SNOOZE_ALARM).putExtra(AlarmClockApi.EXTRA_ALARM_SNOOZE_DURATION, 12))
+        assertEquals(listOf("snooze:r3:12"), graph.engine.calls)
+        assertEquals(graph.clock.now + 12 * 60_000L, graph.engine.activeRing.value?.snoozedUntil)
+    }
+
+    @Test
+    fun `snooze alarm without a length uses the alarm's own`() {
+        val alarm = Alarm(id = 3, time = AlarmTime(6, 0))
+        graph.engine.ring.value = ActiveRing(
+            ringId = "r3", kind = RingKind.ALARM, sourceId = alarm.id, alarm = alarm,
+            occurrenceAt = graph.clock.now, startedAt = graph.clock.now, state = RingState.RINGING,
+        )
+        alarmClock(Intent(AlarmClockApi.ACTION_SNOOZE_ALARM))
+        assertEquals(listOf("snooze:r3"), graph.engine.calls)
     }
 
     @Test
@@ -146,9 +201,11 @@ class EntryPointsTest {
     }
 
     @Test
-    fun `tile long-press opens the app`() {
+    fun `tile long-press opens the alarm list`() {
         val controller = Robolectric.buildActivity(TilePreferencesActivity::class.java).setup()
-        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, startedActivity()!!.component?.className)
+        val started = startedActivity()!!
+        assertEquals(MainIntents.MAIN_ACTIVITY_CLASS, started.component?.className)
+        assertEquals(AlarmsRoute, MainIntents.destinationOf(started))
         assertTrue(controller.get().isFinishing)
     }
 }

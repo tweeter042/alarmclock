@@ -121,11 +121,11 @@ apps use. Choose Alarm Clock as the default when Android asks which clock app to
 
 | Intent | Notes |
 |---|---|
-| `SET_ALARM` | Hour, minutes, label, days, ringtone (`silent` or a sound the app can read), vibrate. Without “skip UI” the new alarm's editor opens; without an hour, a new alarm opens. An identical alarm is switched on again instead of being duplicated. |
+| `SET_ALARM` | Hour, minutes, label, days, ringtone (`silent` or a sound the app can read), vibrate. Without “skip UI” the new alarm's editor opens; without an hour, a new alarm opens. With “skip UI” and no days, the new one-time alarm deletes itself once it has rung, as Android's own clock does. An identical alarm is switched on again instead of being duplicated (it keeps its own settings, including whether it deletes itself). |
 | `SET_TIMER` | Length 1 s – 24 h and label; starts at once. Without a length the timer screen opens. |
-| `SHOW_ALARMS`, `SHOW_TIMERS` | Open those screens (no permission needed). |
+| `SHOW_ALARMS`, `SHOW_TIMERS` | Open the alarm list or the timers (no permission needed). |
 | `DISMISS_ALARM` | The ringing alarm, or an upcoming one within 24 hours (search by next, all, label or time; several matches open the list). A ringing alarm with a wake-up mission is not dismissed. |
-| `SNOOZE_ALARM` | Snoozes the ringing alarm with its own snooze settings. |
+| `SNOOZE_ALARM` | Snoozes the ringing alarm for the snooze duration asked for (1–60 minutes), otherwise for the alarm's own snooze length. The alarm's snooze rules still apply: no snooze when it is off, the limit is reached or the wake-up missions come first. |
 | `DISMISS_TIMER` | Stops the timers that are ringing. |
 
 Changing alarms or timers needs the caller to hold `com.android.alarm.permission.SET_ALARM`, as
@@ -239,11 +239,11 @@ adb shell am start -n io.github.tweeter042.alarmclock/io.github.tweeter042.alarm
 
 | Intent | หมายเหตุ |
 |---|---|
-| `SET_ALARM` | ชั่วโมง นาที ชื่อ วัน เสียง (`silent` หรือเสียงที่แอปอ่านได้) และการสั่น ถ้าไม่ได้ขอ “ข้ามหน้าจอ” จะเปิดหน้าแก้ไขการปลุกใหม่ ถ้าไม่ระบุชั่วโมงจะเปิดหน้าตั้งปลุกใหม่ ถ้ามีการปลุกที่เหมือนกันอยู่แล้วจะเปิดอันเดิมแทนการสร้างซ้ำ |
+| `SET_ALARM` | ชั่วโมง นาที ชื่อ วัน เสียง (`silent` หรือเสียงที่แอปอ่านได้) และการสั่น ถ้าไม่ได้ขอ “ข้ามหน้าจอ” จะเปิดหน้าแก้ไขการปลุกใหม่ ถ้าไม่ระบุชั่วโมงจะเปิดหน้าตั้งปลุกใหม่ ถ้าขอ “ข้ามหน้าจอ” และไม่ระบุวัน การปลุกครั้งเดียวที่สร้างขึ้นจะลบตัวเองเมื่อดังเสร็จแล้ว เหมือนแอปนาฬิกาของ Android ถ้ามีการปลุกที่เหมือนกันอยู่แล้วจะเปิดอันเดิมแทนการสร้างซ้ำ (อันเดิมคงการตั้งค่าของตัวเองไว้ทั้งหมด รวมถึงจะลบตัวเองหรือไม่) |
 | `SET_TIMER` | ระยะเวลา 1 วินาที – 24 ชั่วโมง และชื่อ เริ่มจับเวลาทันที ถ้าไม่ระบุระยะเวลาจะเปิดหน้าตัวจับเวลา |
-| `SHOW_ALARMS`, `SHOW_TIMERS` | เปิดหน้าดังกล่าว (ไม่ต้องใช้สิทธิ์) |
+| `SHOW_ALARMS`, `SHOW_TIMERS` | เปิดรายการปลุก หรือหน้าตัวจับเวลา (ไม่ต้องใช้สิทธิ์) |
 | `DISMISS_ALARM` | การปลุกที่กำลังดัง หรือการปลุกที่จะดังภายใน 24 ชั่วโมง (ค้นหาแบบถัดไป ทั้งหมด ตามชื่อ หรือตามเวลา ถ้าตรงหลายรายการจะเปิดรายการปลุกให้เลือก) การปลุกที่กำลังดังและมีภารกิจปลุกจะไม่ถูกปิด |
-| `SNOOZE_ALARM` | เลื่อนการปลุกที่กำลังดังตามการตั้งค่าเลื่อนปลุกของการปลุกนั้น |
+| `SNOOZE_ALARM` | เลื่อนการปลุกที่กำลังดังตามระยะเวลาที่ขอ (1–60 นาที) ถ้าไม่ระบุจะใช้ระยะเลื่อนปลุกที่ตั้งไว้ในการปลุกนั้น ทั้งนี้ยังใช้กฎการเลื่อนปลุกเดิม คือเลื่อนไม่ได้ถ้าปิดการเลื่อนปลุกไว้ เลื่อนครบจำนวนครั้งแล้ว หรือต้องทำภารกิจปลุกก่อน |
 | `DISMISS_TIMER` | หยุดตัวจับเวลาที่กำลังดัง |
 
 การเปลี่ยนการปลุกหรือตัวจับเวลา ผู้เรียกต้องมีสิทธิ์ `com.android.alarm.permission.SET_ALARM` ตามที่ Android กำหนด

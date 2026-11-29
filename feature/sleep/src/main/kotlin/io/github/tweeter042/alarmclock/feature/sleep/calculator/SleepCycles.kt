@@ -25,7 +25,6 @@ data class CycleSuggestion(
  */
 object SleepCycles {
     const val CYCLE_MINUTES = 90
-    const val DEFAULT_FALL_ASLEEP_MINUTES = 15
 
     /** Cycle counts suggested, fewest first (6–9 hours of sleep). */
     val CYCLE_COUNTS: List<Int> = listOf(4, 5, 6)
