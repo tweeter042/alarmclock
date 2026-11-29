@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- QR / barcode and photo missions (CameraX + on-device ML Kit). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Steps mission: the hardware step detector. Without it steps are counted with the accelerometer. -->
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+
+    <!-- None of these is required: a mission that cannot run offers a math mission instead. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.stepdetector" android:required="false" />
+
 </manifest>
