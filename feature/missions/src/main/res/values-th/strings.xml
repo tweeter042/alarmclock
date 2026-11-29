@@ -261,7 +261,7 @@
     <string name="mission_ink_misread">อ่านได้ว่า “%1$s” ลองเขียนใหม่</string>
     <string name="mission_ink_unreadable">อ่านไม่ออก ลองเขียนให้ใหญ่ขึ้นอีกหน่อย</string>
     <string name="mission_ink_pen_only">ปลุกนี้ไม่รับการเขียนด้วยนิ้ว ใช้ S Pen นะ</string>
-    <string name="mission_ink_undo">ย้อนกลับ</string>
+    <string name="mission_ink_undo">เลิกทำ</string>
     <string name="mission_ink_clear">ล้าง</string>
     <string name="mission_ink_check">ตรวจ</string>
     <string name="mission_ink_fallback_model">ยังไม่ได้ดาวน์โหลดระบบอ่านลายมือในเครื่องนี้ พิมพ์แทนนะ</string>
