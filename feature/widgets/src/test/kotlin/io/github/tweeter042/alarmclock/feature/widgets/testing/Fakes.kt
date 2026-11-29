@@ -204,6 +204,14 @@ class FakeAlarmEngine(
     val calls = mutableListOf<String>()
     var snoozeAllowed = true
 
+    /** Rings the engine holds besides [ring] (snoozed ones), as [ring] (by id) sees them. */
+    val parked = mutableMapOf<String, ActiveRing>()
+
+    /** Set to make another ring the current one once a snooze parks the ringing one. */
+    var nextRingAfterSnooze: ActiveRing? = null
+
+    override fun ring(ringId: String): ActiveRing? = ring.value?.takeIf { it.ringId == ringId } ?: parked[ringId]
+
     override suspend fun rescheduleAll(reason: String) {
         calls += "reschedule"
     }
@@ -250,8 +258,21 @@ class FakeAlarmEngine(
 
     override suspend fun snooze(ringId: String): Boolean {
         calls += "snooze:$ringId"
+        return park(ringId, OWN_SNOOZE_MINUTES)
+    }
+
+    override suspend fun snooze(ringId: String, minutes: Int): Boolean {
+        calls += "snooze:$ringId:$minutes"
+        return park(ringId, minutes.coerceIn(1, 60))
+    }
+
+    private fun park(ringId: String, minutes: Int): Boolean {
         if (!snoozeAllowed) return false
-        ring.update { it?.copy(state = RingState.SNOOZED, snoozedUntil = clock.now + 5 * 60_000L) }
+        ring.update { it?.copy(state = RingState.SNOOZED, snoozedUntil = clock.now + minutes * 60_000L) }
+        nextRingAfterSnooze?.let { next ->
+            ring.value?.takeIf { it.ringId == ringId }?.let { parked[ringId] = it }
+            ring.value = next
+        }
         return true
     }
 
@@ -276,6 +297,11 @@ class FakeAlarmEngine(
 
     override suspend fun triggerNow(kind: RingKind, sourceId: Long, alarm: Alarm) = Unit
     override suspend fun integrityReport(repair: Boolean): IntegrityReport = IntegrityReport(0, 0, emptyList(), false, true, 0L)
+
+    companion object {
+        /** The snooze length of the alarms in these tests (what [snooze] without minutes uses). */
+        const val OWN_SNOOZE_MINUTES = 5
+    }
 }
 
 /** A complete [AppGraph]: alarms, timers, settings and the engine are fakes, the rest is inert. */

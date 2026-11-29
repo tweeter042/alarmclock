@@ -24,8 +24,9 @@ import kotlinx.coroutines.withContext
  * Translucent and without UI of its own: it parses the request ([AlarmClockIntentParser]),
  * carries it out ([AlarmClockCommandHandler]), answers with a toast (or the voice assistant's
  * reply in voice interaction mode) and, unless EXTRA_SKIP_UI asked otherwise, opens the alarm
- * editor or the timer screen through [MainIntents]. The state-changing actions require the caller
- * to hold `com.android.alarm.permission.SET_ALARM` (manifest); showing screens does not.
+ * editor, the alarm list or the timer screen through [MainIntents]. The state-changing actions
+ * require the caller to hold `com.android.alarm.permission.SET_ALARM` (manifest); showing
+ * screens does not.
  */
 class AlarmClockIntentActivity : ComponentActivity() {
 
@@ -61,7 +62,7 @@ class AlarmClockIntentActivity : ComponentActivity() {
 
 /** The MainIntents intent that shows [this] screen. */
 internal fun OpenScreen.intent(context: Context): Intent = when (this) {
-    OpenScreen.AlarmList -> MainIntents.main(context)
+    OpenScreen.AlarmList -> MainIntents.openRoute(context, MainIntents.ROUTE_ALARMS)
     OpenScreen.Timers -> MainIntents.openRoute(context, MainIntents.ROUTE_TIMER)
     is OpenScreen.AlarmEditor -> MainIntents.openAlarm(context, alarmId)
     OpenScreen.NewAlarm -> MainIntents.newAlarm(context)

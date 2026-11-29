@@ -97,6 +97,37 @@ class AlarmClockCommandHandlerTest {
     }
 
     @Test
+    fun `a one-time alarm set without the ui deletes itself after ringing`() = runTest {
+        handler.handle(setAlarm(AlarmTime(7, 0), skipUi = true))
+        val alarm = alarms.getAlarms().single()
+        assertEquals(RepeatRule.Once(), alarm.repeat)
+        assertTrue(alarm.deleteAfterDismiss)
+    }
+
+    @Test
+    fun `repeating alarms and alarms shown in the editor are kept after ringing`() = runTest {
+        // Even a template that asks for it: only a one-time alarm set without the UI deletes itself.
+        settings.state.value = AppSettings(alarmDefaults = defaults.copy(deleteAfterDismiss = true))
+        handler.handle(setAlarm(AlarmTime(7, 0), days = IsoDays.WEEKDAYS, skipUi = true))
+        handler.handle(setAlarm(AlarmTime(8, 0), skipUi = false))
+        val byTime = alarms.getAlarms().associateBy { it.time }
+        assertFalse(byTime.getValue(AlarmTime(7, 0)).deleteAfterDismiss)
+        assertFalse(byTime.getValue(AlarmTime(8, 0)).deleteAfterDismiss)
+    }
+
+    @Test
+    fun `an alarm that is switched on again keeps whether it deletes itself`() = runTest {
+        alarms.upsert(Alarm(id = 5, enabled = false, time = AlarmTime(7, 0), deleteAfterDismiss = false))
+        alarms.upsert(Alarm(id = 6, enabled = false, time = AlarmTime(8, 0), deleteAfterDismiss = true))
+        handler.handle(setAlarm(AlarmTime(7, 0), skipUi = true))
+        handler.handle(setAlarm(AlarmTime(8, 0), skipUi = false))
+        assertEquals(listOf(5L, 6L), alarms.getAlarms().map { it.id })
+        assertFalse(alarms.getAlarm(5)!!.deleteAfterDismiss)
+        assertTrue(alarms.getAlarm(6)!!.deleteAfterDismiss)
+        assertTrue(alarms.getAlarms().all { it.enabled })
+    }
+
+    @Test
     fun `different days or label make a new alarm`() = runTest {
         alarms.upsert(Alarm(id = 5, time = AlarmTime(7, 0), label = "Work", repeat = RepeatRule.Weekly(IsoDays.WEEKDAYS)))
         handler.handle(setAlarm(AlarmTime(7, 0), label = "Work", days = IsoDays.WEEKEND))
@@ -277,11 +308,47 @@ class AlarmClockCommandHandlerTest {
     // --- SNOOZE_ALARM ---------------------------------------------------------------------------
 
     @Test
-    fun `snoozes the ringing alarm`() = runTest {
+    fun `snoozes the ringing alarm for the length asked for`() = runTest {
         engine.ring.value = ringing(Alarm(id = 1))
         val result = handler.handle(AlarmClockCommand.SnoozeAlarm(minutes = 10))
-        assertTrue("snooze:r1" in engine.calls)
-        assertEquals(AlarmClockMessage.Snoozed(clock.now + 5 * 60_000L), result.message)
+        assertEquals(listOf("snooze:r1:10"), engine.calls)
+        assertTrue(result.success)
+        assertEquals(AlarmClockMessage.Snoozed(clock.now + 10 * 60_000L), result.message)
+    }
+
+    @Test
+    fun `without a length the alarm's own snooze length is used`() = runTest {
+        engine.ring.value = ringing(Alarm(id = 1))
+        val result = handler.handle(AlarmClockCommand.SnoozeAlarm(minutes = null))
+        assertEquals(listOf("snooze:r1"), engine.calls)
+        assertEquals(AlarmClockMessage.Snoozed(clock.now + FakeAlarmEngine.OWN_SNOOZE_MINUTES * 60_000L), result.message)
+    }
+
+    @Test
+    fun `an alarm in its missions can be snoozed for a length`() = runTest {
+        engine.ring.value = ringing(Alarm(id = 1), state = RingState.MISSION)
+        val result = handler.handle(AlarmClockCommand.SnoozeAlarm(minutes = 1))
+        assertEquals(listOf("snooze:r1:1"), engine.calls)
+        assertEquals(AlarmClockMessage.Snoozed(clock.now + 60_000L), result.message)
+    }
+
+    @Test
+    fun `the snooze time is read off the snoozed ring when another alarm takes over`() = runTest {
+        engine.ring.value = ringing(Alarm(id = 1))
+        engine.nextRingAfterSnooze = ringing(Alarm(id = 2)).copy(ringId = "r2")
+        val result = handler.handle(AlarmClockCommand.SnoozeAlarm(minutes = 15))
+        assertEquals("r2", engine.activeRing.value?.ringId)
+        assertEquals(AlarmClockMessage.Snoozed(clock.now + 15 * 60_000L), result.message)
+    }
+
+    @Test
+    fun `a refused snooze with a length is reported`() = runTest {
+        engine.ring.value = ringing(Alarm(id = 1))
+        engine.snoozeAllowed = false
+        val result = handler.handle(AlarmClockCommand.SnoozeAlarm(minutes = 20))
+        assertEquals(listOf("snooze:r1:20"), engine.calls)
+        assertFalse(result.success)
+        assertEquals(AlarmClockMessage.SnoozeNotAllowed, result.message)
     }
 
     @Test
