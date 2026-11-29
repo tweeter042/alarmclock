@@ -92,12 +92,19 @@ class MorningRoutineViewModel(
         launchSafely { routine.upsert(MorningRoutineItem(text = clean, sortOrder = nextOrder)) }
     }
 
+    /** The latest version of [item] (its order may have changed since the screen got it). */
+    private fun latest(item: MorningRoutineItem): MorningRoutineItem = mutableState.value.items.firstOrNull { it.id == item.id } ?: item
+
     fun rename(item: MorningRoutineItem, text: String) {
         val clean = RoutineLogic.cleanText(text) ?: return
-        launchSafely { routine.upsert(item.copy(text = clean)) }
+        val current = latest(item)
+        launchSafely { routine.upsert(current.copy(text = clean)) }
     }
 
-    fun setEnabled(item: MorningRoutineItem, enabled: Boolean) = launchSafely { routine.upsert(item.copy(enabled = enabled)) }
+    fun setEnabled(item: MorningRoutineItem, enabled: Boolean) {
+        val current = latest(item)
+        launchSafely { routine.upsert(current.copy(enabled = enabled)) }
+    }
 
     fun delete(item: MorningRoutineItem) = launchSafely { routine.delete(item.id) }
 
@@ -106,8 +113,10 @@ class MorningRoutineViewModel(
         val ids = mutableState.value.items.map { it.id }
         val reordered = RoutineLogic.move(ids, item.id, delta)
         if (reordered == ids) return
-        // Show the new order at once; the repository confirms it.
-        mutableState.update { current -> current.copy(items = reordered.mapNotNull { id -> current.items.firstOrNull { it.id == id } }) }
+        // Show the new order at once (with matching sort orders); the repository confirms it.
+        mutableState.update { current ->
+            current.copy(items = reordered.mapIndexedNotNull { index, id -> current.items.firstOrNull { it.id == id }?.copy(sortOrder = index) })
+        }
         launchSafely { routine.reorder(reordered) }
     }
 

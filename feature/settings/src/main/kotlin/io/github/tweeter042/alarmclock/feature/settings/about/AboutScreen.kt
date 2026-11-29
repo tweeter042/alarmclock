@@ -98,8 +98,11 @@ internal fun AboutScreen(state: AboutUiState, buildInfo: BuildInfo, actions: Abo
     val formatters = rememberUiFormatters()
     val zone = rememberZone()
     val built = remember(buildInfo.buildDate, zone) { AboutLogic.buildTime(buildInfo.buildDate, zone) }
-    val buildDate = built?.let { formatters.time.dateLong(it.toLocalDate()) } ?: buildInfo.buildDate
-    val buildDateTime = built?.let { stringResource(R.string.settings_about_built_at, buildDate, formatters.time.time(it.toLocalTime())) } ?: buildDate
+    // The disclaimer uses the compact date ("28 Nov 2026" / "28 พ.ย. 2569"); the header the long one with the time.
+    val buildDate = built?.let { formatters.time.dayMonth(it.toLocalDate()) } ?: buildInfo.buildDate
+    val buildDateTime = built?.let {
+        stringResource(R.string.settings_about_built_at, formatters.time.dateLong(it.toLocalDate()), formatters.time.time(it.toLocalTime()))
+    } ?: buildDate
     val version = stringResource(R.string.settings_about_version_value, buildInfo.versionName, buildInfo.versionCode.toString())
     val model = buildInfo.aiModelName.ifBlank { stringResource(R.string.settings_about_model_not_specified) }
     SettingsScaffold(
