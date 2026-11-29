@@ -44,8 +44,10 @@ internal fun BackupRoute(onBack: () -> Unit) {
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) pendingImport = uri.toString()
     }
+    // Whether the folder picker was opened by the switch (then automatic backup turns on).
+    var enableAfterPick by rememberSaveable { mutableStateOf(false) }
     val folder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) vm.chooseFolder(uri.toString())
+        if (uri != null) vm.chooseFolder(uri.toString(), enable = enableAfterPick)
     }
     fun launching(block: () -> Unit) {
         try {
@@ -81,7 +83,10 @@ internal fun BackupRoute(onBack: () -> Unit) {
             onExport = { launching { export.launch(BackupLogic.exportFileName(clock.now(), clock.zone())) } },
             onImport = { launching { import.launch(BACKUP_MIME_TYPES) } },
             onAutoBackup = vm::setAutoBackup,
-            onChooseFolder = { launching { folder.launch(null) } },
+            onChooseFolder = { enableAfter ->
+                enableAfterPick = enableAfter
+                launching { folder.launch(null) }
+            },
             onInterval = vm::setInterval,
             onBackUpNow = vm::backUpNow,
         ),

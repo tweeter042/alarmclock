@@ -212,10 +212,13 @@ internal fun NumberedSteps(steps: List<String>, modifier: Modifier = Modifier) {
             val number = formatters.time.number(index + 1)
             val spoken = stringResource(R.string.settings_step_spoken, number, step)
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.clearAndSetSemantics { contentDescription = spoken }) {
+                // Grows with the text (large font sizes), never smaller than 26 dp.
                 Box(
                     Modifier
-                        .size(26.dp)
-                        .themedContainer(tokens.shapes.iconContainer, SolidColor(tokens.colors.primaryContainer), null, ShadowSpec.None),
+                        .widthIn(min = 26.dp)
+                        .heightIn(min = 26.dp)
+                        .themedContainer(tokens.shapes.iconContainer, SolidColor(tokens.colors.primaryContainer), null, ShadowSpec.None)
+                        .padding(horizontal = tokens.spacing.xs),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(number, style = tokens.typography.labelLarge, color = tokens.colors.onPrimaryContainer)

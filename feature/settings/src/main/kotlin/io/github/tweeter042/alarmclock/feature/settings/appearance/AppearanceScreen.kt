@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -179,7 +180,7 @@ internal fun AppearanceScreen(
                     icon = AppIcons.Schedule,
                 )
                 GroupDivider()
-                FontScaleSlider(appearance.fontScale, onChange = { actions.onAction(AppearanceAction.SetFontScale(it)) })
+                FontScaleSlider(appearance.fontScale, onCommit = { actions.onAction(AppearanceAction.SetFontScale(it)) })
             }
         }
         item(key = "imported") {
@@ -360,16 +361,22 @@ private fun ThemeGallery(appearance: AppearanceSettings, dark: Boolean, onSelect
     }
 }
 
+/**
+ * The extra text size. The value follows the finger while dragging and is stored when the drag
+ * ends, so the whole app does not re-layout (and the settings file is not rewritten) every frame.
+ */
 @Composable
-private fun FontScaleSlider(scale: Float, onChange: (Float) -> Unit) {
+internal fun FontScaleSlider(scale: Float, onCommit: (Float) -> Unit) {
     val formatters = rememberUiFormatters()
     val resources = LocalResources.current
     val min = AppearanceReducer.MIN_FONT_SCALE
     val max = AppearanceReducer.MAX_FONT_SCALE
     val steps = ((max - min) / AppearanceReducer.FONT_SCALE_STEP).roundToInt() - 1
+    var draft by remember(scale) { mutableFloatStateOf(scale.coerceIn(min, max)) }
     AppSlider(
-        value = scale.coerceIn(min, max),
-        onValueChange = { onChange(AppearanceReducer.snapFontScale(it)) },
+        value = draft,
+        onValueChange = { draft = AppearanceReducer.snapFontScale(it) },
+        onValueChangeFinished = { if (draft != scale) onCommit(draft) },
         valueRange = min..max,
         steps = steps,
         label = stringResource(R.string.settings_font_scale),

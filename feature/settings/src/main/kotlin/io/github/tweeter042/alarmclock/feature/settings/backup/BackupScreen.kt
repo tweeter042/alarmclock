@@ -58,7 +58,8 @@ data class BackupActions(
     val onExport: () -> Unit = {},
     val onImport: () -> Unit = {},
     val onAutoBackup: (Boolean) -> Unit = {},
-    val onChooseFolder: () -> Unit = {},
+    /** Opens the folder picker; [enableAfter] = turn automatic backup on once a folder is chosen. */
+    val onChooseFolder: (enableAfter: Boolean) -> Unit = {},
     val onInterval: (Int) -> Unit = {},
     val onBackUpNow: () -> Unit = {},
 )
@@ -133,7 +134,7 @@ internal fun BackupScreen(state: BackupUiState, actions: BackupActions, snackbar
                     title = stringResource(R.string.settings_backup_auto),
                     summary = stringResource(if (state.hasFolder) R.string.settings_backup_auto_summary else R.string.settings_backup_auto_summary_no_folder),
                     checked = backup.autoBackupEnabled && state.hasFolder,
-                    onCheckedChange = { on -> if (on && !state.hasFolder) actions.onChooseFolder() else actions.onAutoBackup(on) },
+                    onCheckedChange = { on -> if (on && !state.hasFolder) actions.onChooseFolder(true) else actions.onAutoBackup(on) },
                     icon = AppIcons.Schedule,
                 )
                 GroupDivider()
@@ -143,7 +144,7 @@ internal fun BackupScreen(state: BackupUiState, actions: BackupActions, snackbar
                         !state.hasFolder -> stringResource(R.string.settings_backup_folder_none)
                         else -> state.folderName ?: stringResource(R.string.settings_backup_folder_unnamed)
                     },
-                    onClick = actions.onChooseFolder,
+                    onClick = { actions.onChooseFolder(false) },
                     icon = AppIcons.Folder,
                 )
                 if (state.hasFolder && !state.folderWritable) {

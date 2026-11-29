@@ -121,8 +121,11 @@ class BackupViewModel(
         updateBackup { it.copy(autoBackupEnabled = enabled) }
     }
 
-    /** The folder picked with ACTION_OPEN_DOCUMENT_TREE becomes the automatic-backup folder. */
-    fun chooseFolder(treeUri: String, enable: Boolean = true) {
+    /**
+     * The folder picked with ACTION_OPEN_DOCUMENT_TREE becomes the automatic-backup folder;
+     * [enable] also turns automatic backup on (when the switch asked for a folder).
+     */
+    fun chooseFolder(treeUri: String, enable: Boolean = false) {
         viewModelScope.launch {
             val kept = withContext(io) { storage.takeFolder(treeUri) }
             if (!kept) {

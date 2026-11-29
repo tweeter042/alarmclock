@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonVariant
-import io.github.tweeter042.alarmclock.core.designsystem.component.AppSlider
 import io.github.tweeter042.alarmclock.core.designsystem.component.SettingsSwitchRow
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -23,17 +21,15 @@ import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.component.LoadingState
-import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
 import io.github.tweeter042.alarmclock.feature.settings.R
 import io.github.tweeter042.alarmclock.feature.settings.SettingsTestTags
 import io.github.tweeter042.alarmclock.feature.settings.appearance.AppearanceReducer
+import io.github.tweeter042.alarmclock.feature.settings.appearance.FontScaleSlider
 import io.github.tweeter042.alarmclock.feature.settings.ui.GroupDivider
-import io.github.tweeter042.alarmclock.feature.settings.ui.HelpText
 import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsFormViewModel
 import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsGroup
 import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsScaffold
 import io.github.tweeter042.alarmclock.feature.settings.ui.rememberSystemScreens
-import kotlin.math.roundToInt
 
 /** Settings › Accessibility. */
 @Composable
@@ -64,8 +60,6 @@ internal fun AccessibilityScreen(
     onSystemFontSize: () -> Unit,
 ) {
     val a = settings.accessibility
-    val formatters = rememberUiFormatters()
-    val resources = LocalResources.current
     SettingsScaffold(
         title = stringResource(R.string.settings_accessibility_title),
         onBack = onBack,
@@ -108,18 +102,7 @@ internal fun AccessibilityScreen(
         }
         item(key = "text") {
             SettingsGroup(title = stringResource(R.string.settings_accessibility_text), footer = stringResource(R.string.settings_accessibility_text_footer)) {
-                val min = AppearanceReducer.MIN_FONT_SCALE
-                val max = AppearanceReducer.MAX_FONT_SCALE
-                AppSlider(
-                    value = settings.appearance.fontScale.coerceIn(min, max),
-                    onValueChange = { onFontScale(it) },
-                    valueRange = min..max,
-                    steps = ((max - min) / AppearanceReducer.FONT_SCALE_STEP).roundToInt() - 1,
-                    label = stringResource(R.string.settings_font_scale),
-                    valueLabel = { v -> resources.getString(R.string.settings_percent, formatters.time.number((v * 100f).roundToInt())) },
-                    modifier = Modifier.padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm),
-                )
-                HelpText(stringResource(R.string.settings_font_scale_help))
+                FontScaleSlider(settings.appearance.fontScale, onCommit = onFontScale)
                 Row(Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.sm), horizontalArrangement = Arrangement.End) {
                     AppButton(
                         text = stringResource(R.string.settings_accessibility_system_font),
