@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Static app shortcuts (long-press the app icon). Referenced from every launcher activity-alias in
+    the app manifest. MainActivity opens the screen named by MainIntents.EXTRA_OPEN_ROUTE; the nap
+    shortcut runs the START_NAP automation action. Alarm-group shortcuts are dynamic (AppShortcuts).
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/widget_shortcut_new_alarm"
+        android:shortcutDisabledMessage="@string/widget_shortcut_disabled"
+        android:shortcutId="new_alarm"
+        android:shortcutLongLabel="@string/widget_shortcut_new_alarm_long"
+        android:shortcutShortLabel="@string/widget_shortcut_new_alarm_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tweeter042.alarmclock.MainActivity"
+            android:targetPackage="io.github.tweeter042.alarmclock">
+            <extra
+                android:name="io.github.tweeter042.alarmclock.extra.OPEN_ROUTE"
+                android:value="new_alarm" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/widget_shortcut_nap"
+        android:shortcutDisabledMessage="@string/widget_shortcut_disabled"
+        android:shortcutId="nap_20"
+        android:shortcutLongLabel="@string/widget_shortcut_nap_long"
+        android:shortcutShortLabel="@string/widget_shortcut_nap_short">
+        <intent
+            android:action="io.github.tweeter042.alarmclock.action.START_NAP"
+            android:targetClass="io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationActivity"
+            android:targetPackage="io.github.tweeter042.alarmclock">
+            <extra
+                android:name="minutes"
+                android:value="20" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/widget_shortcut_timer"
+        android:shortcutDisabledMessage="@string/widget_shortcut_disabled"
+        android:shortcutId="timer"
+        android:shortcutLongLabel="@string/widget_shortcut_timer_long"
+        android:shortcutShortLabel="@string/widget_shortcut_timer_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tweeter042.alarmclock.MainActivity"
+            android:targetPackage="io.github.tweeter042.alarmclock">
+            <extra
+                android:name="io.github.tweeter042.alarmclock.extra.OPEN_ROUTE"
+                android:value="timer" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/widget_shortcut_stopwatch"
+        android:shortcutDisabledMessage="@string/widget_shortcut_disabled"
+        android:shortcutId="stopwatch"
+        android:shortcutLongLabel="@string/widget_shortcut_stopwatch_long"
+        android:shortcutShortLabel="@string/widget_shortcut_stopwatch_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tweeter042.alarmclock.MainActivity"
+            android:targetPackage="io.github.tweeter042.alarmclock">
+            <extra
+                android:name="io.github.tweeter042.alarmclock.extra.OPEN_ROUTE"
+                android:value="stopwatch" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/widget_shortcut_bedside"
+        android:shortcutDisabledMessage="@string/widget_shortcut_disabled"
+        android:shortcutId="bedside"
+        android:shortcutLongLabel="@string/widget_shortcut_bedside_long"
+        android:shortcutShortLabel="@string/widget_shortcut_bedside_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.github.tweeter042.alarmclock.MainActivity"
+            android:targetPackage="io.github.tweeter042.alarmclock">
+            <extra
+                android:name="io.github.tweeter042.alarmclock.extra.OPEN_ROUTE"
+                android:value="bedside" />
+        </intent>
+    </shortcut>
+</shortcuts>

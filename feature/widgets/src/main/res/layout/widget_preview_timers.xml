@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static preview of the timer presets widget (widget pickers before Android 15). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/widget_timers_title"
+        android:textColor="@color/widget_dyn_on_surface"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_preview_button_tonal"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingVertical="8dp"
+        android:text="@string/widget_preview_3_min"
+        android:textColor="@color/widget_dyn_on_secondary_container"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_preview_button_tonal"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingVertical="8dp"
+        android:text="@string/widget_preview_5_min"
+        android:textColor="@color/widget_dyn_on_secondary_container"
+        android:textSize="13sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_preview_button_tonal"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingVertical="8dp"
+        android:text="@string/widget_preview_10_min"
+        android:textColor="@color/widget_dyn_on_secondary_container"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="3dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_preview_button_tonal"
+        android:gravity="center"
+        android:maxLines="1"
+        android:paddingVertical="8dp"
+        android:text="@string/widget_preview_15_min"
+        android:textColor="@color/widget_dyn_on_secondary_container"
+        android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

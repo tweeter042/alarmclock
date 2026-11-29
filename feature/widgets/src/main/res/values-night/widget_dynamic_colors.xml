@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material You (wallpaper) widget colours, dark variant: Android 14+ dynamic colour roles. -->
+<resources>
+    <color name="widget_dyn_background">@android:color/system_surface_container_dark</color>
+    <color name="widget_dyn_on_surface">@android:color/system_on_surface_dark</color>
+    <color name="widget_dyn_on_surface_variant">@android:color/system_on_surface_variant_dark</color>
+    <color name="widget_dyn_surface">@android:color/system_surface_container_highest_dark</color>
+    <color name="widget_dyn_primary">@android:color/system_primary_dark</color>
+    <color name="widget_dyn_on_primary">@android:color/system_on_primary_dark</color>
+    <color name="widget_dyn_secondary_container">@android:color/system_secondary_container_dark</color>
+    <color name="widget_dyn_on_secondary_container">@android:color/system_on_secondary_container_dark</color>
+    <color name="widget_dyn_tertiary">@android:color/system_tertiary_dark</color>
+    <color name="widget_dyn_on_tertiary">@android:color/system_on_tertiary_dark</color>
+    <color name="widget_dyn_outline">@android:color/system_outline_variant_dark</color>
+    <color name="widget_dyn_shadow">@android:color/system_shadow_dark</color>
+</resources>

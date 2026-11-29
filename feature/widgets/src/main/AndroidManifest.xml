@@ -11,6 +11,135 @@
     <!-- Every component runs in the app's default process (never android:process). -->
     <application>
 
+        <!-- ===================== Home-screen widgets (Glance) ===================== -->
+
+        <receiver
+            android:name=".glance.NextAlarmWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_next_alarm_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_next_alarm" />
+        </receiver>
+
+        <receiver
+            android:name=".glance.ClockWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_clock" />
+        </receiver>
+
+        <receiver
+            android:name=".glance.AlarmToggleWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_toggles_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_toggles" />
+        </receiver>
+
+        <receiver
+            android:name=".glance.NapWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_nap_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_nap" />
+        </receiver>
+
+        <receiver
+            android:name=".glance.TimerPresetsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_timers_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_timers" />
+        </receiver>
+
+        <!-- Redraw ticks (WidgetTicker) and system time / time-zone / language changes. -->
+        <receiver
+            android:name=".refresh.WidgetUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ===================== Quick Settings tiles ===================== -->
+
+        <service
+            android:name=".tile.NextAlarmTileService"
+            android:exported="true"
+            android:icon="@drawable/widget_ic_alarm"
+            android:label="@string/widget_tile_next_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <!-- Updated through requestListeningState whenever the schedule changes (WidgetsApi.refreshAll). -->
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <service
+            android:name=".tile.NapTileService"
+            android:exported="true"
+            android:icon="@drawable/widget_ic_nap"
+            android:label="@string/widget_tile_nap_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+            <!-- On while a nap is set: accessibility services announce it as a switch. -->
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- Long-press on a tile opens the app. -->
+        <activity
+            android:name=".tile.TilePreferencesActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AlarmClock.Widgets.NoDisplay">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
+        <!-- "Skip the next alarm?" sheet of the Next alarm tile. -->
+        <activity
+            android:name=".tile.SkipNextConfirmActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AlarmClock.Widgets.Translucent" />
+
         <!-- ===================== AlarmClock intents (android.provider.AlarmClock) ===================== -->
 
         <!-- Requests that change alarms or timers: the caller needs SET_ALARM, as the platform specifies. -->
