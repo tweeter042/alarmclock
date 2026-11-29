@@ -11,7 +11,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Buttons of the engine's notifications: Snooze, Dismiss, I'm awake, Dismiss now (upcoming alarm)
  * and Stop (briefing). Buttons that must open the ring screen (missions) are activity
- * PendingIntents instead and never come here.
+ * PendingIntents instead and never come here. Also the ring notification's delete intent: since
+ * Android 14 it can be swiped away while the phone is unlocked, and a sounding alarm must keep its
+ * way back to the ring screen, so it is posted again (a new full-screen intent / heads-up).
  */
 class NotificationActionReceiver : BroadcastReceiver() {
 
@@ -33,6 +35,8 @@ class NotificationActionReceiver : BroadcastReceiver() {
                         NotificationActions.ACTION_DISMISS_UPCOMING ->
                             if (alarmId >= 0) engine.dismissUpcoming(alarmId, occurrenceAt.takeIf { it > 0 })
                         NotificationActions.ACTION_STOP_BRIEFING -> engine.stopBriefing()
+                        // Does nothing unless that ring is still sounding.
+                        NotificationActions.ACTION_REANNOUNCE -> ringId?.let { engine.reannounceRing(it) }
                     }
                 }
             } finally {

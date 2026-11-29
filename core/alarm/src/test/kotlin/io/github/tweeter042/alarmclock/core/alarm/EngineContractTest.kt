@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.alarm.engine.TriggerResult
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineChannels
+import io.github.tweeter042.alarmclock.core.alarm.notify.NotificationActions
 import io.github.tweeter042.alarmclock.core.alarm.notify.NotificationIds
 import io.github.tweeter042.alarmclock.core.alarm.ring.AlarmRingService
 import io.github.tweeter042.alarmclock.core.alarm.schedule.RequestCodes
@@ -237,6 +238,31 @@ class EngineContractTest {
         val reposted = eventually { notificationManager.getNotification(NotificationIds.ring(ringId, 1))!! }
         assertEquals(EngineChannels.ALARMS, reposted.channelId)
         assertEquals(ringId, shadowOf(reposted.fullScreenIntent).savedIntent.getStringExtra(TestRingUi.EXTRA_RING_ID))
+    }
+
+    @Test fun swipingTheRingNotificationAwayPostsItAgain() {
+        val alarm = save(weekday(9, 30))
+        val engine = rule.startEngine()
+        val ringId = engine.ringing(alarm)
+        val ring = engine.activeRing.value!!
+        // Android 14+: the heads-up of a sounding alarm can be swiped away while the phone is in use.
+        val ringNotifications = listOf(
+            engine.notifier.ring(ring, engine.settingsSnapshot()),
+            engine.notifier.ring(ring.copy(state = RingState.MISSION), engine.settingsSnapshot()),
+            engine.notifier.ring(ring.copy(state = RingState.AWAKE_CHECK, awakePromptShowing = true), engine.settingsSnapshot()),
+            engine.notifier.starting(null, ringId, engine.settingsSnapshot()),
+        )
+        ringNotifications.forEach { notification ->
+            val swiped = shadowOf(notification.deleteIntent).savedIntent
+            assertEquals(NotificationActions.ACTION_REANNOUNCE, swiped.action)
+            assertEquals(ringId, swiped.getStringExtra(NotificationActions.EXTRA_RING_ID))
+        }
+
+        app.sendBroadcast(shadowOf(ringNotifications.first().deleteIntent).savedIntent)
+        idleMain()
+        val reposted = eventually { notificationManager.getNotification(NotificationIds.ring(ringId, 1))!! }
+        assertEquals("posted again: Snooze and Dismiss are back", ringId, shadowOf(reposted.fullScreenIntent).savedIntent.getStringExtra(TestRingUi.EXTRA_RING_ID))
+        assertEquals(1, engine.ringGeneration(ringId))
     }
 
     // --- sunrise ------------------------------------------------------------------------------------

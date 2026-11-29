@@ -50,6 +50,9 @@ class AlarmClockApplication : Application(), AlarmEngineHost, AppGraphProvider {
 - Anti-cheat: `reannounceRing(ringId)` re-posts the engine's own ring notification as a new
   notification (new full-screen intent), only while that ring is sounding. Non-blocking, so it can
   be called from `onStop`. Without a running ring service the engine posts it itself.
+- Swiping the ring notification away (Android 14+ allows it while the phone is unlocked, also for
+  an alarm) re-announces it the same way (its delete intent): a sounding alarm always keeps its
+  way back to Snooze / Dismiss and the ring screen.
 - "Stop sunrise" on the sunrise screen: `stopSunrise(alarmId, occurrenceAt)`. The engine removes
   the sunrise notification of that occurrence, remembers the stop (device-protected) so a late or
   repeated SUNRISE_START shows nothing, and calls `AlarmEngineHooks.onSunriseStopped` (the app

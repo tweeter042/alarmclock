@@ -85,6 +85,14 @@ internal class EngineNotifier(
         ringUi.sunriseIntent(context, alarmId, occurrenceAt).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION),
     )
 
+    /**
+     * The ring notification's delete intent. Android 14+ lets the user swipe away even an ongoing
+     * foreground-service notification while the phone is unlocked (an alarm-category one too); the
+     * alarm keeps sounding, so the notification is posted again (NotificationActions.ACTION_REANNOUNCE)
+     * — the only way back to Snooze / Dismiss would be gone otherwise.
+     */
+    private fun reannounce(ringId: String): PendingIntent = NotificationActions.ring(context, NotificationActions.ACTION_REANNOUNCE, ringId)
+
     private fun activity(requestCode: Int, intent: Intent): PendingIntent =
         PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
@@ -112,6 +120,7 @@ internal class EngineNotifier(
             .setContentText(text)
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
+            .setDeleteIntent(reannounce(ring.ringId))
             .setWhen(ring.startedAt)
 
         if (awake) {
@@ -140,7 +149,7 @@ internal class EngineNotifier(
             )
         if (ringId != null) {
             val screen = ringScreen(ringId)
-            builder.setContentIntent(screen).setFullScreenIntent(screen, true)
+            builder.setContentIntent(screen).setFullScreenIntent(screen, true).setDeleteIntent(reannounce(ringId))
         } else {
             builder.setContentIntent(mainScreen())
         }

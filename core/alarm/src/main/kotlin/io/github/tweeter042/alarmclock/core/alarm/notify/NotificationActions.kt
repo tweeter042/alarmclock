@@ -14,7 +14,10 @@ internal object NotificationActions {
     const val ACTION_CONFIRM_AWAKE = "io.github.tweeter042.alarmclock.engine.action.CONFIRM_AWAKE"
     const val ACTION_STOP_BRIEFING = "io.github.tweeter042.alarmclock.engine.action.STOP_BRIEFING"
 
-    val ALL: Set<String> = setOf(ACTION_SNOOZE, ACTION_DISMISS, ACTION_DISMISS_UPCOMING, ACTION_CONFIRM_AWAKE, ACTION_STOP_BRIEFING)
+    /** The ring notification was swiped away (its delete intent): post it again while the ring sounds. */
+    const val ACTION_REANNOUNCE = "io.github.tweeter042.alarmclock.engine.action.REANNOUNCE"
+
+    val ALL: Set<String> = setOf(ACTION_SNOOZE, ACTION_DISMISS, ACTION_DISMISS_UPCOMING, ACTION_CONFIRM_AWAKE, ACTION_STOP_BRIEFING, ACTION_REANNOUNCE)
 
     const val EXTRA_RING_ID = "io.github.tweeter042.alarmclock.engine.extra.RING_ID"
     const val EXTRA_ALARM_ID = "io.github.tweeter042.alarmclock.engine.extra.ALARM_ID"
