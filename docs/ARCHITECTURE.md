@@ -273,6 +273,8 @@ design system, uses `@drawable/engine_ic_notification`, which `:app` resolves to
 - Signing: both apps use the same `keystore.properties` (storeFile, storePassword, keyAlias,
   keyPassword) in the project root; without it the release APKs are unsigned. Phone and watch
   must share applicationId and signing key or the Data Layer does not connect them.
+- ABI: the phone release APK packages only `arm64-v8a` native code (`ndk.abiFilters` in the
+  release build type), which drops about 70 MB of ML Kit libraries. Debug builds stay universal.
 
 ## 6. Engine design (summary; details in core:alarm KDoc)
 
