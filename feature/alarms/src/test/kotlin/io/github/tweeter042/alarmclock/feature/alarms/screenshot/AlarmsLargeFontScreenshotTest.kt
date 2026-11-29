@@ -64,8 +64,8 @@ class AlarmsLargeFontScreenshotTest {
     @Config(qualifiers = "th-w411dp-h891dp-xxhdpi")
     fun listLargeFontThai() = list("list_font200_th_minimal")
 
-    @Test
-    fun editorLargeFont() {
+    /** The editor with every section open: the top, then sections with segmented choices. */
+    private fun editor(prefix: String) {
         compose.setContent {
             ScreenshotHost(settings, dark = false) {
                 AlarmEditorScreen(
@@ -77,13 +77,27 @@ class AlarmsLargeFontScreenshotTest {
             }
         }
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("$OUT/alarms_editor_font200_top_minimal.png")
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_${prefix}_top_minimal.png")
         compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performTouchInput { swipeUp() }
         compose.waitForIdle()
-        listOf(1 to "repeat", 5 to "snooze", 6 to "dismiss").forEach { (index, name) ->
+        listOf(1 to "repeat", 5 to "snooze", 6 to "dismiss", 8 to "helpers").forEach { (index, name) ->
             compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performScrollToIndex(index)
             compose.waitForIdle()
-            compose.onRoot().captureRoboImage("$OUT/alarms_editor_font200_${name}_minimal.png")
+            compose.onRoot().captureRoboImage("$OUT/alarms_editor_${prefix}_${name}_minimal.png")
         }
+        // The button choices further down the dismiss section.
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performScrollToIndex(6)
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performTouchInput {
+            swipeUp(startY = centerY + 400f, endY = centerY - 400f, durationMillis = 1_000)
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_${prefix}_dismiss_buttons_minimal.png")
     }
+
+    @Test
+    fun editorLargeFont() = editor("font200")
+
+    @Test
+    @Config(qualifiers = "th-w411dp-h891dp-xxhdpi")
+    fun editorLargeFontThai() = editor("font200_th")
 }
