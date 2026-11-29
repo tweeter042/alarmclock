@@ -99,7 +99,7 @@
     <string name="sleep_last_night_connect_body">เชื่อมต่อ Health Connect เพื่อแสดงการนอนที่ Galaxy Watch บันทึกไว้ใน Samsung Health</string>
     <string name="sleep_last_night_connect_action">เชื่อมต่อ</string>
     <string name="sleep_last_night_none">เมื่อคืนไม่มีข้อมูลการนอน</string>
-    <string name="sleep_last_night_none_body">สวม Galaxy Watch ขณะนอน แล้ว Samsung Health จะส่งข้อมูลการนอนไปยัง Health Connect หลังซิงค์</string>
+    <string name="sleep_last_night_none_body">สวม Galaxy Watch ขณะนอน แล้ว Samsung Health จะส่งข้อมูลการนอนไปยัง Health Connect หลังซิงก์</string>
     <string name="sleep_last_night_unavailable">โทรศัพท์เครื่องนี้ใช้ Health Connect ไม่ได้</string>
     <string name="sleep_last_night_error">Health Connect ไม่ตอบสนอง โปรดลองใหม่ภายหลัง</string>
     <string name="sleep_stage_awake">ตื่น</string>
@@ -119,8 +119,8 @@
     <string name="sleep_smart_watch_connected">เชื่อมต่อ %1$s แล้ว</string>
     <string name="sleep_smart_watch_not_nearby">%1$s ไม่ได้อยู่ใกล้ ๆ</string>
     <string name="sleep_smart_watch_none">ไม่ได้เชื่อมต่อ Galaxy Watch</string>
-    <string name="sleep_smart_watch_needed">สวมนาฬิกาขณะนอนด้วย เพราะปลุกอัจฉริยะใช้เซนเซอร์ของนาฬิกา</string>
-    <string name="sleep_smart_phone_source">ใช้เซนเซอร์ตรวจจับการเคลื่อนไหวของโทรศัพท์ วางโทรศัพท์ไว้บนที่นอน</string>
+    <string name="sleep_smart_watch_needed">สวมนาฬิกาขณะนอนด้วย เพราะปลุกอัจฉริยะใช้เซ็นเซอร์ของนาฬิกา</string>
+    <string name="sleep_smart_phone_source">ใช้เซ็นเซอร์ตรวจจับการเคลื่อนไหวของโทรศัพท์ วางโทรศัพท์ไว้บนที่นอน</string>
     <string name="sleep_smart_status_on">เปิด</string>
     <string name="sleep_smart_status_off">ปิด</string>
     <string name="sleep_smart_edit_alarm">แก้ไขการปลุก</string>
@@ -200,7 +200,7 @@
     <string name="sleep_bedtime_lights_summary">หรี่ไฟที่เลือกลงเหลือ %1$s เมื่อถึงเวลาเข้านอน</string>
     <string name="sleep_bedtime_time_supporting">นอนได้ %1$s ก่อนนาฬิกาปลุกตอน %2$s</string>
     <string name="sleep_bedtime_footer">เวลาเข้านอนไม่เปลี่ยนการปลุกของคุณ นาฬิกาปลุกยังดังตามปกติแม้เปิดโหมดห้ามรบกวนอยู่</string>
-    <string name="sleep_done">เสร็จ</string>
+    <string name="sleep_done">เสร็จสิ้น</string>
     <string name="sleep_bedtime_goal_supporting">ผู้ใหญ่ส่วนใหญ่ต้องการการนอน 7–9 ชั่วโมง</string>
 
     <!-- Sleep stats -->
