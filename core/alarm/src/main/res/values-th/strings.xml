@@ -9,14 +9,14 @@
     <string name="engine_channel_snoozed_desc">แสดงเวลาที่การปลุกที่เลื่อนไว้จะดังอีกครั้ง</string>
     <string name="engine_channel_missed_name">การปลุกที่พลาดหรือหยุดไป</string>
     <string name="engine_channel_missed_desc">แจ้งเมื่อนาฬิกาปลุกไม่ได้ดัง หยุดเองอัตโนมัติ หรือต้องตั้งใหม่</string>
-    <string name="engine_channel_guard_name">ตัวป้องกันการปลุก</string>
-    <string name="engine_channel_guard_desc">การแจ้งเตือนถาวรของตัวป้องกันเสริมที่ช่วยให้นาฬิกาปลุกทำงานได้แน่นอน</string>
+    <string name="engine_channel_guard_name">ตัวเฝ้าการปลุก</string>
+    <string name="engine_channel_guard_desc">การแจ้งเตือนถาวรของตัวเฝ้าการปลุก ซึ่งเป็นตัวเลือกเสริมที่ช่วยให้นาฬิกาปลุกทำงานได้แน่นอน</string>
     <string name="engine_channel_timers_name">ตัวจับเวลาที่หมดเวลา</string>
     <string name="engine_channel_timers_desc">แสดงเมื่อตัวจับเวลานับถึงศูนย์</string>
     <string name="engine_channel_awake_name">ตรวจว่าตื่นแล้ว</string>
     <string name="engine_channel_awake_desc">ถามว่าคุณตื่นจริงหรือยัง หลังปิดนาฬิกาปลุกไปไม่กี่นาที</string>
-    <string name="engine_channel_sunrise_name">แสงอรุณ</string>
-    <string name="engine_channel_sunrise_desc">ค่อย ๆ เพิ่มความสว่างหน้าจอก่อนถึงเวลาปลุกแบบแสงอรุณ</string>
+    <string name="engine_channel_sunrise_name">แสงรุ่งอรุณ</string>
+    <string name="engine_channel_sunrise_desc">ค่อย ๆ เพิ่มความสว่างหน้าจอก่อนถึงเวลาปลุกแบบแสงรุ่งอรุณ</string>
 
     <!-- Ringing notification -->
     <string name="engine_ring_title_alarm">นาฬิกาปลุก</string>
@@ -48,13 +48,13 @@
     <string name="engine_missed_text">ตอนถึงเวลาปลุก โทรศัพท์ปิดอยู่หรือกำลังรีสตาร์ต</string>
     <string name="engine_auto_stopped_title">นาฬิกาปลุกหยุดเองอัตโนมัติ</string>
     <plurals name="engine_auto_stopped_text">
-        <item quantity="other">ดังอยู่ %d นาทีโดยไม่มีใครตอบ</item>
+        <item quantity="other">ดังนาน %d นาทีโดยไม่มีใครกดปิด</item>
     </plurals>
     <string name="engine_restored_title">ตั้งปลุกให้ใหม่แล้ว</string>
     <string name="engine_restored_text">Android ลบการปลุกของแอปนี้ไป เช่น หลังกด “บังคับหยุด” ตอนนี้ตั้งให้ใหม่เรียบร้อยแล้ว เข้าไปตรวจสถานะในการตั้งค่าของแอปเพื่อป้องกันไม่ให้เกิดขึ้นอีก</string>
 
     <!-- Alarm guard -->
-    <string name="engine_guard_title">ตัวป้องกันการปลุกทำงานอยู่</string>
+    <string name="engine_guard_title">ตัวเฝ้าการปลุกทำงานอยู่</string>
     <string name="engine_guard_text_next">ปลุกครั้งถัดไป %1$s</string>
     <string name="engine_guard_text_none">ยังไม่ได้ตั้งปลุก</string>
 
@@ -64,7 +64,7 @@
     <string name="engine_action_awake">ตื่นแล้ว</string>
 
     <!-- Sunrise -->
-    <string name="engine_sunrise_title">แสงอรุณเริ่มแล้ว</string>
+    <string name="engine_sunrise_title">แสงรุ่งอรุณเริ่มแล้ว</string>
     <string name="engine_sunrise_text">นาฬิกาจะปลุกเวลา %1$s</string>
 
     <!-- Morning briefing read after dismissing -->
