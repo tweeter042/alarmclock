@@ -1,3 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Bedtime reminder, Do Not Disturb at bedtime, sleep sounds and sleep stats. Nothing in here is
+    on the ring path: every component may fail and alarms still ring. All components run in the
+    default process (Room and DataStore notify per process).
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Bedtime reminder and bedtime itself. Sideloaded alarm clock: granted at install time. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Reminder, "charge your phone" and the sleep sound player notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Do Not Disturb at bedtime (the user grants notification-policy access in Settings). -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Sleep sounds keep playing with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <application>
+
+        <!-- Fires the bedtime reminder, bedtime itself and the Do Not Disturb safety net. -->
+        <receiver
+            android:name=".bedtime.BedtimeReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
+        <!-- Re-registers the bedtime triggers after reboots, updates and clock or time-zone changes. -->
+        <receiver
+            android:name=".bedtime.SleepBootReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Plays procedurally generated sleep sounds (white/pink/brown noise, rain, ocean, …). -->
+        <service
+            android:name=".sounds.SleepSoundService"
+            android:directBootAware="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+    </application>
 </manifest>

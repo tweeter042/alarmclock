@@ -6,14 +6,23 @@ plugins {
 
 android {
     namespace = "io.github.tweeter042.alarmclock.feature.sleep"
+
+    testOptions {
+        unitTests.all {
+            // Roborazzi without its Gradle plugin: always record, PNGs go to build/screenshots-out/.
+            it.systemProperty("roborazzi.test.record", "true")
+            // Hardware-accelerated pixel copy so elevation and blur render like on a device.
+            it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            it.maxHeapSize = "3g"
+        }
+    }
 }
 
 dependencies {
     implementation(project(":core:ui"))
+    implementation(project(":feature:connected"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(project(":feature:connected"))
-    implementation(libs.androidx.work.runtime.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
