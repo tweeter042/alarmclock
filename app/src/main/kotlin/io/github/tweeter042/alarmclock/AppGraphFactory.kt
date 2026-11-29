@@ -42,6 +42,8 @@ import io.github.tweeter042.alarmclock.engine.WidgetRefreshHooks
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedDependencies
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.integrations.IntegrationServices
+import io.github.tweeter042.alarmclock.feature.sleep.SleepDependencies
+import io.github.tweeter042.alarmclock.feature.sleep.SleepServices
 import io.github.tweeter042.alarmclock.feature.widgets.WidgetsApi
 import io.github.tweeter042.alarmclock.icon.AppIconSwitcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -56,10 +58,11 @@ import java.util.concurrent.atomic.AtomicReference
  *
  * Wired: build info, the app scope, every core:data repository, backup and changelog, the
  * launcher icon switcher, the real alarm engine (core:alarm) and its reliability checker, the
- * integrations (feature:integrations: weather, holidays, calendar, speech, briefing, quotes, news)
- * and the connected devices (feature:connected: SmartThings, Galaxy Watch, Health Connect, music
- * apps). Both feature service sets are built before the engine, which takes their hooks and
- * services through [EngineDependencies].
+ * integrations (feature:integrations: weather, holidays, calendar, speech, briefing, quotes, news),
+ * the connected devices (feature:connected: SmartThings, Galaxy Watch, Health Connect, music
+ * apps) and bedtime (feature:sleep: reminder, Do Not Disturb, lights, battery check, sleep log).
+ * The feature service sets are built before the engine, which takes their hooks and services
+ * through [EngineDependencies].
  */
 object AppGraphFactory {
     private const val TAG = "AlarmClock/App"
@@ -87,11 +90,24 @@ object AppGraphFactory {
             ),
             appScope,
         )
+        // Built before the engine (it takes the hooks), which it reaches through engineRef too.
+        // Construction does no I/O (Direct Boot safe); the Application starts it. SmartThings is a
+        // provider so it is only created at bedtime, never while the graph is built.
+        val sleep = SleepServices(
+            app,
+            SleepDependencies(
+                settings = data.settings,
+                events = data.events,
+                smartHome = { connected.smartHome },
+                engine = { engineRef.get() },
+            ),
+            appScope,
+        )
         val engine = DefaultAlarmEngine(
             app,
             data,
             EngineDependencies(
-                hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app), integrations.hooks, connected.hooks)),
+                hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app), integrations.hooks, connected.hooks, sleep.hooks)),
                 ringUi = AppRingUiLauncher,
                 buildInfo = buildInfo,
                 speaker = integrations.speaker,
@@ -114,6 +130,7 @@ object AppGraphFactory {
             reliability = DefaultReliabilityChecker(app, data, engine, connected.wear),
             integrations = integrations,
             connected = connected,
+            sleep = sleep,
         )
     }
 
@@ -151,6 +168,8 @@ internal class DefaultAppGraph(
     val integrations: IntegrationServices,
     /** feature:connected; the Application calls [ConnectedServices.start] once the user is unlocked. */
     val connected: ConnectedServices,
+    /** feature:sleep (bedtime); the Application calls [SleepServices.start], also before the first unlock. */
+    val sleep: SleepServices,
 ) : AppGraph {
     override val smartHome: SmartHomeController get() = connected.smartHome
     override val wear: WearBridge get() = connected.wear

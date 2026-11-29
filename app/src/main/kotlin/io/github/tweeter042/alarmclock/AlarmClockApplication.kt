@@ -59,6 +59,9 @@ class AlarmClockApplication :
         // Direct Boot safe and returns immediately (waits for the first unlock itself): geofences,
         // the periodic weather refresh and the weekly holiday calendar import.
         graph.integrations.start()
+        // Direct Boot safe and idempotent (device-protected settings and state): notification
+        // channels, and the bedtime reminder and bedtime kept registered as the settings change.
+        graph.sleep.start()
         // Direct Boot safe (device-protected settings; refreshAll waits for the first unlock): idle
         // widgets, tiles, shortcut labels and picker previews follow theme, region and contrast.
         WidgetSettingsSync.start(appGraph.appScope, appGraph.settings) { WidgetsApi.refreshAll(this@AlarmClockApplication) }
