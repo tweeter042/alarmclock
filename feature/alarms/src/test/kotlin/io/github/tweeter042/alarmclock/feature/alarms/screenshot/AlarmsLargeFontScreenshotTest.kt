@@ -1,7 +1,13 @@
 package io.github.tweeter042.alarmclock.feature.alarms.screenshot
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -13,9 +19,12 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
+import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.feature.alarms.edit.AlarmEditorScreen
 import io.github.tweeter042.alarmclock.feature.alarms.edit.EditorCallbacks
+import io.github.tweeter042.alarmclock.feature.alarms.edit.TimeSection
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListActions
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListScreen
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
@@ -71,6 +80,32 @@ class AlarmsLargeFontScreenshotTest {
     @Test
     @Config(qualifiers = "th-w411dp-h891dp-xxhdpi")
     fun listLargeFontThai() = list("list_font200_th_minimal")
+
+    /**
+     * The time card of an alarm that deletes itself after use, on its own: at 200 % it is taller
+     * than the screen left under the editor's title, and scrolling the editor in a test would
+     * either turn the time wheels or leave the title expanded over the content.
+     */
+    private fun deletesItself(name: String) {
+        compose.setContent {
+            ScreenshotHost(settings, dark = false) {
+                ThemedBackground(Modifier.fillMaxSize()) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(AppTheme.spacing.screen)) {
+                        TimeSection(SampleData.editorState(alarm = SampleData.pasta), TestTime.NOW, onAction = {}, onTypeTime = {})
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_font200_${name}_minimal.png")
+    }
+
+    @Test
+    fun editorDeletesItselfLargeFont() = deletesItself("deletes_itself")
+
+    @Test
+    @Config(qualifiers = "th-w411dp-h891dp-xxhdpi")
+    fun editorDeletesItselfLargeFontThai() = deletesItself("th_deletes_itself")
 
     /** The editor with every section open: the top, then sections with segmented choices. */
     private fun editor(prefix: String) {

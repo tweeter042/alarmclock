@@ -185,6 +185,8 @@
     <string name="alarms_time_group_off">จะไม่ดังขณะที่กลุ่ม %1$s ปิดอยู่</string>
     <string name="alarms_time_type">พิมพ์เวลา</string>
     <string name="alarms_time_skipping">ข้ามรอบ %1$s</string>
+    <string name="alarms_time_deletes_itself">จะถูกลบอัตโนมัติหลังดังเสร็จ</string>
+    <string name="alarms_time_keep">เก็บไว้</string>
 
     <!-- Repeat -->
     <string name="alarms_repeat_once">ครั้งเดียว</string>

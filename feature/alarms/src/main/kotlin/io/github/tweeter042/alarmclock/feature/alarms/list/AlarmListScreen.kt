@@ -95,6 +95,8 @@ object AlarmsTestTags {
     const val LIST = "alarms:list"
     const val EDITOR = "alarms:editor"
     const val EDITOR_LIST = "alarms:editor:list"
+    /** The editor's "Deletes itself after it rings" row (one-time alarms set by another app). */
+    const val EDITOR_DELETES_ITSELF = "alarms:editor:deletes-itself"
     const val GROUPS = "alarms:groups"
     fun alarm(id: Long) = "alarms:alarm:$id"
 }

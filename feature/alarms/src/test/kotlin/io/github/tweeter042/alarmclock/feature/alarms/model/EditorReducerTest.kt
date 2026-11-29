@@ -272,6 +272,35 @@ class EditorReducerTest {
     }
 
     @Test
+    fun `an alarm that deletes itself after use keeps doing so through every other edit`() {
+        val oneShot = Alarm(id = 3, time = AlarmTime(12, 0), label = "Pasta", deleteAfterDismiss = true)
+        val state = start(oneShot)
+        assertTrue(state.alarm.deleteAfterDismiss)
+        val edited = state.then(
+            EditorAction.SetTime(12, 5),
+            EditorAction.SetLabel("Pasta water"),
+            EditorAction.SetOnceDate(today.plusDays(1)),
+            EditorAction.UpdateSound(SoundConfig(volumePercent = 40)),
+            EditorAction.UpdateSnooze(SnoozeConfig(durationMinutes = 3)),
+            EditorAction.SetMissions(listOf(MissionConfig(MissionType.MATH))),
+            EditorAction.ToggleSection(EditorSection.MISSIONS),
+        )
+        assertTrue(edited.alarm.deleteAfterDismiss)
+        // Through process death too.
+        val json = ModelJson.encodeToString(EditorState.serializer(), edited)
+        assertTrue(ModelJson.decodeFromString(EditorState.serializer(), json).alarm.deleteAfterDismiss)
+    }
+
+    @Test
+    fun `keeping an alarm that deletes itself is an edit`() {
+        val state = start(Alarm(id = 3, time = AlarmTime(12, 0), deleteAfterDismiss = true))
+        val kept = state.then(EditorAction.SetDeleteAfterDismiss(false))
+        assertFalse(kept.alarm.deleteAfterDismiss)
+        assertTrue(kept.isDirty)
+        assertFalse(kept.then(EditorAction.SetDeleteAfterDismiss(true)).isDirty)
+    }
+
+    @Test
     fun `starting normalizes a weekly rule without days to once`() {
         val state = EditorState.start(Alarm(repeat = RepeatRule.Weekly(emptySet())), isNew = true)
         assertEquals(RepeatRule.Once(), state.alarm.repeat)

@@ -79,6 +79,9 @@ object SampleData {
 
     val alarms = listOf(wakeUp, gym, nightShift, nap, medicine, flight)
 
+    /** Set by the assistant ("set an alarm for noon"): rings once, then deletes itself. */
+    val pasta = Alarm(id = 7, time = AlarmTime(12, 0), label = "Pasta", deleteAfterDismiss = true)
+
     /** Sunday 29 November 07:15. */
     val next = NextAlarm(RingKind.ALARM, 4, TestTime.NOW.withDayOfMonth(29).withHour(7).withMinute(15).toInstant().toEpochMilli(), "")
 

@@ -88,6 +88,12 @@ class NewAlarmDefaultsTest {
     }
 
     @Test
+    fun `a new alarm never deletes itself after use`() {
+        val template = Alarm(deleteAfterDismiss = true)
+        assertFalse(NewAlarmDefaults.newAlarm(template, AlarmTime(6, 0), LocalTime.NOON).deleteAfterDismiss)
+    }
+
+    @Test
     fun `stale dates in the defaults are dropped`() {
         val once = Alarm(repeat = RepeatRule.Once(LocalDate.of(2020, 1, 1)))
         assertEquals(RepeatRule.Once(), NewAlarmDefaults.newAlarm(once, null, LocalTime.NOON).repeat)
@@ -130,6 +136,28 @@ class AlarmRulesTest {
         val saved = AlarmRules.forSaving(Alarm(enabled = false, label = "  Gym  "))
         assertTrue(saved.enabled)
         assertEquals("Gym", saved.label)
+    }
+
+    @Test
+    fun `only one-time alarms delete themselves after use`() {
+        val once = Alarm(deleteAfterDismiss = true)
+        assertTrue(AlarmRules.deletesAfterUse(once))
+        assertTrue(AlarmRules.deletesAfterUse(once.copy(repeat = RepeatRule.Once(LocalDate.of(2026, 12, 1)))))
+        // A single date is one occurrence too.
+        assertTrue(AlarmRules.deletesAfterUse(once.copy(repeat = RepeatRule.SpecificDates(listOf(LocalDate.of(2026, 12, 1))))))
+        assertFalse(AlarmRules.deletesAfterUse(once.copy(repeat = RepeatRule.Weekly(IsoDays.WEEKDAYS))))
+        assertFalse(AlarmRules.deletesAfterUse(once.copy(repeat = RepeatRule.SpecificDates(listOf(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2))))))
+        assertFalse(AlarmRules.deletesAfterUse(Alarm()))
+    }
+
+    @Test
+    fun `saving keeps a one-time alarm deleting itself, a repeating one is kept for good`() {
+        assertTrue(AlarmRules.forSaving(Alarm(deleteAfterDismiss = true)).deleteAfterDismiss)
+        assertFalse(AlarmRules.forSaving(Alarm()).deleteAfterDismiss)
+        val weekly = AlarmRules.forSaving(Alarm(deleteAfterDismiss = true, repeat = RepeatRule.Weekly(IsoDays.WEEKDAYS)))
+        assertFalse(weekly.deleteAfterDismiss)
+        // Made one-time again later, it stays.
+        assertFalse(AlarmRules.forSaving(weekly.copy(repeat = RepeatRule.Once())).deleteAfterDismiss)
     }
 
     @Test

@@ -149,6 +149,37 @@ class AlarmEditorViewModelTest {
     }
 
     @Test
+    fun `an alarm that deletes itself after use still does after it is edited and saved`() = runTest {
+        val oneShot = Alarm(id = 8, time = AlarmTime(12, 0), label = "Pasta", deleteAfterDismiss = true)
+        val h = harness(route = AlarmEditRoute(alarmId = 8), repo = FakeAlarmRepository(listOf(oneShot)))
+        assertTrue(h.ready.alarm.deleteAfterDismiss)
+        h.vm.onAction(EditorAction.SetLabel("Pasta water"))
+        h.vm.onAction(EditorAction.SetTime(12, 10))
+
+        // The draft comes back after process death with the flag, and is saved with it.
+        val restored = harness(route = AlarmEditRoute(alarmId = 8), saved = h.saved, repo = h.repo)
+        assertTrue(restored.ready.alarm.deleteAfterDismiss)
+        restored.vm.save()
+        val saved = h.repo.getAlarm(8)!!
+        assertTrue(saved.deleteAfterDismiss)
+        assertEquals("Pasta water", saved.label)
+        assertEquals(AlarmTime(12, 10), saved.time)
+        assertTrue(restored.ready.alarm.deleteAfterDismiss)
+        assertFalse(restored.ready.editor.isDirty)
+    }
+
+    @Test
+    fun `keeping an alarm that deletes itself saves it as a regular one`() = runTest {
+        val oneShot = Alarm(id = 8, time = AlarmTime(12, 0), deleteAfterDismiss = true)
+        val h = harness(route = AlarmEditRoute(alarmId = 8), repo = FakeAlarmRepository(listOf(oneShot)))
+        h.vm.onAction(EditorAction.SetDeleteAfterDismiss(false))
+        assertFalse(h.ready.alarm.deleteAfterDismiss)
+        assertTrue(h.ready.editor.isDirty)
+        h.vm.save()
+        assertFalse(h.repo.getAlarm(8)!!.deleteAfterDismiss)
+    }
+
+    @Test
     fun `saving a new alarm inserts it`() = runTest {
         val h = harness(route = AlarmEditRoute(presetHour = 7, presetMinute = 0))
         h.vm.save()

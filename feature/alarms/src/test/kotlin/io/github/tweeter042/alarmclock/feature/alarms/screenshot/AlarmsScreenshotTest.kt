@@ -136,6 +136,12 @@ class AlarmsScreenshotTest(private val themeId: ThemeId, private val dark: Boole
     }
 
     @Test
+    fun editorDeletesItself() {
+        editor(SampleData.editorState(alarm = SampleData.pasta))
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_deletes_itself_$slug.png")
+    }
+
+    @Test
     fun editorSections() {
         editor(SampleData.editorState(expanded = EditorSection.entries.toSet()))
         // Collapse the large title first, then show the sections one screen at a time.

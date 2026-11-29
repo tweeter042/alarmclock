@@ -24,6 +24,7 @@ object NewAlarmDefaults {
      * vibration, snooze, missions and everything else come from [defaults]; the id, label, skip and
      * timestamps are reset, the alarm is on, and the time is [preset] or the next round half hour.
      * A one-time default with a fixed date would be stale, so it rings at the next occurrence.
+     * Templates never delete themselves after use, and neither does a new alarm made from one.
      */
     fun newAlarm(defaults: Alarm, preset: AlarmTime?, now: LocalTime): Alarm {
         val repeat = when (val rule = RepeatPresets.normalize(defaults.repeat)) {
@@ -40,6 +41,7 @@ object NewAlarmDefaults {
             skippedOccurrenceAt = null,
             createdAt = 0L,
             updatedAt = 0L,
+            deleteAfterDismiss = false,
         )
     }
 }
