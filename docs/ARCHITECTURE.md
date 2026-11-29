@@ -82,6 +82,8 @@ Dependency rules (acyclic, enforced by build files):
 
 - `core:model` ← everything. `core:data` → model. `core:alarm` → model, data. `core:designsystem` → model.
 - `core:ui` → model (api), designsystem (api). Every feature → `core:ui`.
+- `shared:wearprotocol` → model (api). Feature→core edges besides `core:ui`: `alarms → core:alarm`
+  (bundled tone URIs), `connected → shared:wearprotocol` (phone side of the watch bridge).
 - Allowed feature→feature edges: `alarms → missions, connected, integrations`; `ringing → missions`;
   `sleep → connected`.
   No other feature-to-feature dependencies. Cross-feature navigation uses routes from `core:ui`.
@@ -100,7 +102,9 @@ Package root: `io.github.tweeter042.alarmclock`. Module namespace = root + modul
 - `entity/` — groups, holidays, calendar rules, location alarms, timers, stopwatch, world clocks, event log,
   routine items, mission assets, `ScheduledTrigger`.
 - `settings/AppSettings` — one serializable document; add fields **with defaults** only.
-- `theme/` — `ThemeId`, `PaletteColors` (ARGB longs, shared with Wear), `ThemeCatalog`. `font/FontCatalog`.
+- `theme/` — `ThemeId`, `PaletteColors` (ARGB longs, shared with Wear), `ThemeCatalog`,
+  `AppIconVariant` + `AppIconController` (launcher icon aliases). `font/FontCatalog`.
+- `time/` — `AlarmTime`, `IsoDays`. `format/LocalizedFormat`. `util/LocalizedError`.
 - `service/` — interfaces for weather, holidays, calendar, SmartThings, wear bridge, Health Connect, music,
   speech, briefing, quotes, news, backup, changelog, `BuildInfo`.
 - `engine/` — `AlarmEngine`, `AlarmEngineHooks`, `RingUiLauncher`, `ReliabilityChecker` (+ health items).
@@ -116,7 +120,9 @@ members **with default implementations**). Anything else must be raised in your 
 - `feature/connected/ConnectedApi.kt`: `SmartThingsScenePicker`, `SmartThingsDevicePicker`, `MusicAppPicker`.
 - `feature/ringing/RingScreens.kt`: `RingScreens.ringIntent/sunriseIntent` + extras.
 - `feature/widgets/WidgetsApi.kt`: `WidgetsApi.refreshAll(context)`.
-- Each feature's `fun NavGraphBuilder.<feature>Graph(navController: NavHostController)`.
+- `fun NavGraphBuilder.<feature>Graph(navController: NavHostController)` of every feature with
+  screens in the main activity: `alarmsGraph`, `clockGraph`, `sleepGraph`, `integrationsGraph`,
+  `connectedGraph`, `missionsGraph`, `settingsGraph` (ringing and widgets have none).
 
 Contract additions after the first release (all additive: interface members have defaults, new
 fields have defaults that reproduce the old behaviour; details in the KDoc and module READMEs):
@@ -156,6 +162,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   Buddhist year), pickers (time/date/duration), permission helpers, `TopLevelActions`,
   `NextAlarmBanner`, `ErrorState` (shows `LocalizedError`), `appViewModel { graph -> … }`.
 - `core/alarm/README.md` — how the ring screen, timers, watch bridge and app use the engine.
+- Feature modules (`feature/<name>/README.md`: missions, ringing, clock, sleep, integrations,
+  connected, widgets, settings) and `wear/README.md` describe their wiring, manifest entries,
+  notification channels and entry points.
 
 Opening the main activity from anywhere: `core.ui.navigation.MainIntents` —
 `main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`alarms`, `new_alarm`,
@@ -166,7 +175,10 @@ Onboarding ends by setting `settings.onboardingCompleted = true` (the shell swit
 list). Top-level screens put `TopLevelActions(navController)` in `AppScaffold(actions = …)`; the
 bottom bar belongs to the shell. Launcher entries are `<activity-alias>`es (one per
 `AppIconVariant`); app shortcuts meta-data goes on every alias. Notification small icon for every
-module: `@drawable/ds_ic_notification` (core:designsystem).
+module: `@drawable/ds_ic_notification` (core:designsystem). core:alarm, which may not depend on the
+design system, uses `@drawable/engine_ic_notification`, which `:app` resolves to
+`ds_ic_notification` (`app/src/main/res/values/notification_icons.xml`); the watch uses
+`@drawable/wear_ic_notification` (the same artwork).
 
 ### 4.4 Dependency access
 
@@ -242,14 +254,25 @@ module: `@drawable/ds_ic_notification` (core:designsystem).
 ### 5.6 Git
 
 - Small, focused commits with a clear message. Never commit `local.properties`, keystores or secrets.
-- Do not put AI model names/identifiers in code, comments, resources or commit messages (the About screen
-  reads the model name from untracked `local.properties`).
-- End every commit message with these trailer lines exactly:
+- Do not put AI model names/identifiers in code, comments, resources, docs or commit messages (the
+  About screen reads the model name from untracked `local.properties`, key `aiModelName`).
+- End every commit message with the trailer lines given in the agent instructions file in the
+  repository root, exactly as written there.
 
-```
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01VfVBtDkmR1M8gCAmrw5C9E
-```
+### 5.7 Release build (R8 + resource shrinking)
+
+- `:app` and `:wear` release builds minify with R8 (full mode) and shrink resources. Keep rules live
+  in `app/proguard-rules.pro` and `wear/proguard-rules.pro`.
+- Anything a library creates by class name needs a rule that keeps the constructor, e.g.
+  `-keep class * implements X { <init>(); }`: in full mode a bare `-keep class X` keeps no
+  constructor (Glance `ActionCallback`s and ML Kit `ComponentRegistrar`s are covered this way).
+  Manifest components, WorkManager workers, Room and `androidx.startup` are kept by their own rules.
+- Resources used only by name (no `R.` reference) need a keep file in `res/raw/<prefix>_keep.xml`
+  with `tools:keep` (e.g. `@raw/tone_*` in core:alarm, `@array/android_wear_capabilities` in
+  feature:connected and :wear). `tools:keep` on a `values/` file is lost in the merge.
+- Signing: both apps use the same `keystore.properties` (storeFile, storePassword, keyAlias,
+  keyPassword) in the project root; without it the release APKs are unsigned. Phone and watch
+  must share applicationId and signing key or the Data Layer does not connect them.
 
 ## 6. Engine design (summary; details in core:alarm KDoc)
 

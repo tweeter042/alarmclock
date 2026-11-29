@@ -1,7 +1,7 @@
 # Alarm App: Requirements Spec (ฉบับร่าง)
 
-> สถานะ: **รวบรวม requirements** ยังไม่เริ่มพัฒนา
-> อัปเดตล่าสุด: 2026-11-27
+> สถานะ: **พัฒนาเวอร์ชัน 1.0.0 แล้ว** (วิธีติดตั้งและใช้งานดู [`README.md`](../README.md))
+> อัปเดตล่าสุด: 2026-11-29
 
 ---
 
@@ -213,7 +213,7 @@
 | ~~ปรับตามจราจร~~ | ~~Google Maps Routes API~~ | ตัดออกตาม R14 |
 | ~~Buddy alarm~~ | ~~Backend~~ | ตัดออกตาม R9 |
 | Backup Google Drive | Google Sign-in + Drive API | — |
-| Google Assistant | App Actions | ฟีเจอร์ของ Google ช่วงหลังเปลี่ยนไปทาง Gemini ต้องตรวจสอบว่ายังรองรับหรือไม่ |
+| Google Assistant | App Actions | ฟีเจอร์ของ Google ช่วงหลังเปลี่ยนไปใช้ผู้ช่วย AI ตัวใหม่ ต้องตรวจสอบว่ายังรองรับหรือไม่ |
 | ถ่ายรูปวัตถุ | ML Kit (บนเครื่อง ไม่ต้องใช้เน็ต) | — |
 
 ## 16. แนวทางเทคนิคเบื้องต้น (ยังไม่ final)
