@@ -268,10 +268,11 @@ class WearPayloadsTest {
     }
 
     @Test
-    fun `handled occurrences (rung early, dismissed in advance, ringing now) are skipped`() {
+    fun `handled occurrences (rung early, ringing now) are skipped`() {
         val monday = at(LocalDate.of(2026, 11, 30), 6, 30)
         val events = listOf(
-            AlarmEvent(kind = RingKind.ALARM, sourceId = 1, occurrenceAt = monday, outcome = RingOutcome.DISMISSED_IN_ADVANCE),
+            // Rung early (smart wake): that occurrence is over.
+            AlarmEvent(kind = RingKind.ALARM, sourceId = 1, occurrenceAt = monday, outcome = RingOutcome.DISMISSED),
             // No outcome yet: still pending.
             AlarmEvent(kind = RingKind.ALARM, sourceId = 1, occurrenceAt = at(LocalDate.of(2026, 12, 1), 6, 30)),
             // Another kind with the same id is not this alarm.
@@ -285,6 +286,19 @@ class WearPayloadsTest {
         val snoozed = ringing.copy(ringId = "s", sourceId = 2, state = RingState.SNOOZED)
         val timer = ringing.copy(ringId = "t", kind = RingKind.TIMER, sourceId = 3)
         assertEquals(setOf(1L to monday, 2L to monday), WearOccurrences.handled(emptyList(), listOf(ringing, snoozed, timer)))
+    }
+
+    @Test
+    fun `a dismissal in advance is left to the alarm's skip, so Unskip brings the occurrence back`() {
+        val monday = at(LocalDate.of(2026, 11, 30), 6, 30)
+        val inAdvance = listOf(AlarmEvent(kind = RingKind.ALARM, sourceId = 1, occurrenceAt = monday, outcome = RingOutcome.DISMISSED_IN_ADVANCE))
+        val handled = WearOccurrences.handled(inAdvance, rings = emptyList())
+        assertTrue(handled.isEmpty())
+        // Dismissed in advance: the engine skips Monday through the alarm's skip.
+        val skipped = weekdays.copy(skippedOccurrenceAt = monday)
+        assertEquals(at(LocalDate.of(2026, 12, 1), 6, 30), WearOccurrences.next(skipped, now, zone, emptyList(), emptySet(), handled))
+        // Unskip: Monday rings again, on the watch as on the phone.
+        assertEquals(monday, WearOccurrences.next(weekdays, now, zone, emptyList(), emptySet(), handled))
     }
 
     @Test

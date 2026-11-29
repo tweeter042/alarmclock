@@ -6,11 +6,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tweeter042.alarmclock.core.alarm.engine.TriggerResult
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineChannels
 import io.github.tweeter042.alarmclock.core.alarm.receiver.BootReceiver
 import io.github.tweeter042.alarmclock.core.alarm.schedule.RequestCodes
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerIdentities
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerIntents
+import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerPayload
 import io.github.tweeter042.alarmclock.core.alarm.schedule.extraPayload
 import io.github.tweeter042.alarmclock.core.alarm.testing.EngineTestRule
 import io.github.tweeter042.alarmclock.core.alarm.testing.TestEngineApp
@@ -19,8 +21,11 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.PreAlarmKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
+import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.entity.ScheduledTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
@@ -223,6 +228,52 @@ class SchedulingTest {
         runBlocking { engine.dismissUpcoming(id) }
         assertEquals(false, runBlocking { app.data.alarms.getAlarm(id) }?.enabled)
         eventually { assertNull(engine.nextAlarm.value) }
+    }
+
+    @Test fun unskippingAnOccurrenceDismissedInAdvanceRingsItAgain() {
+        val id = runBlocking { app.data.alarms.upsert(weekday(9, 0)) }
+        val engine = rule.startEngine()
+        val today = clock.at(2026, 11, 27, 9, 0)
+        val code = RequestCodes.preferred(TriggerIdentities.ring(id))
+        runBlocking { engine.dismissUpcoming(id) }
+        eventually { assertEquals(clock.at(2026, 11, 30, 9, 0), alarmClocks().single { requestCodeOf(it) == code }.triggerAtMs) }
+
+        // "Dismiss now" by mistake, then Unskip: today's 09:00 is back, as the alarm list shows it.
+        runBlocking { engine.clearSkip(id) }
+        eventually { assertEquals(today, alarmClocks().single { requestCodeOf(it) == code }.triggerAtMs) }
+        assertEquals(today, runBlocking { engine.nextOccurrenceOf(id) })
+
+        clock.now = today
+        val trigger = runBlocking { app.data.scheduleLedger.all() }.single { it.kind == TriggerKind.RING && it.sourceId == id }
+        assertEquals(TriggerResult.RANG, runBlocking { engine.onRingTrigger(TriggerPayload.of(trigger), null) })
+        assertEquals(id, engine.activeRing.value?.sourceId)
+    }
+
+    @Test fun aOneTimeAlarmSwitchedBackOnAfterADismissalInAdvanceRingsToday() {
+        val id = runBlocking { app.data.alarms.upsert(Alarm(time = AlarmTime(9, 0), repeat = RepeatRule.Once())) }
+        val engine = rule.startEngine()
+        runBlocking { engine.dismissUpcoming(id) }
+        eventually { assertNull(engine.nextAlarm.value) }
+
+        runBlocking { app.data.alarms.setEnabled(id, true) }
+        eventually { assertEquals("today, not tomorrow", clock.at(2026, 11, 27, 9, 0), engine.nextAlarm.value?.triggerAt) }
+    }
+
+    @Test fun anOccurrenceDismissedInAdvanceIsNotReportedMissedLater() {
+        // The ledger still holds today's 07:00 ring (the reschedule after the dismissal never ran).
+        val id = runBlocking { app.data.alarms.upsert(weekday(7, 0).copy(skippedOccurrenceAt = clock.at(2026, 11, 27, 7, 0))) }
+        runBlocking {
+            app.data.events.insert(
+                AlarmEvent(kind = RingKind.ALARM, sourceId = id, occurrenceAt = clock.at(2026, 11, 27, 7, 0), outcome = RingOutcome.DISMISSED_IN_ADVANCE),
+            )
+            app.data.scheduleLedger.replaceAll(
+                listOf(ScheduledTrigger(101, TriggerKind.RING, id, clock.at(2026, 11, 27, 7, 0), clock.at(2026, 11, 27, 7, 0))),
+            )
+        }
+        rule.startEngine()
+        assertEquals(listOf(RingOutcome.DISMISSED_IN_ADVANCE), runBlocking { app.data.events.between(0, Long.MAX_VALUE) }.map { it.outcome })
+        val notifications = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications
+        assertTrue(notifications.none { it.channelId == EngineChannels.MISSED })
     }
 
     @Test fun notificationChannelsAreCreatedAtStart() {

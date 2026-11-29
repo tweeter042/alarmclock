@@ -70,7 +70,10 @@ internal data class PlanInput(
     val ledger: List<ScheduledTrigger> = emptyList(),
     /** All timers; null if they could not be read (the ledger's timer triggers are then kept). */
     val timers: List<TimerModel>? = emptyList(),
-    /** Occurrences that already rang, were dismissed in advance, or were missed. */
+    /**
+     * Occurrences that already rang (also early: smart wake, weather), were missed or are held by a
+     * ring. Not those dismissed in advance: the alarm's skip or switch-off keeps them from ringing.
+     */
     val handled: Set<OccurrenceKey> = emptySet(),
 )
 
@@ -145,7 +148,7 @@ internal object TriggerPlanner {
 
     /**
      * Next occurrence of [alarm] after [now] that is not [handled] (an early smart-wake/weather ring
-     * or a dismissal in advance handles an occurrence before its time).
+     * handles an occurrence before its time).
      */
     fun nextOccurrence(
         alarm: Alarm,

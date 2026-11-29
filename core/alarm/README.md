@@ -81,6 +81,9 @@ Keep the timer RUNNING with `endAt` in the repository and call `scheduleTimer(id
   starts its awake check. That ring carries `ActiveRing.sourceFinished`: switching a source off
   cancels its rings, but not this one — the unanswered check rings the alarm again, which can
   be snoozed and rings once more.
+- "Dismiss now" (`dismissUpcoming`) skips that occurrence (repeating alarm) or switches the alarm
+  off (one-time) and logs DISMISSED_IN_ADVANCE as history only: `clearSkip` (Unskip) or switching
+  the alarm on again brings that very occurrence back.
 - `AlarmEngineHooks.onPreAlarm` receives every pre-alarm kind (upcoming notice, sunrise, smart
   wake, weather check, prefetch); `onRingUpdated` every state change; `onRingFinished` exactly
   once; `onSunriseStopped` after `stopSunrise`.
@@ -121,3 +124,4 @@ updates; unknown ids give the fallback tone), `ToneUris.fallback(context)`, `Ton
   notification generations (re-announce). `engine/OneTimeAlarms`: switch off / delete after use.
 - Missed alarms, force stops and lost triggers are handled at start (`schedule/MissedAlarmPolicy`,
   boot count) and repaired by the integrity check (watchdog, foreground, boot, time changes).
+  A passed ring trigger whose alarm is now off, deleted or skips that occurrence is not missed.

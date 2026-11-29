@@ -18,6 +18,7 @@ import io.github.tweeter042.alarmclock.core.alarm.engine.TriggerResult
 import io.github.tweeter042.alarmclock.core.alarm.guard.AlarmGuardService
 import io.github.tweeter042.alarmclock.core.alarm.internal.EngineEnv
 import io.github.tweeter042.alarmclock.core.alarm.internal.EnginePrefs
+import io.github.tweeter042.alarmclock.core.alarm.internal.Guarded
 import io.github.tweeter042.alarmclock.core.alarm.internal.guarded
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineChannels
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineNotifier
@@ -54,6 +55,7 @@ import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.engine.IntegrityReport
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.ScheduledTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -311,8 +313,12 @@ class DefaultAlarmEngine internal constructor(
                     rings.onRingTrigger(TriggerPayload.of(trigger), preRingId = null)
                 }
                 MissedAlarmPolicy.Action.NOTIFY_MISSED -> {
-                    log.w("${trigger.kind} #${trigger.sourceId} was missed by ${(now - trigger.triggerAt) / 60_000} min")
-                    guarded("Recording a missed alarm", RECORD_TIMEOUT_MILLIS, log) { recordMissed(decision, settings) }
+                    if (noLongerDue(trigger)) {
+                        log.i("${trigger.kind} #${trigger.sourceId} passed while switched off or skipped; not a missed alarm")
+                    } else {
+                        log.w("${trigger.kind} #${trigger.sourceId} was missed by ${(now - trigger.triggerAt) / 60_000} min")
+                        guarded("Recording a missed alarm", RECORD_TIMEOUT_MILLIS, log) { recordMissed(decision, settings) }
+                    }
                     forget += trigger.requestCode
                 }
                 MissedAlarmPolicy.Action.DROP -> forget += trigger.requestCode
@@ -320,6 +326,20 @@ class DefaultAlarmEngine internal constructor(
             }
         }
         schedule.removeEntries(forget)
+    }
+
+    /**
+     * True if the stored alarm no longer rings the occurrence of a passed RING [trigger] (deleted,
+     * switched off, or that occurrence skipped — e.g. dismissed in advance): it was not missed. A
+     * ledger entry can outlive such a change if the reschedule after it did not happen. False when
+     * the alarm cannot be read: the occurrence is then reported.
+     */
+    private suspend fun noLongerDue(trigger: ScheduledTrigger): Boolean {
+        if (trigger.kind != TriggerKind.RING) return false
+        return when (val loaded = guarded("Loading a missed alarm", RECORD_TIMEOUT_MILLIS, log) { data.alarms.getAlarm(trigger.sourceId) }) {
+            is Guarded.Failed -> false
+            is Guarded.Ok -> loaded.value.let { it == null || !it.enabled || it.skippedOccurrenceAt == trigger.occurrenceAt }
+        }
     }
 
     private suspend fun recordMissed(decision: MissedAlarmPolicy.Decision, settings: AppSettings) {

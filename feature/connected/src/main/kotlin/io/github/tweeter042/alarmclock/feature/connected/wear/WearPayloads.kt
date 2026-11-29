@@ -141,14 +141,19 @@ internal object WearPayloads {
 /**
  * Occurrences per alarm exactly as the engine plans them (core:alarm TriggerPlanner): the schedule
  * calculator with holidays, the alarm's group and its skip-next, skipping occurrences that were
- * already handled (rung, dismissed in advance, rung early by smart wake or the weather, or held by
- * the engine right now).
+ * already handled (rung, rung early by smart wake or the weather, missed, or held by the engine
+ * right now). A dismissal in advance is left to the alarm's skip (or switch-off): Unskip, or
+ * switching the alarm on again, brings that occurrence back.
  */
 internal object WearOccurrences {
 
-    /** Handled occurrences: events with an outcome plus every ring the engine holds (like the engine). */
+    /**
+     * Handled occurrences, like the engine: events that finished an occurrence (any outcome but a
+     * dismissal in advance) plus every ring the engine holds.
+     */
     fun handled(events: List<AlarmEvent>, rings: List<ActiveRing>): Set<Pair<Long, Long>> = buildSet {
-        events.filter { it.outcome != null && it.kind == RingKind.ALARM }.forEach { add(it.sourceId to it.occurrenceAt) }
+        events.filter { it.kind == RingKind.ALARM && it.outcome != null && it.outcome != RingOutcome.DISMISSED_IN_ADVANCE }
+            .forEach { add(it.sourceId to it.occurrenceAt) }
         rings.filter { it.kind == RingKind.ALARM }.forEach { add(it.sourceId to it.occurrenceAt) }
     }
 

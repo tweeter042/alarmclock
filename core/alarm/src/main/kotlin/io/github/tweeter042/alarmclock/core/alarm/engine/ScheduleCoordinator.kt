@@ -21,6 +21,7 @@ import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerIdentity
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerPayload
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerPlanner
 import io.github.tweeter042.alarmclock.core.alarm.schedule.extraPayload
+import io.github.tweeter042.alarmclock.core.alarm.schedule.finishesOccurrence
 import io.github.tweeter042.alarmclock.core.alarm.schedule.isRingType
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
@@ -162,13 +163,16 @@ internal class ScheduleCoordinator(
         return dates ?: lastHolidays
     }
 
-    /** Occurrences that must not ring again: events with an outcome, and every ring the engine holds. */
+    /**
+     * Occurrences that must not ring again: events that finished them (rung, missed, cancelled — not
+     * a dismissal in advance, whose skip or switch-off can be undone) and every ring the engine holds.
+     */
     suspend fun handledKeys(now: Long, book: RingBook): Set<OccurrenceKey> {
         val events = guardedOrNull("Reading events", READ_TIMEOUT_MILLIS, log) {
             env.data.events.between(now - HANDLED_WINDOW_MILLIS, now + HANDLED_WINDOW_MILLIS)
         }.orEmpty()
         return buildSet {
-            events.filter { it.outcome != null }.forEach { add(OccurrenceKey(it.kind, it.sourceId, it.occurrenceAt)) }
+            events.filter { it.finishesOccurrence }.forEach { add(OccurrenceKey(it.kind, it.sourceId, it.occurrenceAt)) }
             book.all.forEach { add(it.occurrenceKey()) }
         }
     }

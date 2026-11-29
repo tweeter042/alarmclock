@@ -9,6 +9,7 @@ import io.github.tweeter042.alarmclock.core.alarm.schedule.OccurrenceKey
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerPayload
 import io.github.tweeter042.alarmclock.core.alarm.schedule.TriggerPlanner
 import io.github.tweeter042.alarmclock.core.alarm.schedule.extraPayload
+import io.github.tweeter042.alarmclock.core.alarm.schedule.finishesOccurrence
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.AutoAction
 import io.github.tweeter042.alarmclock.core.model.alarm.AwakeCheckConfig
@@ -124,8 +125,12 @@ internal class RingResolver(private val env: EngineEnv) {
         else -> fallbackAlarm(payload)
     }
 
-    /** The newest event for [key] that has an outcome, or null (also when events cannot be read). */
-    suspend fun finishedEvent(key: OccurrenceKey): AlarmEvent? = event(key)?.takeIf { it.outcome != null }
+    /**
+     * The newest event for [key] if it finished that occurrence (AlarmEvent.finishesOccurrence: not
+     * a dismissal in advance, which the alarm's skip or switch-off enforces), or null (also when
+     * events cannot be read).
+     */
+    suspend fun finishedEvent(key: OccurrenceKey): AlarmEvent? = event(key)?.takeIf { it.finishesOccurrence }
 
     suspend fun event(key: OccurrenceKey): AlarmEvent? =
         guardedOrNull("Reading events", LOAD_TIMEOUT_MILLIS, log) {

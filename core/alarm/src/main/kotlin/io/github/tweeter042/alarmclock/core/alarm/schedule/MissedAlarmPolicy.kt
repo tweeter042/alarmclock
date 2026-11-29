@@ -1,11 +1,22 @@
 package io.github.tweeter042.alarmclock.core.alarm.schedule
 
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.ScheduledTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
 
 /** Identifies one occurrence of one ring source, e.g. (ALARM, alarm 3, Mon 06:30). */
 internal data class OccurrenceKey(val kind: RingKind, val sourceId: Long, val occurrenceAt: Long)
+
+/**
+ * True if this event means its occurrence is over and must not ring (again): it rang, was missed or
+ * cancelled. A dismissal in advance is only history: it skips the occurrence (repeating alarm) or
+ * switches the alarm off (one-time), and undoing that (Unskip, switching the alarm on again) brings
+ * the occurrence back.
+ */
+internal val AlarmEvent.finishesOccurrence: Boolean
+    get() = outcome != null && outcome != RingOutcome.DISMISSED_IN_ADVANCE
 
 /** The ring kind a ring-producing trigger creates (null for triggers that resume an existing ring). */
 internal val TriggerKind.newRingKind: RingKind?
