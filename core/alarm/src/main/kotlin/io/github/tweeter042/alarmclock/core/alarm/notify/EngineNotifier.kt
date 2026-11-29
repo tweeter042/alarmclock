@@ -329,9 +329,10 @@ internal class EngineNotifier(
         post(NotificationIds.TAG_MISSED, "$kind:$sourceId:$occurrenceAt".hashCode(), notification)
     }
 
-    fun showAutoStopped(ring: ActiveRing) {
+    fun showAutoStopped(ring: ActiveRing, settings: AppSettings) {
         val minutes = ring.alarm.dismiss.ringDurationMinutes.coerceAtLeast(1)
-        val text = context.resources.getQuantityString(R.plurals.engine_auto_stopped_text, minutes, minutes)
+        val format = EngineFormat(context, settings, clock.zone())
+        val text = format.digits(context.resources.getQuantityString(R.plurals.engine_auto_stopped_text, minutes, minutes))
         val notification = NotificationCompat.Builder(context, EngineChannels.MISSED)
             .setSmallIcon(R.drawable.engine_ic_notification)
             .setContentTitle(context.getString(R.string.engine_auto_stopped_title))

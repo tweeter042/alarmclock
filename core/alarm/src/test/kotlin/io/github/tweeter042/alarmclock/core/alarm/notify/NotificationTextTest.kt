@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.core.alarm.notify
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -96,6 +97,22 @@ class NotificationTextTest {
         assertEquals("Are you awake?", awake.title())
         assertEquals(EngineChannels.AWAKE, awake.channelId)
         assertEquals(listOf("I'm awake"), awake.actions.map { it.title.toString() })
+    }
+
+    @Test
+    @Config(qualifiers = "th")
+    fun theAutoStoppedNoticeCountsInThaiNumerals() {
+        val thai = AppSettings(region = RegionSettings(numerals = NumeralStyle.THAI))
+        notifier.showAutoStopped(ring(Alarm(label = "")), thai)
+        val posted = shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.single()
+        assertEquals("นาฬิกาปลุกหยุดเองอัตโนมัติ", posted.title())
+        assertEquals("ดังอยู่ ๑๐ นาทีโดยไม่มีใครตอบ", posted.text())
+    }
+
+    @Test fun theAutoStoppedNoticeKeepsArabicNumeralsByDefault() {
+        notifier.showAutoStopped(ring(), AppSettings())
+        val posted = shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.single()
+        assertEquals("It rang for 10 minutes without a response.", posted.text())
     }
 
     @Test

@@ -555,7 +555,7 @@ internal class RingCoordinator(
                 }
                 schedule().cancelIdentities(setOf(TriggerIdentities.timer(effect.timerId)))
             }
-            is RingEffect.NotifyAutoStopped -> env.notifier.showAutoStopped(effect.ring)
+            is RingEffect.NotifyAutoStopped -> env.notifier.showAutoStopped(effect.ring, env.settings())
             RingEffect.TurnOffDnd -> turnOffDnd()
             is RingEffect.SpeakBriefing -> {
                 if (_briefing.value?.ringId == effect.ring.ringId) AlarmRingService.startForBriefing(env.context)

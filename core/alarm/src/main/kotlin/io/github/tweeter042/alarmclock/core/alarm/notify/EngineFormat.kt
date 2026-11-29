@@ -33,6 +33,9 @@ internal class EngineFormat(context: Context, settings: AppSettings, private val
         DateTimeFormatter.ofPattern(if (use24h) "HH:mm" else "h:mm a", locale)
     private val dayFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", locale)
 
+    /** [text] with Thai digits if chosen (counts in plurals: "10 นาที" → "๑๐ นาที"). */
+    fun digits(text: String): String = LocalizedFormat.digits(text, numerals)
+
     /** "06:30" / "6:30 AM" (Thai digits if chosen). */
     fun time(epochMillis: Long): String =
         LocalizedFormat.digits(timeFormatter.format(Instant.ofEpochMilli(epochMillis).atZone(zone)), numerals)
