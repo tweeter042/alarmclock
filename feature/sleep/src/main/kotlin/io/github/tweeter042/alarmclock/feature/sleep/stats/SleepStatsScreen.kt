@@ -42,7 +42,6 @@ import io.github.tweeter042.alarmclock.feature.sleep.SleepTestTags
 import io.github.tweeter042.alarmclock.feature.sleep.ui.CardTitle
 import io.github.tweeter042.alarmclock.feature.sleep.ui.InfoCard
 import io.github.tweeter042.alarmclock.feature.sleep.ui.LegendDot
-import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepIcons
 import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepScaffold
 import io.github.tweeter042.alarmclock.feature.sleep.ui.isLargeFont
 import io.github.tweeter042.alarmclock.feature.sleep.ui.rememberSleepChartColors
@@ -113,7 +112,7 @@ private fun EmptyStats(state: StatsUiState, actions: StatsActions) {
     val connect = state.health == HealthLink.NOT_CONNECTED
     AppCard(Modifier.fillMaxWidth()) {
         EmptyState(
-            icon = SleepIcons.Stats,
+            icon = AppIcons.BarChart,
             title = stringResource(R.string.sleep_stats_empty_title),
             body = stringResource(R.string.sleep_stats_empty_body),
             actionLabel = when {

@@ -89,3 +89,6 @@ Roborazzi: every screen in Minimal (light), Neon (dark), Thai, 200 % font and mo
 `SleepTestTags` (public) tags each screen's scrolling list: `HOME` (Sleep tab), `CALCULATOR`,
 `BEDTIME`, `SOUNDS`, `STATS`. Other modules' UI tests use them (the :app shell checks the Sleep
 tab with `SleepTestTags.HOME`), so the values never change.
+
+Icons come from `AppIcons` (sounds: `SoundCatalog.icon(sound)`, stats: `AppIcons.BarChart`), in
+the theme's icon style.

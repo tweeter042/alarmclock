@@ -51,7 +51,6 @@ import io.github.tweeter042.alarmclock.feature.sleep.R
 import io.github.tweeter042.alarmclock.feature.sleep.SleepTestTags
 import io.github.tweeter042.alarmclock.feature.sleep.ui.Group
 import io.github.tweeter042.alarmclock.feature.sleep.ui.HelpText
-import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepIcons
 import io.github.tweeter042.alarmclock.feature.sleep.ui.SleepScaffold
 import io.github.tweeter042.alarmclock.feature.sleep.ui.isLargeFont
 import io.github.tweeter042.alarmclock.feature.sleep.ui.thaiSafe
@@ -159,7 +158,7 @@ private fun SoundTile(sound: SleepSound, selected: Boolean, playing: Boolean, on
         onClickLabel = stringResource(R.string.sleep_sounds_play),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LeadingIcon(SleepIcons.sound(sound))
+            LeadingIcon(SoundCatalog.icon(sound))
             Spacer(Modifier.weight(1f))
             when {
                 playing -> Icon(AppIcons.VolumeUp, contentDescription = null, tint = LocalContentColor.current, modifier = Modifier.size(20.dp))
