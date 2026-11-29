@@ -8,9 +8,11 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,10 +38,11 @@ import org.robolectric.annotation.Config
 
 /**
  * The app shell on Robolectric with an in-memory graph: onboarding gate, bottom bar, MainIntents
- * deep links, What's New and the language mirror. The alarm list and editor are the real
+ * deep links, What's New, the language mirror, and screens reached from the shell (Settings and
+ * its screens, the alarm editor's missions). The alarm list and editor are the real
  * :feature:alarms screens (found by [AlarmsTestTags]), the clock tabs the real :feature:clock
- * screens (found by [ClockTestTags]) and the Sleep tab the real :feature:sleep screen (found by
- * [SleepTestTags]).
+ * screens (found by [ClockTestTags]), the sleep screens the real :feature:sleep ones (found by
+ * [SleepTestTags]) and the settings the real :feature:settings ones ([SettingsTestTags]).
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], application = TestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -114,7 +117,7 @@ class MainActivityTest {
         tab("Timer").performClick()
         compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
         tab("Timer").assertIsSelected()
-        compose.onNodeWithText("Sleep").performClick()
+        tab("Sleep").performClick()
         compose.onNodeWithTag(SleepTestTags.HOME).assertIsDisplayed()
         tab("Sleep").assertIsSelected()
         activity.onBackPressedDispatcher.onBackPressed()
@@ -144,6 +147,43 @@ class MainActivityTest {
         compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
         controller!!.newIntent(MainIntents.openAlarm(app, 7))
         compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
+    }
+
+    @Test
+    fun theSettingsGearOpensTheHubAndItsScreens() {
+        launch(onboarded)
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertIsDisplayed()
+        compose.onNodeWithText("World clock").assertDoesNotExist()
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).performScrollToNode(hasText("Appearance"))
+        compose.onNodeWithText("Appearance").performClick()
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).performScrollToNode(hasText("About"))
+        compose.onNodeWithText("About").performClick()
+        compose.onNodeWithTag(SettingsTestTags.ABOUT).assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        tab("Alarms").assertIsSelected()
+    }
+
+    @Test
+    fun theAlarmEditorShowsItsMissions() {
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.newAlarm(app, 6, 30))
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
+        val sections = compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST)
+
+        sections.performScrollToNode(hasText("Wake-up missions"))
+        compose.onNodeWithText("Wake-up missions").performClick()
+        sections.performScrollToNode(hasText("Add mission"))
+
+        // MissionsEditor (feature:missions) reads the mission assets of the graph.
+        compose.onNodeWithText("Add mission").assertIsDisplayed()
     }
 
     @Test
