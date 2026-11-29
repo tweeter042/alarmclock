@@ -73,6 +73,8 @@ internal fun statusLabel(item: HealthItem): String = stringResource(
     },
 )
 
+private val STATUS_ICON_SIZE = 24.dp
+
 /** What a health item card can do. */
 data class HealthItemActions(
     val onAction: (HealthItem) -> Unit = {},
@@ -128,7 +130,11 @@ internal fun HealthItemCard(
             enter = expandVertically(tokens.motion.spec()) + fadeIn(tokens.motion.fade()),
             exit = shrinkVertically(tokens.motion.spec()) + fadeOut(tokens.motion.fade()),
         ) {
-            Column(Modifier.fillMaxWidth().padding(top = tokens.spacing.md), verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm)) {
+            // Aligned with the title, after the status icon.
+            Column(
+                Modifier.fillMaxWidth().padding(start = STATUS_ICON_SIZE + tokens.spacing.md, top = tokens.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm),
+            ) {
                 val whyLabel = stringResource(R.string.settings_health_why)
                 Text(whyLabel, style = tokens.typography.labelLarge.thaiSafe(whyLabel), color = tokens.colors.onSurface)
                 val why = stringResource(copy.why)

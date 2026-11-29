@@ -41,7 +41,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppLinearProg
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppRadioButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppScaffold
 import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
-import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.preview.ThemePreviewCard
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -64,6 +63,7 @@ import io.github.tweeter042.alarmclock.feature.settings.ui.StatusIcon
 import io.github.tweeter042.alarmclock.feature.settings.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.settings.ui.nativeNameRes
 import io.github.tweeter042.alarmclock.feature.settings.ui.thaiSafe
+import io.github.tweeter042.alarmclock.feature.settings.ui.toneColor
 import kotlinx.coroutines.launch
 
 data class OnboardingActions(
@@ -238,7 +238,7 @@ private fun PermissionRow(item: HealthItem, onAllow: (HealthItemId) -> Unit) {
                 val title = stringResource(copy.title)
                 Text(title, style = tokens.typography.titleMedium.thaiSafe(title), color = LocalContentColor.current)
                 val status = stringResource(if (granted) R.string.settings_onboarding_allowed else R.string.settings_onboarding_not_allowed)
-                Text(status, style = tokens.typography.labelLarge.thaiSafe(status), color = if (granted) readableAccent() else LocalContentColor.current)
+                Text(status, style = tokens.typography.labelLarge.thaiSafe(status), color = toneColor(if (granted) StatusTone.GOOD else StatusTone.WARNING, 4.5f))
                 val why = stringResource(copy.why)
                 Text(why, style = tokens.typography.bodyMedium.thaiSafe(why), color = LocalContentColor.current.copy(alpha = 0.85f))
             }

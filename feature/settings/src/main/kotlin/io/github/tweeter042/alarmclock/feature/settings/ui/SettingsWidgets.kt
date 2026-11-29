@@ -23,12 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
@@ -45,6 +47,22 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.ColorContrast
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.feature.settings.R
 import kotlin.math.roundToInt
+
+/**
+ * Lets a horizontally scrolling row reach the screen edges from inside the padded settings list
+ * (carousels in One UI scroll edge to edge). Give the row a matching horizontal content padding.
+ */
+internal fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
+    if (!constraints.hasBoundedWidth) {
+        val placeable = measurable.measure(constraints)
+        return@layout layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+    }
+    val extra = horizontal.roundToPx()
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + 2 * extra, maxWidth = constraints.maxWidth + 2 * extra),
+    )
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra, 0) }
+}
 
 /** Thai is never letter-spaced or slanted (tracking separates tone marks from their consonants). */
 internal fun TextStyle.thaiSafe(text: String): TextStyle =
@@ -156,7 +174,7 @@ internal fun StatusTone.icon(): ImageVector = when (this) {
 
 /** A status icon in its tone colour. */
 @Composable
-internal fun StatusIcon(tone: StatusTone, contentDescription: String?, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 24.dp) {
+internal fun StatusIcon(tone: StatusTone, contentDescription: String?, modifier: Modifier = Modifier, size: Dp = 24.dp) {
     Icon(tone.icon(), contentDescription = contentDescription, tint = toneColor(tone), modifier = modifier.size(size))
 }
 

@@ -67,6 +67,7 @@ import io.github.tweeter042.alarmclock.feature.settings.ui.GroupDivider
 import io.github.tweeter042.alarmclock.feature.settings.ui.HelpText
 import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsGroup
 import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsScaffold
+import io.github.tweeter042.alarmclock.feature.settings.ui.bleed
 import io.github.tweeter042.alarmclock.feature.settings.ui.labelRes
 import io.github.tweeter042.alarmclock.feature.settings.ui.thaiSafe
 import java.time.LocalTime
@@ -341,7 +342,8 @@ private fun ThemeGallery(appearance: AppearanceSettings, dark: Boolean, onSelect
         io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader(stringResource(R.string.settings_appearance_theme))
         LazyRow(
             state = listState,
-            contentPadding = PaddingValues(horizontal = tokens.spacing.xs, vertical = tokens.spacing.xs),
+            modifier = Modifier.bleed(tokens.spacing.screen),
+            contentPadding = PaddingValues(horizontal = tokens.spacing.screen + tokens.spacing.xs, vertical = tokens.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(tokens.spacing.md),
         ) {
             items(themes, key = { it.id.name }) { info ->

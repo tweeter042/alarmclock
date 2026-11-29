@@ -68,7 +68,7 @@ internal fun LicensesScreen(state: LicensesUiState, actions: LicensesActions) {
                 text = stringResource(R.string.settings_licenses_intro),
                 style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = AppTheme.spacing.sm),
+                modifier = Modifier.padding(horizontal = AppTheme.spacing.lg),
             )
         }
         item(key = "data") {

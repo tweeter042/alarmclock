@@ -2,7 +2,6 @@ package io.github.tweeter042.alarmclock.feature.settings.samsung
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +27,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBackButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppLinearProgress
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppScaffold
@@ -121,7 +121,7 @@ private fun WizardProgress(page: Int, total: Int, done: Int, progress: Float) {
     val formatters = rememberUiFormatters()
     val position = stringResource(R.string.settings_samsung_step_of, formatters.time.number(page + 1), formatters.time.number(total))
     val doneText = stringResource(R.string.settings_samsung_done_of, formatters.time.number(done), formatters.time.number(total))
-    Column(Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.sm)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.xs)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(position, style = tokens.typography.labelLarge.thaiSafe(position), color = tokens.colors.onBackground, modifier = Modifier.weight(1f))
             Text(doneText, style = tokens.typography.labelMedium.thaiSafe(doneText), color = tokens.colors.onSurfaceVariant)
@@ -144,11 +144,12 @@ private fun StepPage(step: SamsungStep, state: SamsungSetupUiState, actions: Sam
         verticalArrangement = Arrangement.spacedBy(tokens.spacing.md),
     ) {
         StepIllustration(step)
+        OpenUnderIllustration(step, state, actions)
         Row(verticalAlignment = Alignment.CenterVertically) {
             val title = stringResource(copy.title)
             Text(
                 text = title,
-                style = tokens.typography.headlineSmall.thaiSafe(title),
+                style = tokens.typography.titleLarge.thaiSafe(title),
                 color = tokens.colors.onBackground,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
@@ -186,6 +187,31 @@ private fun StepStatus(step: SamsungStep, done: Boolean) {
     }
 }
 
+/** The secondary "Open …" button of a step, shown under its illustration (what the picture points to). */
+@Composable
+private fun OpenUnderIllustration(step: SamsungStep, state: SamsungSetupUiState, actions: SamsungSetupActions) {
+    val copy = SamsungStepCopy.of(step)
+    val show = when (step.kind) {
+        StepKind.MANUAL -> step.items.firstOrNull()?.let { state.items[it] }?.fixable == true
+        StepKind.INFO -> true
+        StepKind.AUTOMATIC, StepKind.TEST -> false
+    }
+    if (!show) return
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        AppButton(
+            text = stringResource(copy.openLabel),
+            onClick = { actions.onOpen(step) },
+            variant = AppButtonVariant.Tonal,
+            size = AppButtonSize.Small,
+            leadingIcon = AppIcons.Settings,
+        )
+    }
+}
+
+/**
+ * The reachable bottom area: at most one step action (allow, "I've done this", "Got it" or undo)
+ * above Back / Next, so the steps stay visible above it.
+ */
 @Composable
 private fun WizardBottomBar(
     step: SamsungStep,
@@ -199,39 +225,28 @@ private fun WizardBottomBar(
     val tokens = AppTheme.tokens
     val done = state.isDone(step)
     val copy = SamsungStepCopy.of(step)
+    val manualItem = step.items.firstOrNull()?.let { state.items[it] }
     Column(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm),
+            .padding(horizontal = tokens.spacing.screen, vertical = tokens.spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(tokens.spacing.xs),
     ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(tokens.spacing.sm, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm),
-        ) {
-            when (step.kind) {
-                StepKind.AUTOMATIC -> if (!done) {
-                    AppButton(text = stringResource(copy.openLabel), onClick = { actions.onOpen(step) }, leadingIcon = AppIcons.Settings)
-                }
-                StepKind.MANUAL -> {
-                    val manualItem = step.items.firstOrNull()?.let { state.items[it] }
-                    if (manualItem?.fixable == true) {
-                        AppButton(text = stringResource(copy.openLabel), onClick = { actions.onOpen(step) }, variant = AppButtonVariant.Secondary)
-                    }
-                    if (done) {
-                        AppButton(text = stringResource(R.string.settings_health_undo_confirm), onClick = { actions.onUndo(step) }, variant = AppButtonVariant.Text)
-                    } else if (manualItem == null || manualItem.status == HealthStatus.MANUAL_UNCONFIRMED) {
-                        AppButton(text = stringResource(R.string.settings_health_confirm), onClick = { actions.onConfirm(step) }, leadingIcon = AppIcons.Check)
-                    }
-                }
-                StepKind.INFO -> {
-                    AppButton(text = stringResource(copy.openLabel), onClick = { actions.onOpen(step) }, variant = AppButtonVariant.Secondary)
-                    if (!done) AppButton(text = stringResource(R.string.settings_health_confirm_noted), onClick = { actions.onConfirm(step) }, leadingIcon = AppIcons.Check)
-                }
-                StepKind.TEST -> Unit
+        val wide = Modifier.fillMaxWidth()
+        when (step.kind) {
+            StepKind.AUTOMATIC -> if (!done) {
+                AppButton(text = stringResource(copy.openLabel), onClick = { actions.onOpen(step) }, leadingIcon = AppIcons.Settings, modifier = wide)
             }
+            StepKind.MANUAL -> when {
+                done -> AppButton(text = stringResource(R.string.settings_health_undo_confirm), onClick = { actions.onUndo(step) }, variant = AppButtonVariant.Text, modifier = wide)
+                manualItem == null || manualItem.status == HealthStatus.MANUAL_UNCONFIRMED ->
+                    AppButton(text = stringResource(R.string.settings_health_confirm), onClick = { actions.onConfirm(step) }, leadingIcon = AppIcons.Check, modifier = wide)
+            }
+            StepKind.INFO -> if (!done) {
+                AppButton(text = stringResource(R.string.settings_health_confirm_noted), onClick = { actions.onConfirm(step) }, leadingIcon = AppIcons.Check, modifier = wide)
+            }
+            StepKind.TEST -> Unit
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AppButton(
@@ -239,6 +254,7 @@ private fun WizardBottomBar(
                 onClick = onPrevious,
                 enabled = !isFirst,
                 variant = AppButtonVariant.Text,
+                size = AppButtonSize.Small,
                 leadingIcon = AppIcons.ChevronLeft,
             )
             Spacer(Modifier.weight(1f))
@@ -247,6 +263,7 @@ private fun WizardBottomBar(
                     text = stringResource(R.string.settings_samsung_finish),
                     onClick = actions.onFinish,
                     variant = if (done) AppButtonVariant.Primary else AppButtonVariant.Secondary,
+                    size = AppButtonSize.Small,
                     modifier = Modifier.testTag(SettingsTestTags.SAMSUNG_NEXT),
                 )
             } else {
@@ -255,6 +272,7 @@ private fun WizardBottomBar(
                     onClick = onNext,
                     variant = if (done) AppButtonVariant.Primary else AppButtonVariant.Secondary,
                     trailingIcon = AppIcons.ChevronRight,
+                    size = AppButtonSize.Small,
                     modifier = Modifier.testTag(SettingsTestTags.SAMSUNG_NEXT),
                 )
             }

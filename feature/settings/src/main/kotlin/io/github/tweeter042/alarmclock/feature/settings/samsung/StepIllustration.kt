@@ -135,7 +135,7 @@ private fun MockScreen(title: String, rows: List<MockRow>, modifier: Modifier) {
     AppCard(modifier = modifier.fillMaxWidth().clearAndSetSemantics { }, variant = AppCardVariant.Outlined) {
         Text(
             text = title,
-            style = tokens.typography.titleLarge.thaiSafe(title),
+            style = tokens.typography.titleMedium.thaiSafe(title),
             color = c.onBackground,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -160,16 +160,16 @@ private fun MockRowView(row: MockRow) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 44.dp)
             .then(highlight)
-            .padding(horizontal = tokens.spacing.md, vertical = tokens.spacing.sm),
+            .padding(horizontal = tokens.spacing.md, vertical = tokens.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (row.icon != null) {
             Icon(row.icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(tokens.spacing.md))
         }
-        Text(row.label, style = tokens.typography.bodyLarge.thaiSafe(row.label), color = content, modifier = Modifier.weight(1f))
+        Text(row.label, style = tokens.typography.bodyMedium.thaiSafe(row.label), color = content, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(tokens.spacing.sm))
         when (val control = row.control) {
             is MockControl.Switch -> AppSwitch(checked = control.on, onCheckedChange = null)
