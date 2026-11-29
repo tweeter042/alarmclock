@@ -94,8 +94,8 @@ class WatchOnlyGateTest {
         val silence = mutableListOf<Pair<Long, Boolean>>()
         private val start = clock.now()
 
-        suspend fun hold(ring: ActiveRing, wear: WearBridge?) {
-            gate.hold(ring, wear) { silent -> silence += (clock.now() - start) to silent }
+        suspend fun hold(ring: ActiveRing, wear: WearBridge?, watchSync: Boolean = true) {
+            gate.hold(ring, wear, watchSync) { silent -> silence += (clock.now() - start) to silent }
         }
     }
 
@@ -186,6 +186,16 @@ class WatchOnlyGateTest {
         h.hold(watchOnly(startedAt = t0, mode = WatchRingMode.PHONE_AND_WATCH), phoneAndWatch)
         assertTrue(h.silence.isEmpty())
         assertEquals("other modes never ask the watch", 0, phoneAndWatch.lookups)
+        assertEquals("no virtual time passed", t0, h.clock.now())
+    }
+
+    @Test fun withWatchSyncOffThePhoneRingsAtOnce() = runTest {
+        // Sync off: the bridge still sees the paired watch and confirms rings, but tells it nothing.
+        val h = Harness(this, t0)
+        val bridge = FakeBridge(confirms = true)
+        h.hold(watchOnly(startedAt = t0), bridge, watchSync = false)
+        assertTrue("no silent window: the watch cannot ring", h.silence.isEmpty())
+        assertEquals(0, bridge.lookups)
         assertEquals("no virtual time passed", t0, h.clock.now())
     }
 }

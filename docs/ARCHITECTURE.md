@@ -357,7 +357,8 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
   snooze/dismiss, the phone rings normally (the user is never left without an alarm). With a bridge that
   confirms ringing (`WearBridge.confirmsRinging`), the watch must report the ring (`watchRinging()`) within
   15 s of the ring start, or the phone rings; confirmed, the phone stays silent for at most 60 s. Bridges
-  that do not confirm: silent for 60 s whenever a watch is nearby. No watch, no answer, any error: ring at once.
+  that do not confirm: silent for 60 s whenever a watch is nearby. No watch, watch sync off, no answer,
+  any error: ring at once.
 - Missed alarms (device off, process killed) are detected from the ledger + event log; within
   `rebootGraceMinutes` they ring immediately after boot, otherwise a "missed alarm" notification is shown.
 

@@ -121,8 +121,9 @@ internal fun WearBridge.confirmsRingingSafely(): Boolean = try {
 }
 
 /**
- * Holds a WATCH_ONLY ring silent while [WatchOnlyPolicy] says so. Fails open: no bridge, no nearby
- * watch, a bridge that cannot answer within [LOOKUP_TIMEOUT_MILLIS], or any error → the phone rings.
+ * Holds a WATCH_ONLY ring silent while [WatchOnlyPolicy] says so. Fails open: no bridge, watch sync
+ * switched off, no nearby watch, a bridge that cannot answer within [LOOKUP_TIMEOUT_MILLIS], or any
+ * error → the phone rings.
  */
 internal class WatchOnlyGate(
     private val clock: EngineClock,
@@ -134,9 +135,12 @@ internal class WatchOnlyGate(
     /**
      * Suspends while the phone must stay silent for [ring]; [onSilent] reports when the silence
      * starts (true) and ends (false, not called if the caller is cancelled meanwhile).
+     *
+     * @param watchSync settings.watch.syncEnabled. While it is off the bridge tells no watch about
+     *   the ring (and the watch has no alarms of its own), so nothing can ring there: the phone rings.
      */
-    suspend fun hold(ring: ActiveRing, wear: WearBridge?, onSilent: (Boolean) -> Unit) {
-        if (ring.alarm.watch.mode != WatchRingMode.WATCH_ONLY || wear == null) return
+    suspend fun hold(ring: ActiveRing, wear: WearBridge?, watchSync: Boolean = true, onSilent: (Boolean) -> Unit) {
+        if (ring.alarm.watch.mode != WatchRingMode.WATCH_ONLY || wear == null || !watchSync) return
         if (clock.now() - ring.startedAt >= WatchOnlyPolicy.SILENT_WINDOW_MILLIS) return
         var silent = false
         try {

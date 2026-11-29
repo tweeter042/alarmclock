@@ -109,9 +109,10 @@ internal class RingSession(
     // --- alarm ----------------------------------------------------------------------------------
 
     private suspend fun startAlarm() {
-        // WATCH_ONLY: silent while a nearby watch rings (WatchOnlyPolicy); rings at once otherwise.
+        // WATCH_ONLY: silent while a nearby watch rings (WatchOnlyPolicy); rings at once otherwise,
+        // also while watch sync is off (the watch is then never told of the ring).
         val ringId = ring.ringId
-        engine.watchOnlyGate.hold(ring, deps.wear) { silent -> host.onWatchSilent(ringId, silent) }
+        engine.watchOnlyGate.hold(ring, deps.wear, watchSync = settings.watch.syncEnabled) { silent -> host.onWatchSilent(ringId, silent) }
         if (stopped) return
         startAudible()
     }

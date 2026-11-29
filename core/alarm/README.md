@@ -96,7 +96,8 @@ Keep the timer RUNNING with `endAt` in the repository and call `scheduleTimer(id
 The phone stays silent only while the watch rings; whenever that is not known, it rings
 (`ring/WatchOnlyGate`, pure policy `WatchOnlyPolicy`):
 
-- No bridge, no nearby watch, or no answer from `refreshNodes()` within 3 s: ring at once.
+- No bridge, watch sync switched off (Settings › Galaxy Watch: the bridge then tells no watch
+  about the ring), no nearby watch, or no answer from `refreshNodes()` within 3 s: ring at once.
 - `WearBridge.confirmsRinging == true`: silent until the watch reports this ring through
   `watchRinging()` (ring ids). No report within **15 s** of the ring (re)start → the phone rings;
   with one, it stays silent until **60 s** after the start. Reports are collected for the whole
