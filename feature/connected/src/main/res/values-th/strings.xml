@@ -157,7 +157,7 @@
     <string name="conn_watch_status_none">ไม่ได้เชื่อมต่อนาฬิกา</string>
     <string name="conn_watch_status_unavailable">ใช้ไม่ได้</string>
     <string name="conn_watch_unavailable_detail">โทรศัพท์เครื่องนี้ไม่รองรับ Wear OS โปรดติดตั้ง Galaxy Wearable แล้วจับคู่นาฬิกา</string>
-    <string name="conn_watch_no_app_detail">นาฬิกาเชื่อมต่ออยู่ แต่ยังไม่มีแอป Alarm Clock บนนาฬิกา โปรดทำตามขั้นตอนด้านล่าง</string>
+    <string name="conn_watch_no_app_detail">นาฬิกาเชื่อมต่ออยู่ แต่ยังไม่มีแอปนาฬิกาปลุกบนนาฬิกา โปรดทำตามขั้นตอนด้านล่าง</string>
     <string name="conn_watch_none_detail">จับคู่นาฬิกาในแอป Galaxy Wearable และเปิดบลูทูธไว้</string>
     <string name="conn_watch_node_nearby">อยู่ใกล้</string>
     <string name="conn_watch_node_remote">ผ่านคลาวด์</string>
@@ -195,7 +195,7 @@
     <string name="conn_watch_install_step_pair">แตะการดี&#x2060;บั๊กไร้สาย › จับคู่อุปกรณ์ใหม่ แล้วจดรหัสจับคู่ ที่อยู่ IP และพอร์ตไว้</string>
     <string name="conn_watch_install_step_adb">บนคอมพิวเตอร์ รัน adb pair ด้วยที่อยู่นั้นแล้วใส่รหัส จากนั้นรัน adb connect ด้วยที่อยู่ที่แสดงในหน้าการดี&#x2060;บั๊กไร้สาย</string>
     <string name="conn_watch_install_step_install">ติดตั้งแอปบนนาฬิกา: adb install -r %1$s</string>
-    <string name="conn_watch_install_step_open">เปิด Alarm Clock บนนาฬิกาหนึ่งครั้ง แล้วแตะซิงก์ตอนนี้ด้านบน</string>
+    <string name="conn_watch_install_step_open">เปิดแอปนาฬิกาปลุกที่เพิ่งติดตั้งบนนาฬิกาหนึ่งครั้ง แล้วแตะซิงก์ตอนนี้ด้านบน</string>
     <string name="conn_watch_install_ip_hint">เปลี่ยนที่อยู่ตัวอย่างเป็นที่อยู่ที่แสดงบนนาฬิกาของคุณ</string>
     <string name="conn_watch_install_footer">ใช้ไฟล์ APK ของนาฬิกาจาก build เดียวกับแอปนี้ เพราะทั้งสองต้องเซ็นด้วยคีย์เดียวกันจึงจะสื่อสารกันได้ เมื่อติดตั้งเสร็จแล้วให้ปิดการดี&#x2060;บั๊ก ADB</string>
     <plurals name="conn_watch_notice_synced">
