@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.Serializable
 import java.io.InputStream
 import java.io.OutputStream
@@ -150,6 +151,23 @@ interface WearBridge {
     suspend fun ringStopped(ringId: String, outcome: RingOutcome)
     /** Asks the watch to start light-sleep monitoring for a smart-wake window. */
     suspend fun startSmartWake(alarmId: Long, occurrenceAt: Long, windowStartAt: Long)
+
+    /**
+     * True if this bridge reports, through [watchRinging], every phone ring the watch actually
+     * rings. WATCH_ONLY alarms then keep the phone silent only once the watch has confirmed
+     * (within 15 s of the ring start, at most 60 s in all); bridges that do not confirm keep the
+     * phone silent for 60 s whenever a watch is nearby.
+     */
+    val confirmsRinging: Boolean get() = false
+
+    /**
+     * Ring ids ([ActiveRing.ringId]) of phone rings the watch reports ringing (watch → phone
+     * `MSG_WATCH_RINGING`), as they arrive: a hot flow, collected for the whole process lifetime.
+     * A report that names no ring id (the watch rang from its own schedule) is matched by the
+     * bridge to the phone ring of that alarm and occurrence. Emitting the same id again (a resumed
+     * snooze) is expected. Never throws; empty by default.
+     */
+    fun watchRinging(): Flow<String> = emptyFlow()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -214,6 +232,11 @@ data class Briefing(
     val events: List<CalendarEvent>,
     val quote: Quote?,
     val headlines: List<NewsHeadline>,
+    /**
+     * False when the calendar could not be read (no permission, provider unavailable, e.g. before
+     * the first unlock): an empty [events] then means "unknown", not "no events today".
+     */
+    val eventsAvailable: Boolean = true,
 )
 
 interface BriefingComposer {

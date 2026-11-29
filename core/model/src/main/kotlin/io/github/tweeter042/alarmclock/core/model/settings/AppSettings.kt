@@ -114,7 +114,20 @@ data class BedtimeSettings(
     /** Dim SmartThings lights at bedtime. */
     val dimLights: Boolean = false,
     val dimDeviceIds: List<String> = emptyList(),
-)
+    /**
+     * How long the user takes to fall asleep (wake-time calculator, sleep cycles), in minutes;
+     * valid [FALL_ASLEEP_MINUTES_RANGE]. Read it through [validFallAsleepMinutes].
+     */
+    val fallAsleepMinutes: Int = DEFAULT_FALL_ASLEEP_MINUTES,
+) {
+    /** [fallAsleepMinutes] clamped to [FALL_ASLEEP_MINUTES_RANGE] (a hand-edited backup may hold anything). */
+    val validFallAsleepMinutes: Int get() = fallAsleepMinutes.coerceIn(FALL_ASLEEP_MINUTES_RANGE)
+
+    companion object {
+        const val DEFAULT_FALL_ASLEEP_MINUTES = 15
+        val FALL_ASLEEP_MINUTES_RANGE: IntRange = 0..60
+    }
+}
 
 @Serializable
 enum class LocationMode { DEVICE, MANUAL }

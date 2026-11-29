@@ -8,7 +8,10 @@ import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.PreAlarmEvent
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 /**
@@ -17,10 +20,33 @@ import kotlinx.serialization.Serializable
  * Scheduling is automatic: the engine observes the repositories (alarms, groups, holidays,
  * calendar rules, settings) and reschedules after every change. Call [rescheduleAll] only for
  * explicit "repair" actions.
+ *
+ * Members added after the first release have default implementations (fakes keep compiling);
+ * the defaults only know [activeRing].
  */
 interface AlarmEngine {
-    /** The ring currently ringing / in missions / snoozed / awaiting awake check, if any. */
+    /**
+     * The current ring: the one ringing / in missions / awaiting the awake-check answer, or — when
+     * none of those — the parked ring (snoozed, awake check pending) that is due first.
+     * Other rings at the same time are in [observeRings].
+     */
     val activeRing: StateFlow<ActiveRing?>
+
+    /**
+     * Every ring the engine holds, from its persisted ring state: [activeRing] first, then the
+     * rings waiting for the speaker (arrival order), then the parked ones — snoozed or awaiting
+     * the awake check — by due time. Emits the current list on collection and after every change;
+     * empty when nothing rings. Use it (or [observeRing]) to show a ring that is not the current
+     * one, e.g. the later of two snoozed alarms opened from its "Snoozed" notification.
+     */
+    fun observeRings(): Flow<List<ActiveRing>> = activeRing.map { listOfNotNull(it) }
+
+    /** [ringId] as it is now (any state), or null once it has finished or if it is unknown. Cheap. */
+    fun ring(ringId: String): ActiveRing? = activeRing.value?.takeIf { it.ringId == ringId }
+
+    /** [ringId] in [observeRings]: emits its every change, null once it has finished (or if unknown). */
+    fun observeRing(ringId: String): Flow<ActiveRing?> =
+        observeRings().map { rings -> rings.firstOrNull { it.ringId == ringId } }.distinctUntilChanged()
 
     /** Next scheduled ring across all sources (alarms, calendar, naps, snoozes, timers excluded). */
     val nextAlarm: StateFlow<NextAlarm?>
@@ -46,6 +72,16 @@ interface AlarmEngine {
     /** Returns false if snoozing is not allowed (max reached, disabled, or missions required). */
     suspend fun snooze(ringId: String): Boolean
 
+    /**
+     * Snoozes for [minutes] (clamped to 1..60) instead of the alarm's own snooze length, e.g. for
+     * `AlarmClock.ACTION_SNOOZE_ALARM` with `EXTRA_ALARM_SNOOZE_DURATION`. The rules of [snooze]
+     * apply: false when snoozing is off, the maximum number of snoozes is reached, or the alarm's
+     * missions must be completed first (SnoozeMode.MISSION_TO_SNOOZE) — unlike [snooze], that last
+     * refusal is not remembered, since the caller cannot run the missions. The snooze counts toward
+     * the maximum. A TIMER ring runs again for [minutes] (instead of "+1 minute").
+     */
+    suspend fun snooze(ringId: String, minutes: Int): Boolean = snooze(ringId)
+
     suspend fun dismiss(ringId: String, outcome: RingOutcome = RingOutcome.DISMISSED)
 
     /** User opened the missions: state → MISSION, volume lowered if configured. */
@@ -62,6 +98,22 @@ interface AlarmEngine {
 
     /** "Yes, I'm awake" for the awake check. */
     suspend fun confirmAwake(ringId: String)
+
+    /**
+     * Shows the ring screen of [ringId] again by re-posting the engine's own ring notification (a
+     * new full-screen intent), e.g. when anti-cheat brings back a ring screen the user left. Only
+     * for the ring that is sounding (RINGING, MISSION, awake-check prompt); otherwise nothing
+     * happens. Non-blocking; call from any thread.
+     */
+    fun reannounceRing(ringId: String) {}
+
+    /**
+     * "Stop sunrise" for the sunrise before [alarmId] rings at [occurrenceAt]: the engine removes
+     * its sunrise notification (full-screen sunrise screen) of that occurrence, will not start that
+     * sunrise again, and calls [AlarmEngineHooks.onSunriseStopped] (the app stops the SmartThings
+     * light ramp). The alarm itself still rings at its time.
+     */
+    suspend fun stopSunrise(alarmId: Long, occurrenceAt: Long) {}
 
     suspend fun scheduleTimer(timerId: Long, endAt: Long)
     suspend fun cancelTimer(timerId: Long)
@@ -91,6 +143,11 @@ interface AlarmEngineHooks {
     suspend fun onRingFinished(ring: ActiveRing, outcome: RingOutcome) {}
     /** After every reschedule. */
     suspend fun onScheduleChanged(next: NextAlarm?, alarms: List<Alarm>) {}
+    /**
+     * The user stopped the sunrise before [alarmId] rings at [occurrenceAt]
+     * ([AlarmEngine.stopSunrise]): stop the light ramp of that occurrence. The alarm still rings.
+     */
+    suspend fun onSunriseStopped(alarmId: Long, occurrenceAt: Long) {}
 }
 
 /** Intents for screens the engine must open; implemented by the app module. */
