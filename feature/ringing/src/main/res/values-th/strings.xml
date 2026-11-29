@@ -2,7 +2,7 @@
 <resources>
     <!-- Activity labels (window titles read by TalkBack) -->
     <string name="ring_activity_label">นาฬิกาปลุก</string>
-    <string name="ring_sunrise_label">แสงอรุณ</string>
+    <string name="ring_sunrise_label">แสงรุ่งอรุณ</string>
 
     <!-- Titles of rings without a label -->
     <string name="ring_kind_alarm">นาฬิกาปลุก</string>
@@ -119,8 +119,8 @@
     <string name="ring_close">ปิด</string>
 
     <!-- Sunrise -->
-    <string name="ring_sunrise_title">แสงอรุณ</string>
+    <string name="ring_sunrise_title">แสงรุ่งอรุณ</string>
     <string name="ring_sunrise_alarm_at">ปลุกเวลา %1$s</string>
-    <string name="ring_sunrise_stop">หยุดแสงอรุณ</string>
+    <string name="ring_sunrise_stop">หยุดแสงรุ่งอรุณ</string>
     <string name="ring_sunrise_brightness">ความสว่าง %1$s%%</string>
 </resources>
