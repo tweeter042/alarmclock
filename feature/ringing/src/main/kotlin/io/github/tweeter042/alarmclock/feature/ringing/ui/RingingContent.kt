@@ -49,7 +49,8 @@ internal fun RingingContent(state: RingUiState.Ringing, actions: RingActions, mo
     val f = rememberUiFormatters()
     val region = LocalRegionSettings.current
     val haptics = rememberAppHaptics()
-    val now = rememberNow(1_000L)
+    // The clock shows hours and minutes: wake up once a minute (aligned to the wall clock).
+    val now = rememberNow(60_000L)
     val zone = rememberZone()
     val local = Instant.ofEpochMilli(now).atZone(zone)
     val header = state.header

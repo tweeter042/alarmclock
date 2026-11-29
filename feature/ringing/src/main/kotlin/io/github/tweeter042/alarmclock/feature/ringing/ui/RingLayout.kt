@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
@@ -106,6 +107,7 @@ internal fun RingTitle(text: String, modifier: Modifier = Modifier) {
         color = AppTheme.colors.onBackground,
         textAlign = TextAlign.Center,
         maxLines = 3,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier.fillMaxWidth().semantics { heading() },
     )
 }

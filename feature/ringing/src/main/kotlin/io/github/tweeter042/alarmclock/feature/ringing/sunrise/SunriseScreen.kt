@@ -1,5 +1,8 @@
 package io.github.tweeter042.alarmclock.feature.ringing.sunrise
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +20,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,12 +28,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import io.github.tweeter042.alarmclock.core.designsystem.clock.ClockDisplay
 import io.github.tweeter042.alarmclock.core.designsystem.clock.ClockSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
@@ -95,6 +101,7 @@ internal fun SunriseScreen(
         )
     }
 
+    SkySystemBars(sky)
     Box(
         modifier
             .fillMaxSize()
@@ -144,6 +151,30 @@ internal fun SunriseScreen(
             }
         }
     }
+}
+
+/** Status and navigation bar icons that stay readable on the sky: light at night, dark in daylight. */
+@Composable
+private fun SkySystemBars(sky: SkyColors) {
+    val view = LocalView.current
+    if (view.isInEditMode) return
+    val darkStatusIcons = SunriseMath.prefersDarkContent(sky.zenith)
+    val darkNavigationIcons = SunriseMath.prefersDarkContent(sky.horizon)
+    DisposableEffect(view, darkStatusIcons, darkNavigationIcons) {
+        view.context.findActivity()?.window?.let { window ->
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = darkStatusIcons
+                isAppearanceLightNavigationBars = darkNavigationIcons
+            }
+        }
+        onDispose { }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 /** Where the clock sits on the sky (fraction of the height from the top). */

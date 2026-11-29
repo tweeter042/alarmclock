@@ -84,10 +84,13 @@ internal class RingReturnNotifier(private val context: Context) {
             .build()
     }
 
-    /** IMPORTANCE_HIGH (full-screen intents need it) without sound or vibration: the alarm is already sounding. */
+    /**
+     * IMPORTANCE_HIGH (full-screen intents need it) without sound or vibration: the alarm is
+     * already sounding. Created every time: for an existing channel this only refreshes its name
+     * and description in the current language.
+     */
     private fun ensureChannel() {
         val system = context.getSystemService(NotificationManager::class.java) ?: return
-        if (system.getNotificationChannel(CHANNEL_ID) != null) return
         try {
             val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.ring_channel_return_name), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.ring_channel_return_desc)

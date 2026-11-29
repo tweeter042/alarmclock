@@ -44,7 +44,8 @@ class SunriseActivity : ComponentActivity() {
 
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
-            AlarmClockRingRoot(graph, state.appearance) {
+            // The sky, not the theme, decides the system bar icons (SunriseScreen).
+            AlarmClockRingRoot(graph, state.appearance, themedSystemBars = false) {
                 SunriseRoute(state, onStop = viewModel::stop)
             }
         }

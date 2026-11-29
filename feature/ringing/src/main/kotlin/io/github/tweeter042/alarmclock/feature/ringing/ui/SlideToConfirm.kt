@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -43,11 +44,15 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.themedContain
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** How far the thumb must travel before letting go confirms. */
 internal const val SLIDE_CONFIRM_FRACTION = 0.82f
+
+/** A confirmed slide that did not lead anywhere springs back after this. */
+private const val RETRY_AFTER_MILLIS = 2_500L
 
 /**
  * A slide-to-confirm track ("Slide to dismiss") in the theme's button shape and colours.
@@ -80,6 +85,13 @@ internal fun SlideToConfirm(
     val fraction = if (travel > 0f) (offset / travel).coerceIn(0f, 1f) else 0f
 
     val border = if (tokens.border.isVisible) ContainerBorder(tokens.border.width, tokens.border.color) else ContainerBorder(1.dp, c.outline)
+    // Normally the screen moves on at once; if it does not (the alarm refused), let the user retry.
+    LaunchedEffect(confirmed) {
+        if (!confirmed) return@LaunchedEffect
+        delay(RETRY_AFTER_MILLIS)
+        animate(offset, 0f, animationSpec = tokens.motion.spec(tokens.motion.shortMillis)) { value, _ -> offset = value }
+        confirmed = false
+    }
     val dragState = rememberDraggableState { delta ->
         if (!confirmed) offset = (offset + if (rtl) -delta else delta).coerceIn(0f, travel)
     }
