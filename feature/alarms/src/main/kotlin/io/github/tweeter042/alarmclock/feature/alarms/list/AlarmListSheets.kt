@@ -28,6 +28,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppFilterChip
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppListItem
+import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIconTone
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
@@ -132,9 +133,13 @@ internal fun AlarmActionsContent(
             leadingIcon = AppIcons.Play,
             onClick = onTest,
         )
-        // The theme's own icon tile: a custom tint would clash with the tile colour of
-        // Brutal / Neon / Pixel (the snackbar offers Undo right after deleting anyway).
-        AppListItem(headline = stringResource(R.string.alarms_actions_delete), leadingIcon = AppIcons.Delete, onClick = onDelete)
+        // The snackbar offers Undo right after deleting.
+        AppListItem(
+            headline = stringResource(R.string.alarms_actions_delete),
+            leadingIcon = AppIcons.Delete,
+            leadingIconTone = LeadingIconTone.Danger,
+            onClick = onDelete,
+        )
     }
 }
 
