@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="settings_done">Done</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_expand">Show details</string>
+    <string name="settings_collapse">Hide details</string>
+    <!-- %1$s = a number with the user's numerals -->
+    <string name="settings_percent">%1$s %%</string>
+    <!-- %1$s = a duration, e.g. "15 min" -->
+    <string name="settings_minutes_before">%1$s before</string>
+    <!-- %1$s = a duration, e.g. "15 min" -->
+    <string name="settings_within_minutes">Within %1$s</string>
+    <!-- TalkBack for a numbered instruction. %1$s = step number, %2$s = the instruction -->
+    <string name="settings_step_spoken">Step %1$s: %2$s</string>
+    <string name="settings_samsung_menu_note">Menu names can differ slightly between One UI versions.</string>
+
+    <!-- Reliability (health check) -->
+    <string name="settings_reliability_title">Reliability</string>
+    <string name="settings_reliability_checks">Checks</string>
+    <string name="settings_reliability_samsung_title">Samsung battery protection</string>
+    <string name="settings_reliability_samsung_body">Some Samsung settings can\'t be read by apps. The setup guide walks you through each one, step by step.</string>
+    <string name="settings_reliability_samsung_action">Open setup guide</string>
+    <string name="settings_reliability_protection">Protection</string>
+    <string name="settings_reliability_guard">Alarm guard</string>
+    <string name="settings_reliability_guard_summary">Keeps a small notification so Android is less likely to stop the app. Uses a little more battery.</string>
+    <string name="settings_reliability_upcoming">Upcoming alarm notice</string>
+    <string name="settings_reliability_upcoming_footer">A notification before each alarm, with a button to turn that alarm off in advance.</string>
+    <string name="settings_reliability_missed">Missed alarm notice</string>
+    <string name="settings_reliability_missed_summary">Tell me if an alarm couldn\'t ring, for example because the phone was off.</string>
+    <string name="settings_reliability_grace">Ring missed alarms after a restart</string>
+    <string name="settings_reliability_grace_never">Never</string>
+    <string name="settings_reliability_grace_footer">If the phone restarts shortly after an alarm time, that alarm rings as soon as the phone is back on, even before you unlock it.</string>
+
+    <string name="settings_health_level_good">All set</string>
+    <string name="settings_health_level_attention">Needs attention</string>
+    <string name="settings_health_level_critical">Alarms may not ring</string>
+    <string name="settings_health_level_unknown">Checking your phone</string>
+    <string name="settings_health_checking">Checking permissions and battery settings…</string>
+    <string name="settings_health_checking_short">Checking…</string>
+    <string name="settings_health_all_good">Everything that keeps your alarms ringing is in place.</string>
+    <plurals name="settings_health_problem_count">
+        <item quantity="one">%1$s item needs your attention.</item>
+        <item quantity="other">%1$s items need your attention.</item>
+    </plurals>
+    <plurals name="settings_health_critical_count">
+        <item quantity="one">Fix the item marked in red: it can stop alarms from ringing.</item>
+        <item quantity="other">Fix the %1$s items marked in red: they can stop alarms from ringing.</item>
+    </plurals>
+    <!-- %1$s = e.g. "5 min ago" -->
+    <string name="settings_health_checked">Checked %1$s</string>
+    <string name="settings_health_check_again">Check again</string>
+    <!-- %1$s = the score, e.g. "92 %" -->
+    <string name="settings_health_score_description">Health score %1$s</string>
+    <string name="settings_health_why">Why it matters</string>
+    <string name="settings_health_how">How to do it</string>
+    <string name="settings_health_confirm">I\'ve done this</string>
+    <string name="settings_health_confirm_noted">Got it</string>
+    <string name="settings_health_undo_confirm">Not done yet</string>
+    <string name="settings_health_not_opened">That setting couldn\'t be opened. Please open it from the phone\'s Settings app.</string>
+
+    <string name="settings_health_state_ok">Fine</string>
+    <string name="settings_health_state_confirmed">Confirmed</string>
+    <string name="settings_health_state_warning">Needs attention</string>
+    <string name="settings_health_state_error">Problem</string>
+    <string name="settings_health_state_unconfirmed">Not confirmed yet</string>
+    <string name="settings_health_state_not_applicable">Not needed</string>
+
+    <string name="settings_health_action_allow">Allow</string>
+    <string name="settings_health_action_open_settings">Open setting</string>
+    <string name="settings_health_action_open_app_settings">Open app settings</string>
+    <string name="settings_health_action_turn_off">Turn off</string>
+    <string name="settings_health_action_sound_settings">Sound settings</string>
+    <string name="settings_health_action_repair">Repair now</string>
+    <string name="settings_health_action_battery_settings">Open battery settings</string>
+    <string name="settings_health_action_device_care">Open Device care</string>
+    <string name="settings_health_action_watch">Watch settings</string>
+    <string name="settings_health_action_test">Test now</string>
+
+    <string name="settings_health_notifications_title">Notifications</string>
+    <string name="settings_health_notifications_ok">Alarm Clock may show notifications.</string>
+    <string name="settings_health_notifications_problem">Notifications are turned off for Alarm Clock.</string>
+    <string name="settings_health_notifications_why">Android shows the ring screen over the lock screen through a notification. Without notifications an alarm can ring without its screen, so you can\'t snooze or dismiss it easily.</string>
+
+    <string name="settings_health_channel_title">Alarm notifications</string>
+    <string name="settings_health_channel_ok">The “Ringing alarms” notification category can pop up on screen.</string>
+    <string name="settings_health_channel_problem">The “Ringing alarms” notification category is silenced or blocked.</string>
+    <string name="settings_health_channel_why">Alarms use their own notification category. If it is silenced, the ring screen may not appear when an alarm goes off.</string>
+
+    <string name="settings_health_full_screen_title">Full-screen alerts</string>
+    <string name="settings_health_full_screen_ok">Alarms can take over the screen, even on the lock screen.</string>
+    <string name="settings_health_full_screen_problem">Alarm Clock isn\'t allowed to show full-screen alerts.</string>
+    <string name="settings_health_full_screen_why">This lets a ringing alarm fill the screen while the phone is locked, so the snooze and dismiss buttons are right there.</string>
+
+    <string name="settings_health_exact_title">Exact alarms</string>
+    <string name="settings_health_exact_ok">Alarms are scheduled to the exact minute.</string>
+    <string name="settings_health_exact_problem">Alarm Clock can\'t schedule exact alarms.</string>
+    <string name="settings_health_exact_why">Without this permission Android may delay alarms by several minutes to save battery.</string>
+
+    <string name="settings_health_battery_title">Unrestricted battery use</string>
+    <string name="settings_health_battery_ok">Battery optimisation is off for Alarm Clock.</string>
+    <string name="settings_health_battery_problem">Battery optimisation can still restrict Alarm Clock.</string>
+    <string name="settings_health_battery_why">Battery optimisation can stop apps in the background. With unrestricted battery use, alarms, timers and backups keep working overnight.</string>
+
+    <string name="settings_health_background_title">Background activity</string>
+    <string name="settings_health_background_ok">Alarm Clock may work in the background.</string>
+    <string name="settings_health_background_problem">Background activity is restricted for Alarm Clock.</string>
+    <string name="settings_health_background_why">When background activity is restricted, Android can stop the app from preparing alarms while you aren\'t using it.</string>
+
+    <string name="settings_health_standby_title">App standby</string>
+    <string name="settings_health_standby_ok">Android treats Alarm Clock as an app you use.</string>
+    <string name="settings_health_standby_problem">Android moved Alarm Clock to a low-priority standby group.</string>
+    <string name="settings_health_standby_failed">Android restricts Alarm Clock as a rarely used app.</string>
+    <string name="settings_health_standby_why">Apps you rarely open get fewer chances to run. Unrestricted battery use, and opening the app now and then, keep it active.</string>
+
+    <string name="settings_health_hibernation_title">Pause app activity if unused</string>
+    <string name="settings_health_hibernation_ok">Android won\'t pause Alarm Clock when you don\'t open it for a while.</string>
+    <string name="settings_health_hibernation_problem">Android may pause Alarm Clock if you don\'t open it for a few months.</string>
+    <string name="settings_health_hibernation_why">A paused app loses its permissions and stops its alarms. An alarm clock can go months without being opened, so turn this off.</string>
+
+    <string name="settings_health_dnd_title">Do Not Disturb access</string>
+    <string name="settings_health_dnd_ok">Bedtime can switch Do Not Disturb on and off for you.</string>
+    <string name="settings_health_dnd_problem">Alarm Clock can\'t change Do Not Disturb.</string>
+    <string name="settings_health_dnd_why">Alarms always ring in Do Not Disturb. This access is only needed if you want bedtime to turn Do Not Disturb on and off automatically.</string>
+
+    <string name="settings_health_volume_title">Alarm volume</string>
+    <string name="settings_health_volume_ok">The phone\'s alarm volume is turned up.</string>
+    <string name="settings_health_volume_problem">The phone\'s alarm volume is at zero.</string>
+    <string name="settings_health_volume_why">Alarms that set their own volume still ring, but alarms that follow the phone\'s alarm volume would be silent.</string>
+
+    <string name="settings_health_registered_title">Alarms registered with Android</string>
+    <string name="settings_health_registered_ok">Every upcoming alarm is registered with Android.</string>
+    <string name="settings_health_registered_problem">Some alarms were missing and have been registered again.</string>
+    <string name="settings_health_registered_failed">Some alarms aren\'t registered with Android.</string>
+    <string name="settings_health_registered_why">An alarm only rings if Android knows about it. The app checks this regularly and re-registers anything missing, for example after the app was force stopped.</string>
+
+    <string name="settings_health_never_sleeping_title">Never sleeping apps</string>
+    <string name="settings_health_never_sleeping_ok">You confirmed that Alarm Clock is in “Never sleeping apps”.</string>
+    <string name="settings_health_never_sleeping_problem">Add Alarm Clock to “Never sleeping apps” in the battery settings.</string>
+    <string name="settings_health_never_sleeping_why">Samsung puts apps it thinks you don\'t use to sleep, and an app in deep sleep may not ring. Never sleeping apps are always allowed to run.</string>
+
+    <string name="settings_health_unused_sleep_title">Put unused apps to sleep</string>
+    <string name="settings_health_unused_sleep_ok">You confirmed that “Put unused apps to sleep” is off.</string>
+    <string name="settings_health_unused_sleep_problem">Turn off “Put unused apps to sleep” in the battery settings.</string>
+    <string name="settings_health_unused_sleep_why">With this on, Samsung can put Alarm Clock to sleep by itself when you haven\'t opened it for a few days.</string>
+
+    <string name="settings_health_auto_restart_title">Device care auto restart</string>
+    <string name="settings_health_auto_restart_ok">Noted: alarms keep working when Device care restarts your phone.</string>
+    <string name="settings_health_auto_restart_problem">Device care can restart your phone at night to keep it running smoothly.</string>
+    <string name="settings_health_auto_restart_why">That\'s fine: alarms are restored when the phone starts again and ring even before you unlock it. Just make sure the restart isn\'t set for a time when an alarm usually rings.</string>
+
+    <string name="settings_health_recents_title">Keep open in Recents</string>
+    <string name="settings_health_recents_ok">You confirmed that Alarm Clock is kept open in Recents.</string>
+    <string name="settings_health_recents_problem">Lock Alarm Clock in Recents so “Close all” doesn\'t stop it.</string>
+    <string name="settings_health_recents_why">Closing all apps from the Recents screen can stop Alarm Clock\'s background work. Apps that are kept open are skipped.</string>
+
+    <string name="settings_health_guard_title">Alarm guard</string>
+    <string name="settings_health_guard_ok">The alarm guard is running.</string>
+    <string name="settings_health_guard_problem">The alarm guard is on but isn\'t running right now. It starts again when you open the app.</string>
+    <string name="settings_health_guard_why">The optional alarm guard keeps a small notification so Android is less likely to stop the app. Turn it on below if alarms have been missed before.</string>
+
+    <string name="settings_health_watch_title">Galaxy Watch</string>
+    <string name="settings_health_watch_ok">Your watch is connected.</string>
+    <string name="settings_health_watch_problem">No watch with Alarm Clock was found.</string>
+    <string name="settings_health_watch_why">Optional. With the watch app, alarms also vibrate on your wrist and you can snooze or dismiss them from the watch.</string>
+
+    <string name="settings_health_test_title">Test alarm</string>
+    <string name="settings_health_test_ok">The last test alarm rang.</string>
+    <string name="settings_health_test_problem">Run a test alarm to make sure everything works.</string>
+    <string name="settings_health_test_failed">The last test alarm didn\'t ring.</string>
+    <string name="settings_health_test_why">A test is the only way to be sure the sound, the ring screen and your phone\'s settings work together.</string>
+    <!-- %1$s = e.g. "Yesterday at 21:00" -->
+    <string name="settings_health_test_last">Tested: %1$s</string>
+
+    <!-- Step-by-step instructions -->
+    <string-array name="settings_steps_battery">
+        <item>Tap Allow, then choose Allow in the dialog.</item>
+        <item>If no dialog appears: open Settings › Apps › Alarm Clock › Battery.</item>
+        <item>Choose Unrestricted.</item>
+    </string-array>
+    <string-array name="settings_steps_hibernation">
+        <item>Open Settings › Apps › Alarm Clock.</item>
+        <item>Turn off “Pause app activity if unused”.</item>
+    </string-array>
+    <string-array name="settings_steps_never_sleeping">
+        <item>Open Settings › Battery.</item>
+        <item>Tap Background usage limits.</item>
+        <item>Tap Never sleeping apps, then tap + (Add).</item>
+        <item>Select Alarm Clock and tap Add.</item>
+        <item>If Alarm Clock is listed under Sleeping apps or Deep sleeping apps, remove it there.</item>
+    </string-array>
+    <string-array name="settings_steps_unused_sleep">
+        <item>Open Settings › Battery.</item>
+        <item>Tap Background usage limits.</item>
+        <item>Turn off Put unused apps to sleep.</item>
+    </string-array>
+    <string-array name="settings_steps_auto_restart">
+        <item>Open Settings › Device care.</item>
+        <item>Tap ⋮ (More options) › Automation.</item>
+        <item>Check Auto restart at set times: choose a time when no alarm rings, or turn it off.</item>
+    </string-array>
+    <string-array name="settings_steps_recents">
+        <item>With Alarm Clock open, open Recents (swipe up from the bottom and hold, or tap the Recents button).</item>
+        <item>Tap the Alarm Clock icon above its preview.</item>
+        <item>Choose Keep open. On older One UI versions it is called Lock this app.</item>
+        <item>A lock icon on the preview shows that it worked.</item>
+    </string-array>
+
+    <!-- Test alarm -->
+    <string name="settings_test_title">Test alarm</string>
+    <string name="settings_test_body">Rings in 10 seconds with your default alarm sound. Lock the phone to check the lock screen too.</string>
+    <string name="settings_test_start">Test alarm</string>
+    <string name="settings_test_again">Test again</string>
+    <string name="settings_test_cancel">Cancel</string>
+    <string name="settings_test_rings_in">Rings in</string>
+    <string name="settings_test_ringing">The test alarm is ringing.</string>
+    <!-- %1$s = e.g. "Yesterday at 21:00" -->
+    <string name="settings_test_last_ok">Last test rang: %1$s</string>
+    <!-- %1$s = e.g. "Yesterday at 21:00" -->
+    <string name="settings_test_last_failed">Last test didn\'t ring: %1$s</string>
+    <string name="settings_test_result_title">Did it ring?</string>
+    <string name="settings_test_result_body_seen">The test alarm just went off. Did you hear it and see the ring screen?</string>
+    <string name="settings_test_result_body_unseen">The test alarm should have rung by now. Did it?</string>
+    <string name="settings_test_result_yes">Yes, it rang</string>
+    <string name="settings_test_result_no">No</string>
+    <string name="settings_test_alarm_label">Test alarm</string>
+    <string name="settings_test_error">The test alarm couldn\'t be set. Please try again.</string>
+
+    <!-- Integrity report -->
+    <string name="settings_integrity_title">Alarm schedule</string>
+    <string name="settings_integrity_unknown">Checking which alarms Android knows about…</string>
+    <!-- %1$s = expected count, %2$s = registered count -->
+    <string name="settings_integrity_counts">Expected %1$s · Registered with Android %2$s</string>
+    <string name="settings_integrity_next_matches">The next alarm Android shows matches the app.</string>
+    <string name="settings_integrity_next_differs">The next alarm Android shows doesn\'t match the app.</string>
+    <plurals name="settings_integrity_missing">
+        <item quantity="one">%1$s alarm was missing.</item>
+        <item quantity="other">%1$s alarms were missing.</item>
+    </plurals>
+    <!-- %1$s = e.g. "5 min ago" -->
+    <string name="settings_integrity_checked">Last checked %1$s</string>
+    <string name="settings_integrity_repairing">Repairing…</string>
+    <string name="settings_integrity_repaired">Missing alarms were registered again.</string>
+    <string name="settings_integrity_nothing_missing">Nothing was missing: every alarm is registered.</string>
+    <string name="settings_integrity_failed">The check didn\'t finish. Please try again.</string>
+
+    <!-- Samsung setup wizard -->
+    <string name="settings_samsung_title">Samsung setup</string>
+    <!-- %1$s = current step, %2$s = number of steps -->
+    <string name="settings_samsung_step_of">Step %1$s of %2$s</string>
+    <!-- %1$s = steps done, %2$s = number of steps -->
+    <string name="settings_samsung_done_of">%1$s of %2$s done</string>
+    <string name="settings_samsung_status_done">Done</string>
+    <string name="settings_samsung_status_todo">To do</string>
+    <string name="settings_samsung_status_optional">Optional</string>
+    <string name="settings_samsung_previous">Back</string>
+    <string name="settings_samsung_next">Next</string>
+    <string name="settings_samsung_skip">Skip</string>
+    <string name="settings_samsung_finish">Finish</string>
+    <string name="settings_samsung_open_setting">Open setting</string>
+    <string name="settings_samsung_open_security">Open security settings</string>
+
+    <string name="settings_samsung_notifications_title">Notifications and full-screen alerts</string>
+    <string name="settings_samsung_notifications_why">A ringing alarm shows its screen over the lock screen through a full-screen notification. Both notifications and full-screen alerts need to be allowed.</string>
+    <string-array name="settings_samsung_notifications_steps">
+        <item>Tap Open setting and allow notifications.</item>
+        <item>Come back here. If the step isn\'t done yet, tap Open setting again and turn on full-screen notifications for Alarm Clock.</item>
+        <item>Keep the “Ringing alarms” notification category on and allowed to pop up on screen.</item>
+    </string-array>
+    <string name="settings_samsung_battery_title">Unrestricted battery use</string>
+    <string name="settings_samsung_never_sleeping_title">Add to Never sleeping apps</string>
+    <string name="settings_samsung_unused_sleep_title">Turn off Put unused apps to sleep</string>
+    <string name="settings_samsung_pause_title">Turn off Pause app activity if unused</string>
+    <string name="settings_samsung_recents_title">Keep the app open in Recents</string>
+    <string name="settings_samsung_watch_title">Galaxy Watch</string>
+    <string name="settings_samsung_watch_why">Optional. With Alarm Clock on your Galaxy Watch, alarms also vibrate on your wrist and you can snooze or dismiss them from the watch, even with the phone across the room.</string>
+    <string-array name="settings_samsung_watch_steps">
+        <item>Tap Watch settings to see whether the watch is connected.</item>
+        <item>Install Alarm Clock on the watch if it isn\'t there yet. The watch settings explain how.</item>
+        <item>Keep the watch connected to this phone in the Galaxy Wearable app.</item>
+    </string-array>
+    <string name="settings_samsung_auto_blocker_title">Updating the app</string>
+    <string name="settings_samsung_auto_blocker_why">Alarm Clock is installed from an APK file, not from Galaxy Store or Play Store. Samsung\'s Auto Blocker blocks such installs, so turn it off briefly when you update. Your alarms and settings are kept.</string>
+    <string-array name="settings_samsung_auto_blocker_steps">
+        <item>Open Settings › Security and privacy › Auto Blocker.</item>
+        <item>Turn Auto Blocker off.</item>
+        <item>Install the new APK over the current app.</item>
+        <item>Turn Auto Blocker back on.</item>
+    </string-array>
+    <string name="settings_samsung_test_title">Test alarm</string>
+    <string-array name="settings_samsung_test_steps">
+        <item>Tap Test alarm below.</item>
+        <item>Lock the phone and wait 10 seconds.</item>
+        <item>Check that the alarm rings and the ring screen appears, then answer the question.</item>
+    </string-array>
+
+    <!-- Miniature settings screens in the wizard (decorative) -->
+    <string name="settings_mock_notifications">Notifications</string>
+    <string name="settings_mock_allow_notifications">Allow notifications</string>
+    <string name="settings_mock_full_screen">Full screen notifications</string>
+    <string name="settings_mock_categories">Notification categories</string>
+    <string name="settings_mock_battery">Battery</string>
+    <string name="settings_mock_unrestricted">Unrestricted</string>
+    <string name="settings_mock_optimised">Optimised</string>
+    <string name="settings_mock_restricted">Restricted</string>
+    <string name="settings_mock_background_limits">Background usage limits</string>
+    <string name="settings_mock_sleeping_apps">Sleeping apps</string>
+    <string name="settings_mock_deep_sleeping_apps">Deep sleeping apps</string>
+    <string name="settings_mock_never_sleeping_apps">Never sleeping apps</string>
+    <string name="settings_mock_put_unused_to_sleep">Put unused apps to sleep</string>
+    <string name="settings_mock_app_info">App info</string>
+    <string name="settings_mock_pause_unused">Pause app activity if unused</string>
+    <string name="settings_mock_recents">Recents</string>
+    <string name="settings_mock_split_screen">Open in split screen view</string>
+    <string name="settings_mock_keep_open">Keep open</string>
+    <string name="settings_mock_watch">Galaxy Watch</string>
+    <string name="settings_mock_watch_vibrate">Vibrate on the watch</string>
+    <string name="settings_mock_watch_snooze">Snooze or dismiss on the wrist</string>
+    <string name="settings_mock_security">Security and privacy</string>
+    <string name="settings_mock_auto_blocker">Auto Blocker</string>
+    <string name="settings_mock_reinstall">Install the update</string>
+    <string name="settings_mock_snooze">Snooze</string>
+    <string name="settings_mock_dismiss">Dismiss</string>
+
+    <!-- Automatic backup notification -->
+    <string name="settings_backup_channel_name">Backups</string>
+    <string name="settings_backup_channel_description">Tells you when an automatic backup couldn\'t be saved.</string>
+    <string name="settings_backup_failed_notification_title">Automatic backup didn\'t work</string>
+    <string name="settings_backup_failed_notification_text">Alarm Clock couldn\'t save a backup to your folder. Open Settings › Backup &amp; restore to check the folder.</string>
+    <!-- Shared -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_app_name">Alarm Clock</string>
+    <!-- Separator between items of a short list, e.g. "Large buttons, High contrast" -->
+    <string name="settings_list_separator">", "</string>
+    <string name="settings_no_file_picker">No app on this phone can pick files.</string>
+    <!-- TalkBack. %1$s = a sound or vibration name -->
+    <string name="settings_preview_play">Preview %1$s</string>
+    <!-- TalkBack. %1$s = a sound or vibration name -->
+    <string name="settings_preview_stop">Stop %1$s</string>
+
+    <string name="settings_language_english_native" translatable="false">English</string>
+    <string name="settings_language_thai_native" translatable="false">ไทย</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_thai">Thai</string>
+    <string name="settings_dark_mode_system">System</string>
+    <string name="settings_dark_mode_light">Light</string>
+    <string name="settings_dark_mode_dark">Dark</string>
+    <string name="settings_dark_mode_always_dark">Always dark</string>
+    <string name="settings_time_format_system">Same as phone</string>
+    <string name="settings_time_format_12">12-hour</string>
+    <string name="settings_time_format_24">24-hour</string>
+    <string name="settings_year_gregorian">Common Era (CE)</string>
+    <string name="settings_year_buddhist">Buddhist Era (BE)</string>
+    <string name="settings_numerals_arabic">Arabic numerals</string>
+    <string name="settings_numerals_thai">Thai numerals</string>
+    <string name="settings_temperature_celsius">Celsius</string>
+    <string name="settings_temperature_fahrenheit">Fahrenheit</string>
+    <!-- %1$s = a number -->
+    <string name="settings_temperature_example_c">%1$s °C</string>
+    <!-- %1$s = a number -->
+    <string name="settings_temperature_example_f">%1$s °F</string>
+
+    <string name="settings_vibration_basic">Basic</string>
+    <string name="settings_vibration_heartbeat">Heartbeat</string>
+    <string name="settings_vibration_rapid">Rapid</string>
+    <string name="settings_vibration_wave">Wave</string>
+    <string name="settings_vibration_sos">SOS</string>
+    <string name="settings_vibration_tick_tock">Tick-tock</string>
+    <string name="settings_vibration_escalating">Getting stronger</string>
+    <string name="settings_snooze_mode_fixed">Same every time</string>
+    <string name="settings_snooze_mode_fixed_desc">Every snooze lasts as long as the first.</string>
+    <string name="settings_snooze_mode_decreasing">Shorter each time</string>
+    <string name="settings_snooze_mode_decreasing_desc">Each snooze is a minute shorter than the one before.</string>
+    <string name="settings_snooze_mode_mission">Mission to snooze</string>
+    <string name="settings_snooze_mode_mission_desc">The wake-up missions have to be done to snooze, not only to dismiss.</string>
+    <string name="settings_snooze_mode_harder">Harder each time</string>
+    <string name="settings_snooze_mode_harder_desc">Missions get one level harder after every snooze.</string>
+    <string name="settings_snooze_off">No snooze</string>
+    <string name="settings_button_none">Do nothing</string>
+    <string name="settings_button_snooze">Snooze</string>
+    <string name="settings_button_dismiss">Dismiss</string>
+    <string name="settings_auto_action_snooze">Snooze</string>
+    <string name="settings_auto_action_dismiss">Stop ringing</string>
+    <string name="settings_watch_mode_both">Phone and watch</string>
+    <string name="settings_watch_mode_both_desc">Both ring, so you can stop the alarm on either.</string>
+    <string name="settings_watch_mode_watch">Watch only</string>
+    <string name="settings_watch_mode_watch_desc">Only the watch vibrates. If the watch doesn\'t answer within a minute, the phone rings anyway.</string>
+    <string name="settings_watch_mode_phone">Phone only</string>
+    <string name="settings_watch_mode_phone_desc">The watch stays quiet.</string>
+    <string name="settings_sound_vibrate_only">Vibrate only</string>
+    <string name="settings_sound_playlist">Playlist</string>
+
+    <string name="settings_weather_clear">Clear</string>
+    <string name="settings_weather_partly_cloudy">Partly cloudy</string>
+    <string name="settings_weather_cloudy">Cloudy</string>
+    <string name="settings_weather_fog">Fog</string>
+    <string name="settings_weather_drizzle">Drizzle</string>
+    <string name="settings_weather_rain">Rain</string>
+    <string name="settings_weather_heavy_rain">Heavy rain</string>
+    <string name="settings_weather_thunderstorm">Thunderstorm</string>
+    <string name="settings_weather_snow">Snow</string>
+    <string name="settings_weather_unknown">Unknown</string>
+
+    <!-- Hub -->
+    <string name="settings_hub_section_alarms">Alarms</string>
+    <string name="settings_hub_section_features">Features</string>
+    <string name="settings_hub_section_general">General</string>
+    <string name="settings_hub_critical_body">Some settings can stop your alarms from ringing. The health check shows how to fix them.</string>
+    <string name="settings_hub_open_health">Open health check</string>
+    <!-- %1$s = theme, %2$s = palette, %3$s = dark mode -->
+    <string name="settings_hub_appearance_summary">%1$s · %2$s · %3$s</string>
+    <!-- %1$s = language, %2$s = time format -->
+    <string name="settings_hub_region_summary">%1$s · %2$s</string>
+    <!-- %1$s = sound name, %2$s = snooze summary -->
+    <string name="settings_hub_defaults_summary">%1$s · %2$s</string>
+    <!-- %1$s = duration, e.g. "5 min" -->
+    <string name="settings_hub_snooze_summary">Snooze %1$s</string>
+    <plurals name="settings_hub_health_problems">
+        <item quantity="one">%1$s item needs attention</item>
+        <item quantity="other">%1$s items need attention</item>
+    </plurals>
+    <string name="settings_hub_samsung_summary">Protect alarms from battery optimisation, step by step</string>
+    <string name="settings_hub_integrations_summary">Weather, holidays, calendar, SmartThings, Galaxy Watch and more</string>
+    <string name="settings_hub_sleep">Sleep &amp; bedtime</string>
+    <string name="settings_hub_sleep_off">Bedtime reminder off</string>
+    <!-- %1$s = bedtime, e.g. "22:30" -->
+    <string name="settings_hub_sleep_on">Bedtime at %1$s</string>
+    <string name="settings_hub_morning_off">Off</string>
+    <plurals name="settings_hub_morning_items">
+        <item quantity="one">%1$s item on the checklist</item>
+        <item quantity="other">%1$s items on the checklist</item>
+    </plurals>
+    <string name="settings_hub_backup_off">Export, restore and automatic backups</string>
+    <string name="settings_hub_backup_on_never">Automatic backup on · no backup yet</string>
+    <!-- %1$s = e.g. "Today at 03:00" -->
+    <string name="settings_hub_backup_on">Last backup: %1$s</string>
+    <string name="settings_hub_accessibility_default">Large buttons, high contrast, motion and haptics</string>
+    <!-- %1$s = version name -->
+    <string name="settings_hub_about_summary">Version %1$s · licences · changelog</string>
+
+    <!-- Appearance -->
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_appearance_preview">Preview</string>
+    <string name="settings_appearance_preview_button">Snooze</string>
+    <string name="settings_appearance_preview_chip">Weekdays</string>
+    <!-- %1$s = text font, %2$s = clock font -->
+    <string name="settings_appearance_preview_fonts">Text: %1$s · Clock: %2$s</string>
+    <string name="settings_appearance_theme">Theme</string>
+    <!-- %1$s = clock face name, e.g. "LCD segments" -->
+    <string name="settings_appearance_clock_face">Clock: %1$s</string>
+    <string name="settings_appearance_palette">Colour palette</string>
+    <string name="settings_appearance_dark_mode">Dark mode</string>
+    <!-- %1$s = theme name -->
+    <string name="settings_appearance_dark_only">%1$s is designed to be dark, so it always uses its dark look.</string>
+    <string name="settings_appearance_fonts">Fonts</string>
+    <string name="settings_font_body">Text font</string>
+    <string name="settings_font_clock">Clock font</string>
+    <string name="settings_font_scale">Text size</string>
+    <string name="settings_font_scale_help">On top of the phone\'s font size. Alarm Clock supports up to 200 % in total.</string>
+    <string name="settings_font_all">All</string>
+    <string name="settings_font_thai_filter">Thai letters</string>
+    <string name="settings_font_thai_supported">Thai supported</string>
+    <string name="settings_font_imported">Imported font</string>
+    <string name="settings_font_sample_en" translatable="false">Good morning, it\'s 07:30</string>
+    <string name="settings_font_sample_th" translatable="false">อรุณสวัสดิ์ ตื่นนอนได้แล้ว</string>
+    <string name="settings_font_sample_clock" translatable="false">07:30 ๐๗:๓๐</string>
+    <string name="settings_font_imported_title">Your fonts</string>
+    <string name="settings_font_imported_none">No imported fonts yet.</string>
+    <string name="settings_font_import_footer">Import a .ttf or .otf file. Fonts without Thai letters show Thai text in a matching Thai font.</string>
+    <string name="settings_font_import">Import a font</string>
+    <string name="settings_font_importing">Importing…</string>
+    <!-- %1$s = file size, e.g. "120 kB" -->
+    <string name="settings_font_imported_size">%1$s</string>
+    <!-- %1$s = font name -->
+    <string name="settings_font_imported_message">%1$s is ready to use.</string>
+    <!-- %1$s = font name -->
+    <string name="settings_font_deleted_message">%1$s was deleted.</string>
+    <!-- %1$s = font name -->
+    <string name="settings_font_delete_title">Delete %1$s?</string>
+    <string name="settings_font_delete_message">Text and clocks that use it switch back to the theme font.</string>
+    <string name="settings_font_delete_action">Delete</string>
+    <!-- TalkBack. %1$s = font name -->
+    <string name="settings_font_delete_description">Delete %1$s</string>
+    <string name="settings_ring_section">Ring screen</string>
+    <string name="settings_ring_theme">Ring screen theme</string>
+    <string name="settings_ring_theme_same">Same as the app</string>
+    <string name="settings_ring_palette">Palette</string>
+    <string name="settings_ring_footer">A different look for ringing alarms, for example Flip Clock or AMOLED Black at night. Single alarms can still choose their own.</string>
+    <string name="settings_icon_title">App icon</string>
+    <string name="settings_icon_footer">How the icon looks on your home screen and in the app drawer.</string>
+    <string name="settings_icon_default">Sunrise</string>
+    <string name="settings_icon_midnight">Midnight</string>
+    <string name="settings_icon_daylight">Daylight</string>
+    <string name="settings_icon_neon">Neon</string>
+    <string name="settings_icon_current">Current</string>
+    <!-- TalkBack. %1$s = icon name -->
+    <string name="settings_icon_current_description">%1$s, current icon</string>
+    <!-- %1$s = icon name -->
+    <string name="settings_icon_confirm_title">Switch to the %1$s icon?</string>
+    <string name="settings_icon_confirm_message">The launcher updates in a few seconds. On One UI you may need to re-add the icon to your home screen.</string>
+    <string name="settings_icon_confirm_action">Switch</string>
+    <string name="settings_icon_changed">App icon changed.</string>
+    <string name="settings_appearance_reset">Reset appearance</string>
+    <string name="settings_appearance_reset_title">Reset appearance?</string>
+    <string name="settings_appearance_reset_message">Theme, palettes, dark mode, fonts, text size and the ring screen theme go back to their defaults. Imported fonts and the app icon stay.</string>
+    <string name="settings_appearance_reset_action">Reset</string>
+    <string name="settings_appearance_reset_done">Appearance reset.</string>
+
+    <!-- Language & region -->
+    <string name="settings_region_title">Language &amp; region</string>
+    <string name="settings_region_example">How dates and times look</string>
+    <!-- %1$s = morning time, %2$s = evening time, %3$s = temperature -->
+    <string name="settings_region_example_details">%1$s · %2$s · %3$s</string>
+    <string name="settings_region_language">Language</string>
+    <string name="settings_region_language_footer">The app restarts its screen in the new language. You can also change it in Android Settings › Apps › Alarm Clock › Language.</string>
+    <string name="settings_region_formats">Formats</string>
+    <string name="settings_region_time_format">Time format</string>
+    <string name="settings_region_year">Year</string>
+    <string name="settings_region_numerals">Numbers</string>
+    <string name="settings_region_first_day">First day of the week</string>
+    <!-- %1$s = day name -->
+    <string name="settings_region_first_day_default">Language default (%1$s)</string>
+    <string name="settings_region_temperature">Temperature</string>
+    <!-- %1$s = option name, %2$s = example -->
+    <string name="settings_region_value_example">%1$s · %2$s</string>
+    <!-- %1$s = time, %2$s = date -->
+    <string name="settings_region_numerals_example">%1$s · %2$s</string>
+    <string name="settings_region_numerals_footer">Digital clock faces such as LCD segments and dot matrix always show Arabic numerals, like real ones.</string>
+
+    <!-- Alarm defaults -->
+    <string name="settings_defaults_title">Alarm defaults</string>
+    <string name="settings_defaults_intro_title">For new alarms</string>
+    <string name="settings_defaults_intro_body">New alarms start with these settings. Alarms you already have keep their own.</string>
+    <string name="settings_defaults_sound">Sound</string>
+    <string name="settings_defaults_tone">Alarm sound</string>
+    <string name="settings_defaults_tone_loud">Extra loud</string>
+    <string name="settings_defaults_tone_footer">Tap ▶ to listen. Previews play at the alarm volume, even in silent mode.</string>
+    <string name="settings_defaults_volume">Volume</string>
+    <string name="settings_defaults_fade">Gradually louder</string>
+    <string name="settings_defaults_vibration">Vibration</string>
+    <string name="settings_defaults_vibrate">Vibrate</string>
+    <string name="settings_defaults_pattern">Vibration pattern</string>
+    <string name="settings_defaults_snooze">Snooze</string>
+    <string name="settings_defaults_snooze_allow">Allow snooze</string>
+    <string name="settings_defaults_snooze_duration">Snooze length</string>
+    <string name="settings_defaults_snooze_max">Snoozes allowed</string>
+    <string name="settings_defaults_snooze_unlimited">No limit</string>
+    <plurals name="settings_defaults_snooze_times">
+        <item quantity="one">%1$s time</item>
+        <item quantity="other">%1$s times</item>
+    </plurals>
+    <string name="settings_defaults_snooze_mode">Snooze style</string>
+    <string name="settings_defaults_ringing">Ringing</string>
+    <string name="settings_defaults_ring_duration">Ring for</string>
+    <string name="settings_defaults_auto_action">If nobody stops it</string>
+    <string name="settings_defaults_volume_buttons">Volume buttons</string>
+    <string name="settings_defaults_media_buttons">Media buttons</string>
+    <string name="settings_defaults_buttons_footer">Dismiss opens the wake-up missions first when an alarm has any.</string>
+    <string name="settings_defaults_media_footer">The play button of a headset, Galaxy Buds or the S Pen (Air actions).</string>
+    <string name="settings_defaults_flip">Flip to snooze</string>
+    <string name="settings_defaults_flip_summary">Turn the phone face down to snooze.</string>
+    <string name="settings_defaults_watch">Galaxy Watch</string>
+    <string name="settings_defaults_watch_mode">Where alarms ring</string>
+    <string name="settings_defaults_test">Try these settings</string>
+    <string name="settings_defaults_test_label">Alarm defaults</string>
+    <string name="settings_defaults_test_scheduled">A test alarm rings in 5 seconds.</string>
+
+    <!-- Backup & restore -->
+    <string name="settings_backup_title">Backup &amp; restore</string>
+    <string name="settings_backup_export_title">Back up to a file</string>
+    <string name="settings_backup_export_body">Saves your alarms, groups, timers, world clocks, holidays and settings in one file. SmartThings tokens and other secrets are never included.</string>
+    <string name="settings_backup_export">Export backup</string>
+    <string name="settings_backup_import_title">Restore</string>
+    <string name="settings_backup_import_body">Restore from a backup file. You choose whether to add its alarms to yours or replace everything.</string>
+    <string name="settings_backup_import">Restore backup</string>
+    <string name="settings_backup_auto_title">Automatic backup</string>
+    <string name="settings_backup_auto">Back up automatically</string>
+    <string name="settings_backup_auto_summary">Saves a dated backup in your folder.</string>
+    <string name="settings_backup_auto_summary_no_folder">Choose a folder to turn this on.</string>
+    <string name="settings_backup_auto_footer">Tip: in the folder picker you can choose a Google Drive folder, so your backups are safe even if the phone isn\'t. The 10 newest automatic backups are kept.</string>
+    <string name="settings_backup_folder">Folder</string>
+    <string name="settings_backup_folder_none">Not chosen</string>
+    <string name="settings_backup_folder_unnamed">Chosen folder</string>
+    <string name="settings_backup_folder_lost">Alarm Clock can no longer write to this folder. Choose it again.</string>
+    <string name="settings_backup_interval">How often</string>
+    <string name="settings_backup_interval_daily">Every day</string>
+    <plurals name="settings_backup_interval_days">
+        <item quantity="one">Every %1$s day</item>
+        <item quantity="other">Every %1$s days</item>
+    </plurals>
+    <!-- %1$s = e.g. "Today at 03:00" -->
+    <string name="settings_backup_last">Last backup: %1$s</string>
+    <string name="settings_backup_last_never">No automatic backup yet.</string>
+    <string name="settings_backup_now">Back up now</string>
+    <!-- %1$s = what the backup contains -->
+    <string name="settings_backup_exported">Backup saved: %1$s.</string>
+    <string name="settings_backup_backed_up">Backup saved.</string>
+    <!-- %1$s = folder name -->
+    <string name="settings_backup_backed_up_to">Backup saved to %1$s.</string>
+    <plurals name="settings_backup_count_alarms">
+        <item quantity="one">%1$s alarm</item>
+        <item quantity="other">%1$s alarms</item>
+    </plurals>
+    <plurals name="settings_backup_count_groups">
+        <item quantity="one">%1$s group</item>
+        <item quantity="other">%1$s groups</item>
+    </plurals>
+    <plurals name="settings_backup_count_timers">
+        <item quantity="one">%1$s timer</item>
+        <item quantity="other">%1$s timers</item>
+    </plurals>
+    <plurals name="settings_backup_count_world_clocks">
+        <item quantity="one">%1$s world clock</item>
+        <item quantity="other">%1$s world clocks</item>
+    </plurals>
+    <plurals name="settings_backup_count_holidays">
+        <item quantity="one">%1$s holiday</item>
+        <item quantity="other">%1$s holidays</item>
+    </plurals>
+    <plurals name="settings_backup_count_other">
+        <item quantity="one">%1$s other item</item>
+        <item quantity="other">%1$s other items</item>
+    </plurals>
+    <!-- %1$s = first items, %2$s = last item: "6 alarms, 2 groups and 3 timers" -->
+    <string name="settings_backup_count_join">%1$s and %2$s</string>
+    <string name="settings_backup_count_settings_only">your settings</string>
+    <string name="settings_backup_mode_title">Restore backup</string>
+    <string name="settings_backup_mode_merge">Add to my alarms</string>
+    <string name="settings_backup_mode_merge_desc">Alarms and other items from the backup are added next to the ones you have.</string>
+    <string name="settings_backup_mode_replace">Replace everything</string>
+    <string name="settings_backup_mode_replace_desc">Deletes your current alarms and settings, then restores the backup.</string>
+    <string name="settings_backup_mode_restore">Restore</string>
+    <string name="settings_backup_replace_confirm_title">Replace everything?</string>
+    <string name="settings_backup_replace_confirm_message">Your current alarms, timers, world clocks and settings are deleted and replaced by the backup. This can\'t be undone.</string>
+    <string name="settings_backup_replace_confirm_action">Replace</string>
+    <string name="settings_backup_restored_title">Backup restored</string>
+    <!-- %1$s = what was restored, %2$s = app version that made the backup -->
+    <string name="settings_backup_restored_merged">Added %1$s (backup from version %2$s).</string>
+    <!-- %1$s = what was restored, %2$s = app version that made the backup -->
+    <string name="settings_backup_restored_replaced">Restored %1$s (backup from version %2$s).</string>
+    <string name="settings_backup_failed_export">Backup not saved</string>
+    <string name="settings_backup_failed_import">Backup not restored</string>
+    <string name="settings_backup_failed_now">Backup didn\'t work</string>
+    <string name="settings_backup_failed_folder">Folder not available</string>
+    <string name="settings_backup_failed_generic">Something went wrong with the file. Please try again or choose another one.</string>
+
+    <!-- Accessibility -->
+    <string name="settings_accessibility_title">Accessibility</string>
+    <string name="settings_accessibility_display">Display and interaction</string>
+    <string name="settings_accessibility_large_buttons">Large buttons</string>
+    <string name="settings_accessibility_large_buttons_summary">Bigger buttons everywhere, easier to hit when you\'re half asleep.</string>
+    <string name="settings_accessibility_high_contrast">High contrast</string>
+    <string name="settings_accessibility_high_contrast_summary">Stronger colours and outlines in every theme.</string>
+    <string name="settings_accessibility_reduce_motion">Reduce motion</string>
+    <string name="settings_accessibility_reduce_motion_summary">No animated backgrounds, flips or glowing effects.</string>
+    <string name="settings_accessibility_haptics">Haptic feedback</string>
+    <string name="settings_accessibility_haptics_summary">A light tap when you press buttons and switches.</string>
+    <string name="settings_accessibility_text">Text size</string>
+    <string name="settings_accessibility_text_footer">TalkBack reads every screen of the app, including the ring screen.</string>
+    <string name="settings_accessibility_system_font">Phone font size</string>
+
+    <!-- Morning routine -->
+    <string name="settings_morning_title">Morning routine</string>
+    <string name="settings_morning_checklist">Checklist</string>
+    <string name="settings_morning_checklist_footer">Shown after you dismiss an alarm that has the morning routine turned on.</string>
+    <string name="settings_morning_enabled">Morning routine</string>
+    <string name="settings_morning_enabled_summary">A checklist to start the day after the alarm.</string>
+    <string name="settings_morning_empty">No items yet. Add a few things like “Drink a glass of water” or “Open the curtains”.</string>
+    <string name="settings_morning_add">Add item</string>
+    <string name="settings_morning_add_title">New item</string>
+    <string name="settings_morning_edit_title">Edit item</string>
+    <string name="settings_morning_item_label">What to do</string>
+    <string name="settings_morning_item_placeholder">Drink a glass of water</string>
+    <string name="settings_morning_save">Save</string>
+    <string name="settings_morning_delete">Delete</string>
+    <!-- TalkBack. %1$s = item text -->
+    <string name="settings_morning_edit">Edit %1$s</string>
+    <!-- TalkBack. %1$s = item text -->
+    <string name="settings_morning_move_up">Move %1$s up</string>
+    <!-- TalkBack. %1$s = item text -->
+    <string name="settings_morning_move_down">Move %1$s down</string>
+    <string name="settings_morning_quotes">Quote of the day</string>
+    <string name="settings_morning_quotes_enabled">Show a quote</string>
+    <string name="settings_morning_quotes_summary">A short quote in your language after the alarm and in the morning briefing.</string>
+    <string name="settings_morning_news">News</string>
+    <string name="settings_morning_news_footer">Headlines from an RSS or Atom feed of your choice, shown after the alarm and read in the morning briefing. Leave empty for no news.</string>
+    <string name="settings_morning_feed_url">Feed address</string>
+    <string name="settings_morning_feed_placeholder">https://example.com/feed.xml</string>
+    <string name="settings_morning_feed_invalid">Enter an address that starts with https://</string>
+    <string name="settings_morning_feed_test">Test feed</string>
+    <string name="settings_morning_feed_save">Save</string>
+    <string name="settings_morning_feed_saved">Feed saved.</string>
+    <string name="settings_morning_feed_ok">The feed works. Latest headlines:</string>
+    <string name="settings_morning_feed_empty">The feed loaded, but it has no headlines.</string>
+    <string name="settings_morning_feed_failed">The feed couldn\'t be loaded. Check the address and your internet connection.</string>
+
+    <!-- Integrations -->
+    <string name="settings_integrations_title">Integrations</string>
+    <string name="settings_integrations_section_info">Information</string>
+    <string name="settings_integrations_section_devices">Devices and apps</string>
+    <string name="settings_integrations_weather">Weather</string>
+    <string name="settings_integrations_weather_no_data">On · no weather yet</string>
+    <!-- %1$s = temperature, %2$s = condition -->
+    <string name="settings_integrations_weather_now">%1$s · %2$s</string>
+    <!-- %1$s = temperature, %2$s = condition, %3$s = place -->
+    <string name="settings_integrations_weather_now_place">%1$s · %2$s · %3$s</string>
+    <string name="settings_integrations_holidays">Public holidays</string>
+    <string name="settings_integrations_holidays_thai">Thai public holidays</string>
+    <plurals name="settings_integrations_holiday_calendars">
+        <item quantity="one">%1$s calendar</item>
+        <item quantity="other">%1$s calendars</item>
+    </plurals>
+    <plurals name="settings_integrations_holidays_year">
+        <item quantity="one">%1$s holiday this year</item>
+        <item quantity="other">%1$s holidays this year</item>
+    </plurals>
+    <!-- %1$s = sources, %2$s = count -->
+    <string name="settings_integrations_holidays_count">%1$s · %2$s</string>
+    <string name="settings_integrations_calendar">Calendar alarms</string>
+    <string name="settings_integrations_calendar_none">Alarms from your first meeting of the day</string>
+    <string name="settings_integrations_calendar_permission">Calendar access needed</string>
+    <!-- %1$s = rules on, %2$s = all rules -->
+    <string name="settings_integrations_on_of">%1$s of %2$s on</string>
+    <string name="settings_integrations_location">Location alarms</string>
+    <string name="settings_integrations_location_none">Ring when you get near a stop or place</string>
+    <string name="settings_integrations_smartthings">SmartThings</string>
+    <string name="settings_integrations_connected">Connected</string>
+    <string name="settings_integrations_not_connected">Not connected</string>
+    <string name="settings_integrations_watch">Galaxy Watch</string>
+    <string name="settings_integrations_watch_sync_off">Sync off</string>
+    <string name="settings_integrations_watch_none">No watch found</string>
+    <!-- %1$s = watch name -->
+    <string name="settings_integrations_watch_connected">%1$s connected</string>
+    <!-- %1$s = watch name -->
+    <string name="settings_integrations_watch_away">%1$s paired, not nearby</string>
+    <string name="settings_integrations_health">Health Connect</string>
+    <string name="settings_integrations_health_permission">Permission needed</string>
+    <string name="settings_integrations_health_not_installed">Not installed</string>
+    <string name="settings_integrations_health_update">Update needed</string>
+    <string name="settings_integrations_health_not_supported">Not available on this phone</string>
+    <string name="settings_integrations_music">Music apps</string>
+    <string name="settings_integrations_music_none">No music apps found</string>
+
+    <!-- About -->
+    <string name="settings_about_title">About</string>
+    <!-- %1$s = version, e.g. "1.0.0 (1)" -->
+    <string name="settings_about_version">Version %1$s</string>
+    <!-- %1$s = version name, %2$s = version code -->
+    <string name="settings_about_version_value" translatable="false">%1$s (%2$s)</string>
+    <!-- %1$s = date, %2$s = time -->
+    <string name="settings_about_built_at">Built %1$s, %2$s</string>
+    <string name="settings_about_ai_title">Made with AI</string>
+    <!-- %1$s = AI model name, %2$s = version, %3$s = build date -->
+    <string name="settings_about_ai_disclaimer">This app was developed with the assistance of AI (model: %1$s). Version %2$s, built %3$s.</string>
+    <string name="settings_about_model_not_specified">not specified</string>
+    <string name="settings_about_whats_new">What\'s new</string>
+    <!-- %1$s = version name -->
+    <string name="settings_about_whats_new_summary">Highlights of version %1$s</string>
+    <string name="settings_about_licenses_summary">Fonts, libraries, map and weather data</string>
+    <string name="settings_about_source">Source code</string>
+    <string name="settings_about_source_url" translatable="false">github.com/tweeter042/alarmclock</string>
+    <string name="settings_about_no_browser">No browser found to open the link.</string>
+    <string name="settings_about_show_whats_new">Show What\'s new after updates</string>
+    <string name="settings_about_show_whats_new_summary">Once, the first time you open a new version.</string>
+    <!-- %1$s = version name -->
+    <string name="settings_whats_new_title">What\'s new in %1$s</string>
+    <!-- %1$s = AI model name -->
+    <string name="settings_whats_new_ai_note">This app was developed with the assistance of AI (model: %1$s).</string>
+    <string name="settings_whats_new_see_all">See all changes</string>
+    <string name="settings_whats_new_got_it">Got it</string>
+    <string name="settings_changelog_title">Changelog</string>
+    <!-- %1$s = version name -->
+    <string name="settings_changelog_version">Version %1$s</string>
+    <!-- %1$s = date -->
+    <string name="settings_changelog_released">Released %1$s</string>
+    <string name="settings_changelog_current">Installed</string>
+    <string name="settings_changelog_new">New</string>
+    <string name="settings_changelog_improved">Improved</string>
+    <string name="settings_changelog_fixed">Fixed</string>
+    <string name="settings_changelog_empty">No release notes found.</string>
+
+    <!-- Licences -->
+    <string name="settings_licenses_title">Licences</string>
+    <string name="settings_licenses_intro">Alarm Clock is built with open-source software and open data. Thank you to everyone who made them.</string>
+    <string name="settings_licenses_content">Sounds and data</string>
+    <string name="settings_licenses_tones">Alarm tones</string>
+    <string name="settings_licenses_tones_summary">Original tones made for this app</string>
+    <string name="settings_licenses_tones_text">All bundled alarm, timer and sleep sounds were generated by the Alarm Clock project itself. They contain no third-party recordings.</string>
+    <string name="settings_licenses_osm">Map data</string>
+    <string name="settings_licenses_osm_summary">© OpenStreetMap contributors · ODbL 1.0</string>
+    <string name="settings_licenses_osm_text">Maps for location alarms show data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0). See openstreetmap.org/copyright.</string>
+    <string name="settings_licenses_weather">Weather data</string>
+    <string name="settings_licenses_weather_summary">Weather by Open-Meteo.com · CC BY 4.0</string>
+    <string name="settings_licenses_weather_text">Weather forecasts and place search come from Open-Meteo.com, under the Creative Commons Attribution 4.0 licence (CC BY 4.0). See open-meteo.com.</string>
+    <string name="settings_licenses_libraries">Libraries</string>
+    <!-- %1$s = what the library does, %2$s = licence name -->
+    <string name="settings_licenses_library_summary">%1$s · %2$s</string>
+    <string name="settings_licenses_fonts">Fonts</string>
+    <string name="settings_licenses_fonts_footer">Tap a font to read its full licence. All bundled fonts are under the SIL Open Font License 1.1.</string>
+    <string name="settings_licenses_text_missing">The licence text isn\'t available in this build.</string>
+    <string name="settings_licenses_mlkit_notice">ML Kit is provided by Google under the ML Kit Terms of Service (developers.google.com/ml-kit/terms). Recognition runs on the device.</string>
+    <string name="settings_licenses_play_notice">Google Play services (Wearable, Location) are provided by Google under the Android Software Development Kit License (developer.android.com/studio/terms) and the Google APIs Terms of Service.</string>
+    <string name="settings_lib_androidx" translatable="false">AndroidX</string>
+    <string name="settings_lib_androidx_desc">Core, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, Glance</string>
+    <string name="settings_lib_compose" translatable="false">Jetpack Compose and Material 3</string>
+    <string name="settings_lib_compose_desc">The user interface</string>
+    <string name="settings_lib_kotlin" translatable="false">Kotlin and KotlinX</string>
+    <string name="settings_lib_kotlin_desc">Language, coroutines and serialization</string>
+    <string name="settings_lib_material_icons" translatable="false">Material icons</string>
+    <string name="settings_lib_material_icons_desc">Icons</string>
+    <string name="settings_lib_media3" translatable="false">Media3</string>
+    <string name="settings_lib_media3_desc">Sound playback</string>
+    <string name="settings_lib_camerax" translatable="false">CameraX</string>
+    <string name="settings_lib_camerax_desc">Camera for the QR code and photo missions</string>
+    <string name="settings_lib_mlkit" translatable="false">ML Kit</string>
+    <string name="settings_lib_mlkit_desc">Barcodes, image labels and handwriting on the device</string>
+    <string name="settings_lib_play_services" translatable="false">Google Play services</string>
+    <string name="settings_lib_play_services_desc">Galaxy Watch connection and location</string>
+    <string name="settings_lib_health_connect" translatable="false">Health Connect</string>
+    <string name="settings_lib_health_connect_desc">Sleep data from Samsung Health</string>
+    <string name="settings_lib_okhttp" translatable="false">OkHttp</string>
+    <string name="settings_lib_okhttp_desc">Network requests</string>
+    <string name="settings_lib_osmdroid" translatable="false">osmdroid</string>
+    <string name="settings_lib_osmdroid_desc">Maps for location alarms</string>
+    <string name="settings_lib_wear" translatable="false">Wear OS libraries</string>
+    <string name="settings_lib_wear_desc">The Galaxy Watch app, tiles and complications</string>
+    <string name="settings_lib_guava" translatable="false">Guava</string>
+    <string name="settings_lib_guava_desc">Utilities used by the watch app</string>
+
+    <!-- Onboarding -->
+    <string name="settings_onboarding_language_title">Welcome</string>
+    <string name="settings_onboarding_welcome">Alarm Clock</string>
+    <string name="settings_onboarding_language_body">Choose your language · เลือกภาษา</string>
+    <string name="settings_onboarding_language_note">You can change the language any time in Settings › Language &amp; region.</string>
+    <string name="settings_onboarding_theme_title">Pick a look</string>
+    <string name="settings_onboarding_theme_body">Twelve design themes, each with its own clock face and several colour palettes. Tap one to try it.</string>
+    <string name="settings_onboarding_theme_note">Palettes, dark mode and fonts are in Settings › Appearance.</string>
+    <string name="settings_onboarding_permissions_title">Allow what alarms need</string>
+    <string name="settings_onboarding_permissions_body">These let your alarms ring on time and show up on the lock screen.</string>
+    <string name="settings_onboarding_permissions_note">You can check all of this later in Settings › Reliability.</string>
+    <string name="settings_onboarding_allowed">Allowed</string>
+    <string name="settings_onboarding_not_allowed">Not allowed yet</string>
+    <string name="settings_onboarding_samsung_title">Samsung protection</string>
+    <string name="settings_onboarding_samsung_body">Samsung phones put apps to sleep to save battery, and a sleeping alarm clock may stay quiet. A few settings prevent that.</string>
+    <string name="settings_onboarding_samsung_card">A short guide walks you through each setting with pictures, then rings a test alarm.</string>
+    <string name="settings_onboarding_samsung_action">Start the guide</string>
+    <string name="settings_onboarding_samsung_later">You can also do this later in Settings › Samsung setup.</string>
+    <string name="settings_onboarding_watch_title">Galaxy Watch</string>
+    <string name="settings_onboarding_watch_body">Got a Galaxy Watch? Alarms can vibrate on your wrist too. You can skip this.</string>
+    <string name="settings_onboarding_watch_action">Set up the watch</string>
+    <string name="settings_onboarding_done_title">You\'re all set</string>
+    <string name="settings_onboarding_done_body">Add your first alarm on the next screen. Everything you chose can be changed in Settings.</string>
+    <string name="settings_onboarding_done_missing_title">Not everything is allowed yet</string>
+    <plurals name="settings_onboarding_done_missing">
+        <item quantity="one">%1$s permission is still missing. The health check in Settings › Reliability helps you fix it.</item>
+        <item quantity="other">%1$s permissions are still missing. The health check in Settings › Reliability helps you fix them.</item>
+    </plurals>
+    <string name="settings_onboarding_done_tip">Tip: run a test alarm in Settings › Reliability to be sure everything works.</string>
+    <string name="settings_onboarding_finish">Get started</string>
+</resources>

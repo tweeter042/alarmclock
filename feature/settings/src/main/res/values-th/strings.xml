@@ -1,0 +1,824 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ทั่วไป -->
+    <string name="settings_done">เสร็จ</string>
+    <string name="settings_off">ปิด</string>
+    <string name="settings_expand">แสดงรายละเอียด</string>
+    <string name="settings_collapse">ซ่อนรายละเอียด</string>
+    <!-- %1$s = ตัวเลข -->
+    <string name="settings_percent">%1$s%%</string>
+    <!-- %1$s = ระยะเวลา เช่น "15 นาที" -->
+    <string name="settings_minutes_before">ล่วงหน้า %1$s</string>
+    <!-- %1$s = ระยะเวลา เช่น "15 นาที" -->
+    <string name="settings_within_minutes">ภายใน %1$s</string>
+    <!-- TalkBack %1$s = ลำดับขั้นตอน, %2$s = คำแนะนำ -->
+    <string name="settings_step_spoken">ขั้นตอนที่ %1$s: %2$s</string>
+    <string name="settings_samsung_menu_note">ชื่อเมนูอาจต่างไปเล็กน้อยในแต่ละเวอร์ชันของ One UI</string>
+
+    <!-- ความพร้อมในการปลุก (ตรวจสุขภาพ) -->
+    <string name="settings_reliability_title">ความพร้อมในการปลุก</string>
+    <string name="settings_reliability_checks">รายการตรวจ</string>
+    <string name="settings_reliability_samsung_title">กันระบบประหยัดแบตของ Samsung</string>
+    <string name="settings_reliability_samsung_body">การตั้งค่าบางอย่างของ Samsung แอปอ่านค่าเองไม่ได้ คู่มือตั้งค่าจะพาคุณทำทีละขั้นตอน</string>
+    <string name="settings_reliability_samsung_action">เปิดคู่มือตั้งค่า</string>
+    <string name="settings_reliability_protection">การป้องกัน</string>
+    <string name="settings_reliability_guard">ตัวเฝ้าการปลุก</string>
+    <string name="settings_reliability_guard_summary">แสดงการแจ้งเตือนเล็ก ๆ ค้างไว้ ช่วยให้ Android ปิดแอปน้อยลง แต่ใช้แบตเตอรี่เพิ่มขึ้นเล็กน้อย</string>
+    <string name="settings_reliability_upcoming">แจ้งเตือนก่อนปลุก</string>
+    <string name="settings_reliability_upcoming_footer">แจ้งเตือนก่อนถึงเวลาปลุกแต่ละครั้ง พร้อมปุ่มให้ปิดการปลุกครั้งนั้นล่วงหน้าได้</string>
+    <string name="settings_reliability_missed">แจ้งเมื่อพลาดการปลุก</string>
+    <string name="settings_reliability_missed_summary">บอกให้รู้ถ้ามีการปลุกที่ดังไม่ได้ เช่น ตอนที่ปิดเครื่องอยู่</string>
+    <string name="settings_reliability_grace">ปลุกที่พลาดไปหลังรีสตาร์ตเครื่อง</string>
+    <string name="settings_reliability_grace_never">ไม่ต้องปลุก</string>
+    <string name="settings_reliability_grace_footer">ถ้าเครื่องรีสตาร์ตหลังเวลาปลุกไม่นาน การปลุกนั้นจะดังทันทีที่เครื่องเปิดขึ้นมา แม้ยังไม่ได้ปลดล็อก</string>
+
+    <string name="settings_health_level_good">พร้อมแล้ว</string>
+    <string name="settings_health_level_attention">มีบางอย่างควรตรวจสอบ</string>
+    <string name="settings_health_level_critical">การปลุกอาจไม่ดัง</string>
+    <string name="settings_health_level_unknown">กำลังตรวจเครื่อง</string>
+    <string name="settings_health_checking">กำลังตรวจสิทธิ์และการตั้งค่าแบตเตอรี่…</string>
+    <string name="settings_health_checking_short">กำลังตรวจ…</string>
+    <string name="settings_health_all_good">ทุกอย่างที่ช่วยให้การปลุกดังตรงเวลาพร้อมแล้ว</string>
+    <plurals name="settings_health_problem_count">
+        <item quantity="other">มี %1$s รายการที่ควรตรวจสอบ</item>
+    </plurals>
+    <plurals name="settings_health_critical_count">
+        <item quantity="other">แก้ %1$s รายการที่เป็นสีแดงก่อน เพราะอาจทำให้การปลุกไม่ดัง</item>
+    </plurals>
+    <!-- %1$s = เช่น "5 นาทีที่แล้ว" -->
+    <string name="settings_health_checked">ตรวจล่าสุด %1$s</string>
+    <string name="settings_health_check_again">ตรวจอีกครั้ง</string>
+    <!-- %1$s = คะแนน เช่น "92%" -->
+    <string name="settings_health_score_description">คะแนนความพร้อม %1$s</string>
+    <string name="settings_health_why">ทำไมถึงสำคัญ</string>
+    <string name="settings_health_how">วิธีตั้งค่า</string>
+    <string name="settings_health_confirm">ทำแล้ว</string>
+    <string name="settings_health_confirm_noted">รับทราบ</string>
+    <string name="settings_health_undo_confirm">ยังไม่ได้ทำ</string>
+    <string name="settings_health_not_opened">เปิดหน้าการตั้งค่านั้นไม่ได้ ลองเปิดจากแอปการตั้งค่าของเครื่องแทน</string>
+
+    <string name="settings_health_state_ok">เรียบร้อย</string>
+    <string name="settings_health_state_confirmed">ยืนยันแล้ว</string>
+    <string name="settings_health_state_warning">ควรตรวจสอบ</string>
+    <string name="settings_health_state_error">มีปัญหา</string>
+    <string name="settings_health_state_unconfirmed">ยังไม่ได้ยืนยัน</string>
+    <string name="settings_health_state_not_applicable">ไม่จำเป็น</string>
+
+    <string name="settings_health_action_allow">อนุญาต</string>
+    <string name="settings_health_action_open_settings">เปิดการตั้งค่า</string>
+    <string name="settings_health_action_open_app_settings">เปิดการตั้งค่าแอป</string>
+    <string name="settings_health_action_turn_off">ไปปิดการตั้งค่านี้</string>
+    <string name="settings_health_action_sound_settings">การตั้งค่าเสียง</string>
+    <string name="settings_health_action_repair">แก้ไขเลย</string>
+    <string name="settings_health_action_battery_settings">เปิดการตั้งค่าแบตเตอรี่</string>
+    <string name="settings_health_action_device_care">เปิดการดูแลอุปกรณ์</string>
+    <string name="settings_health_action_watch">การตั้งค่านาฬิกา</string>
+    <string name="settings_health_action_test">ทดสอบเลย</string>
+
+    <string name="settings_health_notifications_title">การแจ้งเตือน</string>
+    <string name="settings_health_notifications_ok">นาฬิกาปลุกแสดงการแจ้งเตือนได้</string>
+    <string name="settings_health_notifications_problem">การแจ้งเตือนของนาฬิกาปลุกถูกปิดอยู่</string>
+    <string name="settings_health_notifications_why">Android แสดงหน้าจอปลุกบนหน้าจอล็อกผ่านการแจ้งเตือน ถ้าปิดการแจ้งเตือนไว้ การปลุกอาจดังโดยไม่มีหน้าจอขึ้นมา ทำให้กดเลื่อนหรือปิดปลุกได้ยาก</string>
+
+    <string name="settings_health_channel_title">การแจ้งเตือนขณะปลุก</string>
+    <string name="settings_health_channel_ok">หมวดการแจ้งเตือน “นาฬิกาปลุกที่กำลังดัง” แสดงขึ้นบนหน้าจอได้</string>
+    <string name="settings_health_channel_problem">หมวดการแจ้งเตือน “นาฬิกาปลุกที่กำลังดัง” ถูกปิดเสียงหรือถูกบล็อกอยู่</string>
+    <string name="settings_health_channel_why">การปลุกใช้หมวดการแจ้งเตือนของตัวเอง ถ้าหมวดนี้ถูกปิดเสียงไว้ หน้าจอปลุกอาจไม่ขึ้นมาตอนที่นาฬิกาดัง</string>
+
+    <string name="settings_health_full_screen_title">การแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string name="settings_health_full_screen_ok">การปลุกแสดงเต็มหน้าจอได้ แม้อยู่บนหน้าจอล็อก</string>
+    <string name="settings_health_full_screen_problem">นาฬิกาปลุกยังไม่ได้รับอนุญาตให้แสดงการแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string name="settings_health_full_screen_why">สิทธิ์นี้ทำให้หน้าจอปลุกขึ้นเต็มจอได้ทันทีแม้เครื่องล็อกอยู่ ปุ่มเลื่อนปลุกและปิดปลุกจึงอยู่ตรงหน้าเลย</string>
+
+    <string name="settings_health_exact_title">การปลุกตรงเวลา</string>
+    <string name="settings_health_exact_ok">การปลุกถูกตั้งไว้ตรงนาทีพอดี</string>
+    <string name="settings_health_exact_problem">นาฬิกาปลุกตั้งการปลุกแบบตรงเวลาไม่ได้</string>
+    <string name="settings_health_exact_why">ถ้าไม่มีสิทธิ์นี้ Android อาจเลื่อนเวลาปลุกออกไปหลายนาทีเพื่อประหยัดแบตเตอรี่</string>
+
+    <string name="settings_health_battery_title">ใช้แบตเตอรี่ได้ไม่จำกัด</string>
+    <string name="settings_health_battery_ok">ปิดการเพิ่มประสิทธิภาพแบตเตอรี่ให้นาฬิกาปลุกแล้ว</string>
+    <string name="settings_health_battery_problem">การเพิ่มประสิทธิภาพแบตเตอรี่ยังจำกัดการทำงานของนาฬิกาปลุกได้</string>
+    <string name="settings_health_battery_why">ระบบประหยัดแบตเตอรี่อาจหยุดแอปที่ทำงานอยู่เบื้องหลัง ถ้าตั้งเป็นไม่จำกัด การปลุก ตัวจับเวลา และการสำรองข้อมูลจะทำงานได้ตลอดคืน</string>
+
+    <string name="settings_health_background_title">การทำงานเบื้องหลัง</string>
+    <string name="settings_health_background_ok">นาฬิกาปลุกทำงานเบื้องหลังได้</string>
+    <string name="settings_health_background_problem">การทำงานเบื้องหลังของนาฬิกาปลุกถูกจำกัดอยู่</string>
+    <string name="settings_health_background_why">ถ้าจำกัดการทำงานเบื้องหลัง Android อาจไม่ให้แอปเตรียมการปลุกไว้ในตอนที่คุณไม่ได้ใช้งานแอป</string>
+
+    <string name="settings_health_standby_title">สถานะสแตนด์บายของแอป</string>
+    <string name="settings_health_standby_ok">Android ถือว่านาฬิกาปลุกเป็นแอปที่คุณใช้งานอยู่</string>
+    <string name="settings_health_standby_problem">Android ย้ายนาฬิกาปลุกไปอยู่ในกลุ่มสแตนด์บายที่มีความสำคัญต่ำ</string>
+    <string name="settings_health_standby_failed">Android จำกัดนาฬิกาปลุกไว้เพราะคิดว่าเป็นแอปที่แทบไม่ได้ใช้</string>
+    <string name="settings_health_standby_why">แอปที่ไม่ค่อยได้เปิดจะได้โอกาสทำงานน้อยลง การตั้งให้ใช้แบตเตอรี่ได้ไม่จำกัดและเปิดแอปบ้างเป็นครั้งคราวจะช่วยให้แอปยังทำงานอยู่</string>
+
+    <string name="settings_health_hibernation_title">หยุดกิจกรรมของแอปชั่วคราวหากไม่ได้ใช้</string>
+    <string name="settings_health_hibernation_ok">Android จะไม่หยุดนาฬิกาปลุกชั่วคราว แม้ไม่ได้เปิดแอปมานาน</string>
+    <string name="settings_health_hibernation_problem">Android อาจหยุดนาฬิกาปลุกชั่วคราว ถ้าไม่ได้เปิดแอปเป็นเวลาหลายเดือน</string>
+    <string name="settings_health_hibernation_why">แอปที่ถูกหยุดชั่วคราวจะเสียสิทธิ์ที่ได้รับไว้และการปลุกจะหยุดทำงาน นาฬิกาปลุกอาจไม่ได้ถูกเปิดเลยเป็นเดือน ๆ จึงควรปิดตัวเลือกนี้</string>
+
+    <string name="settings_health_dnd_title">สิทธิ์เข้าถึงโหมดห้ามรบกวน</string>
+    <string name="settings_health_dnd_ok">เวลาเข้านอนเปิดและปิดโหมดห้ามรบกวนให้คุณได้</string>
+    <string name="settings_health_dnd_problem">นาฬิกาปลุกเปลี่ยนโหมดห้ามรบกวนไม่ได้</string>
+    <string name="settings_health_dnd_why">การปลุกดังได้เสมอแม้เปิดโหมดห้ามรบกวน สิทธิ์นี้จำเป็นเฉพาะเมื่ออยากให้แอปเปิดและปิดโหมดห้ามรบกวนให้อัตโนมัติตามเวลาเข้านอน</string>
+
+    <string name="settings_health_volume_title">ระดับเสียงปลุก</string>
+    <string name="settings_health_volume_ok">ระดับเสียงปลุกของเครื่องเปิดอยู่</string>
+    <string name="settings_health_volume_problem">ระดับเสียงปลุกของเครื่องเป็นศูนย์</string>
+    <string name="settings_health_volume_why">การปลุกที่กำหนดระดับเสียงเองยังดังตามปกติ แต่การปลุกที่ใช้ระดับเสียงปลุกของเครื่องจะเงียบ</string>
+
+    <string name="settings_health_registered_title">การปลุกที่ลงทะเบียนกับ Android</string>
+    <string name="settings_health_registered_ok">การปลุกที่จะถึงทุกรายการลงทะเบียนกับ Android ครบแล้ว</string>
+    <string name="settings_health_registered_problem">มีการปลุกบางรายการหายไป และลงทะเบียนใหม่ให้แล้ว</string>
+    <string name="settings_health_registered_failed">มีการปลุกบางรายการที่ยังไม่ได้ลงทะเบียนกับ Android</string>
+    <string name="settings_health_registered_why">การปลุกจะดังได้ก็ต่อเมื่อ Android รู้จักการปลุกนั้น แอปจะตรวจเรื่องนี้เป็นระยะและลงทะเบียนรายการที่หายไปใหม่ให้ เช่น หลังจากแอปถูกบังคับหยุด</string>
+
+    <string name="settings_health_never_sleeping_title">แอปที่ไม่สลีปเลย</string>
+    <string name="settings_health_never_sleeping_ok">คุณยืนยันแล้วว่านาฬิกาปลุกอยู่ใน “แอปที่ไม่สลีปเลย”</string>
+    <string name="settings_health_never_sleeping_problem">เพิ่มนาฬิกาปลุกใน “แอปที่ไม่สลีปเลย” ในการตั้งค่าแบตเตอรี่</string>
+    <string name="settings_health_never_sleeping_why">Samsung จะสั่งให้แอปที่คิดว่าคุณไม่ได้ใช้เข้าสู่โหมดสลีป และแอปที่สลีปลึกอาจปลุกไม่ดัง แอปที่ไม่สลีปเลยจะทำงานได้ตลอดเวลา</string>
+
+    <string name="settings_health_unused_sleep_title">ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป</string>
+    <string name="settings_health_unused_sleep_ok">คุณยืนยันแล้วว่าปิด “ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป” ไว้</string>
+    <string name="settings_health_unused_sleep_problem">ปิด “ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป” ในการตั้งค่าแบตเตอรี่</string>
+    <string name="settings_health_unused_sleep_why">ถ้าเปิดตัวเลือกนี้ไว้ Samsung อาจสั่งให้นาฬิกาปลุกสลีปเองเมื่อคุณไม่ได้เปิดแอปมาสองสามวัน</string>
+
+    <string name="settings_health_auto_restart_title">รีสตาร์ตอัตโนมัติของการดูแลอุปกรณ์</string>
+    <string name="settings_health_auto_restart_ok">รับทราบแล้ว: การปลุกยังทำงานแม้การดูแลอุปกรณ์รีสตาร์ตเครื่อง</string>
+    <string name="settings_health_auto_restart_problem">การดูแลอุปกรณ์อาจรีสตาร์ตเครื่องตอนกลางคืนเพื่อให้เครื่องทำงานลื่นไหล</string>
+    <string name="settings_health_auto_restart_why">ไม่เป็นไร เพราะการปลุกจะถูกตั้งใหม่ทันทีที่เครื่องเปิด และดังได้แม้ยังไม่ได้ปลดล็อก แค่อย่าตั้งเวลารีสตาร์ตให้ตรงกับเวลาที่มักมีการปลุก</string>
+
+    <string name="settings_health_recents_title">เปิดค้างไว้ในแอปล่าสุด</string>
+    <string name="settings_health_recents_ok">คุณยืนยันแล้วว่านาฬิกาปลุกถูกเปิดค้างไว้ในแอปล่าสุด</string>
+    <string name="settings_health_recents_problem">ล็อกนาฬิกาปลุกไว้ในแอปล่าสุด เพื่อไม่ให้ปุ่ม “ปิดทั้งหมด” หยุดแอป</string>
+    <string name="settings_health_recents_why">การกดปิดแอปทั้งหมดจากหน้าแอปล่าสุดอาจหยุดงานเบื้องหลังของนาฬิกาปลุก แอปที่ตั้งให้เปิดค้างไว้จะไม่ถูกปิดไปด้วย</string>
+
+    <string name="settings_health_guard_title">ตัวเฝ้าการปลุก</string>
+    <string name="settings_health_guard_ok">ตัวเฝ้าการปลุกกำลังทำงาน</string>
+    <string name="settings_health_guard_problem">เปิดตัวเฝ้าการปลุกไว้แต่ยังไม่ทำงานตอนนี้ จะเริ่มทำงานอีกครั้งเมื่อเปิดแอป</string>
+    <string name="settings_health_guard_why">ตัวเฝ้าการปลุกเป็นตัวเลือกเสริมที่แสดงการแจ้งเตือนเล็ก ๆ ค้างไว้ เพื่อให้ Android ปิดแอปน้อยลง เปิดได้ด้านล่างนี้ถ้าเคยพลาดการปลุกมาก่อน</string>
+
+    <string name="settings_health_watch_title">Galaxy Watch</string>
+    <string name="settings_health_watch_ok">นาฬิกาของคุณเชื่อมต่ออยู่</string>
+    <string name="settings_health_watch_problem">ไม่พบนาฬิกาที่ติดตั้งนาฬิกาปลุกไว้</string>
+    <string name="settings_health_watch_why">ไม่บังคับ ถ้าติดตั้งแอปบนนาฬิกา การปลุกจะสั่นที่ข้อมือด้วย และกดเลื่อนหรือปิดปลุกจากนาฬิกาได้</string>
+
+    <string name="settings_health_test_title">ทดสอบการปลุก</string>
+    <string name="settings_health_test_ok">การปลุกทดสอบครั้งล่าสุดดังตามปกติ</string>
+    <string name="settings_health_test_problem">ลองทดสอบการปลุกเพื่อให้แน่ใจว่าทุกอย่างทำงานได้</string>
+    <string name="settings_health_test_failed">การปลุกทดสอบครั้งล่าสุดไม่ดัง</string>
+    <string name="settings_health_test_why">การทดสอบเป็นวิธีเดียวที่จะมั่นใจได้ว่าเสียง หน้าจอปลุก และการตั้งค่าของเครื่องทำงานร่วมกันได้จริง</string>
+    <!-- %1$s = เช่น "เมื่อวาน เวลา 21:00" -->
+    <string name="settings_health_test_last">ทดสอบล่าสุด: %1$s</string>
+
+    <!-- ขั้นตอนการตั้งค่า -->
+    <string-array name="settings_steps_battery">
+        <item>แตะ อนุญาต แล้วเลือก อนุญาต ในกล่องข้อความที่ขึ้นมา</item>
+        <item>ถ้าไม่มีกล่องข้อความขึ้นมา ให้เปิด การตั้งค่า › แอปพลิเคชัน › นาฬิกาปลุก › แบตเตอรี่</item>
+        <item>เลือก ไม่จำกัด (Unrestricted)</item>
+    </string-array>
+    <string-array name="settings_steps_hibernation">
+        <item>เปิด การตั้งค่า › แอปพลิเคชัน › นาฬิกาปลุก</item>
+        <item>ปิด “หยุดกิจกรรมของแอปชั่วคราวหากไม่ได้ใช้” (Pause app activity if unused)</item>
+    </string-array>
+    <string-array name="settings_steps_never_sleeping">
+        <item>เปิด การตั้งค่า › แบตเตอรี่</item>
+        <item>แตะ ขีดจำกัดการใช้งานเบื้องหลัง (Background usage limits)</item>
+        <item>แตะ แอปที่ไม่สลีปเลย (Never sleeping apps) แล้วแตะ + (เพิ่ม)</item>
+        <item>เลือกนาฬิกาปลุก แล้วแตะ เพิ่ม</item>
+        <item>ถ้าเห็นนาฬิกาปลุกอยู่ใน แอปที่สลีป หรือ แอปที่สลีปลึก ให้นำออกจากรายการนั้นด้วย</item>
+    </string-array>
+    <string-array name="settings_steps_unused_sleep">
+        <item>เปิด การตั้งค่า › แบตเตอรี่</item>
+        <item>แตะ ขีดจำกัดการใช้งานเบื้องหลัง (Background usage limits)</item>
+        <item>ปิด ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป (Put unused apps to sleep)</item>
+    </string-array>
+    <string-array name="settings_steps_auto_restart">
+        <item>เปิด การตั้งค่า › การดูแลอุปกรณ์ (Device care)</item>
+        <item>แตะ ⋮ (ตัวเลือกเพิ่มเติม) › ระบบอัตโนมัติ (Automation)</item>
+        <item>ดูที่ รีสตาร์ตอัตโนมัติตามเวลาที่ตั้ง (Auto restart at set times) แล้วเลือกเวลาที่ไม่มีการปลุก หรือปิดไว้</item>
+    </string-array>
+    <string-array name="settings_steps_recents">
+        <item>ขณะเปิดนาฬิกาปลุกอยู่ ให้เปิดหน้าแอปล่าสุด (ปัดขึ้นจากขอบล่างค้างไว้ หรือแตะปุ่มแอปล่าสุด)</item>
+        <item>แตะไอคอนนาฬิกาปลุกที่อยู่เหนือภาพตัวอย่างของแอป</item>
+        <item>เลือก เปิดค้างไว้ (Keep open) ใน One UI เวอร์ชันเก่าจะชื่อว่า ล็อกแอปนี้</item>
+        <item>ถ้ามีไอคอนแม่กุญแจบนภาพตัวอย่าง แปลว่าตั้งค่าสำเร็จแล้ว</item>
+    </string-array>
+
+    <!-- ทดสอบการปลุก -->
+    <string name="settings_test_title">ทดสอบการปลุก</string>
+    <string name="settings_test_body">ปลุกในอีก 10 วินาทีด้วยเสียงปลุกเริ่มต้นของคุณ ลองล็อกเครื่องไว้เพื่อดูหน้าจอล็อกด้วย</string>
+    <string name="settings_test_start">ทดสอบการปลุก</string>
+    <string name="settings_test_again">ทดสอบอีกครั้ง</string>
+    <string name="settings_test_cancel">ยกเลิก</string>
+    <string name="settings_test_rings_in">จะดังในอีก</string>
+    <string name="settings_test_ringing">การปลุกทดสอบกำลังดัง</string>
+    <!-- %1$s = เช่น "เมื่อวาน เวลา 21:00" -->
+    <string name="settings_test_last_ok">ทดสอบล่าสุดดังตามปกติ: %1$s</string>
+    <!-- %1$s = เช่น "เมื่อวาน เวลา 21:00" -->
+    <string name="settings_test_last_failed">ทดสอบล่าสุดไม่ดัง: %1$s</string>
+    <string name="settings_test_result_title">นาฬิกาดังไหม</string>
+    <string name="settings_test_result_body_seen">การปลุกทดสอบเพิ่งดังไป คุณได้ยินเสียงและเห็นหน้าจอปลุกไหม</string>
+    <string name="settings_test_result_body_unseen">ถึงเวลานี้การปลุกทดสอบน่าจะดังไปแล้ว นาฬิกาดังไหม</string>
+    <string name="settings_test_result_yes">ดังแล้ว</string>
+    <string name="settings_test_result_no">ไม่ดัง</string>
+    <string name="settings_test_alarm_label">ทดสอบการปลุก</string>
+    <string name="settings_test_error">ตั้งการปลุกทดสอบไม่สำเร็จ ลองอีกครั้ง</string>
+
+    <!-- ตารางการปลุก -->
+    <string name="settings_integrity_title">ตารางการปลุก</string>
+    <string name="settings_integrity_unknown">กำลังตรวจว่า Android รู้จักการปลุกรายการไหนบ้าง…</string>
+    <!-- %1$s = จำนวนที่ควรมี, %2$s = จำนวนที่ลงทะเบียนแล้ว -->
+    <string name="settings_integrity_counts">ควรมี %1$s · ลงทะเบียนกับ Android แล้ว %2$s</string>
+    <string name="settings_integrity_next_matches">การปลุกครั้งถัดไปที่ Android แสดงตรงกับในแอป</string>
+    <string name="settings_integrity_next_differs">การปลุกครั้งถัดไปที่ Android แสดงไม่ตรงกับในแอป</string>
+    <plurals name="settings_integrity_missing">
+        <item quantity="other">มีการปลุกหายไป %1$s รายการ</item>
+    </plurals>
+    <!-- %1$s = เช่น "5 นาทีที่แล้ว" -->
+    <string name="settings_integrity_checked">ตรวจล่าสุด %1$s</string>
+    <string name="settings_integrity_repairing">กำลังแก้ไข…</string>
+    <string name="settings_integrity_repaired">ลงทะเบียนการปลุกที่หายไปใหม่แล้ว</string>
+    <string name="settings_integrity_nothing_missing">ไม่มีอะไรหายไป การปลุกทุกรายการลงทะเบียนครบแล้ว</string>
+    <string name="settings_integrity_failed">ตรวจไม่เสร็จ ลองอีกครั้ง</string>
+
+    <!-- ตัวช่วยตั้งค่า Samsung -->
+    <string name="settings_samsung_title">ตั้งค่าสำหรับ Samsung</string>
+    <!-- %1$s = ขั้นตอนปัจจุบัน, %2$s = จำนวนขั้นตอน -->
+    <string name="settings_samsung_step_of">ขั้นตอนที่ %1$s จาก %2$s</string>
+    <!-- %1$s = ขั้นตอนที่เสร็จ, %2$s = จำนวนขั้นตอน -->
+    <string name="settings_samsung_done_of">เสร็จแล้ว %1$s จาก %2$s</string>
+    <string name="settings_samsung_status_done">เสร็จแล้ว</string>
+    <string name="settings_samsung_status_todo">ยังไม่ได้ทำ</string>
+    <string name="settings_samsung_status_optional">ไม่บังคับ</string>
+    <string name="settings_samsung_previous">ย้อนกลับ</string>
+    <string name="settings_samsung_next">ถัดไป</string>
+    <string name="settings_samsung_skip">ข้าม</string>
+    <string name="settings_samsung_finish">เสร็จสิ้น</string>
+    <string name="settings_samsung_open_setting">เปิดการตั้งค่า</string>
+    <string name="settings_samsung_open_security">เปิดการตั้งค่าความปลอดภัย</string>
+
+    <string name="settings_samsung_notifications_title">การแจ้งเตือนและการแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string name="settings_samsung_notifications_why">เวลานาฬิกาดัง หน้าจอปลุกจะขึ้นบนหน้าจอล็อกผ่านการแจ้งเตือนแบบเต็มหน้าจอ จึงต้องอนุญาตทั้งการแจ้งเตือนและการแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string-array name="settings_samsung_notifications_steps">
+        <item>แตะ เปิดการตั้งค่า แล้วอนุญาตการแจ้งเตือน</item>
+        <item>กลับมาที่หน้านี้ ถ้าขั้นตอนยังไม่เสร็จ ให้แตะ เปิดการตั้งค่า อีกครั้ง แล้วเปิดการแจ้งเตือนแบบเต็มหน้าจอให้นาฬิกาปลุก</item>
+        <item>เปิดหมวดการแจ้งเตือน “นาฬิกาปลุกที่กำลังดัง” ไว้ และอนุญาตให้แสดงขึ้นบนหน้าจอ</item>
+    </string-array>
+    <string name="settings_samsung_battery_title">ใช้แบตเตอรี่ได้ไม่จำกัด</string>
+    <string name="settings_samsung_never_sleeping_title">เพิ่มใน แอปที่ไม่สลีปเลย</string>
+    <string name="settings_samsung_unused_sleep_title">ปิด ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป</string>
+    <string name="settings_samsung_pause_title">ปิด หยุดกิจกรรมของแอปชั่วคราวหากไม่ได้ใช้</string>
+    <string name="settings_samsung_recents_title">เปิดแอปค้างไว้ในแอปล่าสุด</string>
+    <string name="settings_samsung_watch_title">Galaxy Watch</string>
+    <string name="settings_samsung_watch_why">ไม่บังคับ ถ้ามีนาฬิกาปลุกบน Galaxy Watch การปลุกจะสั่นที่ข้อมือด้วย และกดเลื่อนหรือปิดปลุกจากนาฬิกาได้ แม้โทรศัพท์จะวางอยู่อีกฝั่งของห้อง</string>
+    <string-array name="settings_samsung_watch_steps">
+        <item>แตะ การตั้งค่านาฬิกา เพื่อดูว่านาฬิกาเชื่อมต่ออยู่หรือไม่</item>
+        <item>ถ้ายังไม่ได้ติดตั้งนาฬิกาปลุกบนนาฬิกา ดูวิธีติดตั้งได้ในหน้าการตั้งค่านาฬิกา</item>
+        <item>ให้นาฬิกาเชื่อมต่อกับโทรศัพท์เครื่องนี้ไว้ในแอป Galaxy Wearable</item>
+    </string-array>
+    <string name="settings_samsung_auto_blocker_title">การอัปเดตแอป</string>
+    <string name="settings_samsung_auto_blocker_why">นาฬิกาปลุกติดตั้งจากไฟล์ APK ไม่ได้มาจาก Galaxy Store หรือ Play Store ซึ่งตัวบล็อกอัตโนมัติ (Auto Blocker) ของ Samsung จะบล็อกการติดตั้งแบบนี้ จึงต้องปิดไว้ชั่วคราวตอนอัปเดต การปลุกและการตั้งค่าของคุณจะยังอยู่ครบ</string>
+    <string-array name="settings_samsung_auto_blocker_steps">
+        <item>เปิด การตั้งค่า › ความปลอดภัยและความเป็นส่วนตัว › ตัวบล็อกอัตโนมัติ (Auto Blocker)</item>
+        <item>ปิดตัวบล็อกอัตโนมัติ</item>
+        <item>ติดตั้งไฟล์ APK เวอร์ชันใหม่ทับแอปเดิม</item>
+        <item>เปิดตัวบล็อกอัตโนมัติกลับคืน</item>
+    </string-array>
+    <string name="settings_samsung_test_title">ทดสอบการปลุก</string>
+    <string-array name="settings_samsung_test_steps">
+        <item>แตะ ทดสอบการปลุก ด้านล่าง</item>
+        <item>ล็อกเครื่องแล้วรอ 10 วินาที</item>
+        <item>ดูว่านาฬิกาดังและหน้าจอปลุกขึ้นมาหรือไม่ แล้วตอบคำถาม</item>
+    </string-array>
+
+    <!-- ภาพจำลองหน้าการตั้งค่าในตัวช่วยตั้งค่า (ตกแต่ง) -->
+    <string name="settings_mock_notifications">การแจ้งเตือน</string>
+    <string name="settings_mock_allow_notifications">อนุญาตการแจ้งเตือน</string>
+    <string name="settings_mock_full_screen">การแจ้งเตือนแบบเต็มหน้าจอ</string>
+    <string name="settings_mock_categories">หมวดการแจ้งเตือน</string>
+    <string name="settings_mock_battery">แบตเตอรี่</string>
+    <string name="settings_mock_unrestricted">ไม่จำกัด</string>
+    <string name="settings_mock_optimised">เพิ่มประสิทธิภาพ</string>
+    <string name="settings_mock_restricted">จำกัด</string>
+    <string name="settings_mock_background_limits">ขีดจำกัดการใช้งานเบื้องหลัง</string>
+    <string name="settings_mock_sleeping_apps">แอปที่สลีป</string>
+    <string name="settings_mock_deep_sleeping_apps">แอปที่สลีปลึก</string>
+    <string name="settings_mock_never_sleeping_apps">แอปที่ไม่สลีปเลย</string>
+    <string name="settings_mock_put_unused_to_sleep">ให้แอปที่ไม่ได้ใช้เข้าสู่โหมดสลีป</string>
+    <string name="settings_mock_app_info">ข้อมูลแอป</string>
+    <string name="settings_mock_pause_unused">หยุดกิจกรรมของแอปชั่วคราวหากไม่ได้ใช้</string>
+    <string name="settings_mock_recents">แอปล่าสุด</string>
+    <string name="settings_mock_split_screen">เปิดในมุมมองแยกหน้าจอ</string>
+    <string name="settings_mock_keep_open">เปิดค้างไว้</string>
+    <string name="settings_mock_watch">Galaxy Watch</string>
+    <string name="settings_mock_watch_vibrate">สั่นที่นาฬิกา</string>
+    <string name="settings_mock_watch_snooze">เลื่อนหรือปิดปลุกจากข้อมือ</string>
+    <string name="settings_mock_security">ความปลอดภัยและความเป็นส่วนตัว</string>
+    <string name="settings_mock_auto_blocker">ตัวบล็อกอัตโนมัติ</string>
+    <string name="settings_mock_reinstall">ติดตั้งอัปเดต</string>
+    <string name="settings_mock_snooze">เลื่อนปลุก</string>
+    <string name="settings_mock_dismiss">ปิดปลุก</string>
+
+    <!-- การแจ้งเตือนเมื่อสำรองข้อมูลอัตโนมัติไม่สำเร็จ -->
+    <string name="settings_backup_channel_name">การสำรองข้อมูล</string>
+    <string name="settings_backup_channel_description">แจ้งให้ทราบเมื่อสำรองข้อมูลอัตโนมัติไม่สำเร็จ</string>
+    <string name="settings_backup_failed_notification_title">สำรองข้อมูลอัตโนมัติไม่สำเร็จ</string>
+    <string name="settings_backup_failed_notification_text">นาฬิกาปลุกบันทึกไฟล์สำรองลงในโฟลเดอร์ของคุณไม่ได้ เปิด การตั้งค่า › สำรองและกู้คืน เพื่อตรวจสอบโฟลเดอร์</string>
+
+    <!-- ใช้ร่วมกัน -->
+    <string name="settings_title">การตั้งค่า</string>
+    <string name="settings_app_name">นาฬิกาปลุก</string>
+    <!-- ตัวคั่นรายการสั้น ๆ -->
+    <string name="settings_list_separator">" "</string>
+    <string name="settings_no_file_picker">ไม่มีแอปในเครื่องที่เลือกไฟล์ได้</string>
+    <!-- TalkBack %1$s = ชื่อเสียงหรือรูปแบบการสั่น -->
+    <string name="settings_preview_play">ลองฟัง %1$s</string>
+    <!-- TalkBack %1$s = ชื่อเสียงหรือรูปแบบการสั่น -->
+    <string name="settings_preview_stop">หยุด %1$s</string>
+
+    <string name="settings_language_english">ภาษาอังกฤษ</string>
+    <string name="settings_language_thai">ภาษาไทย</string>
+    <string name="settings_dark_mode_system">ตามระบบ</string>
+    <string name="settings_dark_mode_light">สว่าง</string>
+    <string name="settings_dark_mode_dark">มืด</string>
+    <string name="settings_dark_mode_always_dark">มืดเสมอ</string>
+    <string name="settings_time_format_system">ตามเครื่อง</string>
+    <string name="settings_time_format_12">12 ชั่วโมง</string>
+    <string name="settings_time_format_24">24 ชั่วโมง</string>
+    <string name="settings_year_gregorian">คริสต์ศักราช (ค.ศ.)</string>
+    <string name="settings_year_buddhist">พุทธศักราช (พ.ศ.)</string>
+    <string name="settings_numerals_arabic">เลขอารบิก</string>
+    <string name="settings_numerals_thai">เลขไทย</string>
+    <string name="settings_temperature_celsius">เซลเซียส</string>
+    <string name="settings_temperature_fahrenheit">ฟาเรนไฮต์</string>
+    <!-- %1$s = ตัวเลข -->
+    <string name="settings_temperature_example_c">%1$s °C</string>
+    <!-- %1$s = ตัวเลข -->
+    <string name="settings_temperature_example_f">%1$s °F</string>
+
+    <string name="settings_vibration_basic">พื้นฐาน</string>
+    <string name="settings_vibration_heartbeat">จังหวะหัวใจ</string>
+    <string name="settings_vibration_rapid">รัวเร็ว</string>
+    <string name="settings_vibration_wave">คลื่น</string>
+    <string name="settings_vibration_sos">SOS</string>
+    <string name="settings_vibration_tick_tock">ติ๊กต็อก</string>
+    <string name="settings_vibration_escalating">แรงขึ้นเรื่อย ๆ</string>
+    <string name="settings_snooze_mode_fixed">เท่าเดิมทุกครั้ง</string>
+    <string name="settings_snooze_mode_fixed_desc">เลื่อนปลุกนานเท่ากันทุกครั้ง</string>
+    <string name="settings_snooze_mode_decreasing">สั้นลงทุกครั้ง</string>
+    <string name="settings_snooze_mode_decreasing_desc">แต่ละครั้งสั้นกว่าครั้งก่อน 1 นาที</string>
+    <string name="settings_snooze_mode_mission">ทำภารกิจก่อนเลื่อนปลุก</string>
+    <string name="settings_snooze_mode_mission_desc">ต้องทำภารกิจปลุกให้เสร็จจึงจะเลื่อนปลุกได้ ไม่ใช่แค่ตอนปิดปลุก</string>
+    <string name="settings_snooze_mode_harder">ยากขึ้นทุกครั้ง</string>
+    <string name="settings_snooze_mode_harder_desc">ภารกิจจะยากขึ้นหนึ่งระดับหลังเลื่อนปลุกแต่ละครั้ง</string>
+    <string name="settings_snooze_off">ไม่เลื่อนปลุก</string>
+    <string name="settings_button_none">ไม่ทำอะไร</string>
+    <string name="settings_button_snooze">เลื่อนปลุก</string>
+    <string name="settings_button_dismiss">ปิดปลุก</string>
+    <string name="settings_auto_action_snooze">เลื่อนปลุก</string>
+    <string name="settings_auto_action_dismiss">หยุดดัง</string>
+    <string name="settings_watch_mode_both">โทรศัพท์และนาฬิกา</string>
+    <string name="settings_watch_mode_both_desc">ดังทั้งสองเครื่อง ปิดปลุกจากเครื่องไหนก็ได้</string>
+    <string name="settings_watch_mode_watch">เฉพาะนาฬิกา</string>
+    <string name="settings_watch_mode_watch_desc">สั่นที่นาฬิกาอย่างเดียว ถ้านาฬิกาไม่ตอบภายใน 1 นาที โทรศัพท์จะดังแทน</string>
+    <string name="settings_watch_mode_phone">เฉพาะโทรศัพท์</string>
+    <string name="settings_watch_mode_phone_desc">นาฬิกาไม่สั่นและไม่ดัง</string>
+    <string name="settings_sound_vibrate_only">สั่นอย่างเดียว</string>
+    <string name="settings_sound_playlist">เพลย์ลิสต์</string>
+
+    <string name="settings_weather_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="settings_weather_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="settings_weather_cloudy">เมฆมาก</string>
+    <string name="settings_weather_fog">หมอก</string>
+    <string name="settings_weather_drizzle">ฝนปรอย ๆ</string>
+    <string name="settings_weather_rain">ฝนตก</string>
+    <string name="settings_weather_heavy_rain">ฝนตกหนัก</string>
+    <string name="settings_weather_thunderstorm">พายุฝนฟ้าคะนอง</string>
+    <string name="settings_weather_snow">หิมะตก</string>
+    <string name="settings_weather_unknown">ไม่ทราบ</string>
+
+    <!-- หน้าการตั้งค่าหลัก -->
+    <string name="settings_hub_section_alarms">การปลุก</string>
+    <string name="settings_hub_section_features">ฟีเจอร์</string>
+    <string name="settings_hub_section_general">ทั่วไป</string>
+    <string name="settings_hub_critical_body">การตั้งค่าบางอย่างอาจทำให้การปลุกไม่ดัง หน้าตรวจความพร้อมจะบอกวิธีแก้</string>
+    <string name="settings_hub_open_health">เปิดหน้าตรวจความพร้อม</string>
+    <!-- %1$s = ธีม, %2$s = ชุดสี, %3$s = โหมดมืด -->
+    <string name="settings_hub_appearance_summary">%1$s · %2$s · %3$s</string>
+    <!-- %1$s = ภาษา, %2$s = รูปแบบเวลา -->
+    <string name="settings_hub_region_summary">%1$s · %2$s</string>
+    <!-- %1$s = ชื่อเสียง, %2$s = การเลื่อนปลุก -->
+    <string name="settings_hub_defaults_summary">%1$s · %2$s</string>
+    <!-- %1$s = ระยะเวลา เช่น "5 นาที" -->
+    <string name="settings_hub_snooze_summary">เลื่อนปลุก %1$s</string>
+    <plurals name="settings_hub_health_problems">
+        <item quantity="other">ควรตรวจสอบ %1$s รายการ</item>
+    </plurals>
+    <string name="settings_hub_samsung_summary">กันการปลุกไม่ให้โดนระบบประหยัดแบตปิด ทีละขั้นตอน</string>
+    <string name="settings_hub_integrations_summary">สภาพอากาศ วันหยุด ปฏิทิน SmartThings Galaxy Watch และอื่น ๆ</string>
+    <string name="settings_hub_sleep">การนอนและเวลาเข้านอน</string>
+    <string name="settings_hub_sleep_off">ปิดการเตือนเวลาเข้านอนอยู่</string>
+    <!-- %1$s = เวลาเข้านอน เช่น "22:30" -->
+    <string name="settings_hub_sleep_on">เข้านอนเวลา %1$s</string>
+    <string name="settings_hub_morning_off">ปิด</string>
+    <plurals name="settings_hub_morning_items">
+        <item quantity="other">มี %1$s รายการในเช็กลิสต์</item>
+    </plurals>
+    <string name="settings_hub_backup_off">ส่งออก กู้คืน และสำรองข้อมูลอัตโนมัติ</string>
+    <string name="settings_hub_backup_on_never">เปิดสำรองข้อมูลอัตโนมัติแล้ว · ยังไม่มีไฟล์สำรอง</string>
+    <!-- %1$s = เช่น "วันนี้ เวลา 03:00" -->
+    <string name="settings_hub_backup_on">สำรองล่าสุด: %1$s</string>
+    <string name="settings_hub_accessibility_default">ปุ่มใหญ่ คอนทราสต์สูง ภาพเคลื่อนไหว และการสั่นตอบสนอง</string>
+    <!-- %1$s = เวอร์ชัน -->
+    <string name="settings_hub_about_summary">เวอร์ชัน %1$s · สัญญาอนุญาต · บันทึกการเปลี่ยนแปลง</string>
+
+    <!-- รูปลักษณ์ -->
+    <string name="settings_appearance_title">รูปลักษณ์</string>
+    <string name="settings_appearance_preview">ตัวอย่าง</string>
+    <string name="settings_appearance_preview_button">เลื่อนปลุก</string>
+    <string name="settings_appearance_preview_chip">วันทำงาน</string>
+    <!-- %1$s = ฟอนต์ข้อความ, %2$s = ฟอนต์นาฬิกา -->
+    <string name="settings_appearance_preview_fonts">ข้อความ: %1$s · นาฬิกา: %2$s</string>
+    <string name="settings_appearance_theme">ธีม</string>
+    <!-- %1$s = แบบหน้าปัด เช่น "ตัวเลข LCD" -->
+    <string name="settings_appearance_clock_face">หน้าปัด: %1$s</string>
+    <string name="settings_appearance_palette">ชุดสี</string>
+    <string name="settings_appearance_dark_mode">โหมดมืด</string>
+    <!-- %1$s = ชื่อธีม -->
+    <string name="settings_appearance_dark_only">ธีม %1$s ออกแบบมาให้เป็นโทนมืด จึงใช้แบบมืดเสมอ</string>
+    <string name="settings_appearance_fonts">ฟอนต์</string>
+    <string name="settings_font_body">ฟอนต์ข้อความ</string>
+    <string name="settings_font_clock">ฟอนต์นาฬิกา</string>
+    <string name="settings_font_scale">ขนาดตัวอักษร</string>
+    <string name="settings_font_scale_help">ปรับเพิ่มจากขนาดตัวอักษรของเครื่อง นาฬิกาปลุกรองรับรวมกันได้ถึง 200%</string>
+    <string name="settings_font_all">ทั้งหมด</string>
+    <string name="settings_font_thai_filter">มีตัวอักษรไทย</string>
+    <string name="settings_font_thai_supported">รองรับภาษาไทย</string>
+    <string name="settings_font_imported">ฟอนต์ที่นำเข้า</string>
+    <string name="settings_font_imported_title">ฟอนต์ของคุณ</string>
+    <string name="settings_font_imported_none">ยังไม่ได้นำเข้าฟอนต์</string>
+    <string name="settings_font_import_footer">นำเข้าไฟล์ .ttf หรือ .otf ถ้าฟอนต์ไม่มีตัวอักษรไทย ข้อความภาษาไทยจะแสดงด้วยฟอนต์ไทยที่เข้ากัน</string>
+    <string name="settings_font_import">นำเข้าฟอนต์</string>
+    <string name="settings_font_importing">กำลังนำเข้า…</string>
+    <!-- %1$s = ขนาดไฟล์ เช่น "120 kB" -->
+    <string name="settings_font_imported_size">%1$s</string>
+    <!-- %1$s = ชื่อฟอนต์ -->
+    <string name="settings_font_imported_message">ฟอนต์ %1$s พร้อมใช้งานแล้ว</string>
+    <!-- %1$s = ชื่อฟอนต์ -->
+    <string name="settings_font_deleted_message">ลบฟอนต์ %1$s แล้ว</string>
+    <!-- %1$s = ชื่อฟอนต์ -->
+    <string name="settings_font_delete_title">ลบฟอนต์ %1$s ไหม</string>
+    <string name="settings_font_delete_message">ข้อความและนาฬิกาที่ใช้ฟอนต์นี้จะกลับไปใช้ฟอนต์ตามธีม</string>
+    <string name="settings_font_delete_action">ลบ</string>
+    <!-- TalkBack %1$s = ชื่อฟอนต์ -->
+    <string name="settings_font_delete_description">ลบฟอนต์ %1$s</string>
+    <string name="settings_ring_section">หน้าจอปลุก</string>
+    <string name="settings_ring_theme">ธีมหน้าจอปลุก</string>
+    <string name="settings_ring_theme_same">เหมือนกับแอป</string>
+    <string name="settings_ring_palette">ชุดสี</string>
+    <string name="settings_ring_footer">ใช้หน้าตาแบบอื่นตอนนาฬิกาดัง เช่น Flip Clock หรือ AMOLED Black สำหรับตอนกลางคืน การปลุกแต่ละรายการยังเลือกธีมของตัวเองได้</string>
+    <string name="settings_icon_title">ไอคอนแอป</string>
+    <string name="settings_icon_footer">หน้าตาของไอคอนบนหน้าจอหลักและในหน้ารวมแอป</string>
+    <string name="settings_icon_default">รุ่งอรุณ</string>
+    <string name="settings_icon_midnight">เที่ยงคืน</string>
+    <string name="settings_icon_daylight">กลางวัน</string>
+    <string name="settings_icon_neon">นีออน</string>
+    <string name="settings_icon_current">ใช้อยู่</string>
+    <!-- TalkBack %1$s = ชื่อไอคอน -->
+    <string name="settings_icon_current_description">%1$s ไอคอนที่ใช้อยู่</string>
+    <!-- %1$s = ชื่อไอคอน -->
+    <string name="settings_icon_confirm_title">เปลี่ยนเป็นไอคอน %1$s ไหม</string>
+    <string name="settings_icon_confirm_message">ไอคอนบนหน้าจอหลักจะเปลี่ยนภายในไม่กี่วินาที บน One UI คุณอาจต้องเพิ่มไอคอนลงในหน้าจอหลักใหม่อีกครั้ง</string>
+    <string name="settings_icon_confirm_action">เปลี่ยน</string>
+    <string name="settings_icon_changed">เปลี่ยนไอคอนแอปแล้ว</string>
+    <string name="settings_appearance_reset">รีเซ็ตรูปลักษณ์</string>
+    <string name="settings_appearance_reset_title">รีเซ็ตรูปลักษณ์ไหม</string>
+    <string name="settings_appearance_reset_message">ธีม ชุดสี โหมดมืด ฟอนต์ ขนาดตัวอักษร และธีมหน้าจอปลุกจะกลับเป็นค่าเริ่มต้น ส่วนฟอนต์ที่นำเข้าและไอคอนแอปจะยังอยู่</string>
+    <string name="settings_appearance_reset_action">รีเซ็ต</string>
+    <string name="settings_appearance_reset_done">รีเซ็ตรูปลักษณ์แล้ว</string>
+
+    <!-- ภาษาและภูมิภาค -->
+    <string name="settings_region_title">ภาษาและภูมิภาค</string>
+    <string name="settings_region_example">รูปแบบวันที่และเวลา</string>
+    <!-- %1$s = เวลาเช้า, %2$s = เวลาเย็น, %3$s = อุณหภูมิ -->
+    <string name="settings_region_example_details">%1$s · %2$s · %3$s</string>
+    <string name="settings_region_language">ภาษา</string>
+    <string name="settings_region_language_footer">แอปจะเปิดหน้าจอใหม่เป็นภาษาที่เลือก เปลี่ยนภาษาได้จาก การตั้งค่าของ Android › แอปพลิเคชัน › นาฬิกาปลุก › ภาษา ด้วย</string>
+    <string name="settings_region_formats">รูปแบบ</string>
+    <string name="settings_region_time_format">รูปแบบเวลา</string>
+    <string name="settings_region_year">ปี</string>
+    <string name="settings_region_numerals">ตัวเลข</string>
+    <string name="settings_region_first_day">วันแรกของสัปดาห์</string>
+    <!-- %1$s = ชื่อวัน -->
+    <string name="settings_region_first_day_default">ตามภาษา (%1$s)</string>
+    <string name="settings_region_temperature">อุณหภูมิ</string>
+    <!-- %1$s = ชื่อตัวเลือก, %2$s = ตัวอย่าง -->
+    <string name="settings_region_value_example">%1$s · %2$s</string>
+    <!-- %1$s = เวลา, %2$s = วันที่ -->
+    <string name="settings_region_numerals_example">%1$s · %2$s</string>
+    <string name="settings_region_numerals_footer">หน้าปัดแบบดิจิทัล เช่น ตัวเลข LCD และจุดพิกเซล จะแสดงเลขอารบิกเสมอเหมือนนาฬิกาจริง</string>
+
+    <!-- ค่าเริ่มต้นของการปลุก -->
+    <string name="settings_defaults_title">ค่าเริ่มต้นของการปลุก</string>
+    <string name="settings_defaults_intro_title">สำหรับการปลุกใหม่</string>
+    <string name="settings_defaults_intro_body">การปลุกที่สร้างใหม่จะเริ่มด้วยค่าเหล่านี้ ส่วนการปลุกที่มีอยู่แล้วจะใช้ค่าของตัวเองต่อไป</string>
+    <string name="settings_defaults_sound">เสียง</string>
+    <string name="settings_defaults_tone">เสียงปลุก</string>
+    <string name="settings_defaults_tone_loud">ดังพิเศษ</string>
+    <string name="settings_defaults_tone_footer">แตะ ▶ เพื่อลองฟัง เสียงตัวอย่างจะดังตามระดับเสียงปลุก แม้เปิดโหมดเงียบอยู่</string>
+    <string name="settings_defaults_volume">ระดับเสียง</string>
+    <string name="settings_defaults_fade">ค่อย ๆ ดังขึ้น</string>
+    <string name="settings_defaults_vibration">การสั่น</string>
+    <string name="settings_defaults_vibrate">สั่น</string>
+    <string name="settings_defaults_pattern">รูปแบบการสั่น</string>
+    <string name="settings_defaults_snooze">เลื่อนปลุก</string>
+    <string name="settings_defaults_snooze_allow">อนุญาตให้เลื่อนปลุก</string>
+    <string name="settings_defaults_snooze_duration">ระยะเลื่อนปลุก</string>
+    <string name="settings_defaults_snooze_max">เลื่อนปลุกได้</string>
+    <string name="settings_defaults_snooze_unlimited">ไม่จำกัด</string>
+    <plurals name="settings_defaults_snooze_times">
+        <item quantity="other">%1$s ครั้ง</item>
+    </plurals>
+    <string name="settings_defaults_snooze_mode">รูปแบบการเลื่อนปลุก</string>
+    <string name="settings_defaults_ringing">การดัง</string>
+    <string name="settings_defaults_ring_duration">ดังนาน</string>
+    <string name="settings_defaults_auto_action">ถ้าไม่มีใครปิด</string>
+    <string name="settings_defaults_volume_buttons">ปุ่มปรับระดับเสียง</string>
+    <string name="settings_defaults_media_buttons">ปุ่มควบคุมสื่อ</string>
+    <string name="settings_defaults_buttons_footer">ถ้าการปลุกมีภารกิจ การกดปิดปลุกจะเปิดภารกิจปลุกขึ้นมาก่อน</string>
+    <string name="settings_defaults_media_footer">ปุ่มเล่นบนหูฟัง Galaxy Buds หรือ S Pen (Air actions)</string>
+    <string name="settings_defaults_flip">คว่ำเพื่อเลื่อนปลุก</string>
+    <string name="settings_defaults_flip_summary">คว่ำหน้าจอโทรศัพท์ลงเพื่อเลื่อนปลุก</string>
+    <string name="settings_defaults_watch">Galaxy Watch</string>
+    <string name="settings_defaults_watch_mode">ให้ดังที่ไหน</string>
+    <string name="settings_defaults_test">ลองใช้ค่าเหล่านี้</string>
+    <string name="settings_defaults_test_label">ค่าเริ่มต้นของการปลุก</string>
+    <string name="settings_defaults_test_scheduled">การปลุกทดสอบจะดังในอีก 5 วินาที</string>
+
+    <!-- สำรองและกู้คืน -->
+    <string name="settings_backup_title">สำรองและกู้คืน</string>
+    <string name="settings_backup_export_title">สำรองข้อมูลเป็นไฟล์</string>
+    <string name="settings_backup_export_body">บันทึกการปลุก กลุ่ม ตัวจับเวลา นาฬิกาโลก วันหยุด และการตั้งค่าไว้ในไฟล์เดียว โดยไม่รวมโทเค็น SmartThings และข้อมูลลับอื่น ๆ</string>
+    <string name="settings_backup_export">ส่งออกไฟล์สำรอง</string>
+    <string name="settings_backup_import_title">กู้คืน</string>
+    <string name="settings_backup_import_body">กู้คืนจากไฟล์สำรอง เลือกได้ว่าจะเพิ่มการปลุกในไฟล์เข้ากับของที่มีอยู่ หรือแทนที่ทั้งหมด</string>
+    <string name="settings_backup_import">กู้คืนจากไฟล์</string>
+    <string name="settings_backup_auto_title">สำรองข้อมูลอัตโนมัติ</string>
+    <string name="settings_backup_auto">สำรองข้อมูลอัตโนมัติ</string>
+    <string name="settings_backup_auto_summary">บันทึกไฟล์สำรองพร้อมวันที่ลงในโฟลเดอร์ของคุณ</string>
+    <string name="settings_backup_auto_summary_no_folder">เลือกโฟลเดอร์ก่อนจึงจะเปิดได้</string>
+    <string name="settings_backup_auto_footer">เคล็ดลับ: ในหน้าต่างเลือกโฟลเดอร์ เลือกโฟลเดอร์ใน Google Drive ได้ ไฟล์สำรองจะปลอดภัยแม้โทรศัพท์จะเป็นอะไรไป แอปจะเก็บไฟล์สำรองอัตโนมัติไว้ 10 ไฟล์ล่าสุด</string>
+    <string name="settings_backup_folder">โฟลเดอร์</string>
+    <string name="settings_backup_folder_none">ยังไม่ได้เลือก</string>
+    <string name="settings_backup_folder_unnamed">โฟลเดอร์ที่เลือกไว้</string>
+    <string name="settings_backup_folder_lost">นาฬิกาปลุกบันทึกลงโฟลเดอร์นี้ไม่ได้แล้ว โปรดเลือกโฟลเดอร์อีกครั้ง</string>
+    <string name="settings_backup_interval">ความถี่</string>
+    <string name="settings_backup_interval_daily">ทุกวัน</string>
+    <plurals name="settings_backup_interval_days">
+        <item quantity="other">ทุก %1$s วัน</item>
+    </plurals>
+    <!-- %1$s = เช่น "วันนี้ เวลา 03:00" -->
+    <string name="settings_backup_last">สำรองล่าสุด: %1$s</string>
+    <string name="settings_backup_last_never">ยังไม่มีไฟล์สำรองอัตโนมัติ</string>
+    <string name="settings_backup_now">สำรองตอนนี้</string>
+    <!-- %1$s = สิ่งที่อยู่ในไฟล์สำรอง -->
+    <string name="settings_backup_exported">บันทึกไฟล์สำรองแล้ว: %1$s</string>
+    <string name="settings_backup_backed_up">บันทึกไฟล์สำรองแล้ว</string>
+    <!-- %1$s = ชื่อโฟลเดอร์ -->
+    <string name="settings_backup_backed_up_to">บันทึกไฟล์สำรองลงใน %1$s แล้ว</string>
+    <plurals name="settings_backup_count_alarms">
+        <item quantity="other">การปลุก %1$s รายการ</item>
+    </plurals>
+    <plurals name="settings_backup_count_groups">
+        <item quantity="other">กลุ่ม %1$s กลุ่ม</item>
+    </plurals>
+    <plurals name="settings_backup_count_timers">
+        <item quantity="other">ตัวจับเวลา %1$s รายการ</item>
+    </plurals>
+    <plurals name="settings_backup_count_world_clocks">
+        <item quantity="other">นาฬิกาโลก %1$s เมือง</item>
+    </plurals>
+    <plurals name="settings_backup_count_holidays">
+        <item quantity="other">วันหยุด %1$s วัน</item>
+    </plurals>
+    <plurals name="settings_backup_count_other">
+        <item quantity="other">รายการอื่น ๆ อีก %1$s รายการ</item>
+    </plurals>
+    <!-- %1$s = รายการแรก ๆ, %2$s = รายการสุดท้าย -->
+    <string name="settings_backup_count_join">%1$s และ%2$s</string>
+    <string name="settings_backup_count_settings_only">การตั้งค่าของคุณ</string>
+    <string name="settings_backup_mode_title">กู้คืนข้อมูล</string>
+    <string name="settings_backup_mode_merge">เพิ่มเข้ากับการปลุกที่มี</string>
+    <string name="settings_backup_mode_merge_desc">การปลุกและรายการอื่น ๆ ในไฟล์สำรองจะถูกเพิ่มต่อจากของที่คุณมีอยู่</string>
+    <string name="settings_backup_mode_replace">แทนที่ทั้งหมด</string>
+    <string name="settings_backup_mode_replace_desc">ลบการปลุกและการตั้งค่าปัจจุบันทั้งหมด แล้วกู้คืนจากไฟล์สำรอง</string>
+    <string name="settings_backup_mode_restore">กู้คืน</string>
+    <string name="settings_backup_replace_confirm_title">แทนที่ทั้งหมดไหม</string>
+    <string name="settings_backup_replace_confirm_message">การปลุก ตัวจับเวลา นาฬิกาโลก และการตั้งค่าปัจจุบันจะถูกลบและแทนที่ด้วยข้อมูลในไฟล์สำรอง ย้อนกลับไม่ได้</string>
+    <string name="settings_backup_replace_confirm_action">แทนที่</string>
+    <string name="settings_backup_restored_title">กู้คืนเรียบร้อย</string>
+    <!-- %1$s = สิ่งที่กู้คืน, %2$s = เวอร์ชันแอปที่สร้างไฟล์สำรอง -->
+    <string name="settings_backup_restored_merged">เพิ่ม%1$sแล้ว (ไฟล์สำรองจากเวอร์ชัน %2$s)</string>
+    <!-- %1$s = สิ่งที่กู้คืน, %2$s = เวอร์ชันแอปที่สร้างไฟล์สำรอง -->
+    <string name="settings_backup_restored_replaced">กู้คืน%1$sแล้ว (ไฟล์สำรองจากเวอร์ชัน %2$s)</string>
+    <string name="settings_backup_failed_export">บันทึกไฟล์สำรองไม่สำเร็จ</string>
+    <string name="settings_backup_failed_import">กู้คืนไม่สำเร็จ</string>
+    <string name="settings_backup_failed_now">สำรองข้อมูลไม่สำเร็จ</string>
+    <string name="settings_backup_failed_folder">ใช้โฟลเดอร์นี้ไม่ได้</string>
+    <string name="settings_backup_failed_generic">ไฟล์มีปัญหา ลองอีกครั้งหรือเลือกไฟล์อื่น</string>
+
+    <!-- การช่วยการเข้าถึง -->
+    <string name="settings_accessibility_title">การช่วยการเข้าถึง</string>
+    <string name="settings_accessibility_display">การแสดงผลและการโต้ตอบ</string>
+    <string name="settings_accessibility_large_buttons">ปุ่มขนาดใหญ่</string>
+    <string name="settings_accessibility_large_buttons_summary">ปุ่มใหญ่ขึ้นทุกหน้า กดง่ายแม้ยังงัวเงียอยู่</string>
+    <string name="settings_accessibility_high_contrast">คอนทราสต์สูง</string>
+    <string name="settings_accessibility_high_contrast_summary">สีและเส้นขอบชัดขึ้นในทุกธีม</string>
+    <string name="settings_accessibility_reduce_motion">ลดการเคลื่อนไหว</string>
+    <string name="settings_accessibility_reduce_motion_summary">ไม่มีพื้นหลังเคลื่อนไหว แผ่นพลิก หรือเอฟเฟกต์เรืองแสง</string>
+    <string name="settings_accessibility_haptics">การสั่นตอบสนอง</string>
+    <string name="settings_accessibility_haptics_summary">สั่นเบา ๆ เมื่อกดปุ่มและสวิตช์</string>
+    <string name="settings_accessibility_text">ขนาดตัวอักษร</string>
+    <string name="settings_accessibility_text_footer">TalkBack อ่านได้ทุกหน้าของแอป รวมถึงหน้าจอปลุก</string>
+    <string name="settings_accessibility_system_font">ขนาดตัวอักษรของเครื่อง</string>
+
+    <!-- กิจวัตรยามเช้า -->
+    <string name="settings_morning_title">กิจวัตรยามเช้า</string>
+    <string name="settings_morning_checklist">เช็กลิสต์</string>
+    <string name="settings_morning_checklist_footer">แสดงหลังปิดปลุก สำหรับการปลุกที่เปิดใช้กิจวัตรยามเช้าไว้</string>
+    <string name="settings_morning_enabled">กิจวัตรยามเช้า</string>
+    <string name="settings_morning_enabled_summary">เช็กลิสต์สำหรับเริ่มวันใหม่หลังตื่นนอน</string>
+    <string name="settings_morning_empty">ยังไม่มีรายการ ลองเพิ่มสิ่งที่อยากทำ เช่น “ดื่มน้ำหนึ่งแก้ว” หรือ “เปิดม่าน”</string>
+    <string name="settings_morning_add">เพิ่มรายการ</string>
+    <string name="settings_morning_add_title">รายการใหม่</string>
+    <string name="settings_morning_edit_title">แก้ไขรายการ</string>
+    <string name="settings_morning_item_label">สิ่งที่ต้องทำ</string>
+    <string name="settings_morning_item_placeholder">ดื่มน้ำหนึ่งแก้ว</string>
+    <string name="settings_morning_save">บันทึก</string>
+    <string name="settings_morning_delete">ลบ</string>
+    <!-- TalkBack %1$s = ข้อความของรายการ -->
+    <string name="settings_morning_edit">แก้ไข %1$s</string>
+    <!-- TalkBack %1$s = ข้อความของรายการ -->
+    <string name="settings_morning_move_up">เลื่อน %1$s ขึ้น</string>
+    <!-- TalkBack %1$s = ข้อความของรายการ -->
+    <string name="settings_morning_move_down">เลื่อน %1$s ลง</string>
+    <string name="settings_morning_quotes">คำคมประจำวัน</string>
+    <string name="settings_morning_quotes_enabled">แสดงคำคม</string>
+    <string name="settings_morning_quotes_summary">คำคมสั้น ๆ เป็นภาษาของคุณหลังปิดปลุก และในสรุปยามเช้า</string>
+    <string name="settings_morning_news">ข่าว</string>
+    <string name="settings_morning_news_footer">หัวข้อข่าวจากฟีด RSS หรือ Atom ที่คุณเลือก แสดงหลังปิดปลุกและอ่านให้ฟังในสรุปยามเช้า เว้นว่างไว้ถ้าไม่ต้องการข่าว</string>
+    <string name="settings_morning_feed_url">ที่อยู่ฟีด</string>
+    <string name="settings_morning_feed_invalid">ใส่ที่อยู่ที่ขึ้นต้นด้วย https://</string>
+    <string name="settings_morning_feed_test">ทดสอบฟีด</string>
+    <string name="settings_morning_feed_save">บันทึก</string>
+    <string name="settings_morning_feed_saved">บันทึกฟีดแล้ว</string>
+    <string name="settings_morning_feed_ok">ฟีดใช้งานได้ หัวข้อข่าวล่าสุด:</string>
+    <string name="settings_morning_feed_empty">โหลดฟีดได้ แต่ยังไม่มีหัวข้อข่าว</string>
+    <string name="settings_morning_feed_failed">โหลดฟีดไม่ได้ ตรวจสอบที่อยู่และการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="settings_morning_feed_placeholder">https://example.com/feed.xml</string>
+
+    <!-- การเชื่อมต่อ -->
+    <string name="settings_integrations_title">การเชื่อมต่อ</string>
+    <string name="settings_integrations_section_info">ข้อมูล</string>
+    <string name="settings_integrations_section_devices">อุปกรณ์และแอป</string>
+    <string name="settings_integrations_weather">สภาพอากาศ</string>
+    <string name="settings_integrations_weather_no_data">เปิดอยู่ · ยังไม่มีข้อมูลสภาพอากาศ</string>
+    <!-- %1$s = อุณหภูมิ, %2$s = สภาพอากาศ -->
+    <string name="settings_integrations_weather_now">%1$s · %2$s</string>
+    <!-- %1$s = อุณหภูมิ, %2$s = สภาพอากาศ, %3$s = สถานที่ -->
+    <string name="settings_integrations_weather_now_place">%1$s · %2$s · %3$s</string>
+    <string name="settings_integrations_holidays">วันหยุดนักขัตฤกษ์</string>
+    <string name="settings_integrations_holidays_thai">วันหยุดราชการไทย</string>
+    <plurals name="settings_integrations_holiday_calendars">
+        <item quantity="other">ปฏิทิน %1$s รายการ</item>
+    </plurals>
+    <plurals name="settings_integrations_holidays_year">
+        <item quantity="other">ปีนี้มีวันหยุด %1$s วัน</item>
+    </plurals>
+    <!-- %1$s = แหล่งข้อมูล, %2$s = จำนวน -->
+    <string name="settings_integrations_holidays_count">%1$s · %2$s</string>
+    <string name="settings_integrations_calendar">ปลุกตามปฏิทิน</string>
+    <string name="settings_integrations_calendar_none">ปลุกก่อนนัดแรกของวัน</string>
+    <string name="settings_integrations_calendar_permission">ต้องอนุญาตให้เข้าถึงปฏิทิน</string>
+    <!-- %1$s = จำนวนที่เปิด, %2$s = ทั้งหมด -->
+    <string name="settings_integrations_on_of">เปิดอยู่ %1$s จาก %2$s</string>
+    <string name="settings_integrations_location">ปลุกตามสถานที่</string>
+    <string name="settings_integrations_location_none">ปลุกเมื่อใกล้ถึงป้ายรถหรือสถานที่ที่เลือก</string>
+    <string name="settings_integrations_smartthings">SmartThings</string>
+    <string name="settings_integrations_connected">เชื่อมต่อแล้ว</string>
+    <string name="settings_integrations_not_connected">ยังไม่ได้เชื่อมต่อ</string>
+    <string name="settings_integrations_watch">Galaxy Watch</string>
+    <string name="settings_integrations_watch_sync_off">ปิดการซิงก์อยู่</string>
+    <string name="settings_integrations_watch_none">ไม่พบนาฬิกา</string>
+    <!-- %1$s = ชื่อนาฬิกา -->
+    <string name="settings_integrations_watch_connected">เชื่อมต่อกับ %1$s แล้ว</string>
+    <!-- %1$s = ชื่อนาฬิกา -->
+    <string name="settings_integrations_watch_away">จับคู่กับ %1$s แล้ว แต่ไม่ได้อยู่ใกล้ ๆ</string>
+    <string name="settings_integrations_health">Health Connect</string>
+    <string name="settings_integrations_health_permission">ต้องอนุญาตการเข้าถึง</string>
+    <string name="settings_integrations_health_not_installed">ยังไม่ได้ติดตั้ง</string>
+    <string name="settings_integrations_health_update">ต้องอัปเดต</string>
+    <string name="settings_integrations_health_not_supported">ใช้ไม่ได้ในเครื่องนี้</string>
+    <string name="settings_integrations_music">แอปเพลง</string>
+    <string name="settings_integrations_music_none">ไม่พบแอปเพลง</string>
+
+    <!-- เกี่ยวกับ -->
+    <string name="settings_about_title">เกี่ยวกับ</string>
+    <!-- %1$s = เวอร์ชัน เช่น "1.0.0 (1)" -->
+    <string name="settings_about_version">เวอร์ชัน %1$s</string>
+    <!-- %1$s = วันที่, %2$s = เวลา -->
+    <string name="settings_about_built_at">build เมื่อ %1$s เวลา %2$s</string>
+    <string name="settings_about_ai_title">พัฒนาโดยใช้ AI</string>
+    <!-- %1$s = ชื่อโมเดล AI, %2$s = เวอร์ชัน, %3$s = วันที่ build -->
+    <string name="settings_about_ai_disclaimer">แอปนี้พัฒนาโดยใช้ AI ช่วย (โมเดล: %1$s) เวอร์ชัน %2$s build เมื่อ %3$s</string>
+    <string name="settings_about_model_not_specified">ไม่ได้ระบุ</string>
+    <string name="settings_about_whats_new">มีอะไรใหม่</string>
+    <!-- %1$s = เวอร์ชัน -->
+    <string name="settings_about_whats_new_summary">ไฮไลต์ของเวอร์ชัน %1$s</string>
+    <string name="settings_about_licenses_summary">ฟอนต์ ไลบรารี ข้อมูลแผนที่ และข้อมูลสภาพอากาศ</string>
+    <string name="settings_about_source">ซอร์สโค้ด</string>
+    <string name="settings_about_no_browser">ไม่พบเบราว์เซอร์สำหรับเปิดลิงก์</string>
+    <string name="settings_about_show_whats_new">แสดง “มีอะไรใหม่” หลังอัปเดต</string>
+    <string name="settings_about_show_whats_new_summary">แสดงครั้งเดียวเมื่อเปิดเวอร์ชันใหม่เป็นครั้งแรก</string>
+    <!-- %1$s = เวอร์ชัน -->
+    <string name="settings_whats_new_title">มีอะไรใหม่ในเวอร์ชัน %1$s</string>
+    <!-- %1$s = ชื่อโมเดล AI -->
+    <string name="settings_whats_new_ai_note">แอปนี้พัฒนาโดยใช้ AI ช่วย (โมเดล: %1$s)</string>
+    <string name="settings_whats_new_see_all">ดูการเปลี่ยนแปลงทั้งหมด</string>
+    <string name="settings_whats_new_got_it">เข้าใจแล้ว</string>
+    <string name="settings_changelog_title">บันทึกการเปลี่ยนแปลง</string>
+    <!-- %1$s = เวอร์ชัน -->
+    <string name="settings_changelog_version">เวอร์ชัน %1$s</string>
+    <!-- %1$s = วันที่ -->
+    <string name="settings_changelog_released">เผยแพร่เมื่อ %1$s</string>
+    <string name="settings_changelog_current">ที่ติดตั้งอยู่</string>
+    <string name="settings_changelog_new">ใหม่</string>
+    <string name="settings_changelog_improved">ปรับปรุง</string>
+    <string name="settings_changelog_fixed">แก้ไข</string>
+    <string name="settings_changelog_empty">ไม่พบบันทึกการเปลี่ยนแปลง</string>
+
+    <!-- สัญญาอนุญาต -->
+    <string name="settings_licenses_title">สัญญาอนุญาต</string>
+    <string name="settings_licenses_intro">นาฬิกาปลุกสร้างขึ้นด้วยซอฟต์แวร์โอเพนซอร์สและข้อมูลแบบเปิด ขอขอบคุณทุกคนที่สร้างสิ่งเหล่านี้</string>
+    <string name="settings_licenses_content">เสียงและข้อมูล</string>
+    <string name="settings_licenses_tones">เสียงปลุก</string>
+    <string name="settings_licenses_tones_summary">เสียงต้นฉบับที่ทำขึ้นสำหรับแอปนี้</string>
+    <string name="settings_licenses_tones_text">เสียงปลุก เสียงตัวจับเวลา และเสียงช่วยให้หลับทั้งหมดในแอป สร้างขึ้นโดยโปรเจกต์นาฬิกาปลุกเอง ไม่มีเสียงบันทึกจากบุคคลภายนอก</string>
+    <string name="settings_licenses_osm">ข้อมูลแผนที่</string>
+    <string name="settings_licenses_osm_summary">© ผู้ร่วมพัฒนา OpenStreetMap · ODbL 1.0</string>
+    <string name="settings_licenses_osm_text">แผนที่ในการปลุกตามสถานที่ใช้ข้อมูล © ผู้ร่วมพัฒนา OpenStreetMap ภายใต้สัญญาอนุญาต Open Database License (ODbL 1.0) ดูรายละเอียดที่ openstreetmap.org/copyright</string>
+    <string name="settings_licenses_weather">ข้อมูลสภาพอากาศ</string>
+    <string name="settings_licenses_weather_summary">สภาพอากาศจาก Open-Meteo.com · CC BY 4.0</string>
+    <string name="settings_licenses_weather_text">พยากรณ์อากาศและการค้นหาสถานที่มาจาก Open-Meteo.com ภายใต้สัญญาอนุญาตครีเอทีฟคอมมอนส์แบบแสดงที่มา 4.0 (CC BY 4.0) ดูรายละเอียดที่ open-meteo.com</string>
+    <string name="settings_licenses_libraries">ไลบรารี</string>
+    <!-- %1$s = หน้าที่ของไลบรารี, %2$s = ชื่อสัญญาอนุญาต -->
+    <string name="settings_licenses_library_summary">%1$s · %2$s</string>
+    <string name="settings_licenses_fonts">ฟอนต์</string>
+    <string name="settings_licenses_fonts_footer">แตะฟอนต์เพื่ออ่านสัญญาอนุญาตฉบับเต็ม ฟอนต์ทั้งหมดในแอปใช้สัญญาอนุญาต SIL Open Font License 1.1</string>
+    <string name="settings_licenses_text_missing">ไม่มีข้อความสัญญาอนุญาตในเวอร์ชันนี้</string>
+    <string name="settings_licenses_mlkit_notice">ML Kit ให้บริการโดย Google ภายใต้ข้อกำหนดในการให้บริการของ ML Kit (developers.google.com/ml-kit/terms) การจดจำทั้งหมดทำงานบนเครื่อง</string>
+    <string name="settings_licenses_play_notice">บริการ Google Play (Wearable และ Location) ให้บริการโดย Google ภายใต้สัญญาอนุญาต Android Software Development Kit (developer.android.com/studio/terms) และข้อกำหนดในการให้บริการของ Google APIs</string>
+    <string name="settings_lib_androidx_desc">Core, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager และ Glance</string>
+    <string name="settings_lib_compose_desc">ส่วนติดต่อผู้ใช้</string>
+    <string name="settings_lib_kotlin_desc">ภาษา, coroutines และ serialization</string>
+    <string name="settings_lib_material_icons_desc">ไอคอน</string>
+    <string name="settings_lib_media3_desc">การเล่นเสียง</string>
+    <string name="settings_lib_camerax_desc">กล้องสำหรับภารกิจสแกน QR และถ่ายรูป</string>
+    <string name="settings_lib_mlkit_desc">อ่านบาร์โค้ด จดจำภาพ และลายมือบนเครื่อง</string>
+    <string name="settings_lib_play_services_desc">การเชื่อมต่อ Galaxy Watch และตำแหน่ง</string>
+    <string name="settings_lib_health_connect_desc">ข้อมูลการนอนจาก Samsung Health</string>
+    <string name="settings_lib_okhttp_desc">การเชื่อมต่อเครือข่าย</string>
+    <string name="settings_lib_osmdroid_desc">แผนที่สำหรับการปลุกตามสถานที่</string>
+    <string name="settings_lib_wear_desc">แอปบน Galaxy Watch ไทล์ และคอมพลิเคชัน</string>
+    <string name="settings_lib_guava_desc">เครื่องมือที่แอปบนนาฬิกาใช้</string>
+
+    <!-- เริ่มต้นใช้งาน -->
+    <string name="settings_onboarding_language_title">ยินดีต้อนรับ</string>
+    <string name="settings_onboarding_welcome">นาฬิกาปลุก</string>
+    <string name="settings_onboarding_language_body">Choose your language · เลือกภาษา</string>
+    <string name="settings_onboarding_language_note">เปลี่ยนภาษาได้ทุกเมื่อใน การตั้งค่า › ภาษาและภูมิภาค</string>
+    <string name="settings_onboarding_theme_title">เลือกหน้าตาที่ชอบ</string>
+    <string name="settings_onboarding_theme_body">มีธีมให้เลือก 12 แบบ แต่ละแบบมีหน้าปัดนาฬิกาของตัวเองและมีชุดสีให้เลือกหลายชุด แตะเพื่อลองใช้ได้เลย</string>
+    <string name="settings_onboarding_theme_note">ชุดสี โหมดมืด และฟอนต์ ปรับได้ใน การตั้งค่า › รูปลักษณ์</string>
+    <string name="settings_onboarding_permissions_title">อนุญาตสิ่งที่การปลุกต้องใช้</string>
+    <string name="settings_onboarding_permissions_body">สิทธิ์เหล่านี้ทำให้การปลุกดังตรงเวลาและขึ้นบนหน้าจอล็อกได้</string>
+    <string name="settings_onboarding_permissions_note">ตรวจทั้งหมดนี้อีกครั้งได้ภายหลังใน การตั้งค่า › ความพร้อมในการปลุก</string>
+    <string name="settings_onboarding_allowed">อนุญาตแล้ว</string>
+    <string name="settings_onboarding_not_allowed">ยังไม่ได้อนุญาต</string>
+    <string name="settings_onboarding_samsung_title">กันระบบประหยัดแบตของ Samsung</string>
+    <string name="settings_onboarding_samsung_body">โทรศัพท์ Samsung จะสั่งให้แอปเข้าสู่โหมดสลีปเพื่อประหยัดแบตเตอรี่ และนาฬิกาปลุกที่สลีปอยู่อาจไม่ดัง การตั้งค่าไม่กี่อย่างช่วยป้องกันได้</string>
+    <string name="settings_onboarding_samsung_card">คู่มือสั้น ๆ จะพาตั้งค่าทีละอย่างพร้อมภาพประกอบ แล้วลองปลุกทดสอบให้ดู</string>
+    <string name="settings_onboarding_samsung_action">เริ่มทำตามคู่มือ</string>
+    <string name="settings_onboarding_samsung_later">ทำภายหลังได้ใน การตั้งค่า › ตั้งค่าสำหรับ Samsung</string>
+    <string name="settings_onboarding_watch_title">Galaxy Watch</string>
+    <string name="settings_onboarding_watch_body">มี Galaxy Watch ไหม การปลุกสั่นที่ข้อมือได้ด้วย ข้ามขั้นตอนนี้ไปก่อนก็ได้</string>
+    <string name="settings_onboarding_watch_action">ตั้งค่านาฬิกา</string>
+    <string name="settings_onboarding_done_title">พร้อมใช้งานแล้ว</string>
+    <string name="settings_onboarding_done_body">เพิ่มการปลุกแรกได้ในหน้าถัดไป ทุกอย่างที่เลือกไว้เปลี่ยนได้ในการตั้งค่า</string>
+    <string name="settings_onboarding_done_missing_title">ยังอนุญาตไม่ครบ</string>
+    <plurals name="settings_onboarding_done_missing">
+        <item quantity="other">ยังขาดสิทธิ์อีก %1$s อย่าง หน้าตรวจความพร้อมใน การตั้งค่า › ความพร้อมในการปลุก จะช่วยแก้ไขให้</item>
+    </plurals>
+    <string name="settings_onboarding_done_tip">เคล็ดลับ: ลองทดสอบการปลุกใน การตั้งค่า › ความพร้อมในการปลุก เพื่อให้มั่นใจว่าทุกอย่างทำงานได้</string>
+    <string name="settings_onboarding_finish">เริ่มใช้งาน</string>
+</resources>
