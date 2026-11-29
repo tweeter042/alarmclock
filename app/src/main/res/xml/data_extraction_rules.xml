@@ -1,14 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android backup (Android 12 and later): cloud backup and device-to-device transfer.
+
+    Everything is backed up except what is excluded below, so the user's data and settings come
+    back on a new phone: alarms, groups, timers, world clocks, holidays, history, morning routine,
+    mission codes and photos, calendar and location alarm rules (device_database alarmclock.db,
+    device_file mission_photos/), the settings and the stopwatch (device_file datastore/), which
+    alarms "turn off all alarms" switched off (widget_automation.xml) and the wake-up calculator's
+    old preference that the settings take over once restored (sleep_calculator.xml).
+
+    Excluded:
+    - Secrets: SecretStore (core:data), sealed with a Keystore key that never leaves the phone.
+    - Runtime state of this phone, wrong on any other (or later on this one):
+      core:alarm             alarmclock_engine_state.xml: volume to restore after a ring, pending
+                             snoozes, boot count, playlist positions, stopped sunrises;
+                             engine_ring_journal.json: the rings of an interrupted update.
+      feature:sleep          sleep_bedtime_state.xml: whether the app turned Do Not Disturb on (a
+                             backup taken at night would make it "own" DND after a restore).
+      feature:clock          clock_bedside.xml: bedside clock brightness and red light.
+      feature:integrations   integ_location_alarms.xml: the geofences registered on this phone;
+                             integ_osmdroid.xml: the map library's set-up (cache paths).
+      core:ui                ui_permission_requests.xml: the permissions this phone has asked for.
+      feature:connected      conn_smartthings.xml: SmartThings sign-in state and cached names;
+                             conn_wear.xml: when this phone last synced its watch.
+      feature:widgets        widget_previews.xml: the widget previews published on this phone;
+                             files datastore/: the widget library's state of this phone's widgets.
+    - Cloud backup only: imported fonts (core:designsystem, files fonts/). One may be up to 32 MB,
+      more than the 25 MB a cloud backup may hold, and a single such font would stop every cloud
+      backup of the alarms. The theme font is used until the font is imported again. Device
+      transfer has no such limit and copies them.
+
+    Never backed up anyway: no_backup/ (weather, calendar and news caches, ML Kit models,
+    WorkManager) and the caches.
+
+    backup_rules.xml repeats the cloud rules for Android 11 and older; BackupRulesTest checks both.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="secrets.xml" />
-        <!-- feature:connected: SmartThings sign-in state and cached names, watch sync state (per device). -->
+        <exclude domain="device_sharedpref" path="alarmclock_engine_state.xml" />
+        <exclude domain="device_file" path="engine_ring_journal.json" />
+        <exclude domain="device_sharedpref" path="sleep_bedtime_state.xml" />
+        <exclude domain="device_sharedpref" path="clock_bedside.xml" />
+        <exclude domain="device_sharedpref" path="integ_location_alarms.xml" />
+        <exclude domain="sharedpref" path="integ_osmdroid.xml" />
+        <exclude domain="device_sharedpref" path="ui_permission_requests.xml" />
         <exclude domain="sharedpref" path="conn_smartthings.xml" />
         <exclude domain="sharedpref" path="conn_wear.xml" />
+        <exclude domain="sharedpref" path="widget_previews.xml" />
+        <exclude domain="file" path="datastore" />
+        <exclude domain="file" path="fonts" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="secrets.xml" />
+        <exclude domain="device_sharedpref" path="alarmclock_engine_state.xml" />
+        <exclude domain="device_file" path="engine_ring_journal.json" />
+        <exclude domain="device_sharedpref" path="sleep_bedtime_state.xml" />
+        <exclude domain="device_sharedpref" path="clock_bedside.xml" />
+        <exclude domain="device_sharedpref" path="integ_location_alarms.xml" />
+        <exclude domain="sharedpref" path="integ_osmdroid.xml" />
+        <exclude domain="device_sharedpref" path="ui_permission_requests.xml" />
         <exclude domain="sharedpref" path="conn_smartthings.xml" />
         <exclude domain="sharedpref" path="conn_wear.xml" />
+        <exclude domain="sharedpref" path="widget_previews.xml" />
+        <exclude domain="file" path="datastore" />
     </device-transfer>
 </data-extraction-rules>
