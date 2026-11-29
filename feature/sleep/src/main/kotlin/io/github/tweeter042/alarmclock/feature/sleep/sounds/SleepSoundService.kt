@@ -536,10 +536,11 @@ class SleepSoundService : Service() {
         PendingIntent.getService(this, action.hashCode(), Intent(this, SleepSoundService::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
     ).build()
 
+    /** Tapping the notification (or the media controls) opens the sleep sounds screen. */
     private fun contentIntent(): PendingIntent = PendingIntent.getActivity(
         this,
         REQUEST_OPEN,
-        MainIntents.openRoute(this, MainIntents.ROUTE_SLEEP),
+        MainIntents.openRoute(this, MainIntents.ROUTE_SLEEP_SOUNDS),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

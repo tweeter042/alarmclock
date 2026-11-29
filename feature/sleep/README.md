@@ -68,7 +68,8 @@ DST gaps move forward, overlaps use the earlier offset. `BedtimeController` runs
 - Audio focus: an alarm or a call takes focus and stops the sound; short sounds duck it;
   unplugging headphones pauses. Timer: the fade-out ends exactly at the timer end.
 - MediaSession (lock screen / One UI media controls, headset keys) and a notification with
-  pause, "+15 min" and stop. The UI binds (`BoundSleepSoundPlayer`) for the live state.
+  pause, "+15 min" and stop; tapping either opens the sounds screen
+  (`MainIntents.ROUTE_SLEEP_SOUNDS`). The UI binds (`BoundSleepSoundPlayer`) for the live state.
 
 ## Stats
 
