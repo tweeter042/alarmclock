@@ -82,6 +82,9 @@
                     android:host="*"
                     android:path="/alarmclock/watch-timers"
                     android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data
                     android:host="*"
                     android:path="/alarmclock/watch-stopwatch"
