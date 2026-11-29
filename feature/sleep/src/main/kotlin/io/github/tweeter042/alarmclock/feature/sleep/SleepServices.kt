@@ -15,6 +15,8 @@ import io.github.tweeter042.alarmclock.feature.sleep.bedtime.SleepChannels
 import io.github.tweeter042.alarmclock.feature.sleep.bedtime.SystemBatteryReader
 import io.github.tweeter042.alarmclock.feature.sleep.bedtime.SystemBedtimeNotifier
 import io.github.tweeter042.alarmclock.feature.sleep.bedtime.SystemDndControl
+import io.github.tweeter042.alarmclock.feature.sleep.calculator.FallAsleepMigration
+import io.github.tweeter042.alarmclock.feature.sleep.calculator.PrefsLegacyFallAsleepStore
 import io.github.tweeter042.alarmclock.feature.sleep.internal.SleepTrace
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -101,10 +103,16 @@ class SleepServices(
      * Creates the notification channels and keeps the bedtime reminder and bedtime registered
      * with AlarmManager whenever the bedtime settings change (also right away). Idempotent; works
      * before the first unlock (settings live in device-protected storage).
+     *
+     * Also moves the wake-up calculator's old time-to-fall-asleep preference into the settings
+     * once ([FallAsleepMigration]; after the first unlock, else `SleepBootReceiver` does it).
      */
     fun start() {
         if (!started.compareAndSet(false, true)) return
         SleepChannels.ensure(appContext)
+        appScope.launch {
+            FallAsleepMigration(deps.settings, PrefsLegacyFallAsleepStore(appContext)).runSafely()
+        }
         appScope.launch {
             deps.settings.settings
                 .map { it.bedtime }

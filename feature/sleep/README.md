@@ -9,7 +9,7 @@ Nothing here is on the ring path: every step is guarded, and alarms ring whateve
 | Route | Screen |
 |---|---|
 | `SleepRoute` (tab) | Tonight (bedtime → next alarm against the sleep goal, ring chart), last night from Health Connect with its stages, Smart wake status with the Galaxy Watch, the sound playing, and the tools |
-| `WakeCalculatorRoute` | "Sleep now" → wake-up times after 4/5/6 cycles (tap = `AlarmEditRoute(presetHour, presetMinute)`); "Wake up at…" → bedtimes (tap = make it the bedtime, with Undo); time to fall asleep (default 15 min, remembered) |
+| `WakeCalculatorRoute` | "Sleep now" → wake-up times after 4/5/6 cycles (tap = `AlarmEditRoute(presetHour, presetMinute)`); "Wake up at…" → bedtimes (tap = make it the bedtime, with Undo); time to fall asleep (default 15 min, `settings.bedtime.fallAsleepMinutes`, backed up with the settings) |
 | `BedtimeSettingsRoute` | enable, time, days, goal, reminder lead, Do Not Disturb (+ access prompt) and "off when the alarm is dismissed", battery check, dim lights (`SmartThingsDevicePicker`, capability `switchLevel`) |
 | `SleepSoundsRoute` | 8 sounds, volume, timer 15/30/45/60/90/∞ min, fade-out; choices are kept in `settings.sleepSounds` |
 | `SleepStatsRoute` | 7/30 days: sleep per night (Health Connect, else estimated), wake-up time regularity, snoozes, mission time |
@@ -30,6 +30,11 @@ sleep.start()
 - `start()` creates the channels and keeps the reminder and bedtime registered whenever
   `settings.bedtime` changes. `SleepBootReceiver` re-registers them after reboots, updates and
   clock/time-zone changes; each trigger registers the next one.
+- Older builds kept the calculator's time to fall asleep in their own SharedPreferences
+  (`sleep_calculator`, credential-encrypted). `calculator/FallAsleepMigration` moves it into
+  `settings.bedtime.fallAsleepMinutes` once and deletes the old file: at `start()` (after the
+  first unlock; otherwise `SleepBootReceiver` on BOOT_COMPLETED) and before the calculator shows
+  the value. Settings that already hold a time of their own keep it.
 - `hooks.onRingFinished` turns our Do Not Disturb off when a morning alarm (ALARM / CALENDAR) is
   dismissed. A safety-net trigger does it a few hours after the alarm if that never happens (or at
   the end of the sleep goal when there is no alarm).
