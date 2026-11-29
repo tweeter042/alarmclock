@@ -263,8 +263,19 @@ class WidgetThemeGalleryScreenshotTest {
     /** One next-alarm widget per theme (light where the theme has a light mode). */
     @Test
     fun allThemes() {
-        val shots = ThemeCatalog.themes.flatMap { info ->
-            val settings = Board.settings(info.id, dark = !info.supportsLight)
+        board("widget_themes_next_alarm", Board.settings(ThemeId.MINIMAL), dark = false) { gallery(highContrast = false) }
+    }
+
+    /** High contrast: outlines at least 1.5 dp (also on themes without one), full-strength text. */
+    @Test
+    fun allThemesHighContrast() {
+        board("widget_themes_next_alarm_high_contrast", Board.settings(ThemeId.MINIMAL), dark = false) { gallery(highContrast = true) }
+    }
+
+    private fun gallery(highContrast: Boolean): List<WidgetShot> =
+        ThemeCatalog.themes.flatMap { info ->
+            val plain = Board.settings(info.id, dark = !info.supportsLight)
+            val settings = plain.copy(accessibility = plain.accessibility.copy(highContrast = highContrast))
             listOf(
                 WidgetShot("${info.nameEn}", WidgetShots.FourByOne) {
                     io.github.tweeter042.alarmclock.feature.widgets.glance.ProvideWidgetTheme(
@@ -275,6 +286,4 @@ class WidgetThemeGalleryScreenshotTest {
                 },
             )
         }
-        board("widget_themes_next_alarm", Board.settings(ThemeId.MINIMAL), dark = false) { shots }
-    }
 }

@@ -46,7 +46,7 @@ data class WidgetThemeSpec(
                 dark = palette.dark,
                 mode = mode,
                 dynamic = info.id == ThemeId.MATERIAL_YOU && palette.id == DYNAMIC_PALETTE_ID,
-                style = WidgetStyle.of(info.id),
+                style = WidgetStyle.of(info.id, highContrast = accessibility.highContrast),
                 clockFont = WidgetStyle.clockFont(info.id, appearance.clockFontId),
                 highContrast = accessibility.highContrast,
             )

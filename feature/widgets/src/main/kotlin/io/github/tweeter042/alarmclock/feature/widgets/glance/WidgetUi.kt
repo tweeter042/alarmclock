@@ -215,8 +215,10 @@ internal fun WidgetFrame(
     val style = widgetStyle
     val radius = style.cornerRadius.dp
     val border = style.borderWidth.dp
-    var card = GlanceModifier.fillMaxSize().background(colors.background.provider)
-    card = if (style.systemCorners) card.cornerRadius(android.R.dimen.system_app_widget_background_radius) else card.cornerRadius(maxOf(0.dp, radius - border))
+    // Material You takes the launcher's widget radius, for every layer (an outline in high contrast too).
+    fun GlanceModifier.corners(radius: Dp): GlanceModifier =
+        if (style.systemCorners) cornerRadius(android.R.dimen.system_app_widget_background_radius) else cornerRadius(radius)
+    var card = GlanceModifier.fillMaxSize().background(colors.background.provider).corners(maxOf(0.dp, radius - border))
     if (onClick != null) card = card.clickable(onClick)
     if (description != null) card = card.semantics { contentDescription = description }
     card = card.padding(padding)
@@ -224,12 +226,12 @@ internal fun WidgetFrame(
     Box(GlanceModifier.fillMaxSize().appWidgetBackground()) {
         if (style.hasShadow) {
             Box(GlanceModifier.fillMaxSize().padding(start = style.shadowX.dp, top = style.shadowY.dp)) {
-                Box(GlanceModifier.fillMaxSize().background(colors.shadow.provider).cornerRadius(radius)) {}
+                Box(GlanceModifier.fillMaxSize().background(colors.shadow.provider).corners(radius)) {}
             }
         }
         Box(GlanceModifier.fillMaxSize().padding(end = style.shadowX.dp, bottom = style.shadowY.dp)) {
             if (border > 0.dp) {
-                Box(GlanceModifier.fillMaxSize().background(colors.outline.provider).cornerRadius(radius).padding(border)) {
+                Box(GlanceModifier.fillMaxSize().background(colors.outline.provider).corners(radius).padding(border)) {
                     Box(card) { content() }
                 }
             } else {
