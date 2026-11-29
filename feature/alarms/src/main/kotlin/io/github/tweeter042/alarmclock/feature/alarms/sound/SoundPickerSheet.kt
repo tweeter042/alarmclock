@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.tweeter042.alarmclock.core.alarm.ToneUris
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBackButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBottomSheet
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
@@ -275,7 +276,7 @@ private fun MainPage(
             val name = toneName(tone.id)
             val key = "tone:${tone.id}"
             val selected = !sound.vibrateOnly && (sound.source as? SoundSource.BuiltIn)?.toneId == tone.id
-            val uri = remember(tone.id) { TonePreviewPlayer.builtInToneUri(context, tone.id) }
+            val uri = remember(tone.id) { ToneUris.builtIn(context, tone.id) }
             AppListItem(
                 headline = name,
                 supporting = if (tone.loud) loud else null,

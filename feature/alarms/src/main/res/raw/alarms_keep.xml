@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-    The sound picker previews the bundled tones of core:alarm (res/raw/tone_<id>) through
-    android.resource://<package>/raw/tone_<id> URIs, i.e. by name, which the resource shrinker
-    cannot follow. Keep them even if the engine ever stops referencing one directly.
--->
-<resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/tone_*" />

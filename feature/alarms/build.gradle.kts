@@ -20,6 +20,8 @@ android {
 
 dependencies {
     implementation(project(":core:ui"))
+    // ToneUris: the bundled tones' URIs for the sound picker's previews.
+    implementation(project(":core:alarm"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(project(":feature:missions"))
