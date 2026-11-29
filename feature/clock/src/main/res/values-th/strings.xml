@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common actions -->
+    <string name="clock_action_start">เริ่ม</string>
+    <string name="clock_action_pause">หยุดชั่วคราว</string>
+    <string name="clock_action_resume">ทำต่อ</string>
+    <string name="clock_action_stop">หยุด</string>
+    <string name="clock_action_reset">รีเซ็ต</string>
+    <string name="clock_action_lap">รอบ</string>
+    <string name="clock_action_add_minute">+1 นาที</string>
+    <string name="clock_action_add_minute_cd">เพิ่ม 1 นาที</string>
+    <string name="clock_action_delete">ลบ</string>
+    <string name="clock_action_undo">เลิกทำ</string>
+    <string name="clock_action_save">บันทึก</string>
+    <string name="clock_action_cancel">ยกเลิก</string>
+    <string name="clock_action_done">เสร็จสิ้น</string>
+    <string name="clock_action_share">แชร์</string>
+    <string name="clock_action_close">ปิด</string>
+
+    <!-- Notifications -->
+    <string name="clock_channel_timers_name">ตัวจับเวลา</string>
+    <string name="clock_channel_timers_desc">ตัวจับเวลาที่กำลังนับและที่หยุดไว้ พร้อมปุ่มหยุดชั่วคราวหรือหยุด</string>
+    <string name="clock_channel_stopwatch_name">นาฬิกาจับเวลา</string>
+    <string name="clock_channel_stopwatch_desc">นาฬิกาจับเวลาที่กำลังเดิน พร้อมปุ่มจับรอบและหยุดชั่วคราว</string>
+    <string name="clock_notif_timer_ends">หมดเวลาตอน %1$s</string>
+    <string name="clock_notif_timer_paused">หยุดชั่วคราว · เหลือ %1$s</string>
+    <string name="clock_notif_stopwatch_title">นาฬิกาจับเวลา</string>
+    <string name="clock_notif_stopwatch_running">กำลังจับเวลา</string>
+    <plurals name="clock_notif_stopwatch_laps">
+        <item quantity="other">%d รอบ</item>
+    </plurals>
+    <string name="clock_notif_stopwatch_paused">หยุดไว้ที่ %1$s</string>
+
+    <!-- Timer -->
+    <string name="clock_timer_title">ตัวจับเวลา</string>
+    <plurals name="clock_timer_running_count">
+        <item quantity="other">กำลังนับเวลา %d ตัว</item>
+    </plurals>
+    <string name="clock_timer_default_label">ตัวจับเวลา %1$s</string>
+    <string name="clock_timer_add">เพิ่มตัวจับเวลา</string>
+    <string name="clock_timer_new_title">ตัวจับเวลาใหม่</string>
+    <string name="clock_timer_presets">ตัวจับเวลาด่วน</string>
+    <string name="clock_timer_state_running">กำลังนับ</string>
+    <string name="clock_timer_state_paused">หยุดชั่วคราว</string>
+    <string name="clock_timer_state_ringing">หมดเวลา</string>
+    <string name="clock_timer_state_idle">พร้อม</string>
+    <string name="clock_timer_ends_at">หมดเวลาตอน %1$s</string>
+    <string name="clock_timer_remaining_cd">เหลือ %1$s</string>
+    <string name="clock_timer_overtime_cd">หมดเวลามาแล้ว %1$s</string>
+    <string name="clock_timer_delete_cd">ลบ %1$s</string>
+    <string name="clock_timer_rename">เปลี่ยนชื่อ</string>
+    <string name="clock_timer_rename_title">ชื่อตัวจับเวลา</string>
+    <string name="clock_timer_rename_placeholder">เช่น ต้มไข่</string>
+    <string name="clock_timer_deleted">ลบตัวจับเวลาแล้ว</string>
+    <string name="clock_timer_error">บันทึกตัวจับเวลาไม่ได้ ลองอีกครั้ง</string>
+    <string name="clock_timer_start_new_cd">เริ่มจับเวลา %1$s</string>
+    <string name="clock_preset_add">เพิ่มตัวจับเวลาด่วน</string>
+    <string name="clock_preset_new_title">ตัวจับเวลาด่วนใหม่</string>
+    <string name="clock_preset_edit_title">แก้ไขตัวจับเวลาด่วน</string>
+    <string name="clock_preset_name">ชื่อ</string>
+    <string name="clock_preset_name_placeholder">เช่น ชงชา</string>
+    <string name="clock_preset_delete">ลบตัวจับเวลาด่วน</string>
+    <string name="clock_preset_edit_action">แก้ไข</string>
+    <string name="clock_preset_start_cd">เริ่ม %1$s %2$s</string>
+    <string name="clock_preset_deleted">ลบตัวจับเวลาด่วนแล้ว</string>
+    <string name="clock_preset_hint">แตะค้างที่ตัวจับเวลาด่วนเพื่อแก้ไข</string>
+
+    <!-- Stopwatch -->
+    <string name="clock_stopwatch_title">นาฬิกาจับเวลา</string>
+    <string name="clock_stopwatch_col_lap">รอบ</string>
+    <string name="clock_stopwatch_col_lap_time">เวลารอบ</string>
+    <string name="clock_stopwatch_col_total">เวลารวม</string>
+    <string name="clock_stopwatch_lap_number">รอบที่ %1$s</string>
+    <string name="clock_stopwatch_current_lap">รอบที่ %1$s · %2$s</string>
+    <string name="clock_stopwatch_fastest">เร็วที่สุด</string>
+    <string name="clock_stopwatch_slowest">ช้าที่สุด</string>
+    <string name="clock_stopwatch_lap_cd">รอบที่ %1$s %2$s รวม %3$s</string>
+    <string name="clock_stopwatch_elapsed_cd">นาฬิกาจับเวลา %1$s</string>
+    <string name="clock_stopwatch_no_laps">แตะ “รอบ” ระหว่างจับเวลาเพื่อบันทึกเวลาแต่ละรอบ</string>
+    <string name="clock_stopwatch_share_title">แชร์เวลารอบ</string>
+    <string name="clock_stopwatch_share_header">นาฬิกาจับเวลา: %1$s</string>
+    <string name="clock_stopwatch_share_line">รอบที่ %1$s  %2$s  (%3$s)</string>
+
+    <!-- World clock -->
+    <string name="clock_world_title">นาฬิกาโลก</string>
+    <string name="clock_world_add">เพิ่มเมือง</string>
+    <string name="clock_world_search">ค้นหาเมือง ประเทศ หรือเขตเวลา</string>
+    <string name="clock_world_search_clear">ล้างคำค้นหา</string>
+    <string name="clock_world_no_results">ไม่พบ “%1$s”</string>
+    <string name="clock_world_added">เพิ่มแล้ว</string>
+    <string name="clock_world_empty_title">ยังไม่มีเมือง</string>
+    <string name="clock_world_empty_body">เพิ่มเมืองของเพื่อน ครอบครัว หรือที่ทำงาน แล้วดูเวลาที่นั่นได้ในพริบตา</string>
+    <string name="clock_world_removed">นำ %1$s ออกแล้ว</string>
+    <string name="clock_world_remove">นำออก</string>
+    <string name="clock_world_remove_city">นำ %1$s ออก</string>
+    <string name="clock_world_swipe_remove">นำออก</string>
+    <string name="clock_world_reorder">จัดลำดับเมือง</string>
+    <string name="clock_world_move_up">เลื่อนขึ้น</string>
+    <string name="clock_world_move_down">เลื่อนลง</string>
+    <string name="clock_world_drag">ลากเพื่อจัดลำดับ</string>
+    <string name="clock_world_day_offset">%1$s %2$s</string>
+    <string name="clock_world_same_time">เวลาเดียวกัน</string>
+    <string name="clock_world_ahead_cd">เร็วกว่า %1$s</string>
+    <string name="clock_world_behind_cd">ช้ากว่า %1$s</string>
+    <string name="clock_world_zone_line">%1$s · %2$s</string>
+    <string name="clock_world_gmt">GMT%1$s</string>
+    <string name="clock_world_daytime">กลางวัน</string>
+    <string name="clock_world_night">กลางคืน</string>
+    <string name="clock_world_bedside">นาฬิกาข้างเตียง</string>
+    <string name="clock_world_analog">แบบเข็ม</string>
+    <string name="clock_world_digital">แบบดิจิทัล</string>
+    <string name="clock_world_detail_ahead">เร็วกว่าเวลาของคุณ %1$s</string>
+    <string name="clock_world_detail_behind">ช้ากว่าเวลาของคุณ %1$s</string>
+    <string name="clock_world_detail_same">เวลาเดียวกับคุณ</string>
+    <string name="clock_world_open_cd">แสดง %1$s</string>
+
+    <!-- Bedside clock -->
+    <string name="clock_bedside_title">นาฬิกาข้างเตียง</string>
+    <string name="clock_bedside_next_alarm">ปลุก %1$s</string>
+    <string name="clock_bedside_no_alarm">ไม่ได้ตั้งปลุก</string>
+    <string name="clock_bedside_brightness">ความสว่าง</string>
+    <string name="clock_bedside_percent">%1$s%%</string>
+    <string name="clock_bedside_red_tint">แสงสีแดงยามค่ำ</string>
+    <string name="clock_bedside_red_tint_summary">ใช้แสงสีแดงเท่านั้น สบายตาในที่มืด</string>
+    <string name="clock_bedside_exit">ออก</string>
+    <string name="clock_bedside_show_controls">แสดงตัวควบคุม</string>
+    <string name="clock_bedside_hide_controls">ซ่อนตัวควบคุม</string>
+
+    <!-- Weather (bedside clock) -->
+    <string name="clock_weather_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="clock_weather_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="clock_weather_cloudy">มีเมฆมาก</string>
+    <string name="clock_weather_fog">มีหมอก</string>
+    <string name="clock_weather_drizzle">ฝนปรอย</string>
+    <string name="clock_weather_rain">ฝนตก</string>
+    <string name="clock_weather_heavy_rain">ฝนตกหนัก</string>
+    <string name="clock_weather_thunderstorm">พายุฝนฟ้าคะนอง</string>
+    <string name="clock_weather_snow">หิมะตก</string>
+    <string name="clock_weather_unknown">สภาพอากาศ</string>
+    <string name="clock_temperature">%1$s°</string>
+    <string name="clock_temperature_c_cd">%1$s องศาเซลเซียส</string>
+    <string name="clock_temperature_f_cd">%1$s องศาฟาเรนไฮต์</string>
+</resources>
