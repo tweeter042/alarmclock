@@ -1,10 +1,17 @@
 package io.github.tweeter042.alarmclock.feature.alarms.model
 
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.AlarmScheduleCalculator
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.settings.BedtimeSettings
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 /** One block of the alarm list: a group (with a header and an on/off switch) or the ungrouped alarms. */
 sealed interface AlarmSection {
@@ -62,6 +69,12 @@ object AlarmListLogic {
         return groups.firstOrNull { it.id == id }?.enabled == false
     }
 
+    /** The name of [alarm]'s group while that group is switched off, else null. */
+    fun groupOffName(alarm: Alarm, groups: List<AlarmGroup>): String? {
+        val id = alarm.groupId ?: return null
+        return groups.firstOrNull { it.id == id && !it.enabled }?.name
+    }
+
     /** The indicators shown on [alarm]'s card, in a fixed order. */
     fun features(alarm: Alarm): List<AlarmFeature> = buildList {
         if (alarm.missions.isNotEmpty()) add(AlarmFeature.MISSIONS)
@@ -90,6 +103,57 @@ object AlarmListLogic {
 
     /** The skipped occurrence, if it is still ahead of [now]. */
     fun pendingSkip(alarm: Alarm, now: Long): Long? = alarm.skippedOccurrenceAt?.takeIf { it > now }
+
+    /**
+     * When [alarm] rings next after [now] (epoch millis), as the engine schedules it: a skipped
+     * occurrence is passed over, [holidays] count when the alarm skips them, and an alarm whose
+     * group is off does not ring. Null when it will not ring.
+     */
+    fun nextRing(alarm: Alarm, groups: List<AlarmGroup>, holidays: Set<LocalDate>, now: ZonedDateTime): Long? =
+        AlarmScheduleCalculator.nextOccurrence(
+            alarm = alarm,
+            after = now,
+            isHoliday = { it in holidays },
+            groupEnabled = !silencedByGroup(alarm, groups),
+        )?.toInstant()?.toEpochMilli()
+
+    /**
+     * The longest night: a ring later than this after a bedtime does not end that bedtime's
+     * night (the same limit as feature:sleep's bedtime → morning alarm pairing).
+     */
+    val MAX_NIGHT: Duration = Duration.ofHours(18)
+
+    /**
+     * When the bedtime reminder goes off for the night that ends with [alarm]'s ring at
+     * [ringAt] (epoch millis): the last bedtime before the ring (a bedtime belongs to the day it
+     * falls on, on the reminder's days), at most [MAX_NIGHT] earlier, with no other alarm of
+     * [alarms] ringing in between (that one would end the night), minus the reminder's lead.
+     * Null when the reminder is off or no night fits — e.g. for an alarm at noon.
+     */
+    fun bedtimeReminderFor(
+        bedtime: BedtimeSettings,
+        alarm: Alarm,
+        ringAt: Long,
+        alarms: List<Alarm>,
+        groups: List<AlarmGroup>,
+        holidays: Set<LocalDate>,
+        zone: ZoneId,
+    ): Long? {
+        if (!bedtime.enabled) return null
+        val ring = Instant.ofEpochMilli(ringAt).atZone(zone)
+        val bedtimeAt = listOf(ring.toLocalDate(), ring.toLocalDate().minusDays(1))
+            .filter { it.dayOfWeek.value in bedtime.days }
+            .map { ZonedDateTime.of(it, bedtime.time.toLocalTime(), zone) }
+            .filter { it.isBefore(ring) && Duration.between(it, ring) <= MAX_NIGHT }
+            .maxOrNull() ?: return null
+        val endsEarlier = alarms.any { other ->
+            other.id != alarm.id && nextRing(other, groups, holidays, bedtimeAt)?.let { it < ringAt } == true
+        }
+        if (endsEarlier) return null
+        return bedtimeAt.toInstant().toEpochMilli() - bedtime.reminderMinutesBefore.coerceAtLeast(0) * MINUTE
+    }
+
+    private const val MINUTE = 60_000L
 
     /**
      * A copy of [alarm] to insert as a new alarm ("Duplicate"): same settings, new id, no pending
