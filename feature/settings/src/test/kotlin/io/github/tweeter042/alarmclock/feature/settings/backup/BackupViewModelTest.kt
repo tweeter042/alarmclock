@@ -94,7 +94,7 @@ class BackupViewModelTest {
         vm.setAutoBackup(true)
         assertFalse(settings.state.value.backup.autoBackupEnabled)
 
-        vm.chooseFolder(folder)
+        vm.chooseFolder(folder, enable = true)
         assertEquals(listOf(folder), storage.takenFolders)
         val backup = settings.state.value.backup
         assertEquals(folder, backup.treeUri)
@@ -102,6 +102,15 @@ class BackupViewModelTest {
         assertEquals(AutoBackupSchedule(enabled = true, intervalDays = 1), AutoBackupSchedule.of(storage.schedules.last()))
 
         vm.setAutoBackup(false)
+        assertFalse(settings.state.value.backup.autoBackupEnabled)
+        assertFalse(AutoBackupSchedule.of(storage.schedules.last()).enabled)
+    }
+
+    @Test
+    fun changingTheFolderAloneDoesNotTurnAutomaticBackupOn() {
+        val vm = vm()
+        vm.chooseFolder(folder)
+        assertEquals(folder, settings.state.value.backup.treeUri)
         assertFalse(settings.state.value.backup.autoBackupEnabled)
         assertFalse(AutoBackupSchedule.of(storage.schedules.last()).enabled)
     }
