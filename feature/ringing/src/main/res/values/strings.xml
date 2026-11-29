@@ -103,6 +103,7 @@
     <string name="ring_briefing_weather">Weather</string>
     <string name="ring_briefing_events">Today\'s events</string>
     <string name="ring_briefing_no_events">Nothing on your calendar today</string>
+    <string name="ring_briefing_calendar_unavailable">Calendar not available</string>
     <plurals name="ring_briefing_events_locked">
         <item quantity="one">%1$s event today. Unlock to see it.</item>
         <item quantity="other">%1$s events today. Unlock to see them.</item>

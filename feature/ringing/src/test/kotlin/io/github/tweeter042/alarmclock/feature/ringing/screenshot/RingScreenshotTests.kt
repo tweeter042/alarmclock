@@ -120,6 +120,8 @@ class RingStatesScreenshotTest(private val themeId: ThemeId, private val dark: B
         captureRing("morning_locked_$slug", States.morning(), themeId, dark, deviceLocked = true)
         val loading = Briefing("", weather = null, events = emptyList(), quote = null, headlines = emptyList())
         captureRing("morning_no_events_$slug", States.morning(briefing = loading, routine = emptyList()), themeId, dark)
+        val unreadable = loading.copy(quote = Samples.quote, eventsAvailable = false)
+        captureRing("morning_calendar_unavailable_$slug", States.morning(briefing = unreadable, routine = emptyList()), themeId, dark)
     }
 }
 
@@ -177,6 +179,12 @@ class RingThaiScreenshotTest {
         compose.onRoot().performTouchInput { swipeUp(durationMillis = 400) }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("$OUT/morning_scrolled_th.png")
+    }
+
+    @Test
+    fun calendarUnavailable() {
+        val unreadable = Briefing("", weather = Samples.weather.copy(placeName = "กรุงเทพมหานคร"), events = emptyList(), quote = null, headlines = emptyList(), eventsAvailable = false)
+        captureRing("morning_calendar_unavailable_th", States.morning(briefing = unreadable, routine = emptyList(), label = "ตื่นนอน"), region = thai)
     }
 
     @Test

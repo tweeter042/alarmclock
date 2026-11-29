@@ -167,6 +167,11 @@ data class BriefingUi(
     val events: List<CalendarEvent>?,
     val quote: Quote?,
     val headlines: List<NewsHeadline>,
+    /**
+     * False when the calendar could not be read (no permission; before the first unlock with
+     * nothing cached): empty [events] then mean "not known", not "nothing today".
+     */
+    val calendarReadable: Boolean = true,
 ) {
     /** Nothing to show yet or at all. */
     val isEmpty: Boolean get() = weather == null && events == null && quote == null && headlines.isEmpty()

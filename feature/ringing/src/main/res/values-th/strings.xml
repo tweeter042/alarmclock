@@ -99,6 +99,7 @@
     <string name="ring_briefing_weather">สภาพอากาศ</string>
     <string name="ring_briefing_events">นัดหมายวันนี้</string>
     <string name="ring_briefing_no_events">วันนี้ไม่มีนัดหมาย</string>
+    <string name="ring_briefing_calendar_unavailable">เข้าถึงปฏิทินไม่ได้</string>
     <plurals name="ring_briefing_events_locked">
         <item quantity="other">วันนี้มี %1$s นัดหมาย ปลดล็อกเพื่อดูรายละเอียด</item>
     </plurals>

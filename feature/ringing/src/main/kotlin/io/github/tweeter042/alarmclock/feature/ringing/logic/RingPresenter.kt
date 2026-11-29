@@ -167,6 +167,7 @@ object RingPresenter {
             events = composed?.events,
             quote = quote,
             headlines = composed?.headlines.orEmpty(),
+            calendarReadable = composed?.eventsAvailable ?: true,
         )
     }
 

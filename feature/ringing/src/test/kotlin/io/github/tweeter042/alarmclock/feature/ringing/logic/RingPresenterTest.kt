@@ -416,6 +416,25 @@ class RingPresenterTest {
     }
 
     @Test
+    fun `a calendar that could not be read is not an empty day`() {
+        val unreadable = Briefing("", weather = null, events = emptyList(), quote = null, headlines = emptyList(), eventsAvailable = false)
+        val briefing = present(null, dismissed(), morning = MorningData(routineItems = emptyList(), briefing = unreadable))
+            .expect<RingUiState.AfterDismiss>().briefing!!
+        assertEquals(emptyList<Any>(), briefing.events)
+        assertFalse(briefing.calendarReadable)
+        assertFalse("the card still shows the events section", briefing.isEmpty)
+
+        val readable = present(null, dismissed(), morning = MorningData(routineItems = emptyList(), briefing = Samples.briefing))
+            .expect<RingUiState.AfterDismiss>().briefing!!
+        assertTrue(readable.calendarReadable)
+        // Before the briefing arrives nothing is known either way.
+        val loading = present(null, dismissed(), morning = MorningData(routineItems = emptyList(), briefingLoading = true))
+            .expect<RingUiState.AfterDismiss>().briefing!!
+        assertNull(loading.events)
+        assertTrue(loading.calendarReadable)
+    }
+
+    @Test
     fun `the checklist decides whether there is anything to show`() {
         val routineOnly = Samples.alarm.copy(afterDismiss = AfterDismissConfig(showMorningRoutine = true, showBriefingCard = false))
         assertEquals(RingUiState.Waiting, present(null, dismissed(routineOnly), morning = MorningData(routineItems = null)))

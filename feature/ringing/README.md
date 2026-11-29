@@ -45,7 +45,9 @@ The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen n
   weather and the quote of the day at once, then `graph.briefing.compose(...)` within 8 s, never
   blocking) and/or the checklist (`graph.routine`, ticks are kept for the morning only).
   Calendar event titles stay hidden while the phone is locked ("3 events today. Unlock to see
-  them."). Opening the alarm's app asks the system to unlock first.
+  them."). A calendar that could not be read (`Briefing.eventsAvailable = false`: no permission,
+  nothing cached before the first unlock) shows "Calendar not available" instead of "Nothing on
+  your calendar today". Opening the alarm's app asks the system to unlock first.
 - While the alarm sounds: the screen stays on, back does nothing, and the volume keys follow
   `alarm.dismiss.volumeButtons` (`logic/VolumeKeyPolicy`: snooze, dismiss — or start the
   missions — or nothing) and never change the volume. During missions and the awake check they

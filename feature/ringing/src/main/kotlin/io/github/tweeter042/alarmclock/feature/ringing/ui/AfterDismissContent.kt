@@ -187,7 +187,9 @@ private fun androidx.compose.foundation.lazy.LazyListScope.briefingItems(
     }
     briefing.events?.let { events ->
         item(key = "events-header") { SectionHeader(stringResource(R.string.ring_briefing_events)) }
-        item(key = "events") { AppCard(Modifier.fillMaxWidth()) { EventList(events, deviceLocked, zone, actions.unlock) } }
+        item(key = "events") {
+            AppCard(Modifier.fillMaxWidth()) { EventList(events, briefing.calendarReadable, deviceLocked, zone, actions.unlock) }
+        }
     }
     briefing.quote?.let { quote ->
         item(key = "quote-header") { SectionHeader(stringResource(R.string.ring_briefing_quote)) }
@@ -263,13 +265,17 @@ private fun WeatherDetail(weather: WeatherUi) {
     }
 }
 
+/**
+ * Today's events. Empty: "Nothing on your calendar today", or "Calendar not available" when the
+ * calendar could not be read ([calendarReadable] = false: then nothing is known about today).
+ */
 @Composable
-private fun EventList(events: List<CalendarEvent>, deviceLocked: Boolean, zone: ZoneId, onUnlock: () -> Unit) {
+private fun EventList(events: List<CalendarEvent>, calendarReadable: Boolean, deviceLocked: Boolean, zone: ZoneId, onUnlock: () -> Unit) {
     val f = rememberUiFormatters()
     val c = AppTheme.colors
     when {
         events.isEmpty() -> {
-            val text = stringResource(R.string.ring_briefing_no_events)
+            val text = stringResource(if (calendarReadable) R.string.ring_briefing_no_events else R.string.ring_briefing_calendar_unavailable)
             Text(text, style = AppTheme.typography.bodyLarge.forScript(text), color = c.onSurfaceVariant)
         }
         deviceLocked -> Row(verticalAlignment = Alignment.CenterVertically) {
