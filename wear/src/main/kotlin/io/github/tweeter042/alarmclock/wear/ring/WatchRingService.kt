@@ -44,6 +44,7 @@ class WatchRingService : LifecycleService() {
     private var sounding: Pair<Long, Long>? = null
     private var timeout: Job? = null
     private var foregroundId: Int? = null
+    private var stopping: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -71,13 +72,12 @@ class WatchRingService : LifecycleService() {
     private fun render(state: WatchState) {
         val ring = state.rings.sounding
         if (ring == null) {
-            WatchLog.ring.i("Nothing rings any more")
             stopRinging()
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
-            foregroundId = null
-            stopSelf()
+            scheduleStop()
             return
         }
+        stopping?.cancel()
+        stopping = null
         val key = ring.seq to ring.startedAt
         val fresh = key != sounding
         if (fresh) {
@@ -99,6 +99,23 @@ class WatchRingService : LifecycleService() {
         vibrator.start(ring.vibration)
         tone.stop()
         if (ring.sound) tone.start()
+    }
+
+    /**
+     * Stops shortly after the last ring ended, unless another one starts meanwhile (a queued ring,
+     * the phone's next message). From the moment it gives up, a new ring starts a fresh service.
+     */
+    private fun scheduleStop() {
+        if (stopping?.isActive == true) return
+        stopping = lifecycleScope.launch {
+            delay(STOP_DELAY_MILLIS)
+            if (graph.latest()?.rings?.sounding != null) return@launch
+            WatchLog.ring.i("Nothing rings any more")
+            isRunning = false
+            ServiceCompat.stopForeground(this@WatchRingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            foregroundId = null
+            stopSelf()
+        }
     }
 
     private fun stopRinging() {
@@ -229,7 +246,7 @@ class WatchRingService : LifecycleService() {
     }
 
     companion object {
-        /** True while the service exists (the engine only starts it when it is not running). */
+        /** True while the service runs and watches the rings (the engine starts it otherwise). */
         @Volatile
         var isRunning: Boolean = false
             private set
@@ -238,6 +255,7 @@ class WatchRingService : LifecycleService() {
         private const val REQUEST_SCREEN = 51
         private const val WAKE_LOCK_TAG = "AlarmClock:WatchRing"
         private const val WAKE_LOCK_MILLIS = 20 * 60_000L
+        private const val STOP_DELAY_MILLIS = 1_500L
 
         fun startIntent(context: Context): Intent = Intent(context, WatchRingService::class.java)
     }
