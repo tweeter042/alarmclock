@@ -17,6 +17,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SamsungSetupRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SettingsRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.SmartThingsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.WatchRoute
 import io.github.tweeter042.alarmclock.feature.settings.about.AboutRoute as AboutScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.about.ChangelogRoute as ChangelogScreenRoute
@@ -43,7 +44,12 @@ fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable<LanguageRegionRoute> { LanguageRegionScreenRoute(onBack = back) }
     composable<AlarmDefaultsRoute> { AlarmDefaultsScreenRoute(onBack = back) }
     composable<ReliabilityRoute> {
-        ReliabilityScreenRoute(onBack = back, onOpenWatch = { open(WatchRoute) }, onOpenSamsungSetup = { open(SamsungSetupRoute) })
+        ReliabilityScreenRoute(
+            onBack = back,
+            onOpenWatch = { open(WatchRoute) },
+            onOpenSmartThings = { open(SmartThingsRoute) },
+            onOpenSamsungSetup = { open(SamsungSetupRoute) },
+        )
     }
     composable<SamsungSetupRoute> { SamsungSetupScreenRoute(onBack = back, onOpenWatch = { open(WatchRoute) }) }
     composable<BackupRoute> { BackupScreenRoute(onBack = back) }

@@ -50,17 +50,19 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 | `LicensesRoute` | Open-source licences (texts from `assets/licenses/settings/`) | — |
 | `OnboardingRoute` | Language, theme, permissions, Samsung, watch, done | settings, reliability |
 
-Links out of the module: Reliability and the Samsung wizard open `WatchRoute`; the hub's Sleep
-entry opens `BedtimeSettingsRoute`.
+Links out of the module: Reliability and the Samsung wizard open `WatchRoute`; Reliability's
+SmartThings item opens `SmartThingsRoute`; the hub's Sleep entry opens `BedtimeSettingsRoute`.
 
 ## Health check
 
 `ReliabilityChecker.check()` items are scored by `HealthScore`: required items weigh 3, optional
 ones 1; OK / confirmed earn full points, warnings half, errors and unconfirmed manual steps none.
 Any required error makes the level CRITICAL (a banner on the hub). Fix intents are tried in order
-until one resolves; intents without `FLAG_ACTIVITY_NEW_TASK` are launched for a result. The check
-runs again when the screen resumes. The test alarm rings through `engine` (`RingKind.TEST`) in
-10 s and then asks "Did it ring?"; the answer is stored in `settings.reliability.lastTestOk`.
+until one resolves; intents without `FLAG_ACTIVITY_NEW_TASK` are launched for a result. The
+Galaxy Watch and SmartThings items have no fix intents: their buttons (`HealthAction.OPEN_WATCH`,
+`OPEN_SMARTTHINGS`) navigate to the app's own screens. The check runs again when the screen
+resumes. The test alarm rings through `engine` (`RingKind.TEST`) in 10 s and then asks "Did it
+ring?"; the answer is stored in `settings.reliability.lastTestOk`.
 
 ## Backups
 

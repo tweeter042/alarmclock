@@ -19,6 +19,9 @@ import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.core.model.service.PlaceResult
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
+import io.github.tweeter042.alarmclock.core.model.service.SmartScene
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot
@@ -124,6 +127,21 @@ internal class LazyWearBridge(create: () -> WearBridge) : LazyStandIn<WearBridge
     override fun watchRinging(): Flow<String> = delegate.watchRinging()
     override fun watchTimers(): Flow<WatchTimers> = delegate.watchTimers()
     override suspend fun sendWatchTimerAction(timerId: Long, action: RemoteTimerAction): Boolean = delegate.sendWatchTimerAction(timerId, action)
+}
+
+/** SmartThings for the health check: created on its first call (only while SmartThings is switched on). */
+internal class LazySmartHomeController(create: () -> SmartHomeController) :
+    LazyStandIn<SmartHomeController>("SmartHomeController", create), SmartHomeController {
+    override val isConfigured: Flow<Boolean> get() = delegate.isConfigured
+    override suspend fun testConnection(): Result<Unit> = delegate.testConnection()
+    override suspend fun devices(): Result<List<SmartDevice>> = delegate.devices()
+    override suspend fun scenes(): Result<List<SmartScene>> = delegate.scenes()
+    override suspend fun runScene(sceneId: String): Result<Unit> = delegate.runScene(sceneId)
+    override suspend fun setSwitch(deviceIds: List<String>, on: Boolean): Result<Unit> = delegate.setSwitch(deviceIds, on)
+    override suspend fun setLevel(deviceIds: List<String>, percent: Int): Result<Unit> = delegate.setLevel(deviceIds, percent)
+
+    override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> =
+        delegate.setColorTemperature(deviceIds, kelvin)
 }
 
 internal class LazyMusicLauncher(create: () -> MusicLauncher) : LazyStandIn<MusicLauncher>("MusicLauncher", create), MusicLauncher {

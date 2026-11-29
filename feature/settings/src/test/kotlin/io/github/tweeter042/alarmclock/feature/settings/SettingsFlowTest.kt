@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.settings
 
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,12 +8,18 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
+import io.github.tweeter042.alarmclock.core.model.engine.HealthStatus
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SettingsRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.SmartThingsRoute
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAppGraph
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeReliabilityChecker
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeSettingsRepository
@@ -20,6 +27,7 @@ import io.github.tweeter042.alarmclock.feature.settings.testing.SampleHealth
 import io.github.tweeter042.alarmclock.feature.settings.testing.ScreenshotHost
 import io.github.tweeter042.alarmclock.feature.settings.testing.TestTime
 import io.github.tweeter042.alarmclock.feature.settings.testing.sampleSettings
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -40,11 +48,19 @@ class SettingsFlowTest {
         TimeZone.setDefault(TimeZone.getTimeZone(TestTime.ZONE))
     }
 
-    private fun launch(start: Any, graph: FakeAppGraph, settings: AppSettings = graph.settings.state.value) {
+    private fun launch(
+        start: Any,
+        graph: FakeAppGraph,
+        settings: AppSettings = graph.settings.state.value,
+        otherDestinations: NavGraphBuilder.() -> Unit = {},
+    ) {
         compose.setContent {
             ScreenshotHost(settings, dark = false, graph = graph) {
                 val nav = rememberNavController()
-                NavHost(nav, startDestination = start) { settingsGraph(nav) }
+                NavHost(nav, startDestination = start) {
+                    settingsGraph(nav)
+                    otherDestinations()
+                }
             }
         }
         compose.waitForIdle()
@@ -60,6 +76,25 @@ class SettingsFlowTest {
         compose.waitForIdle()
         compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertIsDisplayed()
         compose.onNodeWithTag(SettingsTestTags.HEALTH_SCORE).assertIsDisplayed()
+    }
+
+    @Test
+    fun aSmartThingsProblemOpensTheSmartThingsScreen() {
+        val items = SampleHealth.allGood.map {
+            if (it.id == HealthItemId.SMARTTHINGS) it.copy(status = HealthStatus.ERROR, fixable = false) else it
+        }
+        val checker = FakeReliabilityChecker(items = items)
+        val graph = FakeAppGraph(settings = FakeSettingsRepository(sampleSettings()), reliability = checker)
+        // feature:connected's screen (this module only knows its route).
+        launch(ReliabilityRoute, graph) { composable<SmartThingsRoute> { Text("SmartThings screen") } }
+
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).performScrollToNode(hasText("SmartThings settings"))
+        compose.onNodeWithText("SmartThings settings").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("SmartThings screen").assertIsDisplayed()
+        // Fixed in the app, not in an Android settings screen.
+        assertFalse(HealthItemId.SMARTTHINGS in checker.fixRequests)
     }
 
     @Test

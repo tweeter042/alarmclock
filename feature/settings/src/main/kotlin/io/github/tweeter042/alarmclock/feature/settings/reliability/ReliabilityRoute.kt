@@ -16,7 +16,12 @@ import kotlinx.coroutines.launch
 
 /** Settings › Reliability: the health check, test alarm, integrity report and protection settings. */
 @Composable
-internal fun ReliabilityRoute(onBack: () -> Unit, onOpenWatch: () -> Unit, onOpenSamsungSetup: () -> Unit) {
+internal fun ReliabilityRoute(
+    onBack: () -> Unit,
+    onOpenWatch: () -> Unit,
+    onOpenSmartThings: () -> Unit,
+    onOpenSamsungSetup: () -> Unit,
+) {
     val graph = LocalAppGraph.current
     val vm = appViewModel { g -> ReliabilityViewModel(g.reliability, g.engine, g.settings) }
     val state by vm.state.collectAsStateWithLifecycle()
@@ -62,6 +67,7 @@ internal fun ReliabilityRoute(onBack: () -> Unit, onOpenWatch: () -> Unit, onOpe
                         HealthAction.TEST_ALARM -> vm.startTest(testLabel)
                         HealthAction.REPAIR -> vm.repair()
                         HealthAction.OPEN_WATCH -> onOpenWatch()
+                        HealthAction.OPEN_SMARTTHINGS -> onOpenSmartThings()
                         HealthAction.NONE -> Unit
                         HealthAction.OPEN_SETTINGS, HealthAction.REQUEST_NOTIFICATIONS, HealthAction.CONFIRM_MANUAL ->
                             if (!fixer.fix(item.id)) scope.launch { snackbar.showSnackbar(notOpened) }

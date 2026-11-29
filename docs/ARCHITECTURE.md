@@ -153,6 +153,12 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
 - `Briefing.eventsAvailable = true` (false: the calendar could not be read).
 - `BedtimeSettings.fallAsleepMinutes = 15` (0–60, `validFallAsleepMinutes`), backed up with the
   settings.
+- Health check: `HealthItemId.SMARTTHINGS` (the SmartThings connection, optional; code with an
+  exhaustive `when` over `HealthItemId`, like feature:settings `HealthCopy`, names it) and
+  `LocalizedError.needsUserAction = false` (true: trying again cannot work until the user acts;
+  `SmartThingsException` sets it for rejected or expired credentials, which the check reports as
+  an error, other failures as a warning). core:alarm `DefaultReliabilityChecker` takes an optional
+  `smartHome` (:app passes a stand-in that creates SmartThings on first use).
 - core:alarm `ToneUris.builtIn(context, toneId)` — stable `android.resource://<pkg>/raw/tone_<id>`
   URIs of the bundled tones; core:alarm keeps `@raw/tone_*` from resource shrinking.
 - shared:wearprotocol: `WearAlarm.upcomingOccurrences` (≤ 7 within 14 days), `missionConfigs`
@@ -367,8 +373,9 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
 
 ## 7. Samsung (One UI) specifics
 
-- Health check items (`HealthItemId`) cover Android permissions plus Samsung settings that cannot be read
-  programmatically (Never sleeping apps, Put unused apps to sleep, Recents lock). Those are confirmed by the
+- Health check items (`HealthItemId`) cover Android permissions, the optional Galaxy Watch and
+  SmartThings connections, plus Samsung settings that cannot be read programmatically (Never
+  sleeping apps, Put unused apps to sleep, Recents lock). Those are confirmed by the
   user after we deep-link to the right screen (`ReliabilityChecker.fixIntents` returns ordered candidates,
   Samsung components first, Android fallbacks last).
 - Install requires temporarily disabling **Auto Blocker** (Settings › Security and privacy › Auto Blocker).

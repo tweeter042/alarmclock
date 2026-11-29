@@ -73,6 +73,7 @@
     <string name="settings_health_action_battery_settings">เปิดการตั้งค่าแบตเตอรี่</string>
     <string name="settings_health_action_device_care">เปิดการดูแลอุปกรณ์</string>
     <string name="settings_health_action_watch">การตั้งค่านาฬิกา</string>
+    <string name="settings_health_action_smartthings">การตั้งค่า SmartThings</string>
     <string name="settings_health_action_test">ทดสอบเลย</string>
 
     <string name="settings_health_notifications_title">การแจ้งเตือน</string>
@@ -161,6 +162,12 @@
     <string name="settings_health_watch_ok">นาฬิกาของคุณเชื่อมต่ออยู่</string>
     <string name="settings_health_watch_problem">ไม่พบนาฬิกาที่ติดตั้งนาฬิกาปลุกไว้</string>
     <string name="settings_health_watch_why">ไม่บังคับ ถ้าติดตั้งแอปบนนาฬิกา การปลุกจะสั่นที่ข้อมือด้วย และกดเลื่อนหรือปิดปลุกจากนาฬิกาได้</string>
+
+    <string name="settings_health_smartthings_title">SmartThings</string>
+    <string name="settings_health_smartthings_ok">เชื่อมต่อ SmartThings แล้ว ไฟและฉากจะทำงานพร้อมการปลุก</string>
+    <string name="settings_health_smartthings_problem">ติดต่อ SmartThings ไม่ได้ในตอนนี้ ไฟและฉากจึงอาจไม่ทำงาน โปรดตรวจสอบอินเทอร์เน็ตหรือลองใหม่ภายหลัง</string>
+    <string name="settings_health_smartthings_failed">SmartThings ไม่ยอมรับโทเค็นหรือการลงชื่อเข้าใช้ของแอปแล้ว ไฟและฉากจะไม่ทำงาน โปรดเชื่อมต่อใหม่</string>
+    <string name="settings_health_smartthings_why">ไม่บังคับ การปลุกจะดังเสมอไม่ว่าจะใช้ SmartThings หรือไม่ แต่แสงรุ่งอรุณและฉากจะทำงานได้ก็ต่อเมื่อเชื่อมต่อได้ และโทเค็นส่วนตัวอาจหมดอายุใน 24 ชั่วโมง</string>
 
     <string name="settings_health_test_title">ทดสอบการปลุก</string>
     <string name="settings_health_test_ok">การปลุกทดสอบครั้งล่าสุดดังตามปกติ</string>

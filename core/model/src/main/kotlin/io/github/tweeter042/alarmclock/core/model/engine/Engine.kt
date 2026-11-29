@@ -188,6 +188,12 @@ enum class HealthItemId {
     SAMSUNG_RECENTS_LOCK,
     GUARD_SERVICE,
     WATCH_APP,
+    /**
+     * SmartThings lights and scenes for alarms (optional; alarms ring without them): one call to
+     * the SmartThings API. NOT_APPLICABLE unless connected and switched on for alarms; ERROR when
+     * SmartThings no longer accepts the token or sign-in, WARNING when it does not answer.
+     */
+    SMARTTHINGS,
     TEST_ALARM,
 }
 

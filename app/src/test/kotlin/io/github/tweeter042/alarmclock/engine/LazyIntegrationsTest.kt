@@ -17,13 +17,16 @@ import io.github.tweeter042.alarmclock.core.model.service.BriefingComposer
 import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
+import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import io.github.tweeter042.alarmclock.stub.NoOpBriefingComposer
 import io.github.tweeter042.alarmclock.stub.NoOpCalendarSource
 import io.github.tweeter042.alarmclock.stub.NoOpHolidayProvider
 import io.github.tweeter042.alarmclock.stub.NoOpMusicLauncher
+import io.github.tweeter042.alarmclock.stub.NoOpSmartHomeController
 import io.github.tweeter042.alarmclock.stub.NoOpSpeaker
 import io.github.tweeter042.alarmclock.stub.NoOpWearBridge
 import io.github.tweeter042.alarmclock.stub.NoOpWeatherProvider
@@ -68,6 +71,7 @@ class LazyIntegrationsTest {
             LazyCalendarSource::class.java to CalendarSource::class.java,
             LazyWearBridge::class.java to WearBridge::class.java,
             LazyMusicLauncher::class.java to MusicLauncher::class.java,
+            LazySmartHomeController::class.java to SmartHomeController::class.java,
         )
         standIns.forEach { (standIn, contract) ->
             assertTrue(contract.isAssignableFrom(standIn))
@@ -90,13 +94,14 @@ class LazyIntegrationsTest {
         val wear = Counting<WearBridge>(NoOpWearBridge())
         val music = Counting<MusicLauncher>(NoOpMusicLauncher())
         val hooks = Counting<AlarmEngineHooks>(object : AlarmEngineHooks {})
+        val smartHome = Counting<SmartHomeController>(NoOpSmartHomeController())
 
         val standIns = listOf(
             LazySpeaker(speaker.create), LazyBriefingComposer(briefing.create), LazyWeatherProvider(weather.create),
             LazyHolidayProvider(holidays.create), LazyCalendarSource(calendar.create), LazyWearBridge(wear.create),
-            LazyMusicLauncher(music.create), LazyEngineHooks("Hooks", hooks.create),
+            LazyMusicLauncher(music.create), LazyEngineHooks("Hooks", hooks.create), LazySmartHomeController(smartHome.create),
         )
-        val counters = listOf(speaker, briefing, weather, holidays, calendar, wear, music, hooks)
+        val counters = listOf(speaker, briefing, weather, holidays, calendar, wear, music, hooks, smartHome)
         assertTrue(counters.all { it.created == 0 })
         assertTrue(standIns.none { it.isCreated })
 
@@ -110,6 +115,7 @@ class LazyIntegrationsTest {
             (standIns[5] as WearBridge).refreshNodes()
             (standIns[6] as MusicLauncher).installedTargets()
             (standIns[7] as AlarmEngineHooks).onScheduleChanged(null, emptyList())
+            (standIns[8] as SmartHomeController).isConfigured.first()
         }
 
         assertEquals(List(counters.size) { 1 }, counters.map { it.created })
@@ -127,6 +133,23 @@ class LazyIntegrationsTest {
 
         assertTrue(bridge.confirmsRinging)
         assertEquals("ring-7", bridge.watchRinging().first())
+    }
+
+    @Test
+    fun theHealthCheckSeesTheRealSmartThingsAnswers() = runTest {
+        // The checker reads needsUserAction from the very error the controller returned.
+        val rejected = object : Exception("rejected"), LocalizedError {
+            override val messageRes: Int = 0
+            override val needsUserAction: Boolean = true
+        }
+        val real = object : SmartHomeController by NoOpSmartHomeController() {
+            override val isConfigured: Flow<Boolean> = flowOf(true)
+            override suspend fun testConnection(): Result<Unit> = Result.failure(rejected)
+        }
+        val smartHome = LazySmartHomeController { real }
+
+        assertTrue(smartHome.isConfigured.first())
+        assertSame(rejected, smartHome.testConnection().exceptionOrNull())
     }
 
     @Test

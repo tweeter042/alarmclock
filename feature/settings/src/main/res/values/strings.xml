@@ -75,6 +75,7 @@
     <string name="settings_health_action_battery_settings">Open battery settings</string>
     <string name="settings_health_action_device_care">Open Device care</string>
     <string name="settings_health_action_watch">Watch settings</string>
+    <string name="settings_health_action_smartthings">SmartThings settings</string>
     <string name="settings_health_action_test">Test now</string>
 
     <string name="settings_health_notifications_title">Notifications</string>
@@ -163,6 +164,12 @@
     <string name="settings_health_watch_ok">Your watch is connected.</string>
     <string name="settings_health_watch_problem">No watch with Alarm Clock was found.</string>
     <string name="settings_health_watch_why">Optional. With the watch app, alarms also vibrate on your wrist and you can snooze or dismiss them from the watch.</string>
+
+    <string name="settings_health_smartthings_title">SmartThings</string>
+    <string name="settings_health_smartthings_ok">SmartThings is connected. Lights and scenes switch with your alarms.</string>
+    <string name="settings_health_smartthings_problem">Couldn\'t reach SmartThings just now, so lights and scenes may not switch. Check the internet connection, or try again later.</string>
+    <string name="settings_health_smartthings_failed">SmartThings no longer accepts the app\'s token or sign-in, so lights and scenes won\'t switch. Connect again.</string>
+    <string name="settings_health_smartthings_why">Optional. Alarms always ring, with or without SmartThings. Sunrise lights and scenes need a working connection, and personal tokens may expire after 24 hours.</string>
 
     <string name="settings_health_test_title">Test alarm</string>
     <string name="settings_health_test_ok">The last test alarm rang.</string>

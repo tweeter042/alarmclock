@@ -18,7 +18,7 @@ class AlarmClockApplication : Application(), AlarmEngineHost, AppGraphProvider {
         alarmEngine.start()              // also runs in Direct Boot; returns immediately
     }
 }
-// AppGraph: engine = alarmEngine, reliability = DefaultReliabilityChecker(this, data, alarmEngine, wear)
+// AppGraph: engine = alarmEngine, reliability = DefaultReliabilityChecker(this, data, alarmEngine, wear, smartHome)
 ```
 
 - One engine per process; every component runs in the default process (no `android:process`).
@@ -130,6 +130,19 @@ occurrence when the watch message has no ring id).
 updates; unknown ids give the fallback tone), `ToneUris.fallback(context)`, `ToneUris.ids`,
 `ToneUris.isBuiltIn(id)`. This module keeps every `tone_*` from resource shrinking
 (`res/raw/engine_keep.xml`), so pickers need no keep rules of their own.
+
+## Health check (feature:settings)
+
+`DefaultReliabilityChecker.check()` reports every `HealthItemId` in enum order; `fixIntents` lists
+Android / Samsung settings screens, most specific first (none for WATCH_APP and SMARTTHINGS: the
+app's own Galaxy Watch and SmartThings screens fix those). The optional `wear` and `smartHome`
+should be stand-ins that create the real member on first use (the graph is built at every
+process start). SMARTTHINGS (never required) is NOT_APPLICABLE while `settings.smartThings` is
+switched off or `smartHome.isConfigured` is false; otherwise one `testConnection()`, bounded by
+15 s and run alongside the other items: OK; ERROR when the failure is a `LocalizedError` with
+`needsUserAction` (SmartThings no longer accepts the token or sign-in); WARNING when there is no
+answer or any other failure. The detail names the failure and the sign-in mode (OAuth: the
+access token's expiry).
 
 ## Design notes
 

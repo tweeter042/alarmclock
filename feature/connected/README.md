@@ -21,7 +21,7 @@ val connected = ConnectedServices(
 )
 // AppGraph:   smartHome = connected.smartHome, wear = connected.wear, health = connected.health, music = connected.music
 // Engine:     CompositeEngineHooks(listOf(…, connected.hooks)); EngineDependencies(wear = connected.wear, music = connected.music)
-// Reliability: DefaultReliabilityChecker(app, data, engine, wear = connected.wear)
+// Reliability: DefaultReliabilityChecker(app, data, engine, wear = connected.wear, smartHome = connected.smartHome)
 // Application: implement ConnectedServicesHost; call connected.start() once the user is unlocked.
 ```
 
@@ -39,7 +39,7 @@ SmartThings token keep-alive (WorkManager, every 3 days with network). This modu
 | `connectedGraph(navController)` | `SmartThingsRoute`, `WatchRoute`, `HealthConnectRoute`, `MusicAppsRoute`. |
 | `ConnectedServices`, `ConnectedDependencies`, `ConnectedServicesHost`, `ConnectedHooks` | See wiring. |
 | `SmartThingsAccount`, `WatchAccount`, `HealthConnectSetup`, `MusicSetup` | Setup APIs of the real implementations (the screens cast `AppGraph` members to them). |
-| `SmartThingsException` | Every SmartThings failure; implements `LocalizedError` (EN/TH message). |
+| `SmartThingsException` | Every SmartThings failure; implements `LocalizedError` (EN/TH message; `needsUserAction` for credential problems: rejected or expired token, expired sign-in, missing scopes). |
 
 ## SmartThings
 
@@ -63,6 +63,9 @@ SmartThings token keep-alive (WorkManager, every 3 days with network). This modu
   one refresh at a time (refresh tokens rotate).
 - Secrets (tokens, client secret) live in `SecretStore`; the rest in `AppSettings.smartThings`
   and the module's `conn_smartthings` preferences (health, pending state, cached names).
+- The health check (Settings › Reliability, core:alarm) calls `testConnection()` while SmartThings
+  is connected and switched on: a failure with `needsUserAction` is an error ("connect again"),
+  any other a warning; its button opens `SmartThingsRoute`.
 
 ## Sunrise lights
 

@@ -43,6 +43,7 @@ import io.github.tweeter042.alarmclock.engine.LazyCalendarSource
 import io.github.tweeter042.alarmclock.engine.LazyEngineHooks
 import io.github.tweeter042.alarmclock.engine.LazyHolidayProvider
 import io.github.tweeter042.alarmclock.engine.LazyMusicLauncher
+import io.github.tweeter042.alarmclock.engine.LazySmartHomeController
 import io.github.tweeter042.alarmclock.engine.LazySpeaker
 import io.github.tweeter042.alarmclock.engine.LazyWeatherProvider
 import io.github.tweeter042.alarmclock.engine.LazyWearBridge
@@ -157,7 +158,8 @@ object AppGraphFactory {
             appIcons = AppIconSwitcher(app) { appScope.launch { WidgetsApi.refreshAll(app) } },
             alarmEngine = engine,
             engineDependencies = engineDependencies,
-            reliability = DefaultReliabilityChecker(app, data, engine, wear),
+            // A stand-in: SmartThings is created on the health check's first SmartThings call, not here.
+            reliability = DefaultReliabilityChecker(app, data, engine, wear, LazySmartHomeController { connected.smartHome }),
             integrations = integrations,
             connected = connected,
             sleep = sleep,

@@ -30,7 +30,7 @@ class HealthCopyTest {
     private fun hasThai(text: String) = text.any { it in '฀'..'๿' }
 
     /** Product names read the same in both languages. */
-    private val brandNames = setOf("Galaxy Watch")
+    private val brandNames = setOf("Galaxy Watch", "SmartThings")
 
     private fun assertBoth(what: String, res: Int) {
         val en = english.getString(res)

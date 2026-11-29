@@ -164,7 +164,7 @@ private fun HealthButtons(item: HealthItem, copy: HealthCopy, actions: HealthIte
         HealthAction.NONE -> false
         HealthAction.CONFIRM_MANUAL -> item.fixable
         HealthAction.TEST_ALARM, HealthAction.REPAIR -> true
-        HealthAction.OPEN_WATCH -> problem
+        HealthAction.OPEN_WATCH, HealthAction.OPEN_SMARTTHINGS -> problem
         HealthAction.OPEN_SETTINGS, HealthAction.REQUEST_NOTIFICATIONS -> item.fixable && problem
     }
     val manual = copy.action == HealthAction.CONFIRM_MANUAL &&

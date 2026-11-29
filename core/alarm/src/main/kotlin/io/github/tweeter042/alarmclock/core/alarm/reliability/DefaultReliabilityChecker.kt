@@ -20,6 +20,8 @@ import androidx.core.content.UnusedAppRestrictionsConstants
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.alarm.EngineLog
 import io.github.tweeter042.alarmclock.core.alarm.guard.AlarmGuardService
+import io.github.tweeter042.alarmclock.core.alarm.internal.Guarded
+import io.github.tweeter042.alarmclock.core.alarm.internal.guarded
 import io.github.tweeter042.alarmclock.core.alarm.internal.guardedOrNull
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineChannels
 import io.github.tweeter042.alarmclock.core.data.DataGraph
@@ -27,9 +29,18 @@ import io.github.tweeter042.alarmclock.core.model.engine.HealthItem
 import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
 import io.github.tweeter042.alarmclock.core.model.engine.HealthStatus
 import io.github.tweeter042.alarmclock.core.model.engine.ReliabilityChecker
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
+import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
+import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsSettings
+import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
@@ -40,18 +51,23 @@ import java.util.concurrent.TimeUnit
  * when they fail. Samsung settings that apps cannot read (Never sleeping apps, Put unused apps to
  * sleep, Device care auto optimization, Recents lock) are MANUAL_* from
  * `settings.reliability.manualChecks`, confirmed by the user with [setManualConfirmed], and
- * NOT_APPLICABLE on other brands.
+ * NOT_APPLICABLE on other brands. SMARTTHINGS asks the SmartThings API through [smartHome] (only
+ * while SmartThings is connected and switched on for alarms); that call runs alongside the other
+ * items, so a slow network does not make the whole check slower.
  *
  * [fixIntents] returns candidates most specific first; start the first that resolves. The Samsung
  * component names are best-effort candidates from earlier One UI versions and are UNVERIFIED on
  * One UI 9 (Samsung moves these screens); Android settings screens follow as fallbacks.
  * APP_HIBERNATION's first intent must be started with startActivityForResult (no NEW_TASK flag).
+ * WATCH_APP and SMARTTHINGS are fixed on this app's own screens (no fix intents).
  */
 class DefaultReliabilityChecker(
     context: Context,
     private val data: DataGraph,
     private val engine: DefaultAlarmEngine,
     private val wear: WearBridge? = null,
+    /** SmartThings (feature:connected); null: SMARTTHINGS is NOT_APPLICABLE. */
+    private val smartHome: SmartHomeController? = null,
 ) : ReliabilityChecker {
 
     private val appContext: Context = context.applicationContext ?: context
@@ -60,14 +76,20 @@ class DefaultReliabilityChecker(
     override suspend fun check(): List<HealthItem> = withContext(Dispatchers.IO) {
         val settings = guardedOrNull("Reading settings", TIMEOUT_MILLIS, log) { data.settings.current() } ?: AppSettings()
         val samsung = isSamsungDevice()
+        // The only item that waits on the internet: started first, collected in its place.
+        val smartThings = async { guardedItem(HealthItemId.SMARTTHINGS) { checkItem(HealthItemId.SMARTTHINGS, settings, samsung) } }
         HealthItemId.entries.map { id ->
-            try {
-                checkItem(id, settings, samsung)
-            } catch (t: Throwable) {
-                log.w("Health check $id failed", t)
-                item(id, HealthStatus.WARNING, "check failed")
-            }
+            if (id == HealthItemId.SMARTTHINGS) smartThings.await() else guardedItem(id) { checkItem(id, settings, samsung) }
         }
+    }
+
+    /** Runs one item's check: a failure (an escaped timeout included) costs only that item; cancellation stops the check. */
+    private suspend fun guardedItem(id: HealthItemId, check: suspend () -> HealthItem): HealthItem = try {
+        check()
+    } catch (t: Throwable) {
+        currentCoroutineContext().ensureActive()
+        log.w("Health check $id failed", t)
+        item(id, HealthStatus.WARNING, "check failed")
     }
 
     private suspend fun checkItem(id: HealthItemId, settings: AppSettings, samsung: Boolean): HealthItem = when (id) {
@@ -138,6 +160,7 @@ class DefaultReliabilityChecker(
                 }
             }
         }
+        HealthItemId.SMARTTHINGS -> smartThings(settings.smartThings)
         HealthItemId.TEST_ALARM -> {
             val reliability = settings.reliability
             when (reliability.lastTestOk) {
@@ -191,6 +214,39 @@ class DefaultReliabilityChecker(
         }
     }
 
+    /**
+     * SmartThings lights and scenes for alarms. Nothing to check (NOT_APPLICABLE) while SmartThings
+     * is switched off for alarms (never set up, paused, disconnected) or holds no token on this
+     * phone (e.g. settings restored from a backup, which never holds tokens). Otherwise one call to
+     * the API: OK; ERROR when SmartThings no longer accepts the token or sign-in (only connecting
+     * again helps); WARNING when it does not answer in time or fails otherwise (offline, server
+     * busy). The detail names the failure and how the app signs in (OAuth: when the access token
+     * is renewed next).
+     */
+    private suspend fun smartThings(settings: SmartThingsSettings): HealthItem {
+        val id = HealthItemId.SMARTTHINGS
+        val controller = smartHome
+        // Switched off: no call, and the SmartThings client is not even created.
+        if (controller == null || !settings.enabled) return item(id, HealthStatus.NOT_APPLICABLE)
+        val connected = guardedOrNull("Reading the SmartThings setup", TIMEOUT_MILLIS, log) { controller.isConfigured.first() }
+            ?: return item(id, HealthStatus.WARNING, "setup unreadable")
+        if (!connected) return item(id, HealthStatus.NOT_APPLICABLE, "not connected")
+        val signIn = when (settings.authMode) {
+            SmartThingsAuthMode.PERSONAL_TOKEN -> "mode=PERSONAL_TOKEN"
+            SmartThingsAuthMode.OAUTH -> "mode=OAUTH" + settings.accessTokenExpiresAt?.let { " expiresAt=$it" }.orEmpty()
+        }
+        val result = when (val outcome = guarded("SmartThings connection", SMART_HOME_TIMEOUT_MILLIS, log) { controller.testConnection() }) {
+            is Guarded.Ok -> outcome.value
+            is Guarded.Failed -> {
+                val why = if (outcome.error is TimeoutCancellationException) "no answer" else "check failed"
+                return item(id, HealthStatus.WARNING, "$why; $signIn")
+            }
+        }
+        val error = result.exceptionOrNull() ?: return item(id, HealthStatus.OK, signIn)
+        val status = if ((error as? LocalizedError)?.needsUserAction == true) HealthStatus.ERROR else HealthStatus.WARNING
+        return item(id, status, "${error.message ?: error.javaClass.simpleName}; $signIn")
+    }
+
     private fun item(id: HealthItemId, status: HealthStatus, detail: String? = null) = HealthItem(
         id = id,
         status = status,
@@ -234,8 +290,10 @@ class DefaultReliabilityChecker(
             HealthItemId.SAMSUNG_AUTO_OPTIMIZATION ->
                 SamsungSettings.deviceCareCandidates() + listOf(appDetails, Intent(Settings.ACTION_SETTINGS))
             // Recents lock is done in the Recents screen itself; there is no settings page to open.
+            // The watch and SmartThings are set up on this app's own screens (the health check
+            // navigates there).
             HealthItemId.SAMSUNG_RECENTS_LOCK, HealthItemId.ALARMS_REGISTERED, HealthItemId.GUARD_SERVICE,
-            HealthItemId.WATCH_APP, HealthItemId.TEST_ALARM,
+            HealthItemId.WATCH_APP, HealthItemId.SMARTTHINGS, HealthItemId.TEST_ALARM,
             -> emptyList()
         }
         return intents.map { intent ->
@@ -258,6 +316,12 @@ class DefaultReliabilityChecker(
         const val INTEGRITY_TIMEOUT_MILLIS = 20_000L
         const val WATCH_TIMEOUT_MILLIS = 3_000L
         const val HIBERNATION_TIMEOUT_SECONDS = 3L
+
+        /**
+         * One SmartThings call, an OAuth token renewal before it included, on a slow network. It
+         * runs alongside the integrity check, which may take longer, so the check is not slower.
+         */
+        const val SMART_HOME_TIMEOUT_MILLIS = 15_000L
 
         val REQUIRED: Set<HealthItemId> = setOf(
             HealthItemId.NOTIFICATIONS,

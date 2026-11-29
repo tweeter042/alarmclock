@@ -26,6 +26,9 @@ enum class HealthAction {
     /** Galaxy Watch settings (feature:connected). */
     OPEN_WATCH,
 
+    /** The SmartThings connection screen (feature:connected). */
+    OPEN_SMARTTHINGS,
+
     /** Nothing to do from the item itself. */
     NONE,
 }
@@ -202,6 +205,15 @@ data class HealthCopy(
                 why = R.string.settings_health_watch_why,
                 actionLabel = R.string.settings_health_action_watch,
                 action = HealthAction.OPEN_WATCH,
+            )
+            HealthItemId.SMARTTHINGS -> HealthCopy(
+                title = R.string.settings_health_smartthings_title,
+                ok = R.string.settings_health_smartthings_ok,
+                problem = R.string.settings_health_smartthings_problem,
+                why = R.string.settings_health_smartthings_why,
+                actionLabel = R.string.settings_health_action_smartthings,
+                action = HealthAction.OPEN_SMARTTHINGS,
+                failed = R.string.settings_health_smartthings_failed,
             )
             HealthItemId.TEST_ALARM -> HealthCopy(
                 title = R.string.settings_health_test_title,
