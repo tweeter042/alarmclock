@@ -144,7 +144,7 @@
     <string name="integ_holidays_year_next">ปีถัดไป</string>
     <string name="integ_holidays_section_sources">แหล่งข้อมูล</string>
     <string name="integ_holidays_builtin">วันหยุดนักขัตฤกษ์ไทย</string>
-    <string name="integ_holidays_builtin_summary">วันหยุดที่วันที่ตายตัว มีอยู่ในแอปแล้ว</string>
+    <string name="integ_holidays_builtin_summary">วันหยุดที่ตรงกับวันที่เดิมทุกปี มีอยู่ในแอปแล้ว</string>
     <string name="integ_holidays_calendars">ปฏิทินวันหยุด</string>
     <string name="integ_holidays_calendars_none">ยังไม่ได้เลือก</string>
     <plurals name="integ_holidays_calendars_count">
@@ -326,7 +326,7 @@
         <item>โฟกัสสิ่งที่ทำได้ ไม่ใช่สิ่งที่ทำไม่ได้</item>
         <item>รอยยิ้มของเราอาจเป็นช่วงเวลาที่ดีที่สุดในเช้าของใครบางคน</item>
         <item>เสร็จและดีพอ ดีกว่าสมบูรณ์แบบแต่ไม่รู้ว่าเมื่อไร</item>
-        <item>ความใจดีเป็นแผนที่ดีเสมอ</item>
+        <item>ความใจดีเป็นแผนการที่ดีเสมอ</item>
         <item>ปล่อยเมื่อวานไป วันนี้มีเรื่องราวของมันเอง</item>
         <item>การขอความช่วยเหลือเมื่อจำเป็น ก็เป็นความเข้มแข็งอย่างหนึ่ง</item>
         <item>ช้าแต่มั่นคง ก็ยังเดินหน้าอยู่</item>
