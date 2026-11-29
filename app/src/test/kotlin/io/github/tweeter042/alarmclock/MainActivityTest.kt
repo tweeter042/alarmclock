@@ -20,6 +20,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
+import io.github.tweeter042.alarmclock.feature.settings.SettingsTestTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -76,7 +77,7 @@ class MainActivityTest {
     @Test
     fun freshInstallShowsOnboardingWithoutTheBottomBar() {
         launch(AppSettings())
-        compose.onNodeWithText("OnboardingRoute").assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertIsDisplayed()
         compose.onNodeWithText("Alarms").assertDoesNotExist()
     }
 
@@ -92,12 +93,12 @@ class MainActivityTest {
     fun finishingOnboardingSwitchesToAlarmsAndDropsOnboarding() {
         val settings = FakeSettingsRepository(AppSettings())
         launch(TestAppGraph(settings))
-        compose.onNodeWithText("OnboardingRoute").assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertIsDisplayed()
 
         settings.state.value = settings.state.value.copy(onboardingCompleted = true)
         compose.waitForIdle()
         compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
-        compose.onNodeWithText("OnboardingRoute").assertDoesNotExist()
+        compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertDoesNotExist()
 
         // Onboarding is not on the back stack any more: back leaves the app.
         activity.onBackPressedDispatcher.onBackPressed()
@@ -126,7 +127,7 @@ class MainActivityTest {
     @Test
     fun deepLinkToAScreenHidesTheBottomBar() {
         launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_RELIABILITY))
-        compose.onNodeWithText("ReliabilityRoute").assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertIsDisplayed()
         compose.onNodeWithText("World clock").assertDoesNotExist()
         // Back goes to the alarm list below it.
         activity.onBackPressedDispatcher.onBackPressed()
@@ -145,7 +146,7 @@ class MainActivityTest {
     fun deepLinkWaitsUntilOnboardingIsDone() {
         val settings = FakeSettingsRepository(AppSettings())
         launch(TestAppGraph(settings), MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
-        compose.onNodeWithText("OnboardingRoute").assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertIsDisplayed()
         settings.state.value = settings.state.value.copy(onboardingCompleted = true)
         compose.waitForIdle()
         compose.onNodeWithText("TimerRoute").assertIsDisplayed()
@@ -190,7 +191,7 @@ class MainActivityTest {
         compose.onNodeWithText("See all changes").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         compose.onNodeWithText("What's new in 1.1.0").assertDoesNotExist()
-        compose.onNodeWithText("ChangelogRoute").assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.CHANGELOG).assertIsDisplayed()
         assertEquals(2, settings.state.value.lastSeenVersionCode)
     }
 

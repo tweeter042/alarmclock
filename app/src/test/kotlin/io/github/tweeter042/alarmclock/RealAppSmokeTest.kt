@@ -4,7 +4,6 @@ import android.app.LocaleManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +13,7 @@ import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.alarm.reliability.DefaultReliabilityChecker
 import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
+import io.github.tweeter042.alarmclock.feature.settings.SettingsTestTags
 import io.github.tweeter042.alarmclock.icon.AppIconSwitcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -73,8 +73,8 @@ class RealAppSmokeTest {
 
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         try {
-            compose.waitUntilAtLeastOneExists(hasText("OnboardingRoute"), timeoutMillis = 10_000)
-            compose.onNodeWithText("OnboardingRoute").assertIsDisplayed()
+            compose.waitUntilAtLeastOneExists(hasTestTag(SettingsTestTags.ONBOARDING), timeoutMillis = 10_000)
+            compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertIsDisplayed()
 
             runBlocking { graph.settings.update { it.copy(onboardingCompleted = true) } }
             compose.waitUntilAtLeastOneExists(hasTestTag(AlarmsTestTags.LIST), timeoutMillis = 10_000)
