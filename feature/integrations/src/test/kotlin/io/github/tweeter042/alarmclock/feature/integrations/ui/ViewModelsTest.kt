@@ -7,7 +7,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.entity.GeofenceTrigger
-import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.LocationAlarm
 import io.github.tweeter042.alarmclock.core.model.service.CalendarEvent

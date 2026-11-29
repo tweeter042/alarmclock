@@ -75,7 +75,6 @@ import io.github.tweeter042.alarmclock.feature.integrations.R
 import io.github.tweeter042.alarmclock.feature.integrations.ui.CalendarChooserSheet
 import io.github.tweeter042.alarmclock.feature.integrations.ui.Group
 import io.github.tweeter042.alarmclock.feature.integrations.ui.GroupDivider
-import io.github.tweeter042.alarmclock.feature.integrations.ui.HelpText
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
 import io.github.tweeter042.alarmclock.feature.integrations.ui.groupContentPadding
 import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded

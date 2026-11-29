@@ -60,7 +60,6 @@ import io.github.tweeter042.alarmclock.feature.integrations.ui.Group
 import io.github.tweeter042.alarmclock.feature.integrations.ui.GroupDivider
 import io.github.tweeter042.alarmclock.feature.integrations.ui.HelpText
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
-import io.github.tweeter042.alarmclock.feature.integrations.ui.InfoCard
 import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.integrations.ui.degreesText
 import io.github.tweeter042.alarmclock.feature.integrations.ui.groupContentPadding
