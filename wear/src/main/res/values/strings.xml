@@ -64,6 +64,21 @@
     <string name="wear_timer_paused_left">%1$s left · paused</string>
     <string name="wear_timer_quick">Quick start</string>
     <string name="wear_timer_limit">Up to 6 timers at a time</string>
+    <string name="wear_timer_start">Start</string>
+    <string name="wear_timer_reset">Reset</string>
+    <!-- An idle timer on the phone (not started, or reset) -->
+    <string name="wear_timer_ready">Ready</string>
+    <!-- Section of the timer list with the timers running on the phone -->
+    <string name="wear_timers_on_phone">On phone</string>
+    <string name="wear_timer_not_connected">Not connected</string>
+    <!-- A phone timer's name and state ("Pasta · Ends at 14:20") -->
+    <string name="wear_timer_name_and_status">%1$s · %2$s</string>
+    <!-- Name of a phone timer without a name. %1$s = its length ("5 min") -->
+    <string name="wear_phone_timer_default_label">%1$s timer</string>
+    <!-- Notification when a phone timer is up. %1$s = the timer's name ("Pasta", "5 min timer") -->
+    <string name="wear_phone_timer_done">%1$s on your phone</string>
+    <!-- Shown instead of the countdown of a phone timer while the phone is out of reach -->
+    <string name="wear_timer_unknown_time" translatable="false">--:--</string>
     <plurals name="wear_timers_running">
         <item quantity="one">%1$d timer</item>
         <item quantity="other">%1$d timers</item>
@@ -153,6 +168,8 @@
     <string name="wear_channel_status_description">Running timers, the stopwatch, snoozed alarms and naps.</string>
     <string name="wear_channel_smart_wake">Smart wake</string>
     <string name="wear_channel_smart_wake_description">Shown while the watch looks for light sleep before an alarm.</string>
+    <string name="wear_channel_phone_timers">Timers on your phone</string>
+    <string name="wear_channel_phone_timers_description">A short buzz when a timer on your phone is up.</string>
     <!-- %1$s = alarm time -->
     <string name="wear_smart_wake_notification">Waking you in light sleep before %1$s</string>
 

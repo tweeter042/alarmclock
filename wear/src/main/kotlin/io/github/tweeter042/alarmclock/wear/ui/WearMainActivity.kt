@@ -21,6 +21,7 @@ import io.github.tweeter042.alarmclock.wear.ui.home.HomeRoute
 import io.github.tweeter042.alarmclock.wear.ui.info.InfoRoute
 import io.github.tweeter042.alarmclock.wear.ui.nap.NapRoute
 import io.github.tweeter042.alarmclock.wear.ui.stopwatch.StopwatchRoute
+import io.github.tweeter042.alarmclock.wear.ui.timers.PhoneTimerRoute
 import io.github.tweeter042.alarmclock.wear.ui.timers.TimerPickerRoute
 import io.github.tweeter042.alarmclock.wear.ui.timers.TimersRoute
 import io.github.tweeter042.alarmclock.wear.watchGraph
@@ -92,7 +93,13 @@ private fun WearNavHost(navController: NavHostController) {
             )
         }
         composable(Routes.NAP) { NapRoute(onDone = { navController.popBackStack() }) }
-        composable(Routes.TIMERS) { TimersRoute(onNewTimer = { navController.navigate(Routes.TIMER_NEW) }) }
+        composable(Routes.TIMERS) {
+            TimersRoute(onNewTimer = { navController.navigate(Routes.TIMER_NEW) }, onPhoneTimer = { navController.navigate(Routes.phoneTimer(it)) })
+        }
+        composable(Routes.PHONE_TIMER) { entry ->
+            val id = entry.arguments?.getString("id")?.toLongOrNull()
+            if (id == null) LaunchedEffect(Unit) { navController.popBackStack() } else PhoneTimerRoute(id, onGone = { navController.popBackStack() })
+        }
         composable(Routes.TIMER_NEW) { TimerPickerRoute(onStarted = { navController.popBackStack() }) }
         composable(Routes.STOPWATCH) { StopwatchRoute() }
         composable(Routes.INFO) { InfoRoute() }

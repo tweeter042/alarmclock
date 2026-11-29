@@ -23,6 +23,11 @@ object Routes {
     const val STOPWATCH = "stopwatch"
     const val INFO = "info"
 
+    /** One of the phone's timers ("On phone"), by the phone's timer id; not opened from intents. */
+    const val PHONE_TIMER = "timers/phone/{id}"
+
+    fun phoneTimer(id: Long) = "timers/phone/$id"
+
     val all = setOf(HOME, NAP, TIMERS, TIMER_NEW, STOPWATCH, INFO)
 }
 

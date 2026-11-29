@@ -70,8 +70,14 @@ object RingDecisions {
     /**
      * RING_STARTED from the phone. [alarm] is the synced alarm of an ALARM ring (its ring duration,
      * automatic action and snooze rules), null when the watch does not have it.
+     *
+     * A phone timer only rings here when the phone relies on the watch for it
+     * ([WearRingPayload.ringsOnWatch]: WATCH_ONLY, or an older phone that publishes no timers);
+     * otherwise the phone rings it and the watch shows it ringing under "On phone" with one
+     * vibration (OngoingNotifier), so one timer never rings on both.
      */
     fun phoneStarted(book: RingBook, payload: WearRingPayload, alarm: WearAlarm?, now: Long): RingResult {
+        if (!payload.ringsOnWatch()) return RingResult(book)
         val synced = alarm?.takeIf { payload.kind == RingKind.ALARM && it.id == payload.alarmId }
         val spec = RingSpec(
             label = payload.label,

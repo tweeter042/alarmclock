@@ -8,8 +8,8 @@ language follow the phone app. Protocol: `shared:wearprotocol` (phone side: `fea
 ## How it fits together
 
 ```
-phone ── DataClient ALARMS / APPEARANCE ──► WatchDataListenerService ─► WatchSync ─┐
-      ── RING_STARTED / SNOOZED / STOPPED / SMART_WAKE_START / TEST_VIBRATION ─────┤
+phone ── DataClient ALARMS / APPEARANCE / PHONE_TIMERS / PHONE_STOPWATCH ──► WatchDataListenerService ─► WatchSync ─┐
+      ── RING_STARTED / SNOOZED / STOPPED / SMART_WAKE_START / TEST_VIBRATION / TIMER_COMMAND ──────────────────────┤
                                                                                    ▼
 AlarmManager ─► WatchAlarmReceiver ─────────────────────────────────────────► WatchEngine
 BootReceiver (boot, Direct Boot, update, time/zone change) ───────────────────► (one lock)
@@ -20,7 +20,8 @@ Ring screen / notification buttons / tile / screens ─────────�
    WatchStore (DataStore JSON, device-protected) ◄── state + AlarmManager plan ─────┤
    AlarmRegistrar (setAlarmClock / exact idle) ◄────────────────────────────────────┤
    EngineHosts: ring + smart-wake services, test vibration, tile, complication ◄────┤
-   PhoneLink: MSG_WATCH_RINGING / SNOOZE / DISMISS, SMART_WAKE_TRIGGER ◄─────────────┘
+   PhoneLink: MSG_WATCH_RINGING / SNOOZE / DISMISS, SMART_WAKE_TRIGGER, ◄─────────────┘
+              WATCH_TIMERS / WATCH_STOPWATCH items, TIMER_COMMAND
 ```
 
 `WatchEngine` is the single entry point for every change. Each change is decided by pure,
@@ -75,6 +76,43 @@ refreshed.
   that must start it while Android refuses a background foreground start schedules a 0.5 s exact
   alarm ("kick") that starts it instead.
 
+## Timers and stopwatch synced with the phone
+
+Protocol: `shared:wearprotocol` ClockSync.kt; phone side: feature:connected `PhoneClockSync`.
+The phone's watch-sync setting turns all of it off (the phone removes its items and ignores the
+watch's).
+
+- **The watch's own timers** stay the watch's: they run, ring and are stopped here, also with the
+  phone away. After every change the engine publishes them (`WATCH_TIMERS`: id, length, state,
+  wall-clock end, remaining while paused, `updatedAt`; no names) — `WatchEngine.publishClocks`,
+  the latest stored state, only when it changed, retried with the next change if the write
+  failed. The phone shows them under "On watch" and sends `MSG_TIMER_COMMAND`s, which
+  `WatchEngine.timerCommand` carries out with the watch's own engine calls: pause / resume /
+  delete like the timer list, +1 min and Stop on a ringing timer like its ring screen
+  (`RingDecisions.userSnooze` / `userDismiss`: the ring ends; Stop removes the timer), Reset = back
+  to its full length, paused. A ringing watch timer never tells the phone it rings.
+- **The phone's timers** (`PHONE_TIMERS`, `WatchState.phoneTimers`; deleted item = sync off) are
+  listed under "On phone" (`PhoneTimers.shown`: ringing first), counting down from the phone's
+  end time. Tapping one opens `PhoneTimerScreen` (`Routes.PHONE_TIMER`): Stop and +1 min while it
+  is up, otherwise Pause / Resume / Start, +1 min, Reset and Delete — each a request to the phone
+  (`PhoneCommands.phoneTimer`; "Phone not reachable" when no phone got it); the screen closes when
+  the phone no longer has the timer. While the phone is out of reach (`WatchState.phoneConnected`)
+  or a running timer is a minute past its end without news (`WearTimer.isStaleAt`), it shows
+  `--:--` and "Not connected" and the buttons are off.
+- **A phone timer that is up** rings on the phone only: the phone's RING_STARTED for it is not
+  rung here (`WearRingPayload.ringsOnWatch()`), unless it is WATCH_ONLY (the phone stays silent
+  for it) or the phone is older. Instead `OngoingNotifier` posts one notification per ringing
+  phone timer (`PhoneTimers.alerts`, tag `wear_phone_timer`) on the channel `wear_phone_timers`
+  (high importance, no sound, one 600 ms vibration, only-alert-once) with Stop and +1 min
+  (`RingActionReceiver` → the phone) and opening the timers. It goes when the phone stops it, or
+  the phone gets out of reach; never for a timer the watch rings itself. No ring ping-pong: each
+  device rings only its own timers.
+- **The stopwatch** is shared: every change (start, pause, lap, reset) is stamped with the wall
+  clock (`StopwatchState.updatedAt`) and published (`WATCH_STOPWATCH`, the run's wall-clock start);
+  the phone's copy (`PHONE_STOPWATCH`) is taken over when it is newer, ties going to the phone
+  (`StopwatchSync.shouldAdopt`; `StopwatchLogic.fromWear` turns its wall-clock start into this
+  boot's elapsed-realtime start). The screen and the ongoing activity follow as for a change here.
+
 ## Smart wake
 
 `SmartWakeService` (foreground `health`) runs from the window start (exact alarm, or the phone's
@@ -95,8 +133,9 @@ it never confirmed within 30 s); a nap goes to the phone, or becomes a watch nap
 ## Screens, tile, complication
 
 Home (next alarm, switches, shortcuts, Nap edge button), Nap (5/10/20/30), Timers (swipe to delete,
-tap to pause), new timer (hours/minutes/seconds picker), Stopwatch (laps), Watch & sync, the ring
-screen with the math and shake missions, the test vibration screen. The next alarm (home, tile,
+tap to pause; the phone's under "On phone"), a phone timer, new timer (hours/minutes/seconds
+picker), Stopwatch (laps), Watch & sync, the ring screen with the math and shake missions, the test
+vibration screen. The next alarm (home, tile,
 complication) is an alarm's first upcoming occurrence that has not rung yet. `WearTheme` maps the synced `PaletteColors` to the Wear
 colour scheme (`PaletteMapper`: black screen, containers lifted to read on black, every text pair
 ≥ 4.5:1). Squarer shapes and monospace digits for Brutal/Pixel/Terminal/Retro LCD.
@@ -109,6 +148,9 @@ pushed when the next alarm changes.
 
 `./gradlew :wear:testDebugUnitTest` — pure logic (ring decisions incl. confirmations, automatic
 action and mission settings, the plan of a week of occurrences, payloads, detector on synthetic
-data, timers, stopwatch, missions by difficulty, test waveform, palette contrast for every theme,
-tile and complication texts), the engine end to end with fakes, Robolectric for AlarmManager, DataStore and
-the tile layout, and Roborazzi screenshots on a round screen (`build/screenshots-out/wear_*.png`).
+data, timers, stopwatch and their conversion for the phone, missions by difficulty, test waveform,
+palette contrast for every theme, tile and complication texts), the engine end to end with fakes
+(incl. `ClockSyncEngineTest`: publishing, the phone's requests, phone timer rings, last writer
+wins), Robolectric for AlarmManager, DataStore, the tile layout and the phone-timer notification,
+and Roborazzi screenshots on a round screen (`build/screenshots-out/wear_*.png`, incl. "On phone"
+in Minimal, Neon not connected and Thai, and the phone timer screen).

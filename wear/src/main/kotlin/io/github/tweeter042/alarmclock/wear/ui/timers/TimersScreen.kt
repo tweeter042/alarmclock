@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
 import androidx.wear.compose.material3.FilledTonalButton
@@ -32,6 +36,8 @@ import androidx.wear.compose.material3.SwipeToReveal
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
+import io.github.tweeter042.alarmclock.shared.wear.WearTimer
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerState
 import io.github.tweeter042.alarmclock.wear.R
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
 import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
@@ -54,19 +60,31 @@ class TimerActions(
     val resume: (Long) -> Unit = {},
     val delete: (Long) -> Unit = {},
     val newTimer: () -> Unit = {},
+    /** Opens phone timer [id] ("On phone"): its buttons are requests to the phone. */
+    val openPhoneTimer: (Long) -> Unit = {},
 )
 
 @Composable
-fun TimersRoute(onNewTimer: () -> Unit) {
-    val viewModel = wearViewModel { TimersViewModel(it.engine, it.store.state, tickerFlow(it.clock, periodMillis = 500L)) }
+fun TimersRoute(onNewTimer: () -> Unit, onPhoneTimer: (Long) -> Unit) {
+    val viewModel = wearViewModel { TimersViewModel(it.engine, it.store.state, tickerFlow(it.clock, periodMillis = 500L), it.commands, it.scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     TimersScreen(
         state,
-        TimerActions(start = viewModel::start, pause = viewModel::pause, resume = viewModel::resume, delete = viewModel::delete, newTimer = onNewTimer),
+        TimerActions(
+            start = viewModel::start,
+            pause = viewModel::pause,
+            resume = viewModel::resume,
+            delete = viewModel::delete,
+            newTimer = onNewTimer,
+            openPhoneTimer = onPhoneTimer,
+        ),
     )
 }
 
-/** Timers on the watch: running ones with their controls, quick starts, a new one. */
+/**
+ * Timers on the watch: running ones with their controls, the phone's own under "On phone" (tap
+ * for their buttons; "Not connected" while the phone is out of reach), quick starts, a new one.
+ */
 @Composable
 fun TimersScreen(state: TimersUiState, actions: TimerActions) {
     val text = rememberWatchText()
@@ -94,6 +112,21 @@ fun TimersScreen(state: TimersUiState, actions: TimerActions) {
             }
             if (!state.canAdd) {
                 item(key = "limit") { Hint(stringResource(R.string.wear_timer_limit), Modifier.transformedHeight(this, spec)) }
+            }
+            if (state.phoneTimers.isNotEmpty()) {
+                item(key = "phone-header") {
+                    ListHeader(modifier = Modifier.fillMaxWidth().transformedHeight(this, spec), transformation = SurfaceTransformation(spec)) {
+                        Text(stringResource(R.string.wear_timers_on_phone))
+                    }
+                }
+                if (!state.phoneConnected) {
+                    item(key = "phone-offline") { Hint(stringResource(R.string.wear_timer_not_connected), Modifier.transformedHeight(this, spec)) }
+                }
+                state.phoneTimers.forEach { timer ->
+                    item(key = "phone-${timer.id}") {
+                        PhoneTimerItem(timer, state, actions, Modifier.fillMaxWidth().transformedHeight(this, spec), SurfaceTransformation(spec))
+                    }
+                }
             }
             item(key = "quick") {
                 Text(
@@ -184,4 +217,76 @@ private fun TimerItem(timer: WatchTimer, now: Long, use24h: Boolean, actions: Ti
             },
         )
     }
+}
+
+/** A phone timer under "On phone": its countdown (from the phone's end time), name and state; tap for its buttons. */
+@Composable
+private fun PhoneTimerItem(timer: WearTimer, state: TimersUiState, actions: TimerActions, modifier: Modifier, transformation: SurfaceTransformation) {
+    val look = LocalWearLook.current
+    val live = state.live(timer)
+    val ringing = live && timer.state == WearTimerState.RINGING
+    val details = stringResource(R.string.wear_timer_name_and_status, phoneTimerName(timer), phoneTimerStatus(timer, state))
+    val icon = phoneTimerIcon(timer)
+    val content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {
+        Text(
+            text = phoneTimerDigits(timer, state.now, live),
+            style = MaterialTheme.typography.titleLarge.let { s -> look.clockFont?.let { s.copy(fontFamily = it) } ?: s },
+            color = if (ringing) MaterialTheme.colorScheme.onPrimary else if (live && timer.state == WearTimerState.RUNNING) look.clockDigit else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+    }
+    if (ringing) {
+        // Up on the phone: it rings there; here it stands out until it is stopped.
+        Button(
+            onClick = { actions.openPhoneTimer(timer.id) },
+            modifier = modifier,
+            transformation = transformation,
+            icon = { Icon(icon, contentDescription = null) },
+            secondaryLabel = { Text(details, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            label = content,
+        )
+    } else {
+        FilledTonalButton(
+            onClick = { actions.openPhoneTimer(timer.id) },
+            modifier = modifier,
+            transformation = transformation,
+            icon = { Icon(icon, contentDescription = null) },
+            secondaryLabel = { Text(details, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            label = content,
+        )
+    }
+}
+
+/** The phone timer's name, or "5 min timer". */
+@Composable
+internal fun phoneTimerName(timer: WearTimer): String =
+    timer.label.ifBlank { stringResource(R.string.wear_phone_timer_default_label, rememberWatchText().durationWords(timer.durationMillis)) }
+
+/** "Ends at 14:20", "Paused", "Ready", "Time's up" — "Not connected" while the phone is out of reach. */
+@Composable
+internal fun phoneTimerStatus(timer: WearTimer, state: TimersUiState): String {
+    val text = rememberWatchText()
+    if (!state.live(timer)) return stringResource(R.string.wear_timer_not_connected)
+    return when (timer.state) {
+        WearTimerState.RUNNING -> stringResource(R.string.wear_timer_ends_at, text.clock(timer.endAt ?: state.now, state.use24h).full)
+        WearTimerState.PAUSED -> stringResource(R.string.wear_timer_paused)
+        WearTimerState.IDLE -> stringResource(R.string.wear_timer_ready)
+        WearTimerState.RINGING -> stringResource(R.string.wear_ring_title_timer)
+    }
+}
+
+/** The countdown of a phone timer; while the phone is out of reach a running or ringing one is unknown. */
+@Composable
+internal fun phoneTimerDigits(timer: WearTimer, now: Long, live: Boolean): String =
+    if (!live && (timer.state == WearTimerState.RUNNING || timer.state == WearTimerState.RINGING)) {
+        stringResource(R.string.wear_timer_unknown_time)
+    } else {
+        WatchFormats.countdown(timer.remainingAt(now))
+    }
+
+internal fun phoneTimerIcon(timer: WearTimer) = when (timer.state) {
+    WearTimerState.RUNNING -> Icons.Rounded.HourglassBottom
+    WearTimerState.PAUSED -> Icons.Rounded.Pause
+    WearTimerState.IDLE -> Icons.Rounded.Timer
+    WearTimerState.RINGING -> Icons.Rounded.Alarm
 }
