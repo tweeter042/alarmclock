@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -13,6 +12,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.preview.isThaiLocale
+import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.BuiltInTones
 import io.github.tweeter042.alarmclock.core.model.alarm.ButtonAction
@@ -30,7 +30,6 @@ import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmFeature
 import io.github.tweeter042.alarmclock.feature.alarms.model.EditorIssue
 import io.github.tweeter042.alarmclock.feature.alarms.model.EditorSection
 import io.github.tweeter042.alarmclock.feature.alarms.model.GroupOrdering
-import io.github.tweeter042.alarmclock.feature.alarms.model.GroupPalette
 import io.github.tweeter042.alarmclock.feature.alarms.model.RepeatMode
 import io.github.tweeter042.alarmclock.feature.alarms.model.RotationPreset
 import io.github.tweeter042.alarmclock.feature.alarms.model.SpotifyParseError
@@ -45,23 +44,20 @@ internal fun TextStyle.thaiSafe(text: String): TextStyle =
     if (text.any { it in '฀'..'๿' }) copy(letterSpacing = TextUnit.Unspecified, fontStyle = FontStyle.Normal) else this
 
 /**
- * The colour of an [io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup.colorIndex]: one
- * of the theme's colour roles, chosen by [GroupPalette] so that the group colours look different
- * from each other (and from the page) in every theme and palette.
+ * The colour of an [io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup.colorIndex] in the
+ * current theme (see [AppColors.groupColor]).
  */
 @Composable
 @ReadOnlyComposable
-internal fun groupColor(colorIndex: Int): Color {
-    val c = AppTheme.colors
-    val colours = GroupPalette.pick(
-        candidates = listOf(c.accent, c.success, c.warning, c.primary, c.glow, c.secondary, c.error, c.clockDigit).map { it.argb() },
-        backgrounds = listOf(c.surface, c.background).map { it.argb() },
-        count = GroupOrdering.COLOR_COUNT,
-    )
-    return Color(colours[colorIndex.mod(GroupOrdering.COLOR_COUNT)])
-}
+internal fun groupColor(colorIndex: Int): Color = AppTheme.colors.groupColor(colorIndex)
 
-private fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL
+/**
+ * The colour of group colour [colorIndex]: one of the theme's [GroupOrdering.COLOR_COUNT]
+ * categorical colours, which look different from each other and from the page in every theme
+ * and palette. The count never changes, so a group keeps its colour however many groups there
+ * are; indices outside 0 until COLOR_COUNT wrap around.
+ */
+internal fun AppColors.groupColor(colorIndex: Int): Color = categorical(colorIndex, GroupOrdering.COLOR_COUNT)
 
 // --- Indicators -------------------------------------------------------------------------------
 
