@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Window theme of the ring and sunrise screens, behind the Compose UI. Dark on purpose: these
+        screens usually turn the display on in a dark bedroom, so the first frame must never flash
+        white. AlarmClockRingRoot repaints the window in the ring theme's colour once it composes.
+    -->
+    <style name="RingWindow" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

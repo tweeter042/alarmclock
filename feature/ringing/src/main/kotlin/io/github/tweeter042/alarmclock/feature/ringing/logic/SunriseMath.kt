@@ -103,7 +103,8 @@ object SunriseMath {
     private fun toSrgb(c: Double): Double = if (c <= 0.0031308) c * 12.92 else 1.055 * c.pow(1.0 / 2.4) - 0.055
 
     private const val SUN_START_Y = 1.12f
-    private const val SUN_END_Y = 0.6f
+    /** Low enough to stay below the clock and the alarm time, above the button. */
+    private const val SUN_END_Y = 0.8f
 
     private class Frame(val at: Float, val colors: SkyColors)
 
@@ -111,8 +112,8 @@ object SunriseMath {
     private val DEEP_RED = Frame(0.25f, SkyColors(zenith = 0xFF140F33.toInt(), horizon = 0xFF7A1B2C.toInt(), sun = 0xFFB52F35.toInt()))
     private val ORANGE = Frame(0.5f, SkyColors(zenith = 0xFF3E2250.toInt(), horizon = 0xFFE5652D.toInt(), sun = 0xFFFF8A3A.toInt()))
     private val WARM_YELLOW = Frame(0.75f, SkyColors(zenith = 0xFFE9A07E.toInt(), horizon = 0xFFFFCF73.toInt(), sun = 0xFFFFDB7E.toInt()))
-    private val DAYLIGHT_COOL = Frame(1f, SkyColors(zenith = 0xFFD3E8FF.toInt(), horizon = 0xFFFFF9EE.toInt(), sun = 0xFFFFFEF8.toInt()))
-    private val DAYLIGHT_WARM = Frame(1f, SkyColors(zenith = 0xFFFFE3BA.toInt(), horizon = 0xFFFFF5DE.toInt(), sun = 0xFFFFFBEE.toInt()))
+    private val DAYLIGHT_COOL = Frame(1f, SkyColors(zenith = 0xFFD3E8FF.toInt(), horizon = 0xFFFFF9EE.toInt(), sun = 0xFFFFEFB0.toInt()))
+    private val DAYLIGHT_WARM = Frame(1f, SkyColors(zenith = 0xFFFFE3BA.toInt(), horizon = 0xFFFFF5DE.toInt(), sun = 0xFFFFE9A6.toInt()))
 
     private val COOL_FRAMES = listOf(NIGHT, DEEP_RED, ORANGE, WARM_YELLOW, DAYLIGHT_COOL)
     private val WARM_FRAMES = listOf(NIGHT, DEEP_RED, ORANGE, WARM_YELLOW, DAYLIGHT_WARM)

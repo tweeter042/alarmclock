@@ -1,3 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    The ring experience. Both activities are on the ring path: directBootAware (alarms ring after
+    a reboot, before the first unlock), shown over the lock screen, and never in another process.
+    They are not exported: only this app's PendingIntents (full-screen notifications) start them.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <!--
+            The full-screen ring screen (alarms, naps, timers, the awake check and the morning
+            screen after dismissing). Its own task (taskAffinity) and singleTask, so a new
+            full-screen intent reaches the running screen through onNewIntent and never lands in
+            the main app's task; excluded from Recents so it cannot be swiped away while ringing.
+        -->
+        <activity
+            android:name=".RingActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/ring_activity_label"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="io.github.tweeter042.alarmclock.ring"
+            android:theme="@style/RingWindow"
+            android:turnScreenOn="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- The sunrise light before an alarm (gradient + rising screen brightness). -->
+        <activity
+            android:name=".SunriseActivity"
+            android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/ring_sunrise_label"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:taskAffinity="io.github.tweeter042.alarmclock.sunrise"
+            android:theme="@style/RingWindow"
+            android:turnScreenOn="true" />
+    </application>
 </manifest>

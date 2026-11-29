@@ -13,13 +13,20 @@ object RingScreens {
     const val EXTRA_ALARM_ID = "io.github.tweeter042.alarmclock.extra.ALARM_ID"
     const val EXTRA_OCCURRENCE_AT = "io.github.tweeter042.alarmclock.extra.OCCURRENCE_AT"
 
-    /** Full-screen ring UI (also used for timers and the awake check). */
+    /**
+     * Full-screen ring UI (also used for timers and the awake check): an explicit intent to
+     * [RingActivity]. The identifier keeps the intents of different rings apart, so their
+     * PendingIntents never replace each other's extras.
+     */
     fun ringIntent(context: Context, ringId: String): Intent =
-        Intent(Intent.ACTION_MAIN).setPackage(context.packageName).putExtra(EXTRA_RING_ID, ringId)
+        Intent(context, RingActivity::class.java)
+            .setIdentifier("ring:$ringId")
+            .putExtra(EXTRA_RING_ID, ringId)
 
-    /** Full-screen sunrise (gradual brightness) UI shown before an alarm. */
+    /** Full-screen sunrise (gradual brightness) UI shown before an alarm: an explicit intent to [SunriseActivity]. */
     fun sunriseIntent(context: Context, alarmId: Long, occurrenceAt: Long): Intent =
-        Intent(Intent.ACTION_MAIN).setPackage(context.packageName)
+        Intent(context, SunriseActivity::class.java)
+            .setIdentifier("sunrise:$alarmId:$occurrenceAt")
             .putExtra(EXTRA_ALARM_ID, alarmId)
             .putExtra(EXTRA_OCCURRENCE_AT, occurrenceAt)
 }

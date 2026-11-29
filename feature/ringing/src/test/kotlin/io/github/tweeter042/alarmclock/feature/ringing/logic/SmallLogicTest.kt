@@ -121,7 +121,8 @@ class SunriseMathTest {
     @Test
     fun `the sun rises from below the screen`() {
         assertTrue(SunriseMath.sunCenterY(0f) > 1f)
-        assertTrue(SunriseMath.sunCenterY(1f) < 0.7f)
+        // Up in the sky at the end, but below the clock and above the button.
+        assertTrue(SunriseMath.sunCenterY(1f) in 0.7f..0.9f)
         var previous = Float.MAX_VALUE
         for (step in 0..10) {
             val y = SunriseMath.sunCenterY(step / 10f)
