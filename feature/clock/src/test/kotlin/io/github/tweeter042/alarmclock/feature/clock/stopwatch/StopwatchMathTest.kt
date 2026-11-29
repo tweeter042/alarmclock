@@ -153,4 +153,17 @@ class StopwatchMathTest {
         assertEquals(listOf(watch), shown)
         assertFalse("the same copy again is not newer", controller.adopt(watch))
     }
+
+    @Test
+    fun aStopwatchNeverUsedSinceTheUpdateTakesOverTheWatchStopwatch() = runTest {
+        // Stored before change times existed: at zero, time 0. The watch's was running then too.
+        val repo = FakeStopwatchRepository(StopwatchState())
+        val controller = StopwatchController(repo) { t0 }
+        val watch = StopwatchState(running = true, startedAt = t0 - 5_000, updatedAt = 0L)
+        assertTrue(controller.adopt(watch))
+        assertEquals(watch, repo.current())
+        // One in use is only replaced by a newer one.
+        assertFalse(controller.adopt(StopwatchState(updatedAt = 0L)))
+        assertEquals(watch, repo.current())
+    }
 }

@@ -28,13 +28,15 @@ class StopwatchController(
 
     /**
      * Takes over [remote], the Galaxy Watch's copy of the shared stopwatch, if it changed later than
-     * the phone's ([StopwatchState.updatedAt]; decided atomically with the stored state), with the
-     * same notification as a change made here. Returns true when it was taken over.
+     * the phone's ([StopwatchState.updatedAt]) — or the phone's was never used since change times
+     * exist (at zero, no time) — decided atomically with the stored state, with the same
+     * notification as a change made here. Returns true when it was taken over.
      */
     suspend fun adopt(remote: StopwatchState): Boolean {
         var adopted = false
         repository.update { current ->
-            adopted = remote.updatedAt > current.updatedAt
+            val unused = current.updatedAt == 0L && StopwatchMath.isReset(current)
+            adopted = remote != current && (remote.updatedAt > current.updatedAt || unused)
             if (adopted) remote else current
         }
         if (adopted) notify(repository.current())

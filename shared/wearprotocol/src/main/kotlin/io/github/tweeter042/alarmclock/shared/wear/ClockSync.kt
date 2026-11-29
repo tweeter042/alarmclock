@@ -153,6 +153,9 @@ data class WearStopwatchPayload(
     fun elapsedAt(now: Long): Long =
         accumulatedMillis + if (running && runningSince != null) (now - runningSince).coerceAtLeast(0L) else 0L
 
+    /** At zero: not running, nothing counted, no laps. */
+    val isReset: Boolean get() = !running && accumulatedMillis == 0L && laps.isEmpty()
+
     /** The same stopwatch, whenever it changed. */
     fun sameAs(other: WearStopwatchPayload): Boolean = copy(updatedAt = 0L) == other.copy(updatedAt = 0L)
 }
@@ -165,10 +168,15 @@ object StopwatchSync {
      * side effects as a change made on this device. On a tie the phone's copy wins, so both devices
      * settle on one stopwatch; an equal copy is never taken over (no ping-pong). [remoteIsPhone] is
      * true on the watch.
+     *
+     * Copies stored before change times existed both say 0: then the one in use wins over one at
+     * zero on both devices, so the first sync after an update never resets a running stopwatch.
      */
     fun shouldAdopt(local: WearStopwatchPayload, remote: WearStopwatchPayload, remoteIsPhone: Boolean): Boolean = when {
         remote.updatedAt > local.updatedAt -> true
         remote.updatedAt < local.updatedAt -> false
-        else -> remoteIsPhone && !remote.sameAs(local)
+        remote.sameAs(local) -> false
+        remote.updatedAt == 0L && remote.isReset != local.isReset -> !remote.isReset
+        else -> remoteIsPhone
     }
 }

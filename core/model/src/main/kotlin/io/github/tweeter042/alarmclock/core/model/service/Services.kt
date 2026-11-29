@@ -248,8 +248,8 @@ interface PhoneClockControl {
 
     /**
      * Takes over the watch's stopwatch [state] if it is newer than the phone's
-     * ([StopwatchState.updatedAt]), with the effects of a change on the phone (its notification).
-     * True when it was taken over.
+     * ([StopwatchState.updatedAt]; or the phone's was never used since change times exist), with
+     * the effects of a change on the phone (its notification). True when it was taken over.
      */
     suspend fun adoptStopwatch(state: StopwatchState): Boolean = false
 

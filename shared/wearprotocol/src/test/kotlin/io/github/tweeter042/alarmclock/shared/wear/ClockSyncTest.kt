@@ -146,6 +146,24 @@ class ClockSyncTest {
         assertFalse("two untouched stopwatches", StopwatchSync.shouldAdopt(reset, WearStopwatchPayload(), remoteIsPhone = true))
     }
 
+    @Test fun afterAnUpdateTheStopwatchInUseWinsOnBothDevices() {
+        // Both copies were stored before change times existed (0): one is running, one at zero.
+        val inUse = WearStopwatchPayload(running = true, runningSince = t0, accumulatedMillis = 5_000)
+        val untouched = WearStopwatchPayload()
+        assertTrue(untouched.isReset)
+        assertFalse(inUse.isReset)
+        // Running on the watch, untouched on the phone: the watch keeps it, the phone takes it over.
+        assertFalse(StopwatchSync.shouldAdopt(local = inUse, remote = untouched, remoteIsPhone = true))
+        assertTrue(StopwatchSync.shouldAdopt(local = untouched, remote = inUse, remoteIsPhone = false))
+        // Running on the phone, untouched on the watch: the same, the other way round.
+        assertTrue(StopwatchSync.shouldAdopt(local = untouched, remote = inUse, remoteIsPhone = true))
+        assertFalse(StopwatchSync.shouldAdopt(local = inUse, remote = untouched, remoteIsPhone = false))
+        // Both in use: the phone's wins as for any tie.
+        val other = inUse.copy(laps = listOf(1_000))
+        assertTrue(StopwatchSync.shouldAdopt(local = inUse, remote = other, remoteIsPhone = true))
+        assertFalse(StopwatchSync.shouldAdopt(local = other, remote = inUse, remoteIsPhone = false))
+    }
+
     @Test fun elapsedTimeCountsTheRunningSegment() {
         val paused = WearStopwatchPayload(running = false, accumulatedMillis = 41_230, laps = listOf(21_400))
         assertEquals(41_230L, paused.elapsedAt(t0))
