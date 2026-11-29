@@ -173,9 +173,9 @@ internal val PillShape: Shape = RoundedCornerShape(50)
  * (bottom sheets).
  */
 class PixelCornerShape(
-    private val pixel: Dp,
-    private val steps: Int = 2,
-    private val bottom: Boolean = true,
+    internal val pixel: Dp,
+    internal val steps: Int = 2,
+    internal val bottom: Boolean = true,
 ) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val p = with(density) { pixel.toPx() }.let { floor(it).coerceAtLeast(1f) }
