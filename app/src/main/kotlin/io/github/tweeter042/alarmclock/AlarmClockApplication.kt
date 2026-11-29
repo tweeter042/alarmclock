@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.data.DeviceStorage
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.ui.locale.AppLocales
+import io.github.tweeter042.alarmclock.feature.clock.notification.ClockNotificationSync
 import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupScheduler
 import kotlinx.coroutines.launch
 
@@ -47,6 +48,9 @@ class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, 
             syncLanguage()
             // Keeps the automatic-backup job in line with the settings (also after a restore).
             AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope)
+            // Keeps timer and stopwatch notifications in step with changes made outside the clock
+            // screens (engine, watch, widgets) and restores them after a process restart.
+            ClockNotificationSync(this, appGraph).start()
         }
     }
 
