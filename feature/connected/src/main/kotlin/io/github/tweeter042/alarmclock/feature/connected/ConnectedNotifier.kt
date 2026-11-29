@@ -1,0 +1,113 @@
+package io.github.tweeter042.alarmclock.feature.connected
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
+import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
+import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
+import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
+import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
+import java.time.ZoneId
+import io.github.tweeter042.alarmclock.core.designsystem.R as DsR
+
+/**
+ * Notifications of :feature:connected (small icon `ds_ic_notification`, `conn_` channels):
+ * the silent "sunrise lights" foreground notification and "SmartThings did not work" notices
+ * (the alarm itself always rings; the user just learns that the lights or scene failed).
+ */
+internal class ConnectedNotifier(private val context: Context) {
+
+    enum class Failure { SUNRISE_LIGHTS, SCENE }
+
+    fun ensureChannels() {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        runCatching {
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_SUNRISE, context.getString(R.string.conn_channel_sunrise), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = context.getString(R.string.conn_channel_sunrise_description)
+                    setShowBadge(false)
+                    setSound(null, null)
+                    enableVibration(false)
+                },
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_SMART_HOME, context.getString(R.string.conn_channel_smart_home), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = context.getString(R.string.conn_channel_smart_home_description)
+                    setShowBadge(false)
+                },
+            )
+        }.onFailure { ConnLog.w(ConnLog.SUNRISE, "Notification channels not created", it) }
+    }
+
+    /** The foreground notification while lights brighten before [occurrenceAt]. */
+    fun sunrise(occurrenceAt: Long, lights: Int, region: RegionSettings, stopIntent: PendingIntent): Notification {
+        ensureChannels()
+        val formatters = UiFormatters.from(context, region)
+        val text = context.resources.getQuantityString(
+            R.plurals.conn_sunrise_notification_text,
+            lights,
+            formatters.time.number(lights),
+            formatters.time.time(occurrenceAt, ZoneId.systemDefault()),
+        )
+        return NotificationCompat.Builder(context, CHANNEL_SUNRISE)
+            .setSmallIcon(DsR.drawable.ds_ic_notification)
+            .setContentTitle(context.getString(R.string.conn_sunrise_notification_title))
+            .setContentText(text)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .setContentIntent(openApp())
+            .addAction(0, context.getString(R.string.conn_sunrise_notification_stop), stopIntent)
+            .build()
+    }
+
+    /** Tells the user that the lights or a scene did not work (the alarm rings regardless). */
+    fun showFailure(failure: Failure, error: Throwable) {
+        ensureChannels()
+        val reason = (error as? LocalizedError)?.let { context.getString(it.messageRes) } ?: context.getString(R.string.conn_st_error_network)
+        val title = context.getString(
+            when (failure) {
+                Failure.SUNRISE_LIGHTS -> R.string.conn_failure_sunrise_title
+                Failure.SCENE -> R.string.conn_failure_scene_title
+            },
+        )
+        val body = context.getString(R.string.conn_failure_body, reason)
+        val notification = NotificationCompat.Builder(context, CHANNEL_SMART_HOME)
+            .setSmallIcon(DsR.drawable.ds_ic_notification)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_ERROR)
+            .setContentIntent(openApp())
+            .build()
+        runCatching { NotificationManagerCompat.from(context).notify(failureId(failure), notification) }
+            .onFailure { ConnLog.w(ConnLog.SUNRISE, "Failure notice not shown", it) }
+    }
+
+    private fun openApp(): PendingIntent = PendingIntent.getActivity(
+        context,
+        REQUEST_OPEN_APP,
+        MainIntents.main(context).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    companion object {
+        const val CHANNEL_SUNRISE = "conn_sunrise"
+        const val CHANNEL_SMART_HOME = "conn_smart_home"
+        const val ID_SUNRISE = 0x5E01
+        private const val ID_FAILURE_BASE = 0x5E10
+        private const val REQUEST_OPEN_APP = 0x5E20
+
+        fun failureId(failure: Failure): Int = ID_FAILURE_BASE + failure.ordinal
+    }
+}
