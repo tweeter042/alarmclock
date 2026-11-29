@@ -141,7 +141,9 @@ class SmartThingsController internal constructor(
 
     private class Cached<T>(val at: Long, val value: T)
 
-    override val status: Flow<SmartThingsStatus> =
+    // Lazy: building the flow reads the local state, which must not happen while the app graph is
+    // being created (app start, possibly before the first unlock).
+    override val status: Flow<SmartThingsStatus> by lazy {
         combine(settings.settings.map { it.smartThings }.distinctUntilChanged(), local.state, secretsChanged) { st, loc, _ -> st to loc }
             .mapLatest { (st, loc) ->
                 SmartThingsStatus(
@@ -162,8 +164,9 @@ class SmartThingsController internal constructor(
                 )
             }
             .distinctUntilChanged()
+    }
 
-    override val isConfigured: Flow<Boolean> = status.map { it.connected }.distinctUntilChanged()
+    override val isConfigured: Flow<Boolean> by lazy { status.map { it.connected }.distinctUntilChanged() }
 
     override val tokensPageUrl: String get() = endpoints.tokensPage
 
