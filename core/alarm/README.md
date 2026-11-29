@@ -41,7 +41,8 @@ class AlarmClockApplication : Application(), AlarmEngineHost, AppGraphProvider {
   the "Snoozed" notification of the later of two snoozed alarms shows that ring this way.
 - States: RINGING, MISSION (call `onMissionInteraction` on every touch / sensor progress — it keeps
   the volume ducked), SNOOZED (`snoozedUntil`), AWAKE_CHECK with `awakePromptShowing` ("Are you
-  awake?" → `confirmAwake`).
+  awake?" → `confirmAwake`). The prompt's answer time (`responseSeconds`) counts from `startedAt`,
+  stamped when the prompt starts sounding (also when it had to wait behind another ring).
 - Missions: `startMission` → `completeMission` per mission; the last one dismisses. With
   `SnoozeMode.MISSION_TO_SNOOZE`, `snooze()` returns false and remembers the request: run the
   missions and the last `completeMission` snoozes instead. `startMission` also works on a SNOOZED

@@ -524,6 +524,20 @@ class RingReducerTest {
         assertEquals(SoundMode.AWAKE_PING, afterB.book.sounding?.soundMode)
     }
 
+    @Test fun aQueuedAwakePromptGetsItsWholeAnswerTimeOnceItSounds() {
+        val checking = ring("a", sourceId = 1, state = RingState.AWAKE_CHECK, awakeDue = t0)
+        val book = RingBook(current = ring("b", sourceId = 2), others = listOf(checking))
+        val due = reduce(book, RingInput.AwakeCheckDue("a"), now = t0)
+        // b rings two more minutes; the prompt starts sounding only then, and its answer time with it.
+        val afterB = reduce(due.book, RingInput.Dismiss("b", RingOutcome.DISMISSED), now = t0 + 2 * minute)
+        val prompt = afterB.book.sounding!!
+        assertEquals("a", prompt.ringId)
+        assertEquals(t0 + 2 * minute, prompt.startedAt)
+        // A prompt that sounds at once keeps the time it became due.
+        val alone = reduce(RingBook(current = checking), RingInput.AwakeCheckDue("a"), now = t0 + 3 * minute)
+        assertEquals(t0 + 3 * minute, alone.book.sounding!!.startedAt)
+    }
+
     @Test fun aOneTimeAlarmSwitchedOffAtItsDismissalGoesOnAsItsAwakeCheck() {
         val config = alarm(repeat = RepeatRule.Once(), awake = AwakeCheckConfig(enabled = true, delayMinutes = 5))
         val dismissed = reduce(arrive(RingBook.EMPTY, ring("a", alarm = config)).book, RingInput.Dismiss("a", RingOutcome.DISMISSED))

@@ -379,7 +379,8 @@ internal object RingReducer {
     /**
      * Normalizes the book and, when a ring starts sounding (it was not the sounding ring before),
      * stamps its start time and reports it: HookStarted for a fresh ring, HookUpdated for a resumed
-     * one (snooze ended, awake prompt, missions on a snoozed ring).
+     * one (snooze ended, awake prompt, missions on a snoozed ring). An awake prompt that had to wait
+     * behind another ring is stamped too: its answer time (responseSeconds) starts when it sounds.
      */
     private fun settle(previous: ActiveRing?, book: RingBook, now: Long, fx: MutableList<RingEffect>): RingBook {
         val normalized = RingBook.normalize(book)
@@ -387,7 +388,8 @@ internal object RingReducer {
         if (!current.isReady) return normalized
         val wasSounding = previous != null && previous.ringId == current.ringId && previous.isReady
         if (wasSounding) return normalized
-        val started = if (current.state == RingState.RINGING) current.copy(startedAt = now) else current
+        val restamp = current.state == RingState.RINGING || (current.state == RingState.AWAKE_CHECK && current.awakePromptShowing)
+        val started = if (restamp) current.copy(startedAt = now) else current
         fx += if (started.state == RingState.RINGING && started.snoozeCount == 0) {
             RingEffect.HookStarted(started)
         } else {
