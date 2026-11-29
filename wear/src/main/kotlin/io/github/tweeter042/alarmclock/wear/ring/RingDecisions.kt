@@ -78,6 +78,22 @@ object RingDecisions {
      */
     fun phoneStarted(book: RingBook, payload: WearRingPayload, alarm: WearAlarm?, now: Long): RingResult {
         if (!payload.ringsOnWatch()) return RingResult(book)
+        return phoneRingStarted(if (payload.kind == RingKind.TIMER) withoutEarlierTimerRings(book, payload) else book, payload, alarm, now)
+    }
+
+    /**
+     * A phone timer that is up again (after +1 min) is a new ring of the same timer, with a new ring
+     * id and end: whatever is left here of its earlier ring (a +1 min whose RING_STOPPED never
+     * arrived) gives way, so one timer never rings twice on the watch.
+     */
+    private fun withoutEarlierTimerRings(book: RingBook, payload: WearRingPayload): RingBook {
+        val earlier = book.active.filter {
+            !it.key.local && it.key.kind == RingKind.TIMER && it.key.sourceId == payload.alarmId && it.key.occurrenceAt != payload.occurrenceAt
+        }
+        return if (earlier.isEmpty()) book else book.copy(active = book.active - earlier.toSet())
+    }
+
+    private fun phoneRingStarted(book: RingBook, payload: WearRingPayload, alarm: WearAlarm?, now: Long): RingResult {
         val synced = alarm?.takeIf { payload.kind == RingKind.ALARM && it.id == payload.alarmId }
         val spec = RingSpec(
             label = payload.label,

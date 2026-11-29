@@ -127,7 +127,9 @@ app, a fake in tests).
     (`PhoneClockControl`, feature:clock's `ClockRemoteControl`): the same code as the timer and
     stopwatch screens, so the engine schedules / rings / stops timers and the notifications follow.
   - Ring payloads carry the ring's `watchMode`: a phone timer then rings on the watch only when it
-    is WATCH_ONLY; otherwise the watch shows it ringing under "On phone" with one vibration.
+    is WATCH_ONLY — with `snoozeAllowed`, so the watch offers +1 min (its MSG_WATCH_SNOOZE is the
+    engine's snooze of a timer: a minute more); otherwise the watch shows it ringing under
+    "On phone" with one vibration.
 - `PhoneWearListenerService` (path prefix `/alarmclock`): snooze, dismiss
   (`DISMISSED_ON_WATCH`; matched among every ring the engine holds, by ring id, else by alarm +
   occurrence, waiting up to 20 s for the phone's ring), ringing, smart-wake trigger (only for a

@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozePolicy
 import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
@@ -98,7 +99,9 @@ internal object WearPayloads {
         kind = ring.kind,
         label = ring.alarm.label,
         startedAt = ring.startedAt,
-        snoozeAllowed = ring.kind != RingKind.TIMER && snoozeAllowed(ring.alarm, ring.snoozeCount),
+        // A timer's "snooze" is +1 min (the engine restarts it for a minute), offered where the watch
+        // rings it itself: WATCH_ONLY (otherwise the watch shows it under "On phone", with +1 min).
+        snoozeAllowed = if (ring.kind == RingKind.TIMER) ring.alarm.watch.mode == WatchRingMode.WATCH_ONLY else snoozeAllowed(ring.alarm, ring.snoozeCount),
         snoozeMinutes = SnoozePolicy.nextDurationMinutes(ring.alarm.snooze, ring.snoozeCount),
         missions = ring.alarm.missions.map { it.type },
         vibration = ring.alarm.vibration.pattern,

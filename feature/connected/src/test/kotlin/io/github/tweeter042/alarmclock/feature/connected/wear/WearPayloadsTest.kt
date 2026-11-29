@@ -166,7 +166,6 @@ class WearPayloadsTest {
         assertEquals(6L, payload.startedAt)
         assertEquals("Work", payload.label)
         assertTrue(payload.watchSound)
-        assertFalse(WearPayloads.ring(ring.copy(kind = RingKind.TIMER)).snoozeAllowed)
         assertEquals(WearPayloads.stopped("ring-1", 1, 5, RingOutcome.DISMISSED_ON_WATCH).outcome, RingOutcome.DISMISSED_ON_WATCH)
         assertEquals(listOf(WearMission(MissionType.MATH, MissionDifficulty.MEDIUM, 3)), payload.missionConfigs)
         assertEquals(0, payload.snoozeCount)
@@ -181,6 +180,19 @@ class WearPayloadsTest {
         // WATCH_ONLY (from the alarm defaults): the phone stays silent while the watch rings it.
         assertTrue(WearPayloads.ring(timer.copy(alarm = timer.alarm.copy(watch = WatchConfig(WatchRingMode.WATCH_ONLY)))).ringsOnWatch())
         assertTrue(WearPayloads.ring(timer.copy(kind = RingKind.ALARM)).ringsOnWatch())
+    }
+
+    @Test
+    fun `a phone timer the watch rings itself offers +1 min there, one the phone rings does not`() {
+        val timer = ActiveRing("ring-t", RingKind.TIMER, 7, Alarm(id = 7, watch = WatchConfig(WatchRingMode.WATCH_ONLY)), occurrenceAt = 5L, startedAt = 5L)
+        // WATCH_ONLY: the watch rings it, so its ring screen and notification offer +1 min (MSG_WATCH_SNOOZE).
+        assertTrue(WearPayloads.ring(timer).snoozeAllowed)
+        // Elsewhere the phone rings it and the watch only shows it (with +1 min under "On phone").
+        assertFalse(WearPayloads.ring(timer.copy(alarm = timer.alarm.copy(watch = WatchConfig(WatchRingMode.PHONE_AND_WATCH)))).snoozeAllowed)
+        assertFalse(WearPayloads.ring(timer.copy(alarm = timer.alarm.copy(watch = WatchConfig(WatchRingMode.PHONE_ONLY)))).snoozeAllowed)
+        // Even with snoozing off in the alarm defaults: a timer's +1 min is not a snooze of an alarm.
+        val noSnooze = timer.copy(alarm = timer.alarm.copy(snooze = SnoozeConfig(enabled = false)))
+        assertTrue(WearPayloads.ring(noSnooze).snoozeAllowed)
     }
 
     @Test

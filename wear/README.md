@@ -104,7 +104,10 @@ watch's).
   `--:--` and "Not connected" and the buttons are off.
 - **A phone timer that is up** rings on the phone only: the phone's RING_STARTED for it is not
   rung here (`WearRingPayload.ringsOnWatch()`), unless it is WATCH_ONLY (the phone stays silent
-  for it) or the phone is older. Instead `OngoingNotifier` posts one notification per ringing
+  for it) or the phone is older. A WATCH_ONLY one rings with +1 min (the phone allows it:
+  `snoozeAllowed`) and Stop like the watch's own timers: +1 min snoozes it here for a minute and
+  tells the phone (MSG_WATCH_SNOOZE), which runs the timer a minute more; when it is up again,
+  that new ring replaces whatever is left of the earlier one (one timer, one ring). Instead `OngoingNotifier` posts one notification per ringing
   phone timer (`PhoneTimers.alerts`, tag `wear_phone_timer`) on the channel `wear_phone_timers`
   (high importance, no sound, one 600 ms vibration, only-alert-once) with Stop and +1 min
   (`RingActionReceiver` → the phone) and opening the timers. It goes when the phone stops it, or

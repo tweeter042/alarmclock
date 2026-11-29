@@ -6,6 +6,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.shared.wear.StopwatchSync
 import io.github.tweeter042.alarmclock.shared.wear.WearCodec
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
+import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearStopwatchPayload
@@ -19,6 +20,7 @@ import io.github.tweeter042.alarmclock.wear.clock.StopwatchLogic
 import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
 import io.github.tweeter042.alarmclock.wear.data.MemoryWatchStore
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingRules
 import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
 import io.github.tweeter042.alarmclock.wear.sync.ItemChange
 import io.github.tweeter042.alarmclock.wear.sync.PhoneCommands
@@ -224,6 +226,43 @@ class ClockSyncEngineTest {
         )
         assertTrue(store.value.rings.active.isEmpty())
         assertTrue(PhoneTimers.alerts(store.value).isEmpty())
+    }
+
+    @Test
+    fun `+1 min on a phone timer the watch rings goes to the phone, and the timer rings again when it is up`() = runTest {
+        val end = clock.nowMillis
+        val started = Fixtures.ring(7L, end, ringId = "t7", kind = RingKind.TIMER).copy(watchMode = WatchRingMode.WATCH_ONLY)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started))
+        val ring = store.value.rings.sounding!!
+        assertTrue("the ring screen and notification offer +1 min", RingRules.canSnooze(ring))
+
+        engine.snooze(ring.seq)
+        val (path, data) = phone.sent.last()
+        assertEquals(WearPaths.MSG_WATCH_SNOOZE, path)
+        assertEquals("t7", WearCodec.decode(WearRingAction.serializer(), data).ringId)
+        assertEquals(clock.nowMillis + MINUTE, store.value.rings.bySeq(ring.seq)!!.snoozedUntil)
+
+        // The phone runs the timer for a minute more: that ring is over ...
+        sync.onMessage(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("t7", 7L, end, RingOutcome.DISMISSED)))
+        assertTrue(store.value.rings.active.isEmpty())
+        // ... and when it is up again, the watch rings it once more.
+        clock.advance(MINUTE)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started.copy(ringId = "t7b", occurrenceAt = clock.nowMillis, startedAt = clock.nowMillis)))
+        assertEquals("t7b", store.value.rings.sounding!!.ringId)
+        assertEquals(1, store.value.rings.active.size)
+    }
+
+    @Test
+    fun `a phone timer up again replaces what is left of its earlier ring`() = runTest {
+        val end = clock.nowMillis
+        val started = Fixtures.ring(7L, end, ringId = "t7", kind = RingKind.TIMER).copy(watchMode = WatchRingMode.WATCH_ONLY)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started))
+        engine.snooze(store.value.rings.sounding!!.seq)
+
+        // The phone's RING_STOPPED for it never arrived; a minute later the timer is up again.
+        clock.advance(MINUTE)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started.copy(ringId = "t7b", occurrenceAt = clock.nowMillis, startedAt = clock.nowMillis)))
+        assertEquals("one timer, one ring", listOf("t7b"), store.value.rings.active.map { it.ringId })
     }
 
     @Test

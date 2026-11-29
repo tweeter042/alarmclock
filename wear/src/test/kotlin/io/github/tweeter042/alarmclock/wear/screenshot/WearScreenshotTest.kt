@@ -25,6 +25,7 @@ import io.github.tweeter042.alarmclock.wear.mission.ShakeMissionContent
 import io.github.tweeter042.alarmclock.wear.ring.DismissMode
 import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingPolicy
 import io.github.tweeter042.alarmclock.wear.ring.RingScreen
 import io.github.tweeter042.alarmclock.wear.ring.TestVibrationScreen
 import io.github.tweeter042.alarmclock.wear.ring.WatchRing
@@ -162,6 +163,13 @@ class WearScreenshotTest {
     @Test
     fun ringTimer() = compose.shoot("wear_ring_timer", ThemeId.MINIMAL) {
         val timer = ring(origin = RingOrigin.LOCAL_TIMER, label = "").copy(key = RingKey.localTimer(1L, now), snoozeMinutes = 1)
+        RingScreen(timer, DismissMode.Direct, use24h = true, now = { now }, onSnooze = {}, onDismiss = {})
+    }
+
+    @Test
+    fun ringPhoneTimer() = compose.shoot("wear_ring_phone_timer", ThemeId.NEON) {
+        // A phone timer the watch rings itself (WATCH_ONLY): +1 min and Stop, like its own timers.
+        val timer = ring(origin = RingOrigin.PHONE, label = "Pasta").copy(key = RingKey(RingKind.TIMER, 7L, now), ringId = "t7", policy = RingPolicy.TIMER)
         RingScreen(timer, DismissMode.Direct, use24h = true, now = { now }, onSnooze = {}, onDismiss = {})
     }
 

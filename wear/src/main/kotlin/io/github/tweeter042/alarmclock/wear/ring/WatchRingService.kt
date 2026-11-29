@@ -167,7 +167,9 @@ class WatchRingService : LifecycleService() {
         val context = WatchLocale.localized(this, state.language)
         val text = WatchText(context)
         val title = text.ringTitle(ring)
-        val content = if (ring.origin == RingOrigin.LOCAL_TIMER || ring.key.kind == io.github.tweeter042.alarmclock.core.model.alarm.RingKind.TIMER) {
+        // The watch's own timer or a phone timer it rings (WATCH_ONLY): "+1 min" and "Stop".
+        val timer = ring.origin == RingOrigin.LOCAL_TIMER || ring.key.kind == io.github.tweeter042.alarmclock.core.model.alarm.RingKind.TIMER
+        val content = if (timer) {
             context.getString(R.string.wear_ring_title_timer)
         } else {
             text.clock(ring.occurrenceAt.takeIf { it > 0L } ?: ring.startedAt, state.use24h).full
@@ -185,11 +187,11 @@ class WatchRingService : LifecycleService() {
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
         if (RingRules.canSnooze(ring)) {
-            val label = if (ring.origin == RingOrigin.LOCAL_TIMER) context.getString(R.string.wear_action_add_minute) else context.getString(R.string.wear_action_snooze)
+            val label = if (timer) context.getString(R.string.wear_action_add_minute) else context.getString(R.string.wear_action_snooze)
             builder.addAction(R.drawable.wear_ic_snooze, label, RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_SNOOZE, ring.seq))
         }
         if (RingRules.missions(ring).isEmpty()) {
-            val label = if (ring.origin == RingOrigin.LOCAL_TIMER) context.getString(R.string.wear_action_stop) else context.getString(R.string.wear_action_dismiss)
+            val label = if (timer) context.getString(R.string.wear_action_stop) else context.getString(R.string.wear_action_dismiss)
             builder.addAction(R.drawable.wear_ic_alarm_off, label, RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_DISMISS, ring.seq))
         } else {
             builder.addAction(R.drawable.wear_ic_alarm, context.getString(R.string.wear_action_open), screen)
