@@ -13,9 +13,10 @@ import android.os.Bundle
  * - [EXTRA_OPEN_ALARM_ID] (Long, > 0): opens [AlarmEditRoute] for that alarm. Wins over the route.
  * - [EXTRA_OPEN_ROUTE] (String): one of
  *   [ROUTE_NEW_ALARM] → `AlarmEditRoute()` (optionally prefilled with [EXTRA_PRESET_HOUR] /
- *   [EXTRA_PRESET_MINUTE], Int), [ROUTE_TIMER], [ROUTE_STOPWATCH], [ROUTE_WORLD_CLOCK],
- *   [ROUTE_SLEEP] (bottom-bar tabs), [ROUTE_BEDSIDE] (night clock), [ROUTE_SETTINGS],
- *   [ROUTE_RELIABILITY] (health check).
+ *   [EXTRA_PRESET_MINUTE], Int), [ROUTE_ALARMS], [ROUTE_TIMER], [ROUTE_STOPWATCH],
+ *   [ROUTE_WORLD_CLOCK], [ROUTE_SLEEP] (bottom-bar tabs: the shell switches tabs, it never stacks
+ *   a second copy), [ROUTE_BEDSIDE] (night clock), [ROUTE_SLEEP_SOUNDS], [ROUTE_SMARTTHINGS]
+ *   (SmartThings connection), [ROUTE_SETTINGS], [ROUTE_RELIABILITY] (health check).
  *
  * Unknown values are ignored (the app just opens). Before onboarding is finished, the requested
  * screen opens once onboarding completes.
@@ -32,6 +33,8 @@ object MainIntents {
     const val EXTRA_PRESET_MINUTE = "io.github.tweeter042.alarmclock.extra.PRESET_MINUTE"
 
     const val ROUTE_NEW_ALARM = "new_alarm"
+    /** The alarm list (the Alarms tab). */
+    const val ROUTE_ALARMS = "alarms"
     const val ROUTE_TIMER = "timer"
     const val ROUTE_STOPWATCH = "stopwatch"
     const val ROUTE_BEDSIDE = "bedside"
@@ -39,10 +42,15 @@ object MainIntents {
     const val ROUTE_WORLD_CLOCK = "world_clock"
     const val ROUTE_SETTINGS = "settings"
     const val ROUTE_RELIABILITY = "reliability"
+    /** SmartThings connection and devices (e.g. from "SmartThings needs you to sign in again"). */
+    const val ROUTE_SMARTTHINGS = "smartthings"
+    /** The sleep-sounds player (e.g. from its notification or tile). */
+    const val ROUTE_SLEEP_SOUNDS = "sleep_sounds"
 
     /** Every value accepted in [EXTRA_OPEN_ROUTE]. */
     val ROUTES: List<String> = listOf(
-        ROUTE_NEW_ALARM, ROUTE_TIMER, ROUTE_STOPWATCH, ROUTE_BEDSIDE, ROUTE_SLEEP, ROUTE_WORLD_CLOCK, ROUTE_SETTINGS, ROUTE_RELIABILITY,
+        ROUTE_NEW_ALARM, ROUTE_ALARMS, ROUTE_TIMER, ROUTE_STOPWATCH, ROUTE_BEDSIDE, ROUTE_SLEEP, ROUTE_WORLD_CLOCK,
+        ROUTE_SETTINGS, ROUTE_RELIABILITY, ROUTE_SMARTTHINGS, ROUTE_SLEEP_SOUNDS,
     )
 
     /**
@@ -105,6 +113,7 @@ object MainIntents {
                 val minute = extras.presetMinute?.takeIf { it in 0..59 }
                 if (hour != null && minute != null) AlarmEditRoute(presetHour = hour, presetMinute = minute) else AlarmEditRoute()
             }
+            ROUTE_ALARMS -> AlarmsRoute
             ROUTE_TIMER -> TimerRoute
             ROUTE_STOPWATCH -> StopwatchRoute
             ROUTE_BEDSIDE -> BedsideClockRoute
@@ -112,6 +121,8 @@ object MainIntents {
             ROUTE_WORLD_CLOCK -> WorldClockRoute
             ROUTE_SETTINGS -> SettingsRoute
             ROUTE_RELIABILITY -> ReliabilityRoute
+            ROUTE_SMARTTHINGS -> SmartThingsRoute
+            ROUTE_SLEEP_SOUNDS -> SleepSoundsRoute
             else -> null
         }
     }

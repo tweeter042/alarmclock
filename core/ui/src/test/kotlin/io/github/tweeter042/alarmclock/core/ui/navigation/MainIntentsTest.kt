@@ -23,6 +23,7 @@ class MainIntentsTest {
     fun everyRouteValueMapsToItsScreen() {
         val expected = mapOf(
             MainIntents.ROUTE_NEW_ALARM to AlarmEditRoute(),
+            MainIntents.ROUTE_ALARMS to AlarmsRoute,
             MainIntents.ROUTE_TIMER to TimerRoute,
             MainIntents.ROUTE_STOPWATCH to StopwatchRoute,
             MainIntents.ROUTE_BEDSIDE to BedsideClockRoute,
@@ -30,11 +31,32 @@ class MainIntentsTest {
             MainIntents.ROUTE_WORLD_CLOCK to WorldClockRoute,
             MainIntents.ROUTE_SETTINGS to SettingsRoute,
             MainIntents.ROUTE_RELIABILITY to ReliabilityRoute,
+            MainIntents.ROUTE_SMARTTHINGS to SmartThingsRoute,
+            MainIntents.ROUTE_SLEEP_SOUNDS to SleepSoundsRoute,
         )
         assertEquals(MainIntents.ROUTES.toSet(), expected.keys)
         expected.forEach { (route, destination) ->
             assertEquals(route, destination, MainIntents.destinationOf(MainIntentExtras(route = route)))
         }
+    }
+
+    @Test
+    fun routeValuesAreStable() {
+        // Pinned: the values live in PendingIntents, pinned shortcuts and tiles of installed builds.
+        assertEquals("alarms", MainIntents.ROUTE_ALARMS)
+        assertEquals("smartthings", MainIntents.ROUTE_SMARTTHINGS)
+        assertEquals("sleep_sounds", MainIntents.ROUTE_SLEEP_SOUNDS)
+        assertEquals(MainIntents.ROUTES.size, MainIntents.ROUTES.toSet().size)
+    }
+
+    @Test
+    fun theAlarmListIsATabAndTheOthersOpenOnTop() {
+        // The shell switches to bottom-bar destinations instead of stacking a second copy.
+        assertTrue(MainIntents.destinationOf(MainIntentExtras(route = MainIntents.ROUTE_ALARMS)) in TopLevelRoutes.all)
+        assertFalse(MainIntents.destinationOf(MainIntentExtras(route = MainIntents.ROUTE_SMARTTHINGS)) in TopLevelRoutes.all)
+        assertFalse(MainIntents.destinationOf(MainIntentExtras(route = MainIntents.ROUTE_SLEEP_SOUNDS)) in TopLevelRoutes.all)
+        assertEquals(SleepSoundsRoute, MainIntents.destinationOf(MainIntents.openRoute(context, MainIntents.ROUTE_SLEEP_SOUNDS)))
+        assertEquals(SmartThingsRoute, MainIntents.destinationOf(MainIntentExtras(route = " SmartThings ")))
     }
 
     @Test

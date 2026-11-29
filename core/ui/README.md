@@ -91,7 +91,25 @@ AppButton(text, onClick = requester::request)
   `AlarmsRoute` the start destination.
 - `MainIntents` builds intents that open the app on a screen (notifications, widgets, tiles,
   shortcuts): `MainIntents.openAlarm(context, id)`, `openRoute(context, MainIntents.ROUTE_TIMER)`,
-  `newAlarm(context, hour, minute)`.
+  `newAlarm(context, hour, minute)`. Route values (`EXTRA_OPEN_ROUTE`) and their screens:
+
+  | `MainIntents.` | value | opens |
+  |---|---|---|
+  | `ROUTE_ALARMS` | `alarms` | `AlarmsRoute` (tab) |
+  | `ROUTE_NEW_ALARM` | `new_alarm` | `AlarmEditRoute()`, optional preset hour/minute |
+  | `ROUTE_WORLD_CLOCK` | `world_clock` | `WorldClockRoute` (tab) |
+  | `ROUTE_TIMER` | `timer` | `TimerRoute` (tab) |
+  | `ROUTE_STOPWATCH` | `stopwatch` | `StopwatchRoute` (tab) |
+  | `ROUTE_SLEEP` | `sleep` | `SleepRoute` (tab) |
+  | `ROUTE_BEDSIDE` | `bedside` | `BedsideClockRoute` |
+  | `ROUTE_SLEEP_SOUNDS` | `sleep_sounds` | `SleepSoundsRoute` |
+  | `ROUTE_SMARTTHINGS` | `smartthings` | `SmartThingsRoute` |
+  | `ROUTE_SETTINGS` | `settings` | `SettingsRoute` |
+  | `ROUTE_RELIABILITY` | `reliability` | `ReliabilityRoute` (health check) |
+
+  Tab destinations (`TopLevelRoutes.all`) are switched to like a tab, never stacked twice; the
+  others open on top. The values are stored in PendingIntents and pinned shortcuts: never rename
+  one. `EXTRA_OPEN_ALARM_ID` wins over the route; unknown values just open the app.
 
 ## Other composables
 
