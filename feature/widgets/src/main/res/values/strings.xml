@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget picker: names and descriptions -->
+    <string name="widget_next_alarm_name">Next alarm</string>
+    <string name="widget_next_alarm_description">Your next alarm with a countdown and a Skip button</string>
+    <string name="widget_clock_name">Clock</string>
+    <string name="widget_clock_description">The time, today\'s date and your next alarm</string>
+    <string name="widget_toggles_name">Alarm switches</string>
+    <string name="widget_toggles_description">Turn up to six alarms on or off</string>
+    <string name="widget_nap_name">Nap</string>
+    <string name="widget_nap_description">Start a 10, 20 or 30 minute nap</string>
+    <string name="widget_timers_name">Timer presets</string>
+    <string name="widget_timers_description">Start a saved timer with one tap</string>
+
+    <!-- Next alarm widget -->
+    <string name="widget_no_alarms_hint">Tap to open your alarms</string>
+    <string name="widget_snoozed">Snoozed</string>
+    <string name="widget_skip">Skip</string>
+    <string name="widget_turn_off">Turn off</string>
+    <string name="widget_skip_cd">Skip the next ring of this alarm</string>
+    <string name="widget_turn_off_cd">Turn off this one-time alarm</string>
+    <!-- %1$s = "6:30 AM" (a ring before the next alarm that the user skipped) -->
+    <string name="widget_skipped">Skipped %1$s</string>
+    <!-- %1$s = "Skipped 6:30 AM" -->
+    <string name="widget_undo_skip_cd">Undo. %1$s</string>
+
+    <!-- Clock widget. %1$s = "Tomorrow at 7:00 AM" -->
+    <string name="widget_clock_next_cd">next alarm %1$s</string>
+
+    <!-- Alarm switches widget -->
+    <string name="widget_toggles_title">Alarms</string>
+    <string name="widget_open_app_cd">Open Alarm Clock</string>
+    <string name="widget_new_alarm">New alarm</string>
+    <string name="widget_toggles_empty">No alarms yet</string>
+    <string name="widget_group_off">Group off</string>
+    <string name="widget_skips_next">Skips next ring</string>
+    <plurals name="widget_toggles_more">
+        <item quantity="one">%d more in the app</item>
+        <item quantity="other">%d more in the app</item>
+    </plurals>
+    <!-- %1$s = "7:00 AM, Work · Weekdays" -->
+    <string name="widget_edit_alarm_cd">Edit alarm %1$s</string>
+    <string name="widget_toggle_cd">Alarm %1$s</string>
+
+    <!-- Nap widget -->
+    <string name="widget_nap_title">Nap</string>
+    <!-- %1$s = "2:20 PM" -->
+    <string name="widget_nap_rings_at">Rings at %1$s</string>
+    <string name="widget_nap_hint">How long do you want to rest?</string>
+    <!-- %1$s = "20 minutes" -->
+    <string name="widget_nap_start_cd">Nap for %1$s</string>
+
+    <!-- Timer presets widget -->
+    <string name="widget_timers_title">Timers</string>
+    <string name="widget_open_timers_cd">Open timers</string>
+    <plurals name="widget_timers_more">
+        <item quantity="one">+%d more</item>
+        <item quantity="other">+%d more</item>
+    </plurals>
+    <string name="widget_timers_empty">No saved timers yet. Add some in the Timer tab.</string>
+    <!-- %1$s = "Tea, 3 minutes" -->
+    <string name="widget_timer_start_cd">Start timer: %1$s</string>
+    <string name="widget_timer_ringing">Time\'s up</string>
+    <string name="widget_timer_paused">Paused</string>
+    <!-- %1$s = timer name, %2$s = "6 minutes 40 seconds" or "Paused" -->
+    <string name="widget_timer_running_cd">%1$s timer: %2$s</string>
+
+    <!-- Sample content of the widget previews -->
+    <string name="widget_sample_work">Work</string>
+    <string name="widget_sample_gym">Gym</string>
+    <string name="widget_sample_tea">Tea</string>
+
+    <!-- Quick Settings tiles -->
+    <string name="widget_tile_next_label">Next alarm</string>
+    <!-- %1$s = "Tomorrow", %2$s = "7:00 AM" -->
+    <string name="widget_tile_day_time">%1$s %2$s</string>
+    <string name="widget_tile_nap_name">Nap 20 min</string>
+    <!-- %1$s = number of minutes -->
+    <string name="widget_tile_nap_label">Nap %1$s min</string>
+    <string name="widget_tile_nap_idle">Tap to start</string>
+
+    <!-- Skip confirmation (from the Next alarm tile) -->
+    <string name="widget_skip_title">Skip the next alarm?</string>
+    <string name="widget_turn_off_title">Turn off this alarm?</string>
+    <!-- %1$s = "Tomorrow at 7:00 AM" -->
+    <string name="widget_skip_message">%1$s won\'t ring. After that the alarm rings as usual.</string>
+    <string name="widget_turn_off_message">This one-time alarm is turned off and won\'t ring (%1$s).</string>
+    <string name="widget_skip_confirm">Skip this ring</string>
+    <string name="widget_turn_off_confirm">Turn off</string>
+    <string name="widget_open_alarms">Open alarms</string>
+
+    <!-- App shortcuts (long-press the app icon) -->
+    <string name="widget_shortcut_new_alarm_short">New alarm</string>
+    <string name="widget_shortcut_new_alarm_long">Create a new alarm</string>
+    <string name="widget_shortcut_nap_short">Nap 20 min</string>
+    <string name="widget_shortcut_nap_long">Start a 20-minute nap</string>
+    <string name="widget_shortcut_timer_short">Timer</string>
+    <string name="widget_shortcut_timer_long">Open the timer</string>
+    <string name="widget_shortcut_stopwatch_short">Stopwatch</string>
+    <string name="widget_shortcut_stopwatch_long">Open the stopwatch</string>
+    <string name="widget_shortcut_bedside_short">Bedside clock</string>
+    <string name="widget_shortcut_bedside_long">Open the bedside clock</string>
+    <string name="widget_shortcut_disabled">This shortcut is no longer available</string>
+    <!-- Alarm group shortcuts. %1$s = group name -->
+    <string name="widget_shortcut_group_off_short">%1$s off</string>
+    <string name="widget_shortcut_group_on_short">%1$s on</string>
+    <string name="widget_shortcut_group_off_long">Turn off “%1$s” alarms</string>
+    <string name="widget_shortcut_group_on_long">Turn on “%1$s” alarms</string>
+    <string name="widget_shortcut_group_deleted">This alarm group was deleted</string>
+
+    <!-- Replies to AlarmClock requests (Google Assistant, other apps). %1$s = "Tomorrow at 7:00 AM" -->
+    <string name="widget_msg_alarm_set">Alarm set: %1$s</string>
+    <!-- %1$s = "5 min" -->
+    <string name="widget_msg_timer_started">Timer started: %1$s</string>
+    <!-- %1$s = timer name, %2$s = "5 min" -->
+    <string name="widget_msg_timer_started_named">%1$s timer started: %2$s</string>
+    <!-- %1$s = "7:00 AM" -->
+    <string name="widget_msg_alarm_dismissed">%1$s alarm dismissed</string>
+    <plurals name="widget_msg_alarms_dismissed">
+        <item quantity="one">%d alarm dismissed</item>
+        <item quantity="other">%d alarms dismissed</item>
+    </plurals>
+    <string name="widget_msg_nothing_to_dismiss">No alarm to dismiss</string>
+    <string name="widget_msg_choose_alarm">More than one alarm matches. Pick one in the list.</string>
+    <!-- %1$s = "7:00 AM" -->
+    <string name="widget_msg_too_far_ahead">The %1$s alarm is more than 24 hours away</string>
+    <string name="widget_msg_mission_required">Finish the wake-up mission to turn off this alarm</string>
+    <!-- %1$s = "7:10 AM" -->
+    <string name="widget_msg_snoozed_until">Snoozed until %1$s</string>
+    <string name="widget_msg_snoozed">Alarm snoozed</string>
+    <string name="widget_msg_nothing_ringing">No alarm is ringing</string>
+    <string name="widget_msg_snooze_not_allowed">This alarm can\'t be snoozed now</string>
+    <plurals name="widget_msg_timers_stopped">
+        <item quantity="one">%d timer stopped</item>
+        <item quantity="other">%d timers stopped</item>
+    </plurals>
+    <string name="widget_msg_no_timer_ringing">No timer is ringing</string>
+    <string name="widget_msg_unsupported">Alarm Clock can\'t do that</string>
+    <string name="widget_msg_invalid_time">That time isn\'t valid</string>
+    <string name="widget_msg_invalid_length">A timer can be 1 second to 24 hours long</string>
+    <string name="widget_msg_invalid_snooze">Snooze can be 1 to 60 minutes</string>
+    <string name="widget_msg_invalid_search">Couldn\'t tell which alarm you meant</string>
+    <string name="widget_msg_failed">That didn\'t work. Please try again.</string>
+    <!-- Name of a sound chosen by another app when the sound has no title -->
+    <string name="widget_ringtone_fallback">Alarm sound</string>
+
+    <!-- Automation (Routines, Tasker) results. %1$s = group name -->
+    <string name="widget_msg_group_on">“%1$s” alarms turned on</string>
+    <string name="widget_msg_group_off">“%1$s” alarms turned off</string>
+    <string name="widget_msg_none_to_turn_on">No alarms to turn back on</string>
+    <string name="widget_msg_all_already_off">All alarms are already off</string>
+    <plurals name="widget_msg_alarms_turned_on">
+        <item quantity="one">%d alarm turned on</item>
+        <item quantity="other">%d alarms turned on</item>
+    </plurals>
+    <plurals name="widget_msg_alarms_turned_off">
+        <item quantity="one">%d alarm turned off</item>
+        <item quantity="other">%d alarms turned off</item>
+    </plurals>
+    <!-- %1$s = "2:20 PM" -->
+    <string name="widget_msg_nap_started">Nap set: rings at %1$s</string>
+    <!-- %1$s = "Tomorrow at 7:00 AM" -->
+    <string name="widget_msg_skipped">Alarm skipped: %1$s</string>
+    <string name="widget_msg_one_time_off">One-time alarm turned off: %1$s</string>
+    <string name="widget_msg_group_not_found">No alarm group has that name</string>
+    <string name="widget_msg_alarm_not_found">That alarm doesn\'t exist anymore</string>
+    <string name="widget_msg_alarm_off">That alarm is off</string>
+    <string name="widget_msg_nothing_to_skip">No alarm to skip</string>
+    <string name="widget_msg_invalid_automation">This automation request isn\'t valid</string>
+
+    <!-- Static widget previews (older widget pickers) -->
+    <string name="widget_preview_time" translatable="false">7:00</string>
+    <string name="widget_preview_clock" translatable="false">10:08</string>
+    <string name="widget_preview_time_gym" translatable="false">6:30</string>
+    <string name="widget_preview_countdown">Tomorrow · in 7 h 23 min</string>
+    <string name="widget_preview_date">Monday, 30 November</string>
+    <string name="widget_preview_next">Tomorrow at 7:00 AM</string>
+    <string name="widget_preview_weekdays">Work · Weekdays</string>
+    <string name="widget_preview_mwf">Gym · Mon, Wed, Fri</string>
+    <string name="widget_preview_10_min">10 min</string>
+    <string name="widget_preview_20_min">20 min</string>
+    <string name="widget_preview_30_min">30 min</string>
+    <string name="widget_preview_3_min">Tea</string>
+    <string name="widget_preview_5_min">5 min</string>
+    <string name="widget_preview_15_min">15 min</string>
+</resources>

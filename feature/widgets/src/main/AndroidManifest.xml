@@ -1,3 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        The app sends itself AlarmClock-protected requests (its own shortcuts) and, like other alarm
+        apps, may hand requests to the system clock: declare the permission the protected entry
+        points below require from their callers.
+    -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <!-- Every component runs in the app's default process (never android:process). -->
+    <application>
+
+        <!-- ===================== AlarmClock intents (android.provider.AlarmClock) ===================== -->
+
+        <!-- Requests that change alarms or timers: the caller needs SET_ALARM, as the platform specifies. -->
+        <activity
+            android:name=".intent.AlarmClockIntentActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:permission="com.android.alarm.permission.SET_ALARM"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AlarmClock.Widgets.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SET_ALARM" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.VOICE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SET_TIMER" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.VOICE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DISMISS_ALARM" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.VOICE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SNOOZE_ALARM" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.VOICE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.DISMISS_TIMER" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.VOICE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Showing the alarms or timers needs no permission. -->
+        <activity-alias
+            android:name=".intent.ShowAlarmClockScreens"
+            android:exported="true"
+            android:targetActivity=".intent.AlarmClockIntentActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SHOW_ALARMS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SHOW_TIMERS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- ===================== Automation (Routines, Tasker, MacroDroid, adb) ===================== -->
+
+        <!-- Background broadcasts: only senders holding SET_ALARM (docs/AUTOMATION.md). -->
+        <receiver
+            android:name=".automation.AutomationReceiver"
+            android:exported="true"
+            android:permission="com.android.alarm.permission.SET_ALARM">
+            <intent-filter>
+                <action android:name="io.github.tweeter042.alarmclock.action.ENABLE_GROUP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.DISABLE_GROUP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.DISABLE_ALL_ALARMS" />
+                <action android:name="io.github.tweeter042.alarmclock.action.ENABLE_ALL_ALARMS" />
+                <action android:name="io.github.tweeter042.alarmclock.action.START_NAP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.SKIP_NEXT" />
+            </intent-filter>
+        </receiver>
+
+        <!-- "Open an app with an action" automations and the app shortcuts; confirms with a toast. -->
+        <activity
+            android:name=".automation.AutomationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AlarmClock.Widgets.Translucent">
+            <intent-filter>
+                <action android:name="io.github.tweeter042.alarmclock.action.ENABLE_GROUP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.DISABLE_GROUP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.DISABLE_ALL_ALARMS" />
+                <action android:name="io.github.tweeter042.alarmclock.action.ENABLE_ALL_ALARMS" />
+                <action android:name="io.github.tweeter042.alarmclock.action.START_NAP" />
+                <action android:name="io.github.tweeter042.alarmclock.action.SKIP_NEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- รายการวิดเจ็ต: ชื่อและคำอธิบาย -->
+    <string name="widget_next_alarm_name">ปลุกครั้งถัดไป</string>
+    <string name="widget_next_alarm_description">การปลุกครั้งถัดไป พร้อมเวลานับถอยหลังและปุ่มข้าม</string>
+    <string name="widget_clock_name">นาฬิกา</string>
+    <string name="widget_clock_description">เวลา วันที่วันนี้ และการปลุกครั้งถัดไป</string>
+    <string name="widget_toggles_name">สวิตช์การปลุก</string>
+    <string name="widget_toggles_description">เปิดหรือปิดการปลุกได้สูงสุด 6 รายการ</string>
+    <string name="widget_nap_name">งีบ</string>
+    <string name="widget_nap_description">เริ่มงีบ 10, 20 หรือ 30 นาที</string>
+    <string name="widget_timers_name">ตัวจับเวลาที่บันทึกไว้</string>
+    <string name="widget_timers_description">เริ่มตัวจับเวลาที่บันทึกไว้ได้ในแตะเดียว</string>
+
+    <!-- วิดเจ็ตปลุกครั้งถัดไป -->
+    <string name="widget_no_alarms_hint">แตะเพื่อเปิดรายการปลุก</string>
+    <string name="widget_snoozed">เลื่อนปลุกอยู่</string>
+    <string name="widget_skip">ข้าม</string>
+    <string name="widget_turn_off">ปิด</string>
+    <string name="widget_skip_cd">ข้ามการปลุกครั้งถัดไปของการปลุกนี้</string>
+    <string name="widget_turn_off_cd">ปิดการปลุกครั้งเดียวนี้</string>
+    <!-- %1$s = "06:30" (การปลุกก่อนหน้าที่ผู้ใช้ข้ามไว้) -->
+    <string name="widget_skipped">ข้าม %1$s แล้ว</string>
+    <!-- %1$s = "ข้าม 06:30 แล้ว" -->
+    <string name="widget_undo_skip_cd">เลิกทำ %1$s</string>
+
+    <!-- วิดเจ็ตนาฬิกา %1$s = "พรุ่งนี้ เวลา 07:00" -->
+    <string name="widget_clock_next_cd">ปลุกครั้งถัดไป %1$s</string>
+
+    <!-- วิดเจ็ตสวิตช์การปลุก -->
+    <string name="widget_toggles_title">การปลุก</string>
+    <string name="widget_open_app_cd">เปิดนาฬิกาปลุก</string>
+    <string name="widget_new_alarm">ตั้งปลุกใหม่</string>
+    <string name="widget_toggles_empty">ยังไม่มีการปลุก</string>
+    <string name="widget_group_off">กลุ่มปิดอยู่</string>
+    <string name="widget_skips_next">ข้ามครั้งถัดไป</string>
+    <plurals name="widget_toggles_more">
+        <item quantity="other">อีก %d รายการในแอป</item>
+    </plurals>
+    <!-- %1$s = "07:00, ทำงาน · วันทำงาน" -->
+    <string name="widget_edit_alarm_cd">แก้ไขการปลุก %1$s</string>
+    <string name="widget_toggle_cd">การปลุก %1$s</string>
+
+    <!-- วิดเจ็ตงีบ -->
+    <string name="widget_nap_title">งีบ</string>
+    <!-- %1$s = "14:20" -->
+    <string name="widget_nap_rings_at">ปลุกเวลา %1$s</string>
+    <string name="widget_nap_hint">อยากพักนานเท่าไร</string>
+    <!-- %1$s = "20 นาที" -->
+    <string name="widget_nap_start_cd">งีบ %1$s</string>
+
+    <!-- วิดเจ็ตตัวจับเวลาที่บันทึกไว้ -->
+    <string name="widget_timers_title">ตัวจับเวลา</string>
+    <string name="widget_open_timers_cd">เปิดตัวจับเวลา</string>
+    <plurals name="widget_timers_more">
+        <item quantity="other">+อีก %d</item>
+    </plurals>
+    <string name="widget_timers_empty">ยังไม่มีตัวจับเวลาที่บันทึกไว้ เพิ่มได้ที่แท็บตัวจับเวลา</string>
+    <!-- %1$s = "ชงชา, 3 นาที" -->
+    <string name="widget_timer_start_cd">เริ่มจับเวลา: %1$s</string>
+    <string name="widget_timer_ringing">หมดเวลา</string>
+    <string name="widget_timer_paused">หยุดชั่วคราว</string>
+    <!-- %1$s = ชื่อตัวจับเวลา, %2$s = "6 นาที 40 วินาที" หรือ "หยุดชั่วคราว" -->
+    <string name="widget_timer_running_cd">ตัวจับเวลา %1$s: %2$s</string>
+
+    <!-- ตัวอย่างในภาพตัวอย่างวิดเจ็ต -->
+    <string name="widget_sample_work">ทำงาน</string>
+    <string name="widget_sample_gym">ออกกำลังกาย</string>
+    <string name="widget_sample_tea">ชงชา</string>
+
+    <!-- ไทล์การตั้งค่าด่วน -->
+    <string name="widget_tile_next_label">ปลุกครั้งถัดไป</string>
+    <!-- %1$s = "พรุ่งนี้", %2$s = "07:00" -->
+    <string name="widget_tile_day_time">%1$s %2$s</string>
+    <string name="widget_tile_nap_name">งีบ 20 นาที</string>
+    <!-- %1$s = จำนวนนาที -->
+    <string name="widget_tile_nap_label">งีบ %1$s นาที</string>
+    <string name="widget_tile_nap_idle">แตะเพื่อเริ่ม</string>
+
+    <!-- ยืนยันการข้าม (จากไทล์ปลุกครั้งถัดไป) -->
+    <string name="widget_skip_title">ข้ามการปลุกครั้งถัดไปไหม</string>
+    <string name="widget_turn_off_title">ปิดการปลุกนี้ไหม</string>
+    <!-- %1$s = "พรุ่งนี้ เวลา 07:00" -->
+    <string name="widget_skip_message">%1$s จะไม่ดัง หลังจากนั้นจะกลับมาดังตามปกติ</string>
+    <string name="widget_turn_off_message">การปลุกครั้งเดียวนี้จะถูกปิดและจะไม่ดัง (%1$s)</string>
+    <string name="widget_skip_confirm">ข้ามครั้งนี้</string>
+    <string name="widget_turn_off_confirm">ปิดการปลุก</string>
+    <string name="widget_open_alarms">เปิดรายการปลุก</string>
+
+    <!-- ทางลัดของแอป (กดค้างที่ไอคอนแอป) -->
+    <string name="widget_shortcut_new_alarm_short">ตั้งปลุกใหม่</string>
+    <string name="widget_shortcut_new_alarm_long">สร้างการปลุกใหม่</string>
+    <string name="widget_shortcut_nap_short">งีบ 20 นาที</string>
+    <string name="widget_shortcut_nap_long">เริ่มงีบ 20 นาที</string>
+    <string name="widget_shortcut_timer_short">ตัวจับเวลา</string>
+    <string name="widget_shortcut_timer_long">เปิดตัวจับเวลา</string>
+    <string name="widget_shortcut_stopwatch_short">นาฬิกาจับเวลา</string>
+    <string name="widget_shortcut_stopwatch_long">เปิดนาฬิกาจับเวลา</string>
+    <string name="widget_shortcut_bedside_short">นาฬิกาข้างเตียง</string>
+    <string name="widget_shortcut_bedside_long">เปิดนาฬิกาข้างเตียง</string>
+    <string name="widget_shortcut_disabled">ทางลัดนี้ใช้ไม่ได้แล้ว</string>
+    <!-- ทางลัดกลุ่มการปลุก %1$s = ชื่อกลุ่ม -->
+    <string name="widget_shortcut_group_off_short">ปิด %1$s</string>
+    <string name="widget_shortcut_group_on_short">เปิด %1$s</string>
+    <string name="widget_shortcut_group_off_long">ปิดการปลุกกลุ่ม “%1$s”</string>
+    <string name="widget_shortcut_group_on_long">เปิดการปลุกกลุ่ม “%1$s”</string>
+    <string name="widget_shortcut_group_deleted">กลุ่มการปลุกนี้ถูกลบแล้ว</string>
+
+    <!-- ข้อความตอบคำขอ AlarmClock (Google Assistant แอปอื่น) %1$s = "พรุ่งนี้ เวลา 07:00" -->
+    <string name="widget_msg_alarm_set">ตั้งปลุกแล้ว: %1$s</string>
+    <!-- %1$s = "5 นาที" -->
+    <string name="widget_msg_timer_started">เริ่มจับเวลาแล้ว: %1$s</string>
+    <!-- %1$s = ชื่อตัวจับเวลา, %2$s = "5 นาที" -->
+    <string name="widget_msg_timer_started_named">เริ่มจับเวลา %1$s แล้ว: %2$s</string>
+    <!-- %1$s = "07:00" -->
+    <string name="widget_msg_alarm_dismissed">ปิดการปลุกเวลา %1$s แล้ว</string>
+    <plurals name="widget_msg_alarms_dismissed">
+        <item quantity="other">ปิดการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <string name="widget_msg_nothing_to_dismiss">ไม่มีการปลุกให้ปิด</string>
+    <string name="widget_msg_choose_alarm">มีการปลุกที่ตรงกันหลายรายการ เลือกได้ในรายการปลุก</string>
+    <!-- %1$s = "07:00" -->
+    <string name="widget_msg_too_far_ahead">การปลุกเวลา %1$s ยังอีกนานกว่า 24 ชั่วโมง</string>
+    <string name="widget_msg_mission_required">ทำภารกิจปลุกให้เสร็จก่อน จึงจะปิดการปลุกนี้ได้</string>
+    <!-- %1$s = "07:10" -->
+    <string name="widget_msg_snoozed_until">เลื่อนปลุกไปถึง %1$s</string>
+    <string name="widget_msg_snoozed">เลื่อนปลุกแล้ว</string>
+    <string name="widget_msg_nothing_ringing">ไม่มีการปลุกที่กำลังดัง</string>
+    <string name="widget_msg_snooze_not_allowed">ตอนนี้เลื่อนการปลุกนี้ไม่ได้</string>
+    <plurals name="widget_msg_timers_stopped">
+        <item quantity="other">หยุดตัวจับเวลา %d รายการแล้ว</item>
+    </plurals>
+    <string name="widget_msg_no_timer_ringing">ไม่มีตัวจับเวลาที่กำลังดัง</string>
+    <string name="widget_msg_unsupported">นาฬิกาปลุกทำคำสั่งนี้ไม่ได้</string>
+    <string name="widget_msg_invalid_time">เวลานี้ไม่ถูกต้อง</string>
+    <string name="widget_msg_invalid_length">ตั้งเวลาได้ตั้งแต่ 1 วินาทีถึง 24 ชั่วโมง</string>
+    <string name="widget_msg_invalid_snooze">เลื่อนปลุกได้ 1–60 นาที</string>
+    <string name="widget_msg_invalid_search">ไม่แน่ใจว่าหมายถึงการปลุกไหน</string>
+    <string name="widget_msg_failed">ทำรายการไม่สำเร็จ โปรดลองอีกครั้ง</string>
+    <!-- ชื่อเสียงที่แอปอื่นเลือกมาให้เมื่อเสียงนั้นไม่มีชื่อ -->
+    <string name="widget_ringtone_fallback">เสียงปลุก</string>
+
+    <!-- ผลของคำสั่งอัตโนมัติ (Routines, Tasker) %1$s = ชื่อกลุ่ม -->
+    <string name="widget_msg_group_on">เปิดการปลุกกลุ่ม “%1$s” แล้ว</string>
+    <string name="widget_msg_group_off">ปิดการปลุกกลุ่ม “%1$s” แล้ว</string>
+    <string name="widget_msg_none_to_turn_on">ไม่มีการปลุกที่ต้องเปิดกลับ</string>
+    <string name="widget_msg_all_already_off">การปลุกทั้งหมดปิดอยู่แล้ว</string>
+    <plurals name="widget_msg_alarms_turned_on">
+        <item quantity="other">เปิดการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <plurals name="widget_msg_alarms_turned_off">
+        <item quantity="other">ปิดการปลุก %d รายการแล้ว</item>
+    </plurals>
+    <!-- %1$s = "14:20" -->
+    <string name="widget_msg_nap_started">ตั้งงีบแล้ว จะปลุกเวลา %1$s</string>
+    <!-- %1$s = "พรุ่งนี้ เวลา 07:00" -->
+    <string name="widget_msg_skipped">ข้ามการปลุกแล้ว: %1$s</string>
+    <string name="widget_msg_one_time_off">ปิดการปลุกครั้งเดียวแล้ว: %1$s</string>
+    <string name="widget_msg_group_not_found">ไม่พบกลุ่มการปลุกชื่อนี้</string>
+    <string name="widget_msg_alarm_not_found">ไม่พบการปลุกนี้แล้ว</string>
+    <string name="widget_msg_alarm_off">การปลุกนี้ปิดอยู่</string>
+    <string name="widget_msg_nothing_to_skip">ไม่มีการปลุกให้ข้าม</string>
+    <string name="widget_msg_invalid_automation">คำสั่งอัตโนมัตินี้ไม่ถูกต้อง</string>
+
+    <!-- ภาพตัวอย่างวิดเจ็ตแบบคงที่ (หน้าเลือกวิดเจ็ตรุ่นเก่า) -->
+    <string name="widget_preview_countdown">พรุ่งนี้ · อีก 7 ชม. 23 นาที</string>
+    <string name="widget_preview_date">วันจันทร์ที่ 30 พฤศจิกายน</string>
+    <string name="widget_preview_next">พรุ่งนี้ เวลา 07:00</string>
+    <string name="widget_preview_weekdays">ทำงาน · วันทำงาน</string>
+    <string name="widget_preview_mwf">ออกกำลังกาย · จ. พ. ศ.</string>
+    <string name="widget_preview_10_min">10 นาที</string>
+    <string name="widget_preview_20_min">20 นาที</string>
+    <string name="widget_preview_30_min">30 นาที</string>
+    <string name="widget_preview_3_min">ชงชา</string>
+    <string name="widget_preview_5_min">5 นาที</string>
+    <string name="widget_preview_15_min">15 นาที</string>
+</resources>
