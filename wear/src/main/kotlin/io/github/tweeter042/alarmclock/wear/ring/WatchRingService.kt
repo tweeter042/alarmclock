@@ -94,7 +94,8 @@ class WatchRingService : LifecycleService() {
 
     private fun startRinging(ring: WatchRing) {
         WatchLog.ring.i("Ringing ${ring.key.kind} from ${ring.origin}")
-        acquireWakeLock()
+        // Awake until the ring's own timeout (it snoozes or goes quiet then), with a margin.
+        acquireWakeLock((RingDecisions.autoTimeoutAt(ring) - graph.clock.now() + WAKE_LOCK_MARGIN_MILLIS).coerceIn(WAKE_LOCK_MARGIN_MILLIS, WAKE_LOCK_MAX_MILLIS))
         vibrator.stop()
         vibrator.start(ring.vibration)
         tone.stop()
@@ -135,14 +136,14 @@ class WatchRingService : LifecycleService() {
         }
     }
 
-    private fun acquireWakeLock() {
-        if (wakeLock?.isHeld == true) return
+    private fun acquireWakeLock(millis: Long) {
+        releaseWakeLock()
         wakeLock = runCatching {
             getSystemService(PowerManager::class.java)
                 ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)
                 ?.apply {
                     setReferenceCounted(false)
-                    acquire(WAKE_LOCK_MILLIS)
+                    acquire(millis)
                 }
         }.getOrNull()
     }
@@ -254,7 +255,8 @@ class WatchRingService : LifecycleService() {
         private const val PLACEHOLDER_ID = WatchNotifications.ID_RING - 1
         private const val REQUEST_SCREEN = 51
         private const val WAKE_LOCK_TAG = "AlarmClock:WatchRing"
-        private const val WAKE_LOCK_MILLIS = 20 * 60_000L
+        private const val WAKE_LOCK_MARGIN_MILLIS = 2 * 60_000L
+        private const val WAKE_LOCK_MAX_MILLIS = 65 * 60_000L
         private const val STOP_DELAY_MILLIS = 1_500L
 
         fun startIntent(context: Context): Intent = Intent(context, WatchRingService::class.java)
