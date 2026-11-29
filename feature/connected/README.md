@@ -14,6 +14,8 @@ val connected = ConnectedServices(
         events = data.events, holidays = data.holidays,
         holidayProvider = holidayProvider,          // optional (feature:integrations)
         engine = { engineOrNull },                  // the engine is built after these services
+        timers = data.timers, stopwatch = data.stopwatch,   // shared with the watch (optional)
+        clock = ClockRemoteControl(app, data.timers, data.stopwatch, data.settings) { engineOrNull }, // feature:clock
     ),
     appScope,
 )
@@ -24,9 +26,9 @@ val connected = ConnectedServices(
 ```
 
 Construction does no I/O (Direct Boot safe). `start()` creates the notification channels, keeps
-the watch in sync (alarms after every reschedule, appearance on theme changes, everything when a
-watch with the app appears) and schedules the SmartThings token keep-alive (WorkManager, every
-3 days with network). This module's services and activities find the instance through
+the watch in sync (alarms after every reschedule, appearance on theme changes, timers and the
+stopwatch after every change, everything when a watch with the app appears) and schedules the
+SmartThings token keep-alive (WorkManager, every 3 days with network). This module's services and activities find the instance through
 `ConnectedServicesHost` (or, as a fallback, through the SmartThings controller in the app graph).
 
 ## Public API
@@ -103,11 +105,33 @@ app, a fake in tests).
   its own schedule) the ring of that alarm and occurrence, waited for in the background for up to
   20 s when it has not started yet. No replay: only reports that arrive while the engine listens
   count.
+- Timers and the stopwatch (`PhoneClockSync`, protocol `shared:wearprotocol` ClockSync.kt; all of
+  it off while watch sync is off — both items are then removed and the watch's items and requests
+  ignored):
+  - The phone's own timers (`PHONE_TIMERS`: id, label, length, state, wall-clock `endAt` while
+    running or ringing, remaining while paused, `updatedAt` per timer) and its stopwatch
+    (`PHONE_STOPWATCH`: running since, accumulated, laps, `updatedAt`) are published from the
+    repositories after every change — screens, notifications, the engine ringing a timer, widgets
+    (300 ms debounce, unchanged items are not pushed; again when a watch comes into reach).
+  - The watch's own timers (`WATCH_TIMERS`, read from `onDataChanged` and at start, when sync is
+    switched on and when a watch comes into reach) come out of `WearBridge.watchTimers()` for the
+    phone's timer screen ("On watch"): connected while the watch that wrote them is in reach (nodes
+    re-checked every minute while shown). `sendWatchTimerAction` sends `MSG_TIMER_COMMAND` to that
+    watch (false when it cannot be reached). With several watches, the latest publisher is shown.
+  - The watch's requests for phone timers (`MSG_TIMER_COMMAND`, `WatchDecision.TimerAction`) and
+    its newer stopwatch (`WATCH_STOPWATCH`, `StopwatchSync.shouldAdopt`: last writer wins, ties go
+    to the phone, so an echo never bounces back) go to `ConnectedDependencies.clock`
+    (`PhoneClockControl`, feature:clock's `ClockRemoteControl`): the same code as the timer and
+    stopwatch screens, so the engine schedules / rings / stops timers and the notifications follow.
+  - Ring payloads carry the ring's `watchMode`: a phone timer then rings on the watch only when it
+    is WATCH_ONLY; otherwise the watch shows it ringing under "On phone" with one vibration.
 - `PhoneWearListenerService` (path prefix `/alarmclock`): snooze, dismiss
   (`DISMISSED_ON_WATCH`; matched among every ring the engine holds, by ring id, else by alarm +
   occurrence, waiting up to 20 s for the phone's ring), ringing, smart-wake trigger (only for a
-  pending occurrence inside its window), request sync, alarm on/off, nap. Decisions are pure
-  (`WatchMessages`). The watch can dismiss only alarms whose missions it can run (math, shake).
+  pending occurrence inside its window), request sync, alarm on/off, nap, timer requests; and the
+  watch's items `WATCH_TIMERS` / `WATCH_STOPWATCH` (`DATA_CHANGED`, exact paths in the manifest:
+  register every new watch item there). Decisions are pure (`WatchMessages`). The watch can
+  dismiss only alarms whose missions it can run (math, shake). No callback ever throws.
 - `res/values/wear.xml` declares the phone capability `alarmclock_phone`.
 
 ## Health Connect
@@ -140,6 +164,8 @@ Small icon `@drawable/ds_ic_notification`; channels `conn_sunrise` (silent, fore
 refresh against a fake OkHttp interceptor, controller, sunrise ramp, runner and "stop sunrise"
 (virtual time), wear payloads and the occurrence lists (repeating, one-time, rotation, holidays,
 skip next, handled), the bridge (Robolectric for the EN/TH summaries), watch message decisions and
-handler (confirmations), notices, Health Connect mapping, music links and launcher, engine hooks,
+handler (confirmations, timer requests), the timer and stopwatch sync (`PhoneClockSyncTest`:
+publishing, sync off, the watch's timers and connection, requests both ways, last writer wins,
+catch-up), notices, Health Connect mapping, music links and launcher, engine hooks,
 view models, and Roborazzi screenshots
 (`build/screenshots-out/conn_*.png`: Minimal, Neon, Brutal, Thai).

@@ -105,6 +105,9 @@ internal object WearPayloads {
         watchSound = ring.alarm.watch.watchSound,
         missionConfigs = missions(ring.alarm, ring.snoozeCount),
         snoozeCount = ring.snoozeCount,
+        // Says the phone publishes its timers: the watch then shows a phone timer ringing under
+        // "On phone" (one vibration) instead of ringing it too, unless it is WATCH_ONLY.
+        watchMode = ring.alarm.watch.mode,
     )
 
     /**

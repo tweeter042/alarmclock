@@ -5,10 +5,12 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.shared.wear.WATCH_SUPPORTED_MISSIONS
 import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
 import io.github.tweeter042.alarmclock.shared.wear.WearRingAction
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
+import io.github.tweeter042.alarmclock.shared.wear.WearTimerCommand
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import kotlin.math.abs
 
@@ -25,6 +27,9 @@ internal sealed interface WatchDecision {
 
     /** The watch rings phone ring [ringId] (WATCH_ONLY: the phone may stay silent). */
     data class Ringing(val ringId: String) : WatchDecision
+
+    /** The watch's request for one of the phone's timers (MSG_TIMER_COMMAND). */
+    data class TimerAction(val timerId: Long, val action: RemoteTimerAction) : WatchDecision
 
     data class SmartWake(val alarmId: Long) : WatchDecision
     data class SetEnabled(val alarmId: Long, val enabled: Boolean) : WatchDecision
@@ -131,4 +136,11 @@ internal object WatchMessages {
 
     fun nap(request: WearNapRequest): WatchDecision =
         if (request.minutes <= 0) WatchDecision.Ignore("invalid nap") else WatchDecision.StartNap(request.minutes.coerceAtMost(MAX_NAP_MINUTES))
+
+    /**
+     * MSG_TIMER_COMMAND: a request for a phone timer, applied like the timer screen's buttons
+     * (PhoneClockControl), which ignores what does not apply to the timer's state.
+     */
+    fun timerCommand(command: WearTimerCommand): WatchDecision =
+        if (command.timerId <= 0L) WatchDecision.Ignore("unknown timer") else WatchDecision.TimerAction(command.timerId, ClockPayloads.action(command.action))
 }

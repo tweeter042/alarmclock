@@ -9,6 +9,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
+import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
@@ -38,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -122,11 +125,15 @@ internal class PrefsWearSyncStore(context: Context) : WearSyncStore {
  * - Ring confirmations: the watch reports every ring it sounds (MSG_WATCH_RINGING, see
  *   [WatchMessageHandler]); they come out of [watchRinging] for the engine's WATCH_ONLY rings.
  *
+ * - Timers and the stopwatch: [watchTimers] and [sendWatchTimerAction] for the phone's timer
+ *   screen, from [PhoneClockSync] (which also publishes the phone's own timers and stopwatch).
+ *
  * Every call is bounded and never throws; a watch that is away simply misses a message (the
  * watch rings from its own schedule anyway).
  *
  * @param engine the alarm engine (it may not exist yet): the rings it holds give the alarm and
  *   occurrence of a ring id this bridge has not seen start (e.g. after the phone app restarted).
+ * @param clocks the timer and stopwatch sync (null: no watch timers).
  */
 class PhoneWearBridge internal constructor(
     private val dataLayer: WearDataLayer,
@@ -137,6 +144,7 @@ class PhoneWearBridge internal constructor(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val engine: () -> AlarmEngine? = { null },
+    private val clocks: () -> PhoneClockSync? = { null },
 ) : WearBridge, WatchAccount {
 
     private class RingRef(val alarmId: Long, val occurrenceAt: Long)
@@ -221,6 +229,13 @@ class PhoneWearBridge internal constructor(
 
     /** Ring ids the watch reports ringing, as they arrive (hot; see [WearBridge.watchRinging]). */
     override fun watchRinging(): Flow<String> = ringingReports.asSharedFlow()
+
+    /** The watch's own timers for the phone's timer screen ("On watch"; empty while sync is off). */
+    override fun watchTimers(): Flow<WatchTimers> = clocks()?.watchTimers() ?: flowOf(WatchTimers())
+
+    /** A button of the timer screen for a watch timer: sent to the watch that owns it (MSG_TIMER_COMMAND). */
+    override suspend fun sendWatchTimerAction(timerId: Long, action: RemoteTimerAction): Boolean =
+        catching { clocks()?.sendTimerAction(timerId, action) == true }.getOrDefault(false)
 
     /** The watch rings phone ring [ringId] (MSG_WATCH_RINGING, resolved by [WatchMessageHandler]). */
     internal fun watchReportedRinging(ringId: String) {

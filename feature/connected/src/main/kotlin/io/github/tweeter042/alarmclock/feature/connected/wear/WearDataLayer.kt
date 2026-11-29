@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
+/** A DataClient item read back: the node that wrote it and its bytes (null = deleted). */
+internal class WearDataItem(val path: String, val sourceNodeId: String, val data: ByteArray?)
+
 /** The Wearable Data Layer as the bridge uses it (faked in tests). */
 internal interface WearDataLayer {
     /** Reachable nodes that have the watch app (capability [WearPaths.CAPABILITY_WATCH]). */
@@ -33,6 +36,9 @@ internal interface WearDataLayer {
 
     /** Emits when the set of watches with the app changes (app installed, watch connected). */
     fun watchChanges(): Flow<Unit>
+
+    /** The items at [path] written by any node (the watch's timers and stopwatch: catch-up after missed events). */
+    suspend fun dataItems(path: String): List<WearDataItem> = emptyList()
 }
 
 /** Thrown when Google Play services has no Wearable API on this phone (no Wear OS companion). */
@@ -63,6 +69,20 @@ internal class GmsWearDataLayer(context: Context) : WearDataLayer {
 
     override suspend fun sendMessage(nodeId: String, path: String, data: ByteArray) {
         gms { messages.sendMessage(nodeId, path, data).await() }
+    }
+
+    override suspend fun dataItems(path: String): List<WearDataItem> = gms {
+        val uri = Uri.Builder().scheme(PutDataRequest.WEAR_URI_SCHEME).authority("*").path(path).build()
+        val buffer = dataClient.getDataItems(uri, DataClient.FILTER_LITERAL).await()
+        try {
+            (0 until buffer.count).map { index ->
+                // Frozen: the buffer's items are only valid until it is released.
+                val item = buffer.get(index).freeze()
+                WearDataItem(path, item.uri.host.orEmpty(), item.data)
+            }
+        } finally {
+            buffer.release()
+        }
     }
 
     override fun watchChanges(): Flow<Unit> = callbackFlow {

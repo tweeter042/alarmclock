@@ -170,6 +170,17 @@ class WearPayloadsTest {
         assertEquals(WearPayloads.stopped("ring-1", 1, 5, RingOutcome.DISMISSED_ON_WATCH).outcome, RingOutcome.DISMISSED_ON_WATCH)
         assertEquals(listOf(WearMission(MissionType.MATH, MissionDifficulty.MEDIUM, 3)), payload.missionConfigs)
         assertEquals(0, payload.snoozeCount)
+        assertEquals(weekdays.watch.mode, payload.watchMode)
+    }
+
+    @Test
+    fun `a phone timer ring tells the watch whether to ring it too`() {
+        val timer = ActiveRing("ring-t", RingKind.TIMER, 7, Alarm(id = 7, watch = WatchConfig(WatchRingMode.PHONE_AND_WATCH)), occurrenceAt = 5L, startedAt = 5L)
+        // The phone rings its timer; the watch shows it under "On phone" with one vibration.
+        assertFalse(WearPayloads.ring(timer).ringsOnWatch())
+        // WATCH_ONLY (from the alarm defaults): the phone stays silent while the watch rings it.
+        assertTrue(WearPayloads.ring(timer.copy(alarm = timer.alarm.copy(watch = WatchConfig(WatchRingMode.WATCH_ONLY)))).ringsOnWatch())
+        assertTrue(WearPayloads.ring(timer.copy(kind = RingKind.ALARM)).ringsOnWatch())
     }
 
     @Test
