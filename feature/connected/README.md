@@ -99,10 +99,12 @@ app, a fake in tests).
   removes the alarms. Thirty alarms with a week of occurrences each stay well below 40 KB.
 - Messages to reachable watches with `alarmclock_watch`: ring started (with the ring's missions,
   difficulty already raised for its snoozes, and its snooze count) / snoozed / stopped (not for
-  `PHONE_ONLY` alarms), smart-wake start, and the test vibration (`MSG_TEST_VIBRATION`: a short
-  buzz and a "Test" screen on the watch, no ring). Snoozed / stopped name the alarm and occurrence
-  from the ring the bridge saw start or, after the phone app restarted, from the rings the engine
-  holds (`observeRings`), so the watch can also stop a ring it started itself.
+  `PHONE_ONLY` alarms), smart-wake start (for every alarm with smart wake on: it always uses the
+  watch, also with the retired `SmartWakeSource.PHONE`), and the test vibration
+  (`MSG_TEST_VIBRATION`: a short buzz and a "Test" screen on the watch, no ring). Snoozed /
+  stopped name the alarm and occurrence from the ring the bridge saw start or, after the phone
+  app restarted, from the rings the engine holds (`observeRings`), so the watch can also stop a
+  ring it started itself.
 - Ring confirmations (WATCH_ONLY): `confirmsRinging` is true (every watch `refreshNodes` reports
   runs this app; without one the engine rings at once). `MSG_WATCH_RINGING` from the watch comes
   out of `watchRinging()` as the phone's ring id — taken from the message, or (the watch rang from

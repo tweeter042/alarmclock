@@ -229,7 +229,10 @@ data class AwakeCheckConfig(
     val responseSeconds: Int = 90,
 )
 
-/** Wake in light sleep within [windowMinutes] before the alarm time. */
+/**
+ * Wake in light sleep within [windowMinutes] before the alarm time. The Galaxy Watch tells light
+ * sleep: an enabled smart wake always uses the watch, whatever [source] says.
+ */
 @Serializable
 data class SmartWakeConfig(
     val enabled: Boolean = false,
@@ -241,7 +244,11 @@ data class SmartWakeConfig(
 enum class SmartWakeSource {
     /** Galaxy Watch sensors (movement + heart rate). */
     WATCH,
-    /** Phone accelerometer (phone placed on the mattress). */
+    /**
+     * Phone accelerometer (phone on the mattress): no longer offered, as nothing on the phone reads
+     * its sensors for smart wake. Kept so alarms and backups saved with it still decode; such an
+     * alarm uses the watch like [WATCH] (the editor saves it as [WATCH]).
+     */
     PHONE,
 }
 

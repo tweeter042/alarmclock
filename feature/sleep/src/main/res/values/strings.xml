@@ -121,7 +121,6 @@
     <string name="sleep_smart_watch_not_nearby">%1$s isn’t nearby</string>
     <string name="sleep_smart_watch_none">No Galaxy Watch connected</string>
     <string name="sleep_smart_watch_needed">Wear your watch to bed: Smart wake uses its sensors.</string>
-    <string name="sleep_smart_phone_source">Uses the phone’s motion sensor: put it on the mattress.</string>
     <string name="sleep_smart_status_on">On</string>
     <string name="sleep_smart_status_off">Off</string>
     <string name="sleep_smart_edit_alarm">Edit alarm</string>

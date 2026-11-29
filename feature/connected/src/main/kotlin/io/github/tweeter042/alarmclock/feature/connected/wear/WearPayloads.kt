@@ -6,7 +6,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.AlarmScheduleCalculator
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozePolicy
 import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
@@ -59,7 +58,8 @@ internal object WearPayloads {
             snoozeMinutes = SnoozePolicy.nextDurationMinutes(alarm.snooze, 0),
             ringDurationMinutes = alarm.dismiss.ringDurationMinutes,
             missions = alarm.missions.map { it.type },
-            smartWake = alarm.smartWake.enabled && alarm.smartWake.source == SmartWakeSource.WATCH,
+            // Smart wake always uses the watch (also an alarm saved with the old phone source).
+            smartWake = alarm.smartWake.enabled,
             smartWakeWindowMinutes = alarm.smartWake.windowMinutes,
             upcomingOccurrences = WearAlarm.upcomingForWatch(occurrences, now),
             missionConfigs = missions(alarm, snoozeCount = 0),

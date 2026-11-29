@@ -7,7 +7,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozeMode
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
@@ -272,9 +271,9 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
     private fun extras(alarm: Alarm, bedtimeReminder: Long?, now: Long, zone: ZoneId): List<DetailLine> = buildList {
         fun line(kind: DetailKind, text: String) = add(DetailLine(kind, text))
         if (AlarmRules.deletesAfterUse(alarm)) line(DetailKind.DELETES_ITSELF, strings.string(R.string.alarms_time_deletes_itself))
+        // Smart wake always uses the Galaxy Watch (also an alarm saved with the old phone source).
         alarm.smartWake.takeIf { it.enabled }?.let {
-            val sensor = strings.string(if (it.source == SmartWakeSource.WATCH) R.string.alarms_smart_wake_watch else R.string.alarms_smart_wake_phone)
-            line(DetailKind.SMART_WAKE, strings.string(R.string.alarms_hover_smart_wake, minutes(it.windowMinutes), sensor))
+            line(DetailKind.SMART_WAKE, strings.string(R.string.alarms_hover_smart_wake, minutes(it.windowMinutes), strings.string(R.string.alarms_smart_wake_watch)))
         }
         alarm.sunrise.takeIf { it.enabled }?.let { line(DetailKind.SUNRISE, sunrise(it)) }
         watch(alarm.watch)?.let { line(DetailKind.WATCH, it) }

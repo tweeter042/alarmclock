@@ -124,13 +124,15 @@ class WearPayloadsTest {
     }
 
     @Test
-    fun `disabled alarms have no occurrence, phone smart wake is not the watch's`() {
+    fun `disabled alarms have no occurrence, an old phone smart wake is the watch's`() {
         val off = WearPayloads.alarm(weekdays.copy(enabled = false), upcoming = listOf(at(monday, 6, 30)), summary = summary, now = now)
         assertFalse(off.enabled)
         assertNull(off.nextOccurrenceAt)
         assertTrue(off.upcomingOccurrences.isEmpty())
+        // The phone source is no longer offered: an alarm saved with it uses the watch.
         val phoneSmart = WearPayloads.alarm(weekdays.copy(smartWake = SmartWakeConfig(enabled = true, source = SmartWakeSource.PHONE)), listOf(at(monday, 6, 30)), summary, now)
-        assertFalse(phoneSmart.smartWake)
+        assertTrue(phoneSmart.smartWake)
+        assertFalse(WearPayloads.alarm(weekdays.copy(smartWake = SmartWakeConfig(enabled = false)), listOf(at(monday, 6, 30)), summary, now).smartWake)
     }
 
     @Test

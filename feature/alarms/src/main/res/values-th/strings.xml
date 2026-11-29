@@ -453,12 +453,10 @@
     <string name="alarms_awake_delay">ถามหลังจาก</string>
     <string name="alarms_awake_response">เวลาให้ตอบ</string>
     <string name="alarms_smart_wake">ปลุกอัจฉริยะ</string>
-    <string name="alarms_smart_wake_summary">ปลุกตอนที่หลับตื้นในช่วงก่อนถึงเวลาปลุก</string>
+    <string name="alarms_smart_wake_summary">ใช้ Galaxy Watch ปลุกตอนที่หลับตื้นในช่วงก่อนถึงเวลาปลุก</string>
     <string name="alarms_smart_wake_window">ช่วงเวลาปลุก</string>
     <string name="alarms_smart_wake_window_value">ปลุกก่อนได้ไม่เกิน %1$s</string>
-    <string name="alarms_smart_wake_source">เซ็นเซอร์การนอน</string>
     <string name="alarms_smart_wake_watch">Galaxy Watch</string>
-    <string name="alarms_smart_wake_phone">โทรศัพท์บนที่นอน</string>
     <string name="alarms_smart_wake_setup">ตั้งค่า Galaxy Watch</string>
     <string name="alarms_sunrise">แสงรุ่งอรุณ</string>
     <string name="alarms_sunrise_summary">ค่อย ๆ เพิ่มความสว่างก่อนการปลุกจะดัง</string>

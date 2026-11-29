@@ -120,7 +120,6 @@
     <string name="sleep_smart_watch_not_nearby">%1$s ไม่ได้อยู่ใกล้ ๆ</string>
     <string name="sleep_smart_watch_none">ไม่ได้เชื่อมต่อ Galaxy Watch</string>
     <string name="sleep_smart_watch_needed">สวมนาฬิกาขณะนอนด้วย เพราะปลุกอัจฉริยะใช้เซนเซอร์ของนาฬิกา</string>
-    <string name="sleep_smart_phone_source">ใช้เซนเซอร์ตรวจจับการเคลื่อนไหวของโทรศัพท์ วางโทรศัพท์ไว้บนที่นอน</string>
     <string name="sleep_smart_status_on">เปิด</string>
     <string name="sleep_smart_status_off">ปิด</string>
     <string name="sleep_smart_edit_alarm">แก้ไขการปลุก</string>

@@ -60,6 +60,10 @@ subtitle. Compose receives S Pen hover as ordinary hover events (`ACTION_HOVER_*
 
 - New alarms start from `settings.alarmDefaults` at the next round half hour (or the preset
   time from `MainIntents.newAlarm`). Saving always switches the alarm on (`AlarmRules.forSaving`).
+- Smart wake always uses the Galaxy Watch (its sensors tell light sleep; nothing on the phone
+  does): the editor offers no sensor choice, and `AlarmRules.normalize` turns the retired
+  `SmartWakeSource.PHONE` of an older alarm into `WATCH` (feature:connected and feature:sleep
+  treat any enabled smart wake as the watch's, so such an alarm works before it is saved again).
 - The editor reports back to the list through the list's `SavedStateHandle`
   (`AlarmsResults.SAVED_NEXT_AT`, `DELETED_ALARM`) for the "Alarm set for …" and Undo snackbars.
 - Tone and vibration previews play on the alarm stream at the alarm's own volume

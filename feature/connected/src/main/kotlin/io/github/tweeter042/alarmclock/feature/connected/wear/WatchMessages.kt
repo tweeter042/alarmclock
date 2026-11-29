@@ -4,7 +4,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.shared.wear.WATCH_SUPPORTED_MISSIONS
@@ -121,7 +120,8 @@ internal object WatchMessages {
     fun smartWake(trigger: WearSmartWakeTrigger, alarm: Alarm?, active: ActiveRing?, nextOccurrence: Long?, now: Long): WatchDecision {
         if (alarm == null) return WatchDecision.Ignore("unknown alarm")
         if (!alarm.enabled) return WatchDecision.Ignore("alarm off")
-        if (!alarm.smartWake.enabled || alarm.smartWake.source != SmartWakeSource.WATCH) return WatchDecision.Ignore("smart wake off")
+        // Any enabled smart wake uses the watch (also one saved with the old phone source).
+        if (!alarm.smartWake.enabled) return WatchDecision.Ignore("smart wake off")
         if (active != null && active.kind == RingKind.ALARM && active.sourceId == alarm.id) return WatchDecision.Ignore("already ringing")
         if (nextOccurrence == null || nextOccurrence != trigger.occurrenceAt) return WatchDecision.Ignore("occurrence not pending")
         val windowStart = trigger.occurrenceAt - alarm.smartWake.windowMinutes.coerceAtLeast(0) * 60_000L

@@ -24,7 +24,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.preview.ThemePreviewCar
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.BriefingConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.BriefingTiming
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.ui.LocalAppSettings
@@ -99,7 +98,7 @@ internal fun HelpersSection(
             )
         }
 
-        // Smart wake.
+        // Smart wake: the Galaxy Watch's sensors tell light sleep (nothing on the phone does).
         val smart = alarm.smartWake
         HelperBlock(
             title = stringResource(R.string.alarms_smart_wake),
@@ -116,16 +115,7 @@ internal fun HelpersSection(
                 onValueChange = { onAction(EditorAction.UpdateSmartWake(smart.copy(windowMinutes = it))) },
                 valueLabel = { stringResource(R.string.alarms_smart_wake_window_value, formatters.minutes(it)) },
             )
-            SegmentedChoice(
-                label = stringResource(R.string.alarms_smart_wake_source),
-                options = SmartWakeSource.entries,
-                selected = smart.source,
-                optionLabel = { stringResource(if (it == SmartWakeSource.WATCH) R.string.alarms_smart_wake_watch else R.string.alarms_smart_wake_phone) },
-                onSelect = { onAction(EditorAction.UpdateSmartWake(smart.copy(source = it))) },
-            )
-            if (smart.source == SmartWakeSource.WATCH) {
-                SettingsNavRow(title = stringResource(R.string.alarms_smart_wake_setup), onClick = links.onOpenWatchSetup, icon = AppIcons.Watch)
-            }
+            SettingsNavRow(title = stringResource(R.string.alarms_smart_wake_setup), onClick = links.onOpenWatchSetup, icon = AppIcons.Watch)
         }
 
         // Sunrise.

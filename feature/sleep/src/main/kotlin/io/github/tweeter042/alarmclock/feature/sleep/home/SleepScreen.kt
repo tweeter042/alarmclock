@@ -47,7 +47,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.ProgressRing
 import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.service.SleepStageType
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.ui.format.TimeParts
@@ -461,12 +460,8 @@ private fun SmartWakeCard(state: SleepUiState, f: UiFormatters, zone: ZoneId, ac
         }
         Spacer(Modifier.height(tokens.spacing.md))
         Text(body, style = tokens.typography.bodyMedium.thaiSafe(body), color = LocalContentColor.current)
-        val hint = when {
-            !on -> null
-            smart?.source == SmartWakeSource.PHONE -> stringResource(R.string.sleep_smart_phone_source)
-            watch?.nearby != true -> stringResource(R.string.sleep_smart_watch_needed)
-            else -> null
-        }
+        // Smart wake always uses the watch (also an alarm saved with the old phone source).
+        val hint = if (on && watch?.nearby != true) stringResource(R.string.sleep_smart_watch_needed) else null
         if (hint != null) {
             Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = tokens.spacing.sm)) {
                 Icon(AppIcons.Info, contentDescription = null, tint = AppTheme.colors.onSurfaceVariant, modifier = Modifier.size(18.dp))

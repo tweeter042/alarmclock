@@ -6,6 +6,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.BriefingConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.DismissConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherAdjustConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
@@ -110,7 +111,7 @@ class AlarmRulesTest {
                 label = "y".repeat(80),
                 dismiss = DismissConfig(ringDurationMinutes = 0, missionIdleTimeoutSeconds = 1),
                 awakeCheck = AwakeCheckConfig(delayMinutes = 99, responseSeconds = 100),
-                smartWake = SmartWakeConfig(windowMinutes = 5),
+                smartWake = SmartWakeConfig(windowMinutes = 5, source = SmartWakeSource.PHONE),
                 briefing = BriefingConfig(speechRatePercent = 400),
                 weatherAdjust = WeatherAdjustConfig(minutesEarlier = 0, conditions = setOf(WeatherCondition.UNKNOWN, WeatherCondition.RAIN)),
             ),
@@ -121,6 +122,8 @@ class AlarmRulesTest {
         assertEquals(30, alarm.awakeCheck.delayMinutes)
         assertEquals(90, alarm.awakeCheck.responseSeconds)
         assertEquals(10, alarm.smartWake.windowMinutes)
+        // The phone source is no longer offered: an alarm saved with it is saved with the watch.
+        assertEquals(SmartWakeSource.WATCH, alarm.smartWake.source)
         assertEquals(200, alarm.briefing.speechRatePercent)
         assertEquals(5, alarm.weatherAdjust.minutesEarlier)
         assertEquals(setOf(WeatherCondition.RAIN), alarm.weatherAdjust.conditions)

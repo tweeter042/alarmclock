@@ -172,8 +172,9 @@ class WatchMessagesTest {
         assertTrue(WatchMessages.smartWake(trigger, smart, null, target, now = target - 45 * 60_000L) is WatchDecision.Ignore)
         assertTrue(WatchMessages.smartWake(trigger, smart, null, target, now = target) is WatchDecision.Ignore)
         assertTrue(WatchMessages.smartWake(trigger, smart.copy(smartWake = SmartWakeConfig(enabled = false)), null, target, now) is WatchDecision.Ignore)
-        assertTrue(WatchMessages.smartWake(trigger, smart.copy(smartWake = smart.smartWake.copy(source = SmartWakeSource.PHONE)), null, target, now) is WatchDecision.Ignore)
         assertTrue(WatchMessages.smartWake(trigger, null, null, target, now) is WatchDecision.Ignore)
+        // An alarm saved with the old phone source uses the watch too.
+        assertEquals(WatchDecision.SmartWake(1), WatchMessages.smartWake(trigger, smart.copy(smartWake = smart.smartWake.copy(source = SmartWakeSource.PHONE)), null, target, now))
         // A trigger a little before the window (clock skew) is accepted.
         assertEquals(WatchDecision.SmartWake(1), WatchMessages.smartWake(trigger, smart, null, target, now = target - 31 * 60_000L))
     }

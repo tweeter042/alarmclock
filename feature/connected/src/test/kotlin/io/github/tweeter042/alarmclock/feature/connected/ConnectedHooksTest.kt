@@ -183,10 +183,20 @@ class ConnectedHooksTest {
         hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SUNRISE_START, 7, occurrence, occurrence - 900_000L), alarm)
         val smart = alarm.copy(smartWake = SmartWakeConfig(enabled = true, windowMinutes = 30, source = SmartWakeSource.WATCH))
         hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SMART_WAKE_START, 7, occurrence, occurrence - 1_800_000L), smart)
-        // Phone smart wake and other kinds are not the watch's business.
-        hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SMART_WAKE_START, 7, occurrence, 0L), smart.copy(smartWake = smart.smartWake.copy(source = SmartWakeSource.PHONE)))
+        // An alarm saved with the old phone source uses the watch too (nothing on the phone reads
+        // sensors for smart wake); smart wake off and other kinds are not the watch's business.
+        val phone = smart.copy(smartWake = smart.smartWake.copy(source = SmartWakeSource.PHONE, windowMinutes = 20))
+        hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SMART_WAKE_START, 7, occurrence, occurrence - 1_200_000L), phone)
+        hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.SMART_WAKE_START, 7, occurrence, 0L), smart.copy(smartWake = smart.smartWake.copy(enabled = false)))
         hooks.onPreAlarm(PreAlarmEvent(PreAlarmKind.UPCOMING_NOTICE, 7, occurrence, 0L), alarm)
-        assertEquals(listOf("sunrise:begin:7", "watch:smart:7:$occurrence:${occurrence - 1_800_000L}"), targets.events.toList())
+        assertEquals(
+            listOf(
+                "sunrise:begin:7",
+                "watch:smart:7:$occurrence:${occurrence - 1_800_000L}",
+                "watch:smart:7:$occurrence:${occurrence - 1_200_000L}",
+            ),
+            targets.events.toList(),
+        )
     }
 
     @Test

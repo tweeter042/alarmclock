@@ -8,7 +8,6 @@ import io.github.tweeter042.alarmclock.core.model.alarm.PreAlarmKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
-import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngineHooks
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
@@ -67,7 +66,8 @@ class ConnectedHooks internal constructor(
             PreAlarmKind.SUNRISE_START -> guardedRun(ConnLog.HOOKS, "Sunrise lights", CALL_TIMEOUT_MILLIS) {
                 targets.beginSunrise(alarm, event.occurrenceAt)
             }
-            PreAlarmKind.SMART_WAKE_START -> if (alarm.smartWake.enabled && alarm.smartWake.source == SmartWakeSource.WATCH) {
+            // Smart wake always uses the watch (also an alarm saved with the old phone source).
+            PreAlarmKind.SMART_WAKE_START -> if (alarm.smartWake.enabled) {
                 val windowStart = event.occurrenceAt - alarm.smartWake.windowMinutes.coerceAtLeast(0) * 60_000L
                 guardedRun(ConnLog.HOOKS, "Smart wake on the watch", CALL_TIMEOUT_MILLIS) {
                     targets.watchSmartWake(alarm.id, event.occurrenceAt, windowStart)

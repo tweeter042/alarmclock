@@ -214,6 +214,7 @@ class AlarmDetailsFormatterTest {
                 MissionConfig(MissionType.MEMORY, MissionDifficulty.EXPERT),
                 MissionConfig(MissionType.TYPING, MissionDifficulty.EASY, count = 1),
             ),
+            // Saved with the phone source, which is no longer offered: it uses the watch.
             smartWake = SmartWakeConfig(enabled = true, windowMinutes = 20, source = SmartWakeSource.PHONE),
             sunrise = SunriseConfig(enabled = true, durationMinutes = 30, useScreen = true, useLights = true),
             watch = WatchConfig(WatchRingMode.WATCH_ONLY, watchSound = true),
@@ -230,7 +231,7 @@ class AlarmDetailsFormatterTest {
         val extras = lines.dropWhile { it.kind != DetailKind.SMART_WAKE }.map { it.text }
         assertEquals(
             listOf(
-                "Smart wake up to 20 min early · Phone on the bed",
+                "Smart wake up to 20 min early · Galaxy Watch",
                 "Sunrise starts 30 min before · screen and SmartThings lights",
                 "Watch only · Sound on the watch",
                 "+8 more",

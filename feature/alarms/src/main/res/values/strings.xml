@@ -475,12 +475,10 @@
     <string name="alarms_awake_delay">Check after</string>
     <string name="alarms_awake_response">Time to answer</string>
     <string name="alarms_smart_wake">Smart wake</string>
-    <string name="alarms_smart_wake_summary">Wakes you during light sleep shortly before the alarm time</string>
+    <string name="alarms_smart_wake_summary">Your Galaxy Watch wakes you during light sleep shortly before the alarm time</string>
     <string name="alarms_smart_wake_window">Wake window</string>
     <string name="alarms_smart_wake_window_value">Up to %1$s early</string>
-    <string name="alarms_smart_wake_source">Sleep sensor</string>
     <string name="alarms_smart_wake_watch">Galaxy Watch</string>
-    <string name="alarms_smart_wake_phone">Phone on the bed</string>
     <string name="alarms_smart_wake_setup">Set up Galaxy Watch</string>
     <string name="alarms_sunrise">Sunrise</string>
     <string name="alarms_sunrise_summary">Light slowly brightens before the alarm rings</string>

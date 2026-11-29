@@ -5,6 +5,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.AwakeCheckConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.BriefingConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.DismissConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
@@ -77,8 +78,11 @@ object AlarmRules {
         responseSeconds = nearest(AWAKE_RESPONSE_SECONDS, check.responseSeconds),
     )
 
-    fun normalize(smartWake: SmartWakeConfig): SmartWakeConfig =
-        smartWake.copy(windowMinutes = smartWake.windowMinutes.coerceIn(SMART_WAKE_WINDOW))
+    /** The window in range; the sensor is always the watch (the phone source is no longer offered). */
+    fun normalize(smartWake: SmartWakeConfig): SmartWakeConfig = smartWake.copy(
+        windowMinutes = smartWake.windowMinutes.coerceIn(SMART_WAKE_WINDOW),
+        source = SmartWakeSource.WATCH,
+    )
 
     fun normalize(sunrise: SunriseConfig): SunriseConfig = sunrise.copy(
         durationMinutes = nearest(SUNRISE_MINUTES, sunrise.durationMinutes),
