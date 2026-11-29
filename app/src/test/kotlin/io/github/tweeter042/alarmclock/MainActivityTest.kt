@@ -8,6 +8,8 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -17,9 +19,11 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.compose.ui.semantics.SemanticsActions
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
+import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
 import io.github.tweeter042.alarmclock.feature.clock.ClockTestTags
@@ -139,6 +143,145 @@ class MainActivityTest {
         // Back goes to the alarm list below it.
         activity.onBackPressedDispatcher.onBackPressed()
         compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun alarmsRouteSwitchesBackToTheAlarmListTab() {
+        launch(onboarded)
+        tab("Timer").performClick()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_ALARMS))
+
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        tab("Alarms").assertIsSelected()
+        // The list is the only screen left: no second copy below it, back leaves the app.
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun alarmsRouteClosesTheScreensAboveTheList() {
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_RELIABILITY))
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_ALARMS))
+
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertDoesNotExist()
+        tab("Alarms").assertIsSelected()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun alarmsRouteOnTheAlarmListStacksNothing() {
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_ALARMS))
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_ALARMS))
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        tab("Alarms").assertIsSelected()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun aScreenClosedByATabDeepLinkNeverComesBackWithTheAlarmsTab() {
+        // Health check from a notification, then the timer from another: the health check is
+        // closed for good, not kept as part of the Alarms tab.
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_RELIABILITY))
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertIsDisplayed()
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+
+        tab("Alarms").performClick()
+
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.RELIABILITY).assertDoesNotExist()
+        tab("Timer").performClick()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+    }
+
+    @Test
+    fun aScreenThatIsOpenAlreadyIsBroughtBackNotOpenedTwice() {
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
+        compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SETTINGS))
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
+
+        compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertDoesNotExist()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun anotherAlarmsEditorOpensAboveTheOneThatIsOpen() {
+        val graph = TestAppGraph(FakeSettingsRepository(onboarded))
+        (graph.alarms as FakeAlarmRepository).alarmsState.value =
+            listOf(Alarm(id = 7, time = AlarmTime(6, 15)), Alarm(id = 9, time = AlarmTime(8, 45)))
+        // The editor's time card reads out the alarm's time.
+        fun editorOf(time: String) = compose.onNodeWithContentDescription("Time $time")
+        launch(graph, MainIntents.openAlarm(app, 7))
+        editorOf("6:15 AM").assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openAlarm(app, 9))
+        editorOf("8:45 AM").assertIsDisplayed()
+        editorOf("6:15 AM").assertDoesNotExist()
+
+        // The same alarm again: its editor stays, nothing is stacked.
+        controller!!.newIntent(MainIntents.openAlarm(app, 9))
+        editorOf("8:45 AM").assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+        editorOf("6:15 AM").assertIsDisplayed()
+        editorOf("8:45 AM").assertDoesNotExist()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun smartThingsRouteOpensAboveTheCurrentTab() {
+        launch(onboarded)
+        tab("Timer").performClick()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SMARTTHINGS))
+
+        // The test graph has no SmartThings account: the screen says so under its title.
+        compose.onAllNodesWithText("SmartThings").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("Not available in this build").assertIsDisplayed()
+        compose.onNodeWithText("World clock").assertDoesNotExist()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+        tab("Timer").assertIsSelected()
+    }
+
+    @Test
+    fun sleepSoundsRouteOpensAboveTheAlarmListOnAColdStart() {
+        launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
+        compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
+        compose.onNodeWithText("World clock").assertDoesNotExist()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun sleepSoundsRouteOpensOnceAboveTheSleepTab() {
+        launch(onboarded)
+        tab("Sleep").performClick()
+        compose.onNodeWithTag(SleepTestTags.HOME).assertIsDisplayed()
+
+        // The sleep-sound notification tapped twice: one sounds screen, above the Sleep tab.
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
+        compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
+        compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(SleepTestTags.HOME).assertIsDisplayed()
+        tab("Sleep").assertIsSelected()
     }
 
     @Test
