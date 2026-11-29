@@ -22,7 +22,7 @@ news = integrations.news
 EngineDependencies(
     hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app), integrations.hooks)),
     speaker = integrations.speaker, briefing = integrations.briefing, weather = integrations.weather,
-    holidays = integrations.holidayProvider, calendar = integrations.calendar, …
+    holidays = integrations.holidayProvider, calendar = integrations.engineCalendar, …
 )
 
 // Application.onCreate (Direct Boot safe, returns at once)
@@ -40,6 +40,9 @@ integrations.start()
 - `hooks` (`IntegrationHooks`): on `PreAlarmKind.PREFETCH` it refreshes the weather (shared with the
   engine's own prefetch: refreshes are single-flight), caches the calendar (a read that fails keeps
   the last good copy instead of caching "no events") and warms the news cache, within 7 s.
+- `engineCalendar` is `calendar` for the alarm engine: its `events()` throws
+  `CalendarUnreadableException` when the calendar cannot be read (before the first unlock, provider
+  failing), so the engine keeps the calendar alarms it planned before instead of dropping them.
 - WorkManager is used through `Configuration.Provider` (the Application already implements it).
 
 ## Services

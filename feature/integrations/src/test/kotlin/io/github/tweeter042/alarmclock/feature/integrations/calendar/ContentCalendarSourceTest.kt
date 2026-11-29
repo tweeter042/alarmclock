@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -114,6 +115,25 @@ class ContentCalendarSourceTest {
         allowCalendar()
         provider().rows = listOf(row(standup))
         assertEquals(emptyList<CalendarEvent>(), source.readEvents(to, from))
+    }
+
+    @Test
+    fun `the engine's calendar throws when the calendar cannot be read`() = runTest {
+        allowCalendar()
+        val provider = provider()
+        val strict = StrictCalendarSource(source, source)
+        provider.rows = listOf(row(standup))
+        assertEquals(listOf(standup), strict.events(from, to, emptyList()))
+        provider.rows = emptyList()
+        assertEquals(emptyList<CalendarEvent>(), strict.events(from, to, emptyList()))
+        provider.failure = IllegalStateException("provider not ready")
+        try {
+            strict.events(from, to, emptyList())
+            fail("expected CalendarUnreadableException")
+        } catch (expected: CalendarUnreadableException) {
+            // The engine keeps its previous plan for calendar alarms.
+        }
+        assertTrue(strict.hasPermission())
     }
 
     @Test

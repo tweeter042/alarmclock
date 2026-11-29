@@ -20,7 +20,9 @@ import io.github.tweeter042.alarmclock.feature.integrations.background.Integrati
 import io.github.tweeter042.alarmclock.feature.integrations.briefing.DefaultBriefingComposer
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CachedEvents
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarEventCache
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarUnreadableException
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.ContentCalendarSource
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.StrictCalendarSource
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegLog
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationClock
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationStorage
@@ -95,6 +97,14 @@ class IntegrationServices(
 
     /** The device calendars (CalendarContract). */
     val calendar: CalendarSource get() = calendarSource
+
+    /**
+     * The device calendars for the alarm engine (`EngineDependencies.calendar`): like [calendar],
+     * but `events()` throws [CalendarUnreadableException] when the calendar cannot be read (the
+     * provider is unavailable before the first unlock, or failing) instead of answering "no
+     * events", so the engine keeps the calendar alarms it planned before rather than dropping them.
+     */
+    val engineCalendar: CalendarSource by lazy { StrictCalendarSource(calendarSource, calendarSource) }
 
     /** Text-to-speech (alarm stream, Thai / English). */
     val speaker: Speaker by lazy { TtsSpeaker(app, appScope) }
