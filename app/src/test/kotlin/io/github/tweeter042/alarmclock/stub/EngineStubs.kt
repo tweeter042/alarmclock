@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /*
- * TEMPORARY stand-ins so the app runs end to end before the engine (core:alarm) is wired in.
- * AppGraphFactory replaces them with the real implementations in the integration wave.
+ * Inert engine and health check for the app shell tests (TestAppGraph). The app itself uses the
+ * real ones (core:alarm, wired by AppGraphFactory).
  */
 
 /** Nothing rings and nothing is scheduled: no active ring, no next alarm, every call a no-op. */

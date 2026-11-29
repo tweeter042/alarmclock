@@ -1,7 +1,6 @@
 package io.github.tweeter042.alarmclock
 
 import android.app.Application
-import android.os.UserManager
 import android.util.Log
 import androidx.work.Configuration
 import io.github.tweeter042.alarmclock.core.alarm.AlarmEngineHost
@@ -15,6 +14,7 @@ import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServicesHost
 import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupScheduler
 import io.github.tweeter042.alarmclock.feature.widgets.WidgetsApi
+import io.github.tweeter042.alarmclock.startup.UnlockedStartup
 import io.github.tweeter042.alarmclock.widgets.WidgetSettingsSync
 import kotlinx.coroutines.launch
 
@@ -23,9 +23,10 @@ import kotlinx.coroutines.launch
  *
  * Direct Boot: this class also runs before the first unlock after a reboot (for the alarm
  * receivers); [alarmEngine] starts in both states. Nothing here may touch credential-encrypted
- * storage then: the graph is lazy, and WorkManager (whose database is credential-encrypted) initializes on demand through
- * [workManagerConfiguration] instead of at process start (its startup initializer is removed in
- * the manifest).
+ * storage then: the graph is lazy, WorkManager (whose database is credential-encrypted)
+ * initializes on demand through [workManagerConfiguration] instead of at process start (its
+ * startup initializer is removed in the manifest), and the start-up that needs the unlocked
+ * phone ([unlockedStartup]) runs at once or, in a process started locked, at the first unlock.
  */
 class AlarmClockApplication :
     Application(),
@@ -43,6 +44,9 @@ class AlarmClockApplication :
 
     /** feature:connected (its services, workers and activities find it here). */
     override val connectedServices: ConnectedServices get() = graph.connected
+
+    /** Language sync, automatic backups, clock notifications and connected devices: once unlocked. */
+    internal val unlockedStartup: UnlockedStartup by lazy { UnlockedStartup(this) { startUnlocked() } }
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -65,15 +69,31 @@ class AlarmClockApplication :
         // Direct Boot safe (device-protected settings; refreshAll waits for the first unlock): idle
         // widgets, tiles, shortcut labels and picker previews follow theme, region and contrast.
         WidgetSettingsSync.start(appGraph.appScope, appGraph.settings) { WidgetsApi.refreshAll(this@AlarmClockApplication) }
-        if (isUserUnlocked()) {
-            syncLanguage()
-            // Keeps the automatic-backup job in line with the settings (also after a restore).
-            AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope)
-            // Keeps timer and stopwatch notifications in step with changes made outside the clock
-            // screens (engine, watch, widgets) and restores them after a process restart.
-            ClockNotificationSync(this, appGraph).start()
-            // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
-            graph.connected.start()
+        // Now if unlocked; in a process started in Direct Boot, at the first unlock.
+        unlockedStartup.start()
+    }
+
+    /**
+     * Everything that needs credential-encrypted storage; runs once per process ([unlockedStartup]).
+     * At the first unlock an alarm may be ringing in this process: no part may take it down, and
+     * one failing part does not keep the others from starting.
+     */
+    private fun startUnlocked() {
+        step("language") { syncLanguage() }
+        // Keeps the automatic-backup job in line with the settings (also after a restore).
+        step("automatic backups") { AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope) }
+        // Keeps timer and stopwatch notifications in step with changes made outside the clock
+        // screens (engine, watch, widgets) and restores them after a process restart.
+        step("clock notifications") { ClockNotificationSync(this, appGraph).start() }
+        // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
+        step("connected devices") { graph.connected.start() }
+    }
+
+    private inline fun step(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "Unlocked start-up: $name failed", e)
         }
     }
 
@@ -91,8 +111,6 @@ class AlarmClockApplication :
         }
         appGraph.appScope.launch { AppLocales.syncWithSettings(this@AlarmClockApplication, appGraph.settings) }
     }
-
-    private fun isUserUnlocked(): Boolean = getSystemService(UserManager::class.java)?.isUserUnlocked ?: true
 
     private companion object {
         const val TAG = "AlarmClock/App"

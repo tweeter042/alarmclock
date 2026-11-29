@@ -41,6 +41,15 @@ import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.theme.AppIconController
+import io.github.tweeter042.alarmclock.stub.FakeAppIconController
+import io.github.tweeter042.alarmclock.stub.InertBackupManager
+import io.github.tweeter042.alarmclock.stub.InertCalendarRuleRepository
+import io.github.tweeter042.alarmclock.stub.InertEventLogRepository
+import io.github.tweeter042.alarmclock.stub.InertHolidayRepository
+import io.github.tweeter042.alarmclock.stub.InertLocationAlarmRepository
+import io.github.tweeter042.alarmclock.stub.InertMissionAssetRepository
+import io.github.tweeter042.alarmclock.stub.InertRoutineRepository
+import io.github.tweeter042.alarmclock.stub.MemorySecretStore
 import io.github.tweeter042.alarmclock.stub.NoOpAlarmEngine
 import io.github.tweeter042.alarmclock.stub.NoOpBriefingComposer
 import io.github.tweeter042.alarmclock.stub.NoOpCalendarSource
@@ -155,8 +164,9 @@ fun changelogEntry(versionCode: Int, versionName: String, vararg highlights: Pai
 )
 
 /**
- * An [AppGraph] with in-memory settings, alarms and changelog, inert timers, stopwatch and world
- * clocks, the NoOp stand-ins and nothing on disk.
+ * An [AppGraph] with in-memory settings, alarms, secrets, launcher icon and changelog, inert
+ * repositories (empty, writes dropped), the NoOp stand-ins of the engine, integrations and
+ * connected devices, and nothing on disk. No member throws: every screen the shell reaches opens.
  */
 class TestAppGraph(
     override val settings: FakeSettingsRepository = FakeSettingsRepository(),
@@ -178,8 +188,7 @@ class TestAppGraph(
     /** Unconfined: work launched by the UI (e.g. storing the seen version) finishes immediately. */
     override val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
-    private val icons = appIcons
-    override val appIcons: AppIconController get() = icons ?: unused()
+    override val appIcons: AppIconController = appIcons ?: FakeAppIconController()
     override val alarms: AlarmRepository = FakeAlarmRepository()
     override val engine: AlarmEngine = NoOpAlarmEngine()
     override val reliability: ReliabilityChecker = NoOpReliabilityChecker()
@@ -199,14 +208,12 @@ class TestAppGraph(
     override val stopwatch: StopwatchRepository = InertStopwatchRepository()
     override val worldClocks: WorldClockRepository = InertWorldClockRepository()
 
-    override val secrets: SecretStore get() = unused()
-    override val holidays: HolidayRepository get() = unused()
-    override val events: EventLogRepository get() = unused()
-    override val routine: RoutineRepository get() = unused()
-    override val missionAssets: MissionAssetRepository get() = unused()
-    override val calendarRules: CalendarRuleRepository get() = unused()
-    override val locationAlarms: LocationAlarmRepository get() = unused()
-    override val backup: BackupManager get() = unused()
-
-    private fun unused(): Nothing = error("Not used by the app shell tests")
+    override val secrets: SecretStore = MemorySecretStore()
+    override val holidays: HolidayRepository = InertHolidayRepository()
+    override val events: EventLogRepository = InertEventLogRepository()
+    override val routine: RoutineRepository = InertRoutineRepository()
+    override val missionAssets: MissionAssetRepository = InertMissionAssetRepository()
+    override val calendarRules: CalendarRuleRepository = InertCalendarRuleRepository()
+    override val locationAlarms: LocationAlarmRepository = InertLocationAlarmRepository()
+    override val backup: BackupManager = InertBackupManager()
 }

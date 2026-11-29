@@ -15,7 +15,7 @@ import kotlinx.coroutines.CancellationException
  * Fans every engine event out to the feature hooks. One failing hook never affects the others
  * (and the engine additionally bounds each call with a timeout).
  */
-internal class CompositeEngineHooks(private val delegates: List<AlarmEngineHooks>) : AlarmEngineHooks {
+internal class CompositeEngineHooks(internal val delegates: List<AlarmEngineHooks>) : AlarmEngineHooks {
 
     override suspend fun onPreAlarm(event: PreAlarmEvent, alarm: Alarm) = each("onPreAlarm") { it.onPreAlarm(event, alarm) }
 
@@ -39,7 +39,7 @@ internal class CompositeEngineHooks(private val delegates: List<AlarmEngineHooks
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                Log.e(TAG, "$event failed in ${hook.javaClass.simpleName}", t)
+                Log.e(TAG, "$event failed in ${(hook as? LazyStandIn<*>)?.label ?: hook.javaClass.simpleName}", t)
             }
         }
     }

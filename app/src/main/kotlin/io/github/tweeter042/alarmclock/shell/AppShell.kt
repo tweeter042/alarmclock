@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -165,7 +167,44 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boo
 
 private const val SLIDE_FRACTION = 10
 
-/** Opens a requested screen: bottom-bar destinations as tabs, anything else on top. */
+/**
+ * Opens a screen requested through `MainIntents` (notifications, widgets, tiles, shortcuts):
+ * - The alarm list (the start destination): every screen above it closes.
+ * - Another bottom-bar tab: the screens open above the current tab close first, then the tab is
+ *   switched to like a tap on the bottom bar. Closing them without keeping their state matters:
+ *   the tab switch saves what it leaves as part of the tab, so a notification's screen would come
+ *   back the next time that tab (the alarm list above all) is chosen.
+ * - Any other screen opens above the current one. If it is open already (with the same
+ *   arguments: the editor of the same alarm), it is brought back, the screens above it closing,
+ *   instead of being opened a second time.
+ */
 private fun NavHostController.open(route: Any) {
-    if (route in TopLevelRoutes.all) navigateToTopLevel(route) else navigate(route) { launchSingleTop = true }
+    val start = graph.findStartDestination()
+    when {
+        start.hasRoute(route::class) -> popBackStack(start.id, inclusive = false)
+        route in TopLevelRoutes.all -> {
+            closeScreensAboveTheTab()
+            navigateToTopLevel(route)
+        }
+        isOpen(route) -> popBackStack(route, inclusive = false)
+        else -> navigate(route)
+    }
+}
+
+/**
+ * Pops every screen above the current bottom-bar tab, without saving their state. The alarm list
+ * at the bottom of the back stack is a tab too, so this always stops at a tab.
+ */
+private fun NavHostController.closeScreensAboveTheTab() {
+    while (!currentDestination.isTopLevel()) {
+        if (!popBackStack()) return
+    }
+}
+
+/** True if [route], arguments included, is on the back stack. */
+private fun NavHostController.isOpen(route: Any): Boolean = try {
+    getBackStackEntry(route)
+    true
+} catch (e: IllegalArgumentException) {
+    false
 }

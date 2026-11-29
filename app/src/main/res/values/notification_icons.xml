@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        One small notification icon for the whole app: @drawable/ds_ic_notification
+        (core:designsystem). core:alarm builds its notifications (ringing, snoozed, upcoming,
+        sunrise, missed, guard) with its own @drawable/engine_ic_notification because it may not
+        depend on the design system; the app resolves that name to the design system's icon.
+    -->
+    <drawable name="engine_ic_notification">@drawable/ds_ic_notification</drawable>
+</resources>

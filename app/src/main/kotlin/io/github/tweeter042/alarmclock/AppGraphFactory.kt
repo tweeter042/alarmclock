@@ -38,6 +38,14 @@ import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.theme.AppIconController
 import io.github.tweeter042.alarmclock.engine.AppRingUiLauncher
 import io.github.tweeter042.alarmclock.engine.CompositeEngineHooks
+import io.github.tweeter042.alarmclock.engine.LazyBriefingComposer
+import io.github.tweeter042.alarmclock.engine.LazyCalendarSource
+import io.github.tweeter042.alarmclock.engine.LazyEngineHooks
+import io.github.tweeter042.alarmclock.engine.LazyHolidayProvider
+import io.github.tweeter042.alarmclock.engine.LazyMusicLauncher
+import io.github.tweeter042.alarmclock.engine.LazySpeaker
+import io.github.tweeter042.alarmclock.engine.LazyWeatherProvider
+import io.github.tweeter042.alarmclock.engine.LazyWearBridge
 import io.github.tweeter042.alarmclock.engine.WidgetRefreshHooks
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedDependencies
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
@@ -63,6 +71,11 @@ import java.util.concurrent.atomic.AtomicReference
  * apps) and bedtime (feature:sleep: reminder, Do Not Disturb, lights, battery check, sleep log).
  * The feature service sets are built before the engine, which takes their hooks and services
  * through [EngineDependencies].
+ *
+ * This runs on the main thread in `Application.onCreate` at every process start, also when an
+ * alarm or the boot receiver (Direct Boot) starts the process, so it only constructs: the engine
+ * and the health check get stand-ins (LazyIntegrations.kt) that create each integration and
+ * connected-device member (HTTP clients, cache folders, Play services clients) on first use.
  */
 object AppGraphFactory {
     private const val TAG = "AlarmClock/App"
@@ -74,6 +87,9 @@ object AppGraphFactory {
         val appScope = newAppScope()
         // Direct Boot safe: its caches live in device-protected storage. Started by the Application.
         val integrations = IntegrationServices(app, data.settings, data.holidays, data.locationAlarms, appScope)
+        // The engine, the health check and the watch payloads get stand-ins (LazyIntegrations.kt):
+        // each creates its real member on first use, never while the graph is built.
+        val holidayProvider = LazyHolidayProvider { integrations.holidayProvider }
         // Built before the engine, which it reaches through engineRef (null until the engine exists).
         // Construction does no I/O (Direct Boot safe); the Application starts it once unlocked.
         val engineRef = AtomicReference<AlarmEngine?>(null)
@@ -85,11 +101,12 @@ object AppGraphFactory {
                 alarms = data.alarms,
                 events = data.events,
                 holidays = data.holidays,
-                holidayProvider = integrations.holidayProvider,
+                holidayProvider = holidayProvider,
                 engine = { engineRef.get() },
             ),
             appScope,
         )
+        val wear = LazyWearBridge { connected.wear }
         // Built before the engine (it takes the hooks), which it reaches through engineRef too.
         // Construction does no I/O (Direct Boot safe); the Application starts it. SmartThings is a
         // provider so it is only created at bedtime, never while the graph is built.
@@ -103,24 +120,28 @@ object AppGraphFactory {
             ),
             appScope,
         )
-        val engine = DefaultAlarmEngine(
-            app,
-            data,
-            EngineDependencies(
-                hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app), integrations.hooks, connected.hooks, sleep.hooks)),
-                ringUi = AppRingUiLauncher,
-                buildInfo = buildInfo,
-                speaker = integrations.speaker,
-                briefing = integrations.briefing,
-                weather = integrations.weather,
-                holidays = integrations.holidayProvider,
-                // Throws when the calendar cannot be read (e.g. before the first unlock), so the
-                // engine keeps the calendar alarms it planned instead of dropping them.
-                calendar = integrations.engineCalendar,
-                wear = connected.wear,
-                music = connected.music,
+        val engineDependencies = EngineDependencies(
+            hooks = CompositeEngineHooks(
+                listOf(
+                    WidgetRefreshHooks(app),
+                    LazyEngineHooks("IntegrationHooks") { integrations.hooks },
+                    LazyEngineHooks("ConnectedHooks") { connected.hooks },
+                    sleep.hooks,
+                ),
             ),
+            ringUi = AppRingUiLauncher,
+            buildInfo = buildInfo,
+            speaker = LazySpeaker { integrations.speaker },
+            briefing = LazyBriefingComposer { integrations.briefing },
+            weather = LazyWeatherProvider { integrations.weather },
+            holidays = holidayProvider,
+            // Throws when the calendar cannot be read (e.g. before the first unlock), so the
+            // engine keeps the calendar alarms it planned instead of dropping them.
+            calendar = LazyCalendarSource { integrations.engineCalendar },
+            wear = wear,
+            music = LazyMusicLauncher { connected.music },
         )
+        val engine = DefaultAlarmEngine(app, data, engineDependencies)
         engineRef.set(engine)
         return DefaultAppGraph(
             buildInfo = buildInfo,
@@ -129,7 +150,8 @@ object AppGraphFactory {
             // Dynamic shortcuts belong to the enabled launcher alias: republish them after a switch.
             appIcons = AppIconSwitcher(app) { appScope.launch { WidgetsApi.refreshAll(app) } },
             alarmEngine = engine,
-            reliability = DefaultReliabilityChecker(app, data, engine, connected.wear),
+            engineDependencies = engineDependencies,
+            reliability = DefaultReliabilityChecker(app, data, engine, wear),
             integrations = integrations,
             connected = connected,
             sleep = sleep,
@@ -165,6 +187,8 @@ internal class DefaultAppGraph(
     override val appIcons: AppIconController,
     /** The concrete engine (receivers and services reach it through AlarmEngineHost). */
     val alarmEngine: DefaultAlarmEngine,
+    /** What [alarmEngine] was given: hooks and stand-ins of the integration members (LazyIntegrations.kt). */
+    val engineDependencies: EngineDependencies,
     override val reliability: ReliabilityChecker,
     /** feature:integrations; the Application calls [IntegrationServices.start]. */
     val integrations: IntegrationServices,

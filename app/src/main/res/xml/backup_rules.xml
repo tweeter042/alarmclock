@@ -1,7 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android backup on Android 11 and older (Android 12 and later read data_extraction_rules.xml,
+    which explains every rule). The same rules as its cloud backup: secrets and the runtime state
+    of this phone stay out, imported fonts too (they may exceed the cloud quota); the user's data
+    and settings are backed up. BackupRulesTest keeps both files in step.
+-->
 <full-backup-content>
     <exclude domain="sharedpref" path="secrets.xml" />
-    <!-- feature:connected: SmartThings sign-in state and cached names, watch sync state (per device). -->
+    <exclude domain="device_sharedpref" path="alarmclock_engine_state.xml" />
+    <exclude domain="device_file" path="engine_ring_journal.json" />
+    <exclude domain="device_sharedpref" path="sleep_bedtime_state.xml" />
+    <exclude domain="device_sharedpref" path="clock_bedside.xml" />
+    <exclude domain="device_sharedpref" path="integ_location_alarms.xml" />
+    <exclude domain="sharedpref" path="integ_osmdroid.xml" />
+    <exclude domain="device_sharedpref" path="ui_permission_requests.xml" />
     <exclude domain="sharedpref" path="conn_smartthings.xml" />
     <exclude domain="sharedpref" path="conn_wear.xml" />
+    <exclude domain="sharedpref" path="widget_previews.xml" />
+    <exclude domain="file" path="datastore" />
+    <exclude domain="file" path="fonts" />
 </full-backup-content>
