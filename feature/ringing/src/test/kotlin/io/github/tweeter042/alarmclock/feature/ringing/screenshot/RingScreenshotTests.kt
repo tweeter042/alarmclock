@@ -255,16 +255,23 @@ class RingClockLargeTextScreenshotTest(private val themeId: ThemeId) {
     }
 }
 
-/** The sunrise at its start, half way and at the alarm time. */
+/**
+ * The sunrise at its start, half way and at the alarm time; the faces that shade their own dial,
+ * panel or glow (analog, LCD, dot matrix, neon) on the night and the daylight sky.
+ */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
-class SunriseScreenshotTest(private val percent: Int) {
+class SunriseScreenshotTest(private val percent: Int, private val themeId: ThemeId) {
 
     companion object {
         @JvmStatic
-        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}%")
-        fun frames(): List<Array<Any>> = listOf(arrayOf(0), arrayOf(50), arrayOf(100))
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}% {1}")
+        fun frames(): List<Array<Any>> =
+            listOf(0, 50, 100).map { arrayOf<Any>(it, ThemeId.MINIMAL) } +
+                listOf(ThemeId.ANALOG, ThemeId.RETRO_LCD, ThemeId.PIXEL, ThemeId.NEON).flatMap { theme ->
+                    listOf(0, 100).map { arrayOf<Any>(it, theme) }
+                }
     }
 
     @Before
@@ -275,8 +282,9 @@ class SunriseScreenshotTest(private val percent: Int) {
         val end = NOW + 15 * MINUTE
         val state = SunriseUiState(alarmId = 7, endAt = end, startAt = SunriseMath.startAt(end, 30), loading = false, label = "Wake up")
         val now = state.startAt + (end - state.startAt) * percent / 100
-        captureRoboImage("$OUT/sunrise_$percent.png") {
-            RingScreenshotHost(ThemeId.MINIMAL, dark = false, region = RegionSettings(timeFormat = TimeFormatPref.H12), nowMillis = now) {
+        val name = if (themeId == ThemeId.MINIMAL) "sunrise_$percent" else "sunrise_${themeId.name.lowercase(Locale.ROOT)}_$percent"
+        captureRoboImage("$OUT/$name.png") {
+            RingScreenshotHost(themeId, dark = defaultDark(themeId), region = RegionSettings(timeFormat = TimeFormatPref.H12), nowMillis = now) {
                 SunriseScreen(state, progress = percent / 100f, now = now, onStop = {})
             }
         }

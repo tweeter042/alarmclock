@@ -72,7 +72,8 @@ The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen n
 The light before an alarm with `sunrise.useScreen`: a sky from night blue through deep red,
 orange and warm yellow to daylight (`logic/SunriseMath`, mixed in linear light; ends in cool or
 warm daylight per `sunrise.warmToCool`) with a rising sun, the clock (in the alarm's theme, with
-colours derived from the sky so it reads in every phase) and "Stop sunrise". The window
+colours derived from the sky so it reads in every phase: the sky is its page, the analog dial
+included, and it counts as dark or light with the sky) and "Stop sunrise". The window
 brightness rises from 1 % to `maxBrightnessPercent` on a quadratic curve over
 `durationMinutes`, ending at `EXTRA_OCCURRENCE_AT`. The screen stays on and closes when a ring
 of that alarm starts, at the alarm time, or on "Stop sunrise" (the alarm still rings). "Stop
@@ -95,4 +96,4 @@ SmartThings light ramp — and closes the screen once that is done (at most 2 s,
 - Roborazzi screenshots in `build/screenshots-out/`: the ring screen in all 12 themes, every
   state in Minimal (light) and Neon (dark), Thai, 200 % text (also the 12-hour hero clock of the
   ring and sunrise screens in Brutal, Flip Clock, Analog and Retro LCD), and the sunrise at
-  0/50/100 %.
+  0/50/100 % (plus the analog, LCD, dot-matrix and neon faces at night and in daylight).
