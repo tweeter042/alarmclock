@@ -1,3 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Open-Meteo weather and geocoding, RSS / Atom news, OpenStreetMap tiles. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Weather where you are (approximate is enough). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Location alarms: precise location, and "Allow all the time" for geofences. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- Calendar alarms, holiday import, events in the morning briefing. -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Geofences are gone after a reboot and are registered again. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <queries>
+        <!-- Text-to-speech engines (package visibility). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <provider android:authorities="com.android.calendar" />
+    </queries>
+
+    <application>
+
+        <!-- Geofence transitions from Play services (explicit PendingIntent). -->
+        <receiver
+            android:name=".location.GeofenceBroadcastReceiver"
+            android:exported="false" />
+
+        <!--
+            Registers the geofences again after boot (BOOT_COMPLETED comes after the first unlock;
+            Play services is not available before) and after app updates.
+        -->
+        <receiver
+            android:name=".background.IntegrationsBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>
