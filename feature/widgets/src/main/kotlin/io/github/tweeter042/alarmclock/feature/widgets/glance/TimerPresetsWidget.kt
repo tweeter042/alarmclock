@@ -109,18 +109,35 @@ internal fun TimerPresetsContent(state: TimerWidgetState, settings: AppSettings,
     val context = LocalContext.current
     val colors = widgetColors
     val size = LocalSize.current
+    val style = widgetStyle
     val f = rememberWidgetFormatters(settings)
-    val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-    val columns = if (size.width >= 240.dp) 3 else 2
+    val m = WidgetMeasure(context, style)
     val openTimers = openIntentAction(MainIntents.openRoute(context, MainIntents.ROUTE_TIMER))
-    // Header, then one line per running timer, then as many rows of presets as fit.
-    val headerDp = 30f * fontScale
-    val activeDp = state.active.size * 44f * fontScale
-    val rowDp = 40f * fontScale
+    val title = context.getString(R.string.widget_timers_title)
     val padding = 12f
-    val available = size.height.value - padding * 2 - headerDp - activeDp - widgetStyle.shadowY - widgetStyle.borderWidth * 2
-    val rows = (available / rowDp).toInt().coerceIn(1, 3)
+    val innerWidth = size.width.value - padding * 2 - style.shadowX - style.borderWidth * 2
+    val innerHeight = size.height.value - padding * 2 - style.shadowY - style.borderWidth * 2
+    // Three columns of presets (two below 240 dp) with play icons; with large text the icons go
+    // first, then columns, until every label fits.
+    val labels = state.presets.map { presetLabel(it, f) }
+    val widest = if (size.width >= 240.dp) 3 else 2
+    val choices = (widest downTo 1).flatMap { listOf(it to true, it to false) }
+    val (columns, icons) = choices.firstOrNull { (columns, icons) ->
+        val each = (innerWidth - GAP_DP * (columns - 1)) / columns
+        labels.all { m.buttonWidth(it, hasIcon = icons, fillWidth = true) <= each }
+    } ?: (1 to false)
+    // Header, then one line per running timer, then as many rows of presets as fit.
+    val headerHeight = maxOf(18f, m.textHeight(WidgetText.Title, title)) + 8f
+    val activeHeight = state.active.size * (16f + maxOf(16f, m.textHeight(WidgetText.Body), m.textHeight(WidgetText.Body, sizeDp = 16f * m.fontScale)) + GAP_DP)
+    val buttonHeight = m.buttonHeight()
+    val available = innerHeight - headerHeight - activeHeight
+    val fullRows = ((available + GAP_DP) / (buttonHeight + GAP_DP)).toInt().coerceAtMost(3)
+    // No full row left: one squeezed row (less padding, then smaller text) while it can still be read.
+    val squeezed = fullRows == 0 && (state.active.isEmpty() || available >= m.buttonHeight(compact = true) - 12f)
+    val rows = if (squeezed) 1 else fullRows
     val presets = state.presets.take(rows * columns)
+    val each = (innerWidth - GAP_DP * (columns - 1)) / columns
+    val fit = m.buttonFit(presets.map { presetLabel(it, f) }, each, if (squeezed) available else buttonHeight, hasIcon = icons)
 
     WidgetFrame(onClick = null, description = null, padding = padding.dp) {
         Column(GlanceModifier.fillMaxSize()) {
@@ -131,27 +148,27 @@ internal fun TimerPresetsContent(state: TimerWidgetState, settings: AppSettings,
             ) {
                 WidgetIcon(R.drawable.widget_ic_timer, colors.accent, size = 18.dp)
                 Spacer(GlanceModifier.width(6.dp))
-                WidgetLabel(context.getString(R.string.widget_timers_title), WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
+                WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
                 if (state.activeHidden > 0) {
                     WidgetLabel(context.resources.getQuantityString(R.plurals.widget_timers_more, state.activeHidden, state.activeHidden), WidgetText.Caption, colors.muted)
                 }
             }
             state.active.forEach { timer -> ActiveTimerRow(timer, f, now, elapsedRealtime) }
-            if (presets.isEmpty()) {
+            if (state.presets.isEmpty()) {
                 Column(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically, horizontalAlignment = Alignment.CenterHorizontally) {
                     WidgetLabel(context.getString(R.string.widget_timers_empty), WidgetText.Caption, colors.muted, maxLines = 3, align = TextAlign.Center)
                 }
             } else {
                 presets.chunked(columns).forEachIndexed { index, row ->
-                    if (index > 0) Spacer(GlanceModifier.height(6.dp))
+                    if (index > 0) Spacer(GlanceModifier.height(GAP_DP.dp))
                     Row(GlanceModifier.fillMaxWidth()) {
                         row.forEachIndexed { i, preset ->
-                            if (i > 0) Spacer(GlanceModifier.width(6.dp))
-                            PresetButton(preset, f, GlanceModifier.defaultWeight())
+                            if (i > 0) Spacer(GlanceModifier.width(GAP_DP.dp))
+                            PresetButton(preset, f, GlanceModifier.defaultWeight(), icon = icons, fit = fit)
                         }
                         // Keep the last row's buttons as wide as the others.
                         repeat(columns - row.size) {
-                            Spacer(GlanceModifier.width(6.dp))
+                            Spacer(GlanceModifier.width(GAP_DP.dp))
                             Spacer(GlanceModifier.defaultWeight())
                         }
                     }
@@ -161,18 +178,23 @@ internal fun TimerPresetsContent(state: TimerWidgetState, settings: AppSettings,
     }
 }
 
+private const val GAP_DP = 6f
+
+/** A preset's button text: its name, else its length. */
+private fun presetLabel(preset: TimerPreset, f: UiFormatters): String =
+    preset.label.trim().ifEmpty { f.duration.durationWithSeconds(preset.durationMs) }
+
 @Composable
-private fun PresetButton(preset: TimerPreset, f: UiFormatters, modifier: GlanceModifier) {
+private fun PresetButton(preset: TimerPreset, f: UiFormatters, modifier: GlanceModifier, icon: Boolean, fit: ButtonFit) {
     val context = LocalContext.current
-    val length = f.duration.durationWithSeconds(preset.durationMs)
     val name = preset.label.trim()
     WidgetButton(
-        text = if (name.isEmpty()) length else name,
+        text = presetLabel(preset, f),
         onClick = actionRunCallback<StartTimerCallback>(
             actionParametersOf(WidgetActionKeys.DurationMs to preset.durationMs, WidgetActionKeys.Label to name),
         ),
         modifier = modifier,
-        icon = R.drawable.widget_ic_play,
+        icon = if (icon) R.drawable.widget_ic_play else null,
         kind = ButtonKind.Tonal,
         description = context.getString(
             R.string.widget_timer_start_cd,
@@ -180,6 +202,7 @@ private fun PresetButton(preset: TimerPreset, f: UiFormatters, modifier: GlanceM
         ),
         compact = true,
         fillWidth = true,
+        fit = fit,
     )
 }
 

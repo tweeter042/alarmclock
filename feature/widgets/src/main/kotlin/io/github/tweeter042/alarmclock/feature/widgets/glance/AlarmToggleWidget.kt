@@ -105,16 +105,26 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
     val colors = widgetColors
     val style = widgetStyle
     val size = LocalSize.current
-    val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+    val m = WidgetMeasure(context, style)
+    val f = rememberWidgetFormatters(settings)
     val title = context.getString(R.string.widget_toggles_title)
     val padding = 12f
+    val innerWidth = size.width.value - padding * 2 - style.shadowX - style.borderWidth * 2
     val innerHeight = size.height.value - padding * 2 - style.shadowY - style.borderWidth * 2
+    // Every row's time has one size: the widest time there is, growing with the font size.
+    val sample = f.time.parts(10, 0)
+    val amPmSample = sample.amPm?.let { listOf(f.time.amPm(9), f.time.amPm(21)).maxBy { text -> m.textWidth(text, WidgetText.Body) } }
+    val rowTimeMax = maxOf(ROW_TIME_DP, ROW_TIME_PER_BODY * m.textSize(WidgetText.Body))
+    val rowFit = m.fitTime(widgetTheme.spec.clockFont, sample.digits, amPmSample, innerWidth - ROW_SIDES_DP, rowTimeMax, maxDp = rowTimeMax)
     // As many rows as fit under the header; if some alarms do not fit, a last line says how many.
-    val rowHeight = ROW_DP * fontScale
-    val available = innerHeight - HEADER_DP * fontScale
+    val headerHeight = maxOf(m.textHeight(WidgetText.Title, title), m.buttonHeight(hasText = false)) + 6f
+    val rowHeight = ROW_PADDING_DP + maxOf(rowFit.time.heightDp, m.textHeight(WidgetText.Body, sample.amPm.orEmpty(), sizeDp = rowFit.amPmDp)) +
+        m.textHeight(WidgetText.Caption, list.items.firstOrNull()?.label.orEmpty()) + ROW_GAP_DP
+    val available = innerHeight - headerHeight
     val total = list.items.size + list.hiddenCount
-    val fitsAll = (available / rowHeight).toInt()
-    val shown = if (total <= fitsAll) list.items.size else ((available - MORE_DP * fontScale) / rowHeight).toInt().coerceAtLeast(1)
+    val fitsAll = ((available + ROW_GAP_DP) / rowHeight).toInt()
+    val moreHeight = m.textHeight(WidgetText.Caption) + 2f
+    val shown = if (total <= fitsAll) list.items.size else ((available - moreHeight) / rowHeight).toInt().coerceAtLeast(1)
     val visible = list.items.take(shown.coerceIn(1, AlarmToggleMapper.MAX_ITEMS))
     val more = total - visible.size
 
@@ -151,9 +161,7 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
                     )
                 }
             } else {
-                val f = rememberWidgetFormatters(settings)
                 val nowZoned = Instant.ofEpochMilli(now).atZone(zone)
-                val rowFit = TimeFit.fit(context, widgetTheme.spec.clockFont, "00:00", 200f, ROW_TIME_DP, maxDp = ROW_TIME_DP)
                 visible.forEach { item ->
                     val parts = f.time.parts(item.time.hour, item.time.minute)
                     val status = when {
@@ -181,7 +189,7 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
 }
 
 @Composable
-private fun AlarmRow(item: AlarmToggleItem, digits: String, amPm: String?, summary: String, spokenTime: String, fit: TimeFitResult) {
+private fun AlarmRow(item: AlarmToggleItem, digits: String, amPm: String?, summary: String, spokenTime: String, fit: TimeRowFit) {
     val context = LocalContext.current
     val colors = widgetColors
     val style = widgetStyle
@@ -202,7 +210,7 @@ private fun AlarmRow(item: AlarmToggleItem, digits: String, amPm: String?, summa
                     .semantics { contentDescription = context.getString(R.string.widget_edit_alarm_cd, description) },
             ) {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    TimeText(digits, timeColor, fit)
+                    TimeText(digits, timeColor, fit.time)
                     if (amPm != null) AmPmLabel(amPm, fit)
                 }
                 if (summary.isNotBlank()) WidgetLabel(summary, WidgetText.Caption, colors.muted)
@@ -223,8 +231,10 @@ private fun AlarmRow(item: AlarmToggleItem, digits: String, amPm: String?, summa
     }
 }
 
-// Heights at 100 % font size (dp).
-private const val HEADER_DP = 44f
-private const val ROW_DP = 60f
-private const val MORE_DP = 22f
+// Alarm rows (dp): the time's height at 100 % font size and how it grows with the text, the
+// row's padding (start 12, end 6) and switch, its top and bottom padding, and the gap below it.
 private const val ROW_TIME_DP = 28f
+private const val ROW_TIME_PER_BODY = 2f
+private const val ROW_SIDES_DP = 18f + 52f
+private const val ROW_PADDING_DP = 8f
+private const val ROW_GAP_DP = 6f

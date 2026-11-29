@@ -117,32 +117,76 @@ internal fun ClockContent(settings: AppSettings, next: NextAlarm?, now: Long, zo
         nextText?.let { context.getString(R.string.widget_clock_next_cd, it) },
     ).joinToString(", ")
     val padding = if (tall) 14.dp else 10.dp
-    val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+    val m = WidgetMeasure(context, style)
     val innerWidth = (size.width - padding * 2 - style.shadowX.dp - style.borderWidth.dp * 2).value
     val innerHeight = (size.height - padding * 2 - style.shadowY.dp - style.borderWidth.dp * 2).value
     val clock = ClockFace(settings, use24h, android.text.format.DateFormat.is24HourFormat(context), f.time.parts(today.hour, today.minute))
+    val amPm = when {
+        !clock.amPm -> null
+        clock.live -> m.systemAmPm()
+        else -> clock.parts.amPm
+    }
+    val clockFont = widgetTheme.spec.clockFont
+    val minTime = m.minTime(base = 24f)
+    fun fitClock(width: Float, height: Float) = m.fitTime(clockFont, clock.sample, amPm, width, height, maxDp = 120f)
+    val shortDate = f.time.dateShort(today.toLocalDate(), today.toLocalDate())
+    val nextShown = nextText ?: context.getString(UiR.string.ui_no_alarms_title)
 
+    // Each layout drops what fits least (with large text) until the clock is big enough to read.
     WidgetFrame(onClick = openClock, description = description, padding = padding) {
         when {
-            tall -> Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-                ClockTime(clock, innerWidth, innerHeight - 40f * fontScale - 4f)
-                WidgetLabel(date, WidgetText.Body, colors.onBackground, align = TextAlign.Center)
-                Spacer(GlanceModifier.height(4.dp))
-                NextLine(nextText, openAlarms, TextAlign.Center)
-            }
-            wide -> Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.CenterStart) {
-                    ClockTime(clock, innerWidth * 0.55f, innerHeight)
+            tall -> {
+                val dateHeight = m.textHeight(WidgetText.Body, date)
+                val nextHeight = maxOf(14f, m.textHeight(WidgetText.Caption, nextShown)) + 4f
+                val (lines, fit) = listOf(2, 1, 0).map { lines ->
+                    val reserved = (if (lines >= 1) dateHeight else 0f) + (if (lines >= 2) nextHeight else 0f)
+                    lines to fitClock(innerWidth, innerHeight - reserved)
+                }.let { fits -> fits.firstOrNull { it.second.time.sizeDp >= minTime } ?: fits.last() }
+                Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+                    ClockTime(clock, fit)
+                    if (lines >= 1) {
+                        val shown = if (m.textWidth(date, WidgetText.Body) <= innerWidth) date else shortDate
+                        WidgetLabel(shown, WidgetText.Body, colors.onBackground, align = TextAlign.Center)
+                    }
+                    if (lines >= 2) {
+                        Spacer(GlanceModifier.height(4.dp))
+                        NextLine(nextText, openAlarms, TextAlign.Center)
+                    }
                 }
-                Spacer(GlanceModifier.width(10.dp))
-                Column(horizontalAlignment = Alignment.End) {
-                    WidgetLabel(date, WidgetText.Caption, colors.onBackground, align = TextAlign.End)
-                    NextLine(nextText, openAlarms, TextAlign.End)
+            }
+            wide -> {
+                // The date and the next alarm sit at the end, as long as the clock keeps enough room.
+                val nextWidth = 18f + m.textWidth(nextShown, WidgetText.Caption)
+                val nextHeight = maxOf(14f, m.textHeight(WidgetText.Caption, nextShown))
+                val choices = listOf(date to true, shortDate to true, date to false, shortDate to false, null to false)
+                val (shownDate, showNext, fit) = choices.mapNotNull { (shownDate, showNext) ->
+                    val height = (shownDate?.let { m.textHeight(WidgetText.Caption, it) } ?: 0f) + (if (showNext) nextHeight else 0f)
+                    if (height > innerHeight) return@mapNotNull null
+                    val side = maxOf(shownDate?.let { m.textWidth(it, WidgetText.Caption) } ?: 0f, if (showNext) nextWidth else 0f)
+                    val gap = if (side > 0f) 10f else 0f
+                    Triple(shownDate, showNext, fitClock(innerWidth - side - gap, innerHeight))
+                }.let { fits -> fits.firstOrNull { it.third.time.sizeDp >= minTime } ?: fits.last() }
+                Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(GlanceModifier.defaultWeight(), contentAlignment = Alignment.CenterStart) {
+                        ClockTime(clock, fit)
+                    }
+                    if (shownDate != null || showNext) {
+                        Spacer(GlanceModifier.width(10.dp))
+                        Column(horizontalAlignment = Alignment.End) {
+                            if (shownDate != null) WidgetLabel(shownDate, WidgetText.Caption, colors.onBackground, align = TextAlign.End)
+                            if (showNext) NextLine(nextText, openAlarms, TextAlign.End)
+                        }
+                    }
                 }
             }
-            else -> Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
-                ClockTime(clock, innerWidth, innerHeight - 17f * fontScale)
-                WidgetLabel(date, WidgetText.Caption, colors.muted, align = TextAlign.Center)
+            else -> {
+                val shown = if (m.textWidth(date, WidgetText.Caption) <= innerWidth) date else shortDate
+                val withDate = fitClock(innerWidth, innerHeight - m.textHeight(WidgetText.Caption, shown))
+                val showDate = withDate.time.sizeDp >= minTime
+                Column(GlanceModifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.CenterVertically) {
+                    ClockTime(clock, if (showDate) withDate else fitClock(innerWidth, innerHeight))
+                    if (showDate) WidgetLabel(shown, WidgetText.Caption, colors.muted, align = TextAlign.Center)
+                }
             }
         }
     }
@@ -166,21 +210,17 @@ private class ClockFace(
 }
 
 @Composable
-private fun ClockTime(clock: ClockFace, maxWidth: Float, maxHeight: Float) {
-    val context = LocalContext.current
+private fun ClockTime(clock: ClockFace, fit: TimeRowFit) {
     val colors = widgetColors
-    val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
-    val amPmWidth = if (clock.amPm) 30f * fontScale else 0f
-    val fit = TimeFit.fit(context, widgetTheme.spec.clockFont, clock.sample, maxWidth - amPmWidth, maxHeight, maxDp = 120f)
+    val fontScale = LocalContext.current.widgetFontScale
     Row(verticalAlignment = Alignment.Bottom) {
         if (clock.live) {
-            LiveClock(colors.clock, fit, clock.use24h)
+            LiveClock(colors.clock, fit.time, clock.use24h)
             if (clock.amPm) {
-                val lift = (fit.descentDp - 4f * fontScale).coerceAtLeast(0f)
-                LiveAmPm(colors.muted, clock.use24h, sizeSp = 14f, modifier = GlanceModifier.padding(start = 4.dp, bottom = lift.dp))
+                LiveAmPm(colors.muted, clock.use24h, sizeSp = fit.amPmSp(fontScale), modifier = GlanceModifier.padding(start = 4.dp, bottom = amPmLift(fit).dp))
             }
         } else {
-            TimeText(clock.parts.digits, colors.clock, fit)
+            TimeText(clock.parts.digits, colors.clock, fit.time)
             clock.parts.amPm?.let { AmPmLabel(it, fit) }
         }
     }

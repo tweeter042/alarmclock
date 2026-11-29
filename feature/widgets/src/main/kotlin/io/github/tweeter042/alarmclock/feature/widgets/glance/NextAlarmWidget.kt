@@ -142,74 +142,116 @@ internal fun NextAlarmContent(display: NextAlarmDisplay, settings: AppSettings, 
     ).filter { it.isNotBlank() }.joinToString(", ")
     val padding = if (tall) 14.dp else 10.dp
     val style = widgetStyle
-    val fontScale = context.resources.configuration.fontScale.coerceAtLeast(1f)
+    val m = WidgetMeasure(context, style)
     val innerWidth = (size.width - padding * 2 - style.shadowX.dp - style.borderWidth.dp * 2).value
     val innerHeight = (size.height - padding * 2 - style.shadowY.dp - style.borderWidth.dp * 2).value
-    val caption = CAPTION_DP * fontScale
-    val amPmWidth = if (parts.amPm != null) AM_PM_DP * fontScale else 0f
     val clockFont = widgetTheme.spec.clockFont
+    val minTime = m.minTime()
+    val skipLabel = context.getString(if (display.skip == SkipAction.TURN_OFF) R.string.widget_turn_off else R.string.widget_skip)
+    val hasSkip = display.skip != SkipAction.NONE
+    fun fitTime(width: Float, height: Float, maxDp: Float) = m.fitTime(clockFont, parts.digits, parts.amPm, width, height, maxDp)
 
+    // Each layout drops what fits least (with large text) until the time is big enough to read;
+    // TalkBack still reads everything from the description.
     WidgetFrame(onClick = open, description = spoken, padding = padding) {
         when {
-            // 2×1: the time and how long until it rings.
-            !tall && !wide -> Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                val fit = TimeFit.fit(context, clockFont, parts.digits, innerWidth - amPmWidth, innerHeight - caption, maxDp = 44f)
-                TimeRow(parts.digits, parts.amPm, fit)
-                WidgetLabel(countdown, WidgetText.Caption, colors.muted)
+            // 2×1: the time, and how long until it rings when there is room.
+            !tall && !wide -> {
+                val withCountdown = fitTime(innerWidth, innerHeight - m.textHeight(WidgetText.Caption, countdown), maxDp = 44f)
+                val showCountdown = withCountdown.time.sizeDp >= minTime
+                Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    TimeRow(parts.digits, parts.amPm, if (showCountdown) withCountdown else fitTime(innerWidth, innerHeight, maxDp = 44f))
+                    if (showCountdown) WidgetLabel(countdown, WidgetText.Caption, colors.muted)
+                }
             }
             // 3×1 and 4×1: time, countdown and label, Skip.
-            !tall -> Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                val iconOnly = size.width < 250.dp
-                val button = if (display.skip == SkipAction.NONE) 0f else if (iconOnly) ICON_BUTTON_DP else TEXT_BUTTON_DP * fontScale
-                Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                    val fit = TimeFit.fit(context, clockFont, parts.digits, innerWidth - amPmWidth - button - 8f, innerHeight - caption, maxDp = 44f)
-                    TimeRow(parts.digits, parts.amPm, fit)
-                    // The countdown first: it is what a glance is for, and it says the day as well.
-                    WidgetLabel(listOf(countdown, display.label).filter { it.isNotBlank() }.joinToString(" · "), WidgetText.Caption, colors.muted)
+            !tall -> {
+                // The countdown first: it is what a glance is for, and it says the day as well.
+                val line = listOf(countdown, display.label).filter { it.isNotBlank() }.joinToString(" · ")
+                val lineHeight = m.textHeight(WidgetText.Caption, line)
+                val textButtonFits = size.width >= 250.dp && m.buttonHeight() <= innerHeight
+                val choices = listOf(true to textButtonFits, true to false, false to textButtonFits, false to false).distinct()
+                val (showLine, textButton, fit) = choices.map { (showLine, textButton) ->
+                    val button = when {
+                        !hasSkip -> 0f
+                        textButton -> m.buttonWidth(skipLabel, hasIcon = true) + 8f
+                        else -> m.buttonWidth(null, hasIcon = true) + 8f
+                    }
+                    Triple(showLine, textButton, fitTime(innerWidth - button, innerHeight - if (showLine) lineHeight else 0f, maxDp = 44f))
+                }.let { fits -> fits.firstOrNull { it.third.time.sizeDp >= minTime } ?: fits.last() }
+                Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(GlanceModifier.defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                        TimeRow(parts.digits, parts.amPm, fit)
+                        if (showLine) WidgetLabel(line, WidgetText.Caption, colors.muted)
+                    }
+                    if (hasSkip) Spacer(GlanceModifier.width(8.dp))
+                    SkipButton(display, iconOnly = !textButton)
                 }
-                if (display.skip != SkipAction.NONE) Spacer(GlanceModifier.width(8.dp))
-                SkipButton(display, iconOnly = iconOnly)
             }
             // 2×2 up to 4×2.
-            else -> Column(GlanceModifier.fillMaxSize()) {
-                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    WidgetIcon(if (display.kind == RingKind.NAP) R.drawable.widget_ic_nap else R.drawable.widget_ic_alarm, colors.accent, size = 18.dp)
-                    Spacer(GlanceModifier.width(6.dp))
-                    WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
-                    if (wide) WidgetLabel(day, WidgetText.Caption, colors.muted, align = TextAlign.End)
-                }
+            else -> {
                 val skipped = display.skippedEarlier?.takeIf { wide }
-                val hasButtons = display.skip != SkipAction.NONE || skipped != null
-                val details = if (wide) listOf(display.label, countdown) else listOf(day, display.label, countdown)
-                val detailLines = if (wide) 1 else 2
-                val reserved = HEADER_DP * fontScale + caption * detailLines + (if (hasButtons) BUTTON_ROW_DP * fontScale + 8f else 0f)
-                Column(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
-                    TimeRow(parts.digits, parts.amPm, TimeFit.fit(context, clockFont, parts.digits, innerWidth - amPmWidth, innerHeight - reserved, maxDp = 96f))
+                val skippedText = skipped?.let { context.getString(R.string.widget_skipped, f.time.time(it.time)) }
+                val hasButtons = hasSkip || skipped != null
+                val details = (if (wide) listOf(display.label, countdown) else listOf(day, display.label, countdown))
+                    .filter { it.isNotBlank() }.joinToString(" · ")
+                val detailLines = when {
+                    wide || m.textWidth(details, WidgetText.Caption) <= innerWidth -> 1
+                    else -> 2
                 }
-                WidgetLabel(details.filter { it.isNotBlank() }.joinToString(" · "), WidgetText.Caption, colors.muted, maxLines = detailLines)
-                if (hasButtons) {
-                    Spacer(GlanceModifier.height(8.dp))
-                    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        when {
-                            skipped != null -> {
-                                val skippedText = context.getString(R.string.widget_skipped, f.time.time(skipped.time))
-                                WidgetLabel(skippedText, WidgetText.Caption, colors.muted, modifier = GlanceModifier.defaultWeight())
-                                WidgetButton(
-                                    text = null,
-                                    onClick = actionRunCallback<UndoSkipCallback>(actionParametersOf(WidgetActionKeys.AlarmId to skipped.alarmId)),
-                                    icon = R.drawable.widget_ic_undo,
-                                    kind = ButtonKind.Tonal,
-                                    compact = true,
-                                    description = context.getString(R.string.widget_undo_skip_cd, skippedText),
-                                )
-                                if (display.skip != SkipAction.NONE) Spacer(GlanceModifier.width(8.dp))
-                                SkipButton(display, iconOnly = false)
+                val headerHeight = maxOf(18f, m.textHeight(WidgetText.Title, title))
+                val buttonRow = if (hasButtons) m.buttonHeight() + 8f else 0f
+                // Header, then the details' second line, then the details go first.
+                val choices = buildList {
+                    add(true to detailLines)
+                    add(false to detailLines)
+                    if (detailLines > 1) add(false to 1)
+                    add(false to 0)
+                }
+                val (showHeader, lines, fit) = choices.map { (showHeader, lines) ->
+                    val reserved = (if (showHeader) headerHeight else 0f) + m.textHeight(WidgetText.Caption, details, lines) + buttonRow + SLACK_DP
+                    Triple(showHeader, lines, fitTime(innerWidth, innerHeight - reserved, maxDp = 96f))
+                }.let { fits -> fits.firstOrNull { it.third.time.sizeDp >= minTime } ?: fits.last() }
+                // The Skip button keeps its label while it fits beside what else the row holds.
+                val besideSkip = if (skipped != null) m.buttonWidth(null, hasIcon = true) + 8f + m.textWidth(skippedText.orEmpty(), WidgetText.Caption).coerceAtMost(innerWidth / 3) else 0f
+                val skipWithText = m.buttonWidth(skipLabel, hasIcon = true, fillWidth = !wide && skipped == null) + 8f + besideSkip <= innerWidth
+
+                Column(GlanceModifier.fillMaxSize()) {
+                    if (showHeader) {
+                        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            WidgetIcon(if (display.kind == RingKind.NAP) R.drawable.widget_ic_nap else R.drawable.widget_ic_alarm, colors.accent, size = 18.dp)
+                            Spacer(GlanceModifier.width(6.dp))
+                            WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
+                            if (wide) WidgetLabel(day, WidgetText.Caption, colors.muted, align = TextAlign.End)
+                        }
+                    }
+                    Column(GlanceModifier.fillMaxWidth().defaultWeight(), verticalAlignment = Alignment.CenterVertically) {
+                        TimeRow(parts.digits, parts.amPm, fit)
+                    }
+                    if (lines > 0) WidgetLabel(details, WidgetText.Caption, colors.muted, maxLines = lines)
+                    if (hasButtons) {
+                        Spacer(GlanceModifier.height(8.dp))
+                        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            when {
+                                skipped != null -> {
+                                    WidgetLabel(skippedText.orEmpty(), WidgetText.Caption, colors.muted, modifier = GlanceModifier.defaultWeight())
+                                    WidgetButton(
+                                        text = null,
+                                        onClick = actionRunCallback<UndoSkipCallback>(actionParametersOf(WidgetActionKeys.AlarmId to skipped.alarmId)),
+                                        icon = R.drawable.widget_ic_undo,
+                                        kind = ButtonKind.Tonal,
+                                        compact = true,
+                                        description = context.getString(R.string.widget_undo_skip_cd, skippedText),
+                                    )
+                                    if (hasSkip) Spacer(GlanceModifier.width(8.dp))
+                                    SkipButton(display, iconOnly = !skipWithText)
+                                }
+                                wide -> {
+                                    Spacer(GlanceModifier.defaultWeight())
+                                    SkipButton(display, iconOnly = !skipWithText)
+                                }
+                                else -> SkipButton(display, iconOnly = !skipWithText, fill = true)
                             }
-                            wide -> {
-                                Spacer(GlanceModifier.defaultWeight())
-                                SkipButton(display, iconOnly = false)
-                            }
-                            else -> SkipButton(display, iconOnly = false, fill = true)
                         }
                     }
                 }
@@ -218,19 +260,14 @@ internal fun NextAlarmContent(display: NextAlarmDisplay, settings: AppSettings, 
     }
 }
 
-// Space the text around the big time takes (dp at 100 % font size).
-private const val CAPTION_DP = 17f
-private const val HEADER_DP = 22f
-private const val BUTTON_ROW_DP = 38f
-private const val AM_PM_DP = 30f
-private const val ICON_BUTTON_DP = 40f
-private const val TEXT_BUTTON_DP = 84f
+// Room kept free in the tall layouts so estimates a little off never cut the buttons (dp).
+private const val SLACK_DP = 4f
 
 /** The big time with AM/PM on its baseline. */
 @Composable
-private fun TimeRow(digits: String, amPm: String?, fit: TimeFitResult) {
+private fun TimeRow(digits: String, amPm: String?, fit: TimeRowFit) {
     Row(verticalAlignment = Alignment.Bottom) {
-        TimeText(digits, widgetColors.clock, fit)
+        TimeText(digits, widgetColors.clock, fit.time)
         if (amPm != null) AmPmLabel(amPm, fit)
     }
 }

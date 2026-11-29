@@ -172,22 +172,19 @@ internal fun WidgetLabel(
     maxLines: Int = 1,
     align: TextAlign? = null,
     bold: Boolean = false,
+    /** Overrides the kind's text size. */
+    sizeSp: Float? = null,
 ) {
     val style = widgetStyle
     val isTitle = kind == WidgetText.Title
     val family = if (isTitle) style.titleFont else style.font
-    val shown = when (kind) {
-        WidgetText.Title -> style.title(style.label(text))
-        WidgetText.Button -> style.label(text)
-        else -> text
-    }
     Text(
-        text = shown,
+        text = style.shown(text, kind),
         modifier = modifier,
         maxLines = maxLines,
         style = TextStyle(
             color = color.provider,
-            fontSize = kind.size.sp,
+            fontSize = (sizeSp ?: kind.size).sp,
             fontWeight = when {
                 bold -> FontWeight.Bold
                 isTitle && style.boldTitles -> FontWeight.Bold
@@ -259,6 +256,8 @@ internal fun WidgetButton(
     compact: Boolean = false,
     /** The button's colour fills all the width [modifier] gives it (grids, full-width buttons). */
     fillWidth: Boolean = false,
+    /** Squeezes the button into a tight space (see [WidgetMeasure.buttonFit]). */
+    fit: ButtonFit? = null,
 ) {
     val colors = widgetColors
     val style = widgetStyle
@@ -270,10 +269,10 @@ internal fun WidgetButton(
     val radius = style.controlRadius.dp
     // Themes with hard shadows (Brutal, Pixel, Retro LCD) outline their controls too.
     val outlined = style.hasShadow
-    val vertical = if (compact) 8.dp else 10.dp
+    val vertical = fit?.verticalPadding?.dp ?: if (compact) 8.dp else 10.dp
     // A button that fills its cell centres its text, so it needs little side padding.
     val horizontal = when {
-        text == null -> vertical
+        text == null -> if (compact) 8.dp else 10.dp
         fillWidth -> 4.dp
         compact -> 12.dp
         else -> 16.dp
@@ -293,7 +292,10 @@ internal fun WidgetButton(
                 )
             }
             if (icon != null && text != null) Spacer(GlanceModifier.width(6.dp))
-            if (text != null) WidgetLabel(text, WidgetText.Button, content, align = TextAlign.Center)
+            if (text != null) {
+                val sizeSp = fit?.textSizeSp(LocalContext.current.widgetFontScale)
+                WidgetLabel(text, WidgetText.Button, content, align = TextAlign.Center, sizeSp = sizeSp)
+            }
         }
     }
     if (outlined) {
@@ -368,14 +370,25 @@ internal fun LiveClock(
     AndroidRemoteViews(views, modifier.wrapContentWidth().height(fit.heightDp.dp))
 }
 
-/** AM/PM after a big time, sitting on its baseline. */
+/** AM/PM after a big time, sitting on its baseline, in the size [fit] chose. */
 @Composable
-internal fun AmPmLabel(text: String, fit: TimeFitResult) {
-    val fontScale = LocalContext.current.resources.configuration.fontScale.coerceAtLeast(1f)
-    // A 14 sp label's own baseline sits about 4 dp above its bottom.
-    val lift = (fit.descentDp - 4f * fontScale).coerceAtLeast(0f)
-    WidgetLabel(text, WidgetText.Body, widgetColors.muted, modifier = GlanceModifier.padding(start = 4.dp, bottom = lift.dp))
+internal fun AmPmLabel(text: String, fit: TimeRowFit) {
+    val fontScale = LocalContext.current.widgetFontScale
+    WidgetLabel(
+        text,
+        WidgetText.Body,
+        widgetColors.muted,
+        modifier = GlanceModifier.padding(start = 4.dp, bottom = amPmLift(fit).dp),
+        sizeSp = fit.amPmSp(fontScale),
+    )
 }
+
+/** How far AM/PM sits above the bottom of the time so both share a baseline. */
+internal fun amPmLift(fit: TimeRowFit): Float =
+    // A label's own baseline sits about 0.29 of its size above its bottom.
+    (fit.time.descentDp - AM_PM_DESCENT * fit.amPmDp).coerceAtLeast(0f)
+
+private const val AM_PM_DESCENT = 0.29f
 
 /** The size of a big time: text size, line height and how far the baseline sits above the bottom (dp). */
 internal data class TimeFitResult(val sizeDp: Float, val heightDp: Float, val descentDp: Float)

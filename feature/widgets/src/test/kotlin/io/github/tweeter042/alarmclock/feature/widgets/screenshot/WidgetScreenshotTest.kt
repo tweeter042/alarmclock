@@ -210,6 +210,39 @@ class WidgetMaterialYouScreenshotTest {
     }
 }
 
+/** The largest system font size (200 %): text grows, big times stay fitted to the widget. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h1900dp-xxhdpi", fontScale = 2.0f, application = TestWidgetsApplication::class)
+class WidgetLargeTextScreenshotTest {
+
+    @Before
+    fun zone() {
+        TimeZone.setDefault(TimeZone.getTimeZone(Board.clock.zone))
+    }
+
+    private fun board(name: String, settings: AppSettings, shots: (AppSettings) -> List<WidgetShot>) {
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> WidgetShots.board(activity, settings, name, shots(settings), dark = false) }
+        }
+    }
+
+    @Test
+    fun minimalAt200Percent() {
+        val settings = Board.settings(ThemeId.MINIMAL, dark = false)
+        board("widget_alarms_minimal_font200", settings, Board::alarmShots)
+        board("widget_quick_minimal_font200", settings, Board::quickShots)
+    }
+
+    @Test
+    @Config(qualifiers = "+th")
+    fun thaiAt200Percent() {
+        val settings = Board.settings(ThemeId.BRUTAL, dark = false, use24h = true)
+        board("widget_alarms_brutal_th_font200", settings, Board::alarmShots)
+        board("widget_quick_brutal_th_font200", settings, Board::quickShots)
+    }
+}
+
 /** Every theme at once, on a tall window so the board fits. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
