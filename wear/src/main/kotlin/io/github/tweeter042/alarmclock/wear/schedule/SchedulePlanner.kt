@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class TriggerType {
-    /** An alarm occurrence the watch rings itself (watch mode is not PHONE_ONLY). */
+    /** An alarm occurrence the watch rings itself (watch mode is not PHONE_ONLY); one per occurrence. */
     ALARM,
 
     /** End of a snooze on the watch ([WatchTrigger.id] = ring seq). */
@@ -32,8 +32,11 @@ data class WatchTrigger(val type: TriggerType, val id: Long, val at: Long, val o
     /** Rings use setAlarmClock (exact, wakes the watch, shown as "next alarm"); smart wake an exact idle alarm. */
     val isRing: Boolean get() = type != TriggerType.SMART_WAKE
 
-    /** Identity of the registration (a new time for the same identity replaces it). */
-    val identity: String get() = "${type.name.lowercase()}/$id"
+    /**
+     * Identity of the registration (a new time for the same identity replaces it). Every alarm
+     * occurrence is its own registration; the others are one per id (snooze, timer, window).
+     */
+    val identity: String get() = if (type == TriggerType.ALARM) "alarm/$id/$occurrenceAt" else "${type.name.lowercase()}/$id"
 }
 
 /** A smart-wake window to monitor now. */
@@ -50,7 +53,11 @@ data class SchedulePlan(
 
 /**
  * What the watch registers with AlarmManager (pure, unit tested). The phone computed every
- * occurrence; the watch rings the ones it owns so it rings even with the phone out of reach.
+ * occurrence; the watch rings the ones it owns so it rings even with the phone out of reach — all
+ * the upcoming ones the phone sent (about a week), so a repeating alarm keeps ringing while the
+ * phone is away. Past occurrences are dropped, a new ALARMS item replaces them all. An occurrence
+ * the watch already rang or the phone already handled (RING_STARTED / RING_STOPPED: the ring book
+ * knows it) is not registered again, so it never rings twice.
  */
 object SchedulePlanner {
     /** An owned occurrence up to this late still rings (watch was off, data arrived late). */
@@ -59,7 +66,13 @@ object SchedulePlanner {
     /** Smart wake is not started with less than this left before the alarm. */
     const val SMART_WAKE_MIN_LEFT_MILLIS = 2 * 60_000L
 
-    fun owns(alarm: WearAlarm): Boolean = alarm.enabled && alarm.watchMode != WatchRingMode.PHONE_ONLY && alarm.nextOccurrenceAt != null
+    /**
+     * At most this many alarm occurrences are registered at a time, the soonest first (Android
+     * limits an app to 500 alarms; later ones are registered as earlier ones pass).
+     */
+    const val MAX_ALARM_TRIGGERS = 150
+
+    fun owns(alarm: WearAlarm): Boolean = alarm.enabled && alarm.watchMode != WatchRingMode.PHONE_ONLY && alarm.occurrences().isNotEmpty()
 
     fun plan(state: WatchState, now: Long): SchedulePlan {
         val triggers = ArrayList<WatchTrigger>()
@@ -74,10 +87,12 @@ object SchedulePlanner {
             }
         }
 
-        state.alarms?.alarms.orEmpty().filter(::owns).forEach { alarm ->
-            val at = alarm.nextOccurrenceAt ?: return@forEach
-            ring(WatchTrigger(TriggerType.ALARM, alarm.id, at, at), RingKey.alarm(alarm.id, at), MISSED_GRACE_MILLIS)
-        }
+        state.alarms?.alarms.orEmpty().filter(::owns)
+            .flatMap { alarm -> alarm.occurrences().map { at -> WatchTrigger(TriggerType.ALARM, alarm.id, at, at) } }
+            .filter { it.at > now - MISSED_GRACE_MILLIS }
+            .sortedBy { it.at }
+            .take(MAX_ALARM_TRIGGERS)
+            .forEach { trigger -> ring(trigger, RingKey.alarm(trigger.id, trigger.occurrenceAt), MISSED_GRACE_MILLIS) }
         book.active.filter { it.phase == RingPhase.SNOOZED && it.snoozedUntil != null }.forEach { snoozed ->
             ring(WatchTrigger(TriggerType.SNOOZE, snoozed.seq, snoozed.snoozedUntil!!, snoozed.occurrenceAt), null, Long.MAX_VALUE)
         }
@@ -88,13 +103,13 @@ object SchedulePlanner {
             ring(WatchTrigger(TriggerType.TIMER, timer.id, timer.endAt!!), RingKey.localTimer(timer.id, timer.endAt), Long.MAX_VALUE)
         }
 
+        // The window of each smart-wake alarm's next occurrence that has not rung yet.
         var smartWakeNow: SmartWakeTarget? = null
         state.alarms?.alarms.orEmpty()
-            .filter { it.enabled && it.smartWake && it.smartWakeWindowMinutes > 0 && it.nextOccurrenceAt != null }
-            .sortedBy { it.nextOccurrenceAt }
-            .forEach { alarm ->
-                val occurrence = alarm.nextOccurrenceAt!!
-                if (book.isKnown(RingKey.alarm(alarm.id, occurrence))) return@forEach
+            .filter { it.enabled && it.smartWake && it.smartWakeWindowMinutes > 0 }
+            .mapNotNull { alarm -> alarm.nextOccurrenceAfter(now) { book.isKnown(RingKey.alarm(alarm.id, it)) }?.let { alarm to it } }
+            .sortedBy { (_, occurrence) -> occurrence }
+            .forEach { (alarm, occurrence) ->
                 val windowStart = occurrence - alarm.smartWakeWindowMinutes * 60_000L
                 when {
                     windowStart > now -> triggers += WatchTrigger(TriggerType.SMART_WAKE, alarm.id, windowStart, occurrence)

@@ -2,6 +2,8 @@ package io.github.tweeter042.alarmclock.wear.data
 
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.shared.wear.WearAlarm
+import io.github.tweeter042.alarmclock.wear.ring.RingKey
+import io.github.tweeter042.alarmclock.wear.schedule.nextOccurrenceAfter
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 
 /** The next thing that rings, as the watch shows it. */
@@ -16,7 +18,11 @@ data class NextUp(
 /** The alarm the tile shows and switches. */
 data class TileSubject(val alarm: WearAlarm, val enabled: Boolean, val pending: Boolean)
 
-/** "What rings next" for the home screen, the tile and the complication (pure). */
+/**
+ * "What rings next" for the home screen, the tile and the complication (pure). An alarm's next
+ * ring is its first upcoming occurrence that has not rung yet (so the watch keeps showing the
+ * right one while the phone is away for days).
+ */
 object NextAlarms {
     /** The tile keeps showing an alarm it switched for this long, so it can be switched back. */
     const val TILE_FOCUS_MILLIS = 15 * 60_000L
@@ -30,8 +36,8 @@ object NextAlarms {
         PayloadReducer.shownAlarms(state, now)
             .filter { it.enabled && !it.pending }
             .forEach { shown ->
-                val at = shown.alarm.nextOccurrenceAt ?: return@forEach
-                if (at > now) candidates += NextUp(at, RingKind.ALARM, shown.alarm.label, shown.alarm)
+                val at = nextRing(state, shown.alarm, now) ?: return@forEach
+                candidates += NextUp(at, RingKind.ALARM, shown.alarm.label, shown.alarm)
             }
         state.alarms?.next?.takeIf { it.kind != RingKind.ALARM && it.triggerAt > now }?.let { next ->
             candidates += NextUp(next.triggerAt, next.kind, next.label)
@@ -43,9 +49,9 @@ object NextAlarms {
     /** The next user alarm only (complication "next alarm"). */
     fun nextAlarm(state: WatchState, now: Long): NextUp? {
         val fromAlarms = PayloadReducer.shownAlarms(state, now)
-            .filter { it.enabled && !it.pending && (it.alarm.nextOccurrenceAt ?: 0L) > now }
-            .minByOrNull { it.alarm.nextOccurrenceAt!! }
-            ?.let { NextUp(it.alarm.nextOccurrenceAt!!, RingKind.ALARM, it.alarm.label, it.alarm) }
+            .filter { it.enabled && !it.pending }
+            .mapNotNull { shown -> nextRing(state, shown.alarm, now)?.let { NextUp(it, RingKind.ALARM, shown.alarm.label, shown.alarm) } }
+            .minByOrNull { it.at }
         val calendar = state.alarms?.next?.takeIf { it.kind == RingKind.CALENDAR && it.triggerAt > now }
             ?.let { NextUp(it.triggerAt, it.kind, it.label) }
         return listOfNotNull(fromAlarms, calendar).minByOrNull { it.at }
@@ -57,8 +63,14 @@ object NextAlarms {
         val focus = state.tileFocus?.takeIf { now - it.at < TILE_FOCUS_MILLIS }
         val focused = focus?.let { f -> shown.firstOrNull { it.alarm.id == f.alarmId } }
         val subject = focused ?: shown
-            .filter { it.enabled && (it.alarm.nextOccurrenceAt ?: 0L) > now }
-            .minByOrNull { it.alarm.nextOccurrenceAt!! }
+            .filter { it.enabled }
+            .mapNotNull { s -> nextRing(state, s.alarm, now)?.let { s to it } }
+            .minByOrNull { (_, at) -> at }
+            ?.first
         return subject?.let { TileSubject(it.alarm, it.enabled, it.pending) }
     }
+
+    /** When [alarm] rings next: its first occurrence after [now] the watch has not rung or seen handled. */
+    fun nextRing(state: WatchState, alarm: WearAlarm, now: Long): Long? =
+        alarm.nextOccurrenceAfter(now) { state.rings.isKnown(RingKey.alarm(alarm.id, it)) }
 }

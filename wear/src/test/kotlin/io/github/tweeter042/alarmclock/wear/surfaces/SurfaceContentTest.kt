@@ -2,12 +2,16 @@ package io.github.tweeter042.alarmclock.wear.surfaces
 
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.wear.FakeSurfaceTexts
 import io.github.tweeter042.alarmclock.wear.Fixtures
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.data.LocalNap
+import io.github.tweeter042.alarmclock.wear.data.NextAlarms
 import io.github.tweeter042.alarmclock.wear.data.TileFocus
 import io.github.tweeter042.alarmclock.wear.data.WatchState
+import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.ui.format.AmPm
 import io.github.tweeter042.alarmclock.wear.ui.format.DayRelation
@@ -123,5 +127,22 @@ class SurfaceContentTest {
         assertEquals(DayRelation.TOMORROW, WatchFormats.dayRelation(Fixtures.tomorrowAt(6, 0), now, zone))
         assertEquals(DayRelation.LATER, WatchFormats.dayRelation(now + 3 * 24 * 60 * MINUTE, now, zone))
         assertEquals("Wed 2", WatchFormats.shortDate(now + 3 * 24 * 60 * MINUTE, zone, "en"))
+    }
+
+    @Test
+    fun `days without the phone the next alarm is the next occurrence that has not rung`() {
+        val week = (0L..4L).map { Fixtures.dayAt(it) }
+        val synced = state(Fixtures.alarm(1L, 6, 30, label = "Work", upcoming = week))
+        // Tuesday 07:00: Monday and Tuesday are past.
+        val tuesday = Fixtures.dayAt(1, 7, 0)
+        assertEquals(week[2], NextAlarms.next(synced, tuesday)!!.at)
+        assertEquals(week[2], NextAlarms.nextAlarm(synced, tuesday)!!.at)
+        assertEquals("Work", TileContent.build(synced, tuesday, zone, texts).label)
+
+        // Wednesday's occurrence was dismissed in advance on the phone: Thursday is next.
+        val handled = RingDecisions.phoneStopped(synced.rings, WearRingStopped("abc", 1L, week[2], RingOutcome.DISMISSED_IN_ADVANCE), tuesday).book
+        assertEquals(week[3], NextAlarms.next(synced.copy(rings = handled), tuesday)!!.at)
+        // After the last synced occurrence nothing is known until the phone is back.
+        assertNull(NextAlarms.nextAlarm(synced, Fixtures.dayAt(5)))
     }
 }

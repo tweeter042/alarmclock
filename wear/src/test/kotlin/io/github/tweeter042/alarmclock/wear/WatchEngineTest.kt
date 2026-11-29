@@ -268,4 +268,58 @@ class WatchEngineTest {
         assertFalse(engine.claimTileClick("nap/123"))
         assertTrue(engine.claimTileClick("nap/456"))
     }
+
+    // --- the integration with the phone -----------------------------------------------------------
+
+    private val week = (0L..4L).map { Fixtures.dayAt(it) } + Fixtures.dayAt(7) + Fixtures.dayAt(8)
+
+    @Test
+    fun `a repeating alarm keeps ringing on the watch for days while the phone is away`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, upcoming = week)))))
+        assertEquals(week, registrar.registered.filter { it.type == TriggerType.ALARM }.map { it.occurrenceAt })
+        phone.reachable = false
+
+        // Monday and Tuesday ring and are dismissed on the watch alone.
+        week.take(2).forEach { occurrence ->
+            clock.nowMillis = occurrence
+            engine.triggerFired(TriggerType.ALARM, 1L, occurrence)
+            val ring = store.value.rings.sounding!!
+            assertEquals(occurrence, ring.occurrenceAt)
+            clock.advance(MINUTE)
+            engine.dismiss(ring.seq)
+            assertNull(store.value.rings.sounding)
+        }
+        // The rest of the week is still registered (nothing past, nothing twice).
+        assertEquals(week.drop(2), registrar.registered.filter { it.type == TriggerType.ALARM }.map { it.occurrenceAt })
+    }
+
+    @Test
+    fun `a new schedule from the phone replaces the occurrences`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, upcoming = week)))))
+        val moved = week.map { it + 15 * MINUTE }
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, next = moved.first(), upcoming = moved), generatedAt = Fixtures.NOW + 1_000L))))
+        assertEquals(moved, registrar.registered.filter { it.type == TriggerType.ALARM }.map { it.occurrenceAt })
+        assertEquals(week.toSet(), registrar.cancelled.filter { it.type == TriggerType.ALARM }.map { it.occurrenceAt }.toSet())
+        // A trigger of the old schedule that fires anyway does not ring.
+        clock.nowMillis = week.first()
+        engine.triggerFired(TriggerType.ALARM, 1L, week.first())
+        assertNull(store.value.rings.sounding)
+    }
+
+    @Test
+    fun `an occurrence the phone already rang does not ring again on the watch`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, upcoming = week)))))
+        val monday = week.first()
+        // The phone rang Monday a little early (smart wake) and it was dismissed there.
+        clock.nowMillis = monday - 20 * MINUTE
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(1L, monday, ringId = "abc", startedAt = clock.nowMillis)))
+        sync.onMessage(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("abc", 1L, monday, RingOutcome.DISMISSED)))
+        assertFalse(registrar.registered.any { it.type == TriggerType.ALARM && it.occurrenceAt == monday })
+        clock.nowMillis = monday
+        engine.triggerFired(TriggerType.ALARM, 1L, monday)
+        assertNull(store.value.rings.sounding)
+        // Tuesday still rings.
+        assertTrue(registrar.registered.any { it.type == TriggerType.ALARM && it.occurrenceAt == week[1] })
+    }
+
 }

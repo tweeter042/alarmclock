@@ -36,6 +36,7 @@ import io.github.tweeter042.alarmclock.wear.schedule.SchedulePlanner
 import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
 import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
 import io.github.tweeter042.alarmclock.wear.schedule.WatchTrigger
+import io.github.tweeter042.alarmclock.wear.schedule.hasOccurrence
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.sync.PhoneLink
 import kotlinx.coroutines.NonCancellable
@@ -135,7 +136,8 @@ class WatchEngine(
             // The window opened: the plan starts monitoring it (see SchedulePlanner.smartWakeNow).
             TriggerType.SMART_WAKE -> reschedule("smart-wake window")
             TriggerType.ALARM -> change("alarm") { state, now ->
-                val alarm = state.alarm(id)?.takeIf { SchedulePlanner.owns(it) && it.nextOccurrenceAt == occurrenceAt }
+                // Any of the alarm's upcoming occurrences; a stale registration for a moved one does not ring.
+                val alarm = state.alarm(id)?.takeIf { SchedulePlanner.owns(it) && it.hasOccurrence(occurrenceAt) }
                     ?: return@change Change(state)
                 ringChange(state, RingDecisions.startLocal(state.rings, RingKey.alarm(id, occurrenceAt), RingOrigin.SCHEDULE, RingSpec.of(alarm), now))
             }
@@ -280,7 +282,7 @@ class WatchEngine(
         lock.withLock {
             store.update { s ->
                 val alarm = s.alarm(target.alarmId)
-                allowed = alarm != null && alarm.enabled && alarm.smartWake && alarm.nextOccurrenceAt == target.occurrenceAt &&
+                allowed = alarm != null && alarm.enabled && alarm.smartWake && alarm.hasOccurrence(target.occurrenceAt) &&
                     now < target.occurrenceAt && !s.rings.isKnown(RingKey.alarm(target.alarmId, target.occurrenceAt))
                 if (!allowed) s else s.copy(smartWake = SmartWakeSession(target.alarmId, target.occurrenceAt, target.windowStartAt, now, now, heartRate))
             }
@@ -295,7 +297,7 @@ class WatchEngine(
         lock.withLock {
             store.update { s ->
                 val alarm = s.alarm(target.alarmId)
-                keepGoing = alarm != null && alarm.enabled && alarm.smartWake && alarm.nextOccurrenceAt == target.occurrenceAt &&
+                keepGoing = alarm != null && alarm.enabled && alarm.smartWake && alarm.hasOccurrence(target.occurrenceAt) &&
                     now < target.occurrenceAt && !s.rings.isKnown(RingKey.alarm(target.alarmId, target.occurrenceAt))
                 val session = s.smartWake
                 if (session != null && session.matches(target.alarmId, target.occurrenceAt)) s.copy(smartWake = session.copy(heartbeatAt = now)) else s
@@ -308,7 +310,7 @@ class WatchEngine(
     suspend fun smartWakeDetected(target: SmartWakeTarget, reason: SmartWakeReason) {
         var tell = false
         change("light sleep") { state, now ->
-            val alarm = state.alarm(target.alarmId)?.takeIf { it.enabled && it.nextOccurrenceAt == target.occurrenceAt }
+            val alarm = state.alarm(target.alarmId)?.takeIf { it.enabled && it.hasOccurrence(target.occurrenceAt) }
             val ended = state.copy(smartWake = null, lastSmartWake = SmartWakeResult(target.alarmId, target.occurrenceAt, now, reason))
             if (alarm == null || now >= target.occurrenceAt) return@change Change(ended)
             tell = true

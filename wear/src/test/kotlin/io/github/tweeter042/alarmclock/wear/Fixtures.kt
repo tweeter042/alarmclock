@@ -46,6 +46,8 @@ object Fixtures {
         snoozeAllowed: Boolean = true,
         snoozeMinutes: Int = 5,
         ringMinutes: Int = 10,
+        /** The phone's upcoming occurrences (empty = an older phone: only [next]). */
+        upcoming: List<Long> = emptyList(),
     ) = WearAlarm(
         id = id,
         enabled = enabled,
@@ -64,7 +66,12 @@ object Fixtures {
         missions = missions,
         smartWake = smartWake,
         smartWakeWindowMinutes = window,
+        upcomingOccurrences = upcoming,
     )
+
+    /** [hour]:[minute] on the day [days] after Monday 30 November 2026 in Bangkok. */
+    fun dayAt(days: Long, hour: Int = 6, minute: Int = 30): Long =
+        ZonedDateTime.of(2026, 11, 30, hour, minute, 0, 0, ZONE).plusDays(days).toInstant().toEpochMilli()
 
     fun payload(vararg alarms: WearAlarm, generatedAt: Long = NOW, next: NextAlarm? = null, use24h: Boolean = true, language: String = "en") =
         WearAlarmsPayload(alarms.toList(), next, use24h, language, generatedAt)
