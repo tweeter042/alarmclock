@@ -1,11 +1,13 @@
 package io.github.tweeter042.alarmclock.wear
 
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.shared.wear.StopwatchSync
 import io.github.tweeter042.alarmclock.shared.wear.WearCodec
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
+import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearStopwatchPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearTimer
 import io.github.tweeter042.alarmclock.shared.wear.WearTimerAction
@@ -189,6 +191,38 @@ class ClockSyncEngineTest {
         sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started.copy(watchMode = WatchRingMode.WATCH_ONLY)))
         assertTrue(store.value.rings.anyRinging)
         assertTrue(WearPaths.MSG_WATCH_RINGING in phone.paths)
+        assertTrue(PhoneTimers.alerts(store.value).isEmpty())
+    }
+
+    @Test
+    fun `a phone timer the watch rang is not alerted again once it is stopped, here or on the phone`() = runTest {
+        val ringing = pasta.copy(state = WearTimerState.RINGING, endAt = clock.nowMillis)
+        val started = Fixtures.ring(7L, ringing.endAt!!, ringId = "t7", kind = RingKind.TIMER).copy(watchMode = WatchRingMode.WATCH_ONLY)
+        sync.onItems(listOf(phoneTimersItem(ringing)))
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started))
+        assertTrue(PhoneTimers.alerts(store.value).isEmpty())
+
+        // Stop on the watch: the phone's item still says "up" until its update arrives — no "Time's up" buzz.
+        engine.dismiss(store.value.rings.sounding!!.seq)
+        assertTrue(store.value.rings.active.isEmpty())
+        assertTrue(PhoneTimers.alerts(store.value).isEmpty())
+
+        // The same timer up again later (a new end) is a new ring: alerted as usual.
+        sync.onItems(listOf(phoneTimersItem(ringing.copy(endAt = clock.nowMillis + 2 * MINUTE), updatedAt = clock.nowMillis + 1)))
+        assertEquals(listOf(7L), PhoneTimers.alerts(store.value).map { it.id })
+    }
+
+    @Test
+    fun `a phone timer the watch rang and the phone stopped is not alerted while its item catches up`() = runTest {
+        val ringing = pasta.copy(state = WearTimerState.RINGING, endAt = clock.nowMillis)
+        val started = Fixtures.ring(7L, ringing.endAt!!, ringId = "t7", kind = RingKind.TIMER).copy(watchMode = WatchRingMode.WATCH_ONLY)
+        sync.onItems(listOf(phoneTimersItem(ringing)))
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), started))
+        sync.onMessage(
+            WearPaths.MSG_RING_STOPPED,
+            WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("t7", 7L, ringing.endAt!!, RingOutcome.DISMISSED)),
+        )
+        assertTrue(store.value.rings.active.isEmpty())
         assertTrue(PhoneTimers.alerts(store.value).isEmpty())
     }
 

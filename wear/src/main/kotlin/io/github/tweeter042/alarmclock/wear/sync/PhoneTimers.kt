@@ -32,13 +32,18 @@ object PhoneTimers {
      * Phone timers that are up and shown as ringing on the watch: one notification each, with one
      * short vibration (Stop and +1 min go to the phone). Not while the phone is out of reach (its
      * timer may have stopped meanwhile), and not a timer the watch rings itself (a WATCH_ONLY
-     * phone timer, rung from RING_STARTED): it never rings twice.
+     * phone timer, rung from RING_STARTED): it never rings twice — nor once the watch's ring of it
+     * is over (stopped or +1 min, here or on the phone) while the phone's item still says it is up
+     * (it follows a moment later): that ring is handled, under the timer's id and end.
      */
     fun alerts(state: WatchState): List<WearTimer> {
         if (!state.phoneConnected) return emptyList()
         return state.phoneTimers?.timers.orEmpty().filter { timer ->
             timer.state == WearTimerState.RINGING &&
-                state.rings.active.none { ring -> !ring.key.local && ring.key.kind == RingKind.TIMER && ring.key.sourceId == timer.id }
+                state.rings.active.none { ring -> !ring.key.local && ring.key.kind == RingKind.TIMER && ring.key.sourceId == timer.id } &&
+                state.rings.handled.none { handled ->
+                    !handled.key.local && handled.key.kind == RingKind.TIMER && handled.key.sourceId == timer.id && handled.key.occurrenceAt == timer.endAt
+                }
         }
     }
 }

@@ -108,8 +108,10 @@ watch's).
   phone timer (`PhoneTimers.alerts`, tag `wear_phone_timer`) on the channel `wear_phone_timers`
   (high importance, no sound, one 600 ms vibration, only-alert-once) with Stop and +1 min
   (`RingActionReceiver` → the phone) and opening the timers. It goes when the phone stops it, or
-  the phone gets out of reach; never for a timer the watch rings itself. No ring ping-pong: each
-  device rings only its own timers.
+  the phone gets out of reach; never for a timer the watch rings itself, nor once the watch's ring
+  of it is over (stopped or +1 min, here or on the phone: a handled ring with the timer's id and
+  end) while the phone's item still says it is up. No ring ping-pong: each device rings only its
+  own timers.
 - **The stopwatch** is shared: every change (start, pause, lap, reset) is stamped with the wall
   clock (`StopwatchState.updatedAt`) and published (`WATCH_STOPWATCH`, the run's wall-clock start);
   the phone's copy (`PHONE_STOPWATCH`) is taken over when it is newer, ties going to the phone
