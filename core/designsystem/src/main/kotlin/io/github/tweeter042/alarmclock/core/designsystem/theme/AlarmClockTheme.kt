@@ -1,7 +1,6 @@
 package io.github.tweeter042.alarmclock.core.designsystem.theme
 
 import android.content.Context
-import android.os.Build
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.LocalIndication
@@ -63,8 +62,7 @@ fun AlarmClockTheme(
     val systemDark = isSystemInDarkTheme()
     val thaiUi = LocalConfiguration.current.locales[0]?.language == "th"
     val dark = resolveDark(info, appearance.darkMode, forceDark, systemDark)
-    val dynamic = themeId == ThemeId.MATERIAL_YOU && palette.id == DYNAMIC_PALETTE_ID &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dynamic = themeId == ThemeId.MATERIAL_YOU && palette.id == DYNAMIC_PALETTE_ID
 
     val paletteColors: PaletteColors = remember(palette, dark, dynamic, context) {
         if (dynamic) dynamicPalette(context, dark) ?: (if (dark) palette.dark else palette.light)

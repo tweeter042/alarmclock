@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.sleep.calculator
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
@@ -41,6 +42,8 @@ internal class PrefsLegacyFallAsleepStore(context: Context) : LegacyFallAsleepSt
 
     override fun read(): Int? = if (prefs.contains(KEY)) runCatching { prefs.getInt(KEY, 0) }.getOrNull() else null
 
+    // The KTX edit { } returns nothing; this needs commit()'s result.
+    @SuppressLint("UseKtx")
     override fun delete() {
         // The value first, committed, so it can never be moved twice; then the file itself.
         val cleared = runCatching { prefs.edit().clear().commit() }.getOrDefault(false)

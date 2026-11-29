@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.integrations.common
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import io.github.tweeter042.alarmclock.core.model.util.ModelJson
@@ -83,7 +84,11 @@ internal class JsonFileStore<T : Any>(
     }
 }
 
-/** Resources in [languageTag] ("en", "th"), independent of the current UI locale. */
+/**
+ * Resources in [languageTag] ("en", "th"), independent of the current UI locale. Both languages
+ * are always in the APK (sideloaded, no app bundle language splits).
+ */
+@SuppressLint("AppBundleLocaleChanges")
 internal fun Context.localizedContext(languageTag: String): Context {
     val locale = Locale.forLanguageTag(if (languageTag.startsWith("th", ignoreCase = true)) "th" else "en")
     val configuration = Configuration(resources.configuration).apply { setLocale(locale) }

@@ -61,11 +61,11 @@ import java.time.LocalTime
 fun ClockDisplay(
     time: LocalTime,
     use24h: Boolean,
+    modifier: Modifier = Modifier,
     showSeconds: Boolean = false,
     numerals: NumeralStyle = NumeralStyle.ARABIC,
     size: ClockSize = ClockSize.Hero,
     faceOverride: ClockFace? = null,
-    modifier: Modifier = Modifier,
 ) {
     val face = faceOverride ?: AppTheme.clockFace
     val reading = ClockFormat.reading(time, use24h, showSeconds)

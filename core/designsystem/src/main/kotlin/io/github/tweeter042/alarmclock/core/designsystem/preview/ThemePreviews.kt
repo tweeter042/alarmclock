@@ -263,7 +263,7 @@ fun PaletteSwatches(
             val selected = palette.id == selectedPaletteId
             val isDark = dark || !info.supportsLight
             val colors = remember(palette, isDark, context) {
-                val dynamic = palette.id == DYNAMIC_PALETTE_ID && android.os.Build.VERSION.SDK_INT >= 31
+                val dynamic = palette.id == DYNAMIC_PALETTE_ID
                 val base = if (isDark) palette.dark else palette.light
                 val p = if (dynamic) {
                     runCatching {

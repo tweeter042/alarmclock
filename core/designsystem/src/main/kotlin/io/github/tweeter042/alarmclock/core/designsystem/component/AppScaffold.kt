@@ -46,8 +46,8 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -116,8 +116,8 @@ fun AppScaffold(
 /** Expanded header height: about 30 % of the screen like One UI, within sensible bounds. */
 @Composable
 private fun expandedHeaderHeight(): Dp {
-    val screen = LocalConfiguration.current.screenHeightDp
-    return (screen * 0.30f).dp.coerceIn(176.dp, 300.dp)
+    val screen = LocalWindowInfo.current.containerDpSize.height
+    return (screen * 0.30f).coerceIn(176.dp, 300.dp)
 }
 
 private val CollapsedHeight = 64.dp
