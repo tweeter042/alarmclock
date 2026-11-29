@@ -2,10 +2,13 @@ package io.github.tweeter042.alarmclock.feature.alarms.screenshot
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -55,6 +58,11 @@ class AlarmsLargeFontScreenshotTest {
         compose.onNodeWithTag(AlarmsTestTags.LIST).performTouchInput { swipeUp() }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("$OUT/alarms_${name}_scrolled.png")
+        // A group header whose name and status do not fit side by side: the status goes below.
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(SampleData.hospital.name))
+        compose.onNodeWithTag(AlarmsTestTags.LIST).performTouchInput { swipeUp(startY = centerY, endY = centerY - 600f, durationMillis = 1_000) }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$OUT/alarms_${name}_group_header.png")
     }
 
     @Test

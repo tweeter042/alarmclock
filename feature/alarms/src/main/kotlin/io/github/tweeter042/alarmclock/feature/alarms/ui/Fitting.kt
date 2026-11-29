@@ -1,14 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.alarms.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -16,18 +11,6 @@ import kotlin.math.roundToInt
  * Layout helpers for large text: with the system font at up to 200 % (and Thai, which is wider),
  * controls that sit side by side at normal sizes must make room instead of cutting their labels.
  */
-
-/** The width of the widest of [texts] on one line in [style], at the current font scale. */
-@Composable
-internal fun rememberWidestText(texts: List<String>, style: TextStyle): Dp {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    return remember(texts, style, density, measurer) {
-        texts.maxOfOrNull { text ->
-            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
-        } ?: 0.dp
-    }
-}
 
 /**
  * Two buttons next to each other, [second] (the primary action) on the right and [secondWeight]

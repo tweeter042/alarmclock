@@ -65,10 +65,8 @@ import io.github.tweeter042.alarmclock.feature.alarms.R
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSection
 import io.github.tweeter042.alarmclock.feature.alarms.ui.dayAndTimeLabel
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberDayTimeLabel
-import androidx.compose.foundation.layout.BoxWithConstraints
 import io.github.tweeter042.alarmclock.feature.alarms.ui.GroupSwatch
-import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberWidestText
-import androidx.compose.ui.platform.LocalConfiguration
+import io.github.tweeter042.alarmclock.feature.alarms.ui.thaiSafe
 
 /** Callbacks of [AlarmListScreen]. */
 @Immutable
@@ -275,41 +273,28 @@ private fun GroupHeader(
             } else {
                 stringResource(R.string.alarms_group_off)
             }
-            // The name as the header prints it; the status gives way when both do not fit (large
-            // text, long names): the switch beside it still shows whether the group is on.
-            val shownName = when {
-                tokens.traits.bracketedLabels -> "# ${group.name}"
-                tokens.traits.uppercaseLabels -> group.name.uppercase(LocalConfiguration.current.locales[0])
-                else -> group.name
-            }
-            val nameWidth = rememberWidestText(listOf(shownName), tokens.typography.sectionLabel)
-            val statusWidth = rememberWidestText(listOf(status), tokens.typography.labelMedium)
-            BoxWithConstraints {
-                val showStatus = nameWidth + statusWidth + GROUP_HEADER_FIXED + tokens.spacing.lg + tokens.spacing.sm <= maxWidth
-                SectionHeader(
-                    text = group.name,
-                    action = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            GroupSwatch(group.colorIndex, dotSize = 10.dp)
-                            if (showStatus) {
-                                Spacer(Modifier.size(6.dp))
-                                Text(
-                                    text = status,
-                                    style = tokens.typography.labelMedium,
-                                    color = tokens.colors.onSurfaceVariant,
-                                    maxLines = 1,
-                                )
-                            }
-                            Icon(
-                                imageVector = if (section.collapsed) AppIcons.ExpandMore else AppIcons.ExpandLess,
-                                contentDescription = null,
-                                tint = tokens.colors.onSurfaceVariant,
-                                modifier = Modifier.padding(start = 4.dp),
-                            )
-                        }
-                    },
-                )
-            }
+            // SectionHeader keeps the name readable: with large text or a long name it wraps the
+            // name and moves the colour, status and chevron below it.
+            SectionHeader(
+                text = group.name,
+                action = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        GroupSwatch(group.colorIndex, dotSize = 10.dp)
+                        Spacer(Modifier.size(6.dp))
+                        Text(
+                            text = status,
+                            style = tokens.typography.labelMedium.thaiSafe(status),
+                            color = tokens.colors.onSurfaceVariant,
+                        )
+                        Icon(
+                            imageVector = if (section.collapsed) AppIcons.ExpandMore else AppIcons.ExpandLess,
+                            contentDescription = null,
+                            tint = tokens.colors.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 4.dp),
+                        )
+                    }
+                },
+            )
         }
         if (!selectionMode) {
             AppSwitch(
@@ -446,6 +431,4 @@ internal fun ringTimeLabel(epochMillis: Long, nowMillis: Long): String {
 
 private const val MINUTE = 60_000L
 
-/** Group header besides the name and the status: colour dot, gaps and the chevron. */
-private val GROUP_HEADER_FIXED = 52.dp
 private val FAB_CLEARANCE = 96.dp
