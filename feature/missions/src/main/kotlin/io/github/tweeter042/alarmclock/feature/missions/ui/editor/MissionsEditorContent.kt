@@ -54,6 +54,7 @@ import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.InkModelS
 import io.github.tweeter042.alarmclock.feature.missions.ui.icon
 import io.github.tweeter042.alarmclock.feature.missions.ui.missionSummary
 import io.github.tweeter042.alarmclock.feature.missions.ui.nameRes
+import kotlinx.coroutines.delay
 
 /** Permission and model state the editor shows warnings for. */
 internal data class EditorEnvironment(
@@ -210,8 +211,13 @@ internal fun MissionsEditorContent(
         is EditorSheet.Settings -> {
             val mission = missions.getOrNull(open.index)
             if (mission == null) {
-                // The mission is gone (list replaced from outside): close the sheet.
-                LaunchedEffect(open) { sheet = null }
+                // Right after "add" the host's list may arrive a moment later (e.g. through a
+                // view model); close the sheet only if the mission stays missing (the list was
+                // replaced from outside).
+                LaunchedEffect(open) {
+                    delay(MISSING_MISSION_GRACE_MILLIS)
+                    sheet = null
+                }
             } else {
                 MissionSettingsSheet(
                     mission = mission,
@@ -239,6 +245,9 @@ internal fun MissionsEditorContent(
         null -> Unit
     }
 }
+
+/** How long the settings sheet waits for the host to deliver a just-added mission. */
+private const val MISSING_MISSION_GRACE_MILLIS = 600L
 
 /** Which sheet of the editor is open. */
 internal sealed interface EditorSheet : java.io.Serializable {
