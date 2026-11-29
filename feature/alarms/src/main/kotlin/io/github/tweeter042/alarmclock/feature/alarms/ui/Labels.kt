@@ -1,25 +1,23 @@
 package io.github.tweeter042.alarmclock.feature.alarms.ui
 
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
-import io.github.tweeter042.alarmclock.core.designsystem.preview.isThaiLocale
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
-import io.github.tweeter042.alarmclock.core.model.alarm.BuiltInTones
 import io.github.tweeter042.alarmclock.core.model.alarm.ButtonAction
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.SnoozeMode
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
-import io.github.tweeter042.alarmclock.core.model.alarm.SoundSource
 import io.github.tweeter042.alarmclock.core.model.alarm.VibrationPattern
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
@@ -216,6 +214,30 @@ internal fun MissionType.labelRes(): Int = when (this) {
 }
 
 @StringRes
+internal fun MissionDifficulty.labelRes(): Int = when (this) {
+    MissionDifficulty.EASY -> R.string.alarms_difficulty_easy
+    MissionDifficulty.MEDIUM -> R.string.alarms_difficulty_medium
+    MissionDifficulty.HARD -> R.string.alarms_difficulty_hard
+    MissionDifficulty.EXPERT -> R.string.alarms_difficulty_expert
+}
+
+/** Whether the mission's difficulty changes anything (the missions editor offers it for these). */
+internal val MissionType.hasDifficulty: Boolean
+    get() = this != MissionType.BARCODE && this != MissionType.STEPS
+
+/** Unit of a mission's count ("3 problems"), or null when the count is not used. */
+@PluralsRes
+internal fun MissionType.countRes(): Int? = when (this) {
+    MissionType.MATH -> R.plurals.alarms_mission_count_problems
+    MissionType.SHAKE -> R.plurals.alarms_mission_count_shakes
+    MissionType.STEPS -> R.plurals.alarms_mission_count_steps
+    MissionType.TYPING -> R.plurals.alarms_mission_count_sentences
+    MissionType.MEMORY -> R.plurals.alarms_mission_count_rounds
+    MissionType.HANDWRITING -> R.plurals.alarms_mission_count_words
+    MissionType.BARCODE, MissionType.PHOTO -> null
+}
+
+@StringRes
 internal fun EditorIssue.messageRes(): Int = when (this) {
     EditorIssue.ONCE_DATE_PASSED -> R.string.alarms_issue_once_passed
     EditorIssue.NO_DAYS -> R.string.alarms_issue_no_days
@@ -253,30 +275,11 @@ internal fun SpotifyParseError.messageRes(): Int? = when (this) {
 
 /** A bundled tone's name in the app language. */
 @Composable
-@ReadOnlyComposable
-internal fun toneName(toneId: String): String {
-    val tone = BuiltInTones.byId(toneId) ?: BuiltInTones.byId(BuiltInTones.DEFAULT_ID)!!
-    return if (isThaiLocale()) tone.nameTh else tone.nameEn
-}
+internal fun toneName(toneId: String): String = SoundNames(rememberUiFormatters()).tone(toneId)
 
 /** What plays: tone, ringtone or file name, playlist size, Spotify title, or "Vibrate only". */
 @Composable
-internal fun soundName(sound: SoundConfig): String {
-    if (sound.vibrateOnly) return stringResource(R.string.alarms_sound_vibrate_only)
-    return when (val source = sound.source) {
-        is SoundSource.BuiltIn -> toneName(source.toneId)
-        is SoundSource.SystemRingtone -> source.title.ifBlank { stringResource(R.string.alarms_picker_ringtones) }
-        is SoundSource.LocalFile -> source.title.ifBlank { stringResource(R.string.alarms_picker_file) }
-        is SoundSource.Playlist -> rememberUiFormatters().time.localize(
-            pluralStringResource(
-                if (source.shuffle) R.plurals.alarms_sound_playlist_shuffled else R.plurals.alarms_sound_playlist,
-                source.items.size,
-                source.items.size,
-            ),
-        )
-        is SoundSource.Spotify -> source.title.ifBlank { stringResource(R.string.alarms_spotify_title) }
-    }
-}
+internal fun soundName(sound: SoundConfig): String = SoundNames(rememberUiFormatters()).of(sound)
 
 // --- Times ------------------------------------------------------------------------------------
 

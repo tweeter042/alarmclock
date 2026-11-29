@@ -32,7 +32,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.clock.ClockDisplay
@@ -65,6 +67,10 @@ import java.time.LocalTime
  * One alarm in the list: the time in the theme's clock face, label, repeat summary, small
  * indicators (missions, smart wake, sunrise, watch, holidays, briefing, …), a "Skips next" badge
  * and the on/off switch. In multi-select mode the switch becomes a checkbox.
+ *
+ * TalkBack reads the row as one item with the essentials: label, time, repeat, indicators and
+ * badges, then its state — on or off, and when it rings next ([nextRingAt], null when it won't).
+ * The S Pen hover card adds the details for pointer users only.
  */
 @Composable
 internal fun AlarmCard(
@@ -73,6 +79,7 @@ internal fun AlarmCard(
     selectionMode: Boolean,
     selected: Boolean,
     nowMillis: Long,
+    nextRingAt: Long?,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onToggle: (Boolean) -> Unit,
@@ -91,6 +98,13 @@ internal fun AlarmCard(
     val active = alarm.enabled && groupOffName == null
     val features = AlarmListLogic.features(alarm)
 
+    val state = when {
+        !alarm.enabled -> stringResource(R.string.alarms_off)
+        groupOffName != null -> stringResource(R.string.alarms_card_state_group_off)
+        nextRingAt != null -> stringResource(R.string.alarms_card_state_next, formatters.time.dayAndTime(nextRingAt, zone, nowMillis))
+        else -> stringResource(R.string.alarms_card_state_no_ring)
+    }
+
     val editLabel = stringResource(R.string.alarms_card_edit)
     val selectLabel = stringResource(R.string.alarms_card_select)
     val deleteLabel = stringResource(R.string.alarms_actions_delete)
@@ -105,7 +119,10 @@ internal fun AlarmCard(
         modifier = modifier
             .fillMaxWidth()
             .semantics {
-                if (!selectionMode) {
+                stateDescription = state
+                if (selectionMode) {
+                    this.selected = selected
+                } else {
                     customActions = listOf(
                         CustomAccessibilityAction(selectLabel) { onLongClick(); true },
                         CustomAccessibilityAction(duplicateLabel) { onDuplicate(); true },

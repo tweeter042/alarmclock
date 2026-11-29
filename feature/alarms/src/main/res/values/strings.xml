@@ -37,6 +37,78 @@
     <string name="alarms_feature_weather">Weather adjustment</string>
     <string name="alarms_feature_awake_check">Awake check</string>
     <string name="alarms_swipe_delete">Delete</string>
+    <!-- What TalkBack hears as the state of an alarm row -->
+    <string name="alarms_card_state_next">On, next ring %1$s</string>
+    <string name="alarms_card_state_no_ring">On, no ring coming up</string>
+    <string name="alarms_card_state_group_off">On, but its group is off</string>
+
+    <!-- S Pen / mouse hover card of an alarm -->
+    <string name="alarms_hover_next">%1$s · %2$s</string>
+    <string name="alarms_hover_off">Off, it won\'t ring</string>
+    <string name="alarms_hover_no_ring">No ring coming up</string>
+    <string name="alarms_hover_once_on">Once, on %1$s</string>
+    <string name="alarms_hover_repeat_holidays">%1$s · skips public holidays</string>
+    <string name="alarms_hover_calendar">From your calendar, %1$s before the first event</string>
+    <string name="alarms_hover_calendar_at_start">From your calendar, when the first event starts</string>
+    <string name="alarms_hover_calendar_rule">Set by a calendar rule</string>
+    <string name="alarms_hover_nap">Nap, rings once</string>
+    <string name="alarms_hover_vibration">Vibration: %1$s</string>
+    <string name="alarms_hover_no_vibration">No vibration</string>
+    <string name="alarms_hover_snooze">Snooze %1$s, %2$s</string>
+    <string name="alarms_hover_snooze_unlimited">Snooze %1$s, as often as you like</string>
+    <string name="alarms_hover_no_snooze">No snoozing</string>
+    <string name="alarms_difficulty_easy">Easy</string>
+    <string name="alarms_difficulty_medium">Medium</string>
+    <string name="alarms_difficulty_hard">Hard</string>
+    <string name="alarms_difficulty_expert">Expert</string>
+    <plurals name="alarms_mission_count_problems">
+        <item quantity="one">%1$s problem</item>
+        <item quantity="other">%1$s problems</item>
+    </plurals>
+    <plurals name="alarms_mission_count_shakes">
+        <item quantity="one">%1$s shake</item>
+        <item quantity="other">%1$s shakes</item>
+    </plurals>
+    <plurals name="alarms_mission_count_steps">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <plurals name="alarms_mission_count_sentences">
+        <item quantity="one">%1$s sentence</item>
+        <item quantity="other">%1$s sentences</item>
+    </plurals>
+    <plurals name="alarms_mission_count_rounds">
+        <item quantity="one">%1$s round</item>
+        <item quantity="other">%1$s rounds</item>
+    </plurals>
+    <plurals name="alarms_mission_count_words">
+        <item quantity="one">%1$s word</item>
+        <item quantity="other">%1$s words</item>
+    </plurals>
+    <string name="alarms_hover_spen_only">S Pen only</string>
+    <plurals name="alarms_hover_more_missions">
+        <item quantity="one">+%1$s more mission</item>
+        <item quantity="other">+%1$s more missions</item>
+    </plurals>
+    <plurals name="alarms_hover_more">
+        <item quantity="one">+%1$s more</item>
+        <item quantity="other">+%1$s more</item>
+    </plurals>
+    <string name="alarms_hover_smart_wake">Smart wake up to %1$s early · %2$s</string>
+    <string name="alarms_hover_sunrise">Sunrise starts %1$s before · %2$s</string>
+    <string name="alarms_hover_sunrise_screen">screen</string>
+    <string name="alarms_hover_sunrise_lights">SmartThings lights</string>
+    <string name="alarms_hover_sunrise_both">screen and SmartThings lights</string>
+    <string name="alarms_hover_weather">Rings up to %1$s earlier · %2$s</string>
+    <string name="alarms_hover_bedtime">Bedtime reminder: %1$s</string>
+    <string name="alarms_hover_awake">Are you awake? check %1$s after you dismiss</string>
+    <string name="alarms_hover_briefing_during">Morning briefing while it rings</string>
+    <string name="alarms_hover_briefing_after">Morning briefing after you dismiss</string>
+    <string name="alarms_hover_scene_ring">SmartThings: %1$s when it rings</string>
+    <string name="alarms_hover_scene_dismiss">SmartThings: %1$s when you dismiss</string>
+    <string name="alarms_hover_scene_unnamed">a scene</string>
+    <string name="alarms_hover_opens">Opens %1$s after you dismiss</string>
+    <string name="alarms_hover_routine">Morning routine after you dismiss</string>
 
     <!-- Multi-select -->
     <plurals name="alarms_selection_title">

@@ -65,7 +65,7 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 
 | Component | Notes |
 |---|---|
-| `AppScaffold(title, subtitle, navigationIcon, actions, largeTitle, bottomBar, floatingActionButton, snackbarHostState, animatedBackground) { padding -> }` | One UI large collapsing title (≈30 % of the screen) over `ThemedBackground`. Content must scroll; apply `padding`. |
+| `AppScaffold(title, subtitle, navigationIcon, actions, largeTitle, bottomBar, floatingActionButton, snackbarHostState, animatedBackground, subtitleHoverCard) { padding -> }` | One UI large collapsing title (≈30 % of the screen) over `ThemedBackground`. Content must scroll; apply `padding`. `subtitleHoverCard` floats next to the subtitle while an S Pen or mouse hovers over it; any touch on the screen hides the hover cards in it. |
 | `AppTopBar`, `AppBackButton` | Compact bar for sub-screens / full-screen pickers. |
 | `AppNavigationBar { AppNavigationItem(selected, onClick, icon, label, selectedIcon, badgeCount) }` | Handles the navigation-bar inset. |
 | `AppCard(modifier, variant) { }`, `AppCard(onClick, …) { }` | Variants: `Default`, `Emphasis`, `Outlined`. Sets `LocalContentColor`. |
@@ -86,11 +86,37 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 | `EmptyState(icon, title, body, actionLabel, onAction)` | |
 | `ThemedBackground(animated) { }` | Glass blobs, scanlines, paper grain, pixel grid, neon grid, … `animated = true` on the ring screen / bedside clock. |
 | `AppSnackbarHost(hostState)` | Themed snackbars (AppScaffold uses it). |
+| `HoverCardBox(card, enabled, delayMillis) { content }` | S Pen / mouse hover details for `content` (see Hover cards). Never takes a touch; `content` keeps every gesture. |
+| `AppHoverCard(title, lines, subtitle, numerals)` with `HoverCardLine(text, icon, emphasized)` | The floating details card: title, subtitle, icon lines (emphasized = accent). Lines that don't fit the height it gets fold into "+N more". |
 
 Icons: `AppIcons.Alarm`, `AppIcons.Add`, … return the Filled/Rounded/Outlined/Sharp variant
 matching the theme (sleep sounds and stats: `BarChart`, `Grain`, `BlurOn`, `GraphicEq`, `Waves`,
 `Air`, `Fireplace`, `Forest`). Add missing symbols here rather than picking styles in features. Haptics: `val haptics = rememberAppHaptics()` (`click()`, `toggle(on)`,
 `tick()`, `confirm()`, `reject()`) respects the user's haptics setting.
+
+## Hover cards (S Pen, mouse)
+
+```kotlin
+HoverCardBox(card = { AppHoverCard(title = "06:30", subtitle = "Wake up", lines = lines) }) {
+    AlarmRow(…)                       // keeps its clicks, long press, swipe and switch
+}
+```
+
+- Compose receives S Pen hover as ordinary hover events (`ACTION_HOVER_ENTER/MOVE/EXIT` with
+  `TOOL_TYPE_STYLUS`), so no Samsung SDK is needed. `PointerType.Stylus` (and `Eraser`) and
+  `PointerType.Mouse` (DeX) take the same path; fingers never show a card (so TalkBack's touch
+  exploration doesn't either).
+- After `HoverCardDefaults.DelayMillis` (350 ms) of hovering the card floats `Gap` away from the
+  content: above it when it fits (the hand holding the pen is below the tip), otherwise below,
+  inside the system bars and `ScreenMargin`, never covering the content. It gets at most the
+  larger of the two heights, and `AppHoverCard` folds what doesn't fit into "+N more".
+- Hidden at once by: the pointer leaving (`Exit`), a press, a scroll (wheel), the content moving
+  (list scroll, swipe, the row leaving the screen), any touch on the same `AppScaffold`, and the
+  app going to the background.
+- The pointer events are only observed (initial pass, never consumed) and the popup window is
+  `FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE`, so nothing underneath changes behaviour. The theme's
+  shadow or glow gets transparent room inside the window (`ShadowSpec.extent()`).
+- It is an extra for pointer users: the content's own semantics must give TalkBack the essentials.
 
 ## Clocks
 
@@ -141,6 +167,9 @@ derive outlines, ghosts and shadows. `PaletteContrastTest` enforces ≥ 4.5:1 fo
 so infinite animations cannot stall the test clock; `AnimatedClockTest` covers the animated paths.
 `ClockLargeTextScreenshotTest`, `SegmentedScreenshotTest` and `ListsScreenshotTest` cover 200 %
 text (English and Thai), `CategoricalScreenshotTest` the category colours of every theme.
+`HoverCardScreenshotTest` shows `AppHoverCard` in all 12 themes (light and dark), folded to
+"+N more", in Thai at 200 %, and as a real popup over a list: popups are separate windows, so it
+uses `captureScreenRoboImage` (every window) instead of capturing the compose root.
 
 Robolectric draws a `ModalBottomSheet`'s wrap-content window blank, so capture sheet bodies with
 `AppSheetSurface` over the dimmed page instead of copying the sheet's look:

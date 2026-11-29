@@ -1,5 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.alarms
 
+import android.os.Looper
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,11 +16,15 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import io.github.tweeter042.alarmclock.core.designsystem.component.HoverCardDefaults
+import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
@@ -34,7 +42,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.Duration
 import java.util.TimeZone
 
 /** The real destinations of :feature:alarms in a NavHost, driven through the UI with a fake graph. */
@@ -125,5 +135,41 @@ class AlarmsFlowTest {
         compose.waitForIdle()
         compose.onNodeWithTag(AlarmsTestTags.GROUPS).assertIsDisplayed()
         compose.onNodeWithText("Hospital shifts").assertIsDisplayed()
+    }
+
+    private fun hoverWithMouse(node: SemanticsNodeInteraction) {
+        compose.mainClock.autoAdvance = false
+        node.performMouseInput {
+            enter(center)
+            moveBy(Offset(12f, 0f))
+        }
+        val wait = HoverCardDefaults.DelayMillis + 100
+        compose.mainClock.advanceTimeBy(wait)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(wait))
+    }
+
+    @Test
+    fun `hovering a stored alarm shows its details without opening it`() {
+        hoverWithMouse(compose.onNodeWithTag(AlarmsTestTags.alarm(SampleData.gym.id)))
+        val card = compose.onNodeWithTag(AlarmsTestTags.HOVER_CARD)
+        card.assertIsDisplayed()
+        card.assert(hasText("Gym"))
+        card.assert(hasText("Off, it won't ring"))
+        card.assert(hasText("Tue, Thu"))
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun `hovering the next alarm in the header shows that alarm's details`() {
+        // Tuesday 1 December 06:30 (Monday's ring is skipped).
+        val ring = TestTime.NOW.plusDays(3).withHour(6).withMinute(30).toInstant().toEpochMilli()
+        graph.engine.next.value = NextAlarm(RingKind.ALARM, SampleData.wakeUp.id, ring, "Wake up")
+        compose.waitForIdle()
+        hoverWithMouse(compose.onNodeWithText("Next alarm in 2 days 6 h · Tue 06:30"))
+        val card = compose.onNodeWithTag(AlarmsTestTags.HOVER_CARD)
+        card.assertIsDisplayed()
+        card.assert(hasText("Wake up"))
+        card.assert(hasText("Tuesday at 06:30 · in 2 days 6 h"))
+        card.assert(hasText("Weekdays · skips public holidays"))
     }
 }

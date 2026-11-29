@@ -8,6 +8,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
@@ -21,7 +22,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -38,6 +41,8 @@ data class AlarmListUiState(
     val nextAlarm: NextAlarm? = null,
     /** Holidays of the coming year ("skip next" shows which ring it skips). */
     val holidays: Set<LocalDate> = emptySet(),
+    /** Calendar rules, for the hover card of a [nextAlarm] that one of them set. */
+    val calendarRules: List<CalendarAlarmRule> = emptyList(),
     /** Multi-select mode (entered by a long press); stays on with nothing selected until closed. */
     val selectionMode: Boolean = false,
     val selection: Set<Long> = emptySet(),
@@ -67,6 +72,9 @@ sealed interface AlarmListEvent {
  * The alarm list: alarms grouped by [AlarmGroup], the next alarm, multi-select and every quick
  * action (toggle, skip, duplicate, delete with undo, test ring, naps). Collapsed groups and the
  * selection survive process death ([savedState]).
+ *
+ * @param calendarRules `graph.calendarRules.observe()`: lets the header's hover card describe a
+ *   next alarm that a calendar rule set. A failing flow only leaves that card shorter.
  */
 class AlarmListViewModel(
     private val savedState: SavedStateHandle,
@@ -74,6 +82,7 @@ class AlarmListViewModel(
     private val engine: AlarmEngine,
     private val holidayProvider: HolidayProvider,
     private val clock: UiClock = UiClock.System,
+    calendarRules: Flow<List<CalendarAlarmRule>> = flowOf(emptyList()),
 ) : ViewModel() {
 
     private val events = Channel<AlarmListEvent>(Channel.BUFFERED)
@@ -85,13 +94,20 @@ class AlarmListViewModel(
     val state: StateFlow<AlarmListUiState> = combine(
         repository.observeAlarms(),
         repository.observeGroups(),
-        combine(engine.nextAlarm, holidays) { next, dates -> next to dates },
+        combine(
+            engine.nextAlarm,
+            holidays,
+            calendarRules.catch { e ->
+                Log.w(TAG, "Calendar rules unavailable", e)
+                emit(emptyList())
+            },
+        ) { next, dates, rules -> Triple(next, dates, rules) },
         combine(
             savedState.getStateFlow(KEY_COLLAPSED, LongArray(0)),
             savedState.getStateFlow(KEY_SELECTION, LongArray(0)),
             savedState.getStateFlow(KEY_SELECTION_MODE, false),
         ) { c, s, m -> Triple(c.toSet(), s.toSet(), m) },
-    ) { alarms, groups, (next, holidayDates), (collapsedIds, selectedIds, mode) ->
+    ) { alarms, groups, (next, holidayDates, rules), (collapsedIds, selectedIds, mode) ->
         val ids = alarms.mapTo(HashSet()) { it.id }
         AlarmListUiState(
             loaded = true,
@@ -100,6 +116,7 @@ class AlarmListViewModel(
             sections = AlarmListLogic.sections(alarms, groups, collapsedIds),
             nextAlarm = next,
             holidays = holidayDates,
+            calendarRules = rules,
             selectionMode = mode && alarms.isNotEmpty(),
             // Alarms deleted elsewhere drop out of the selection.
             selection = if (mode) selectedIds.filterTo(HashSet()) { it in ids } else emptySet(),

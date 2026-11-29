@@ -36,6 +36,70 @@
     <string name="alarms_feature_weather">ปรับตามสภาพอากาศ</string>
     <string name="alarms_feature_awake_check">ตรวจว่าตื่นแล้ว</string>
     <string name="alarms_swipe_delete">ลบ</string>
+    <!-- สถานะของแถวการปลุกที่ TalkBack อ่าน -->
+    <string name="alarms_card_state_next">เปิดอยู่ ดังครั้งถัดไป %1$s</string>
+    <string name="alarms_card_state_no_ring">เปิดอยู่ แต่ยังไม่มีรอบที่จะดัง</string>
+    <string name="alarms_card_state_group_off">เปิดอยู่ แต่กลุ่มของการปลุกนี้ปิดอยู่</string>
+
+    <!-- การ์ดรายละเอียดเมื่อชี้ S Pen หรือเมาส์เหนือการปลุก -->
+    <string name="alarms_hover_next">%1$s · %2$s</string>
+    <string name="alarms_hover_off">ปิดอยู่ จะไม่ดัง</string>
+    <string name="alarms_hover_no_ring">ยังไม่มีรอบที่จะดัง</string>
+    <string name="alarms_hover_once_on">ครั้งเดียว %1$s</string>
+    <string name="alarms_hover_repeat_holidays">%1$s · ข้ามวันหยุดนักขัตฤกษ์</string>
+    <string name="alarms_hover_calendar">ตามปฏิทิน ก่อนนัดแรกของวัน %1$s</string>
+    <string name="alarms_hover_calendar_at_start">ตามปฏิทิน ตอนนัดแรกของวันเริ่ม</string>
+    <string name="alarms_hover_calendar_rule">ตั้งจากกฎปลุกตามปฏิทิน</string>
+    <string name="alarms_hover_nap">งีบหลับ ดังครั้งเดียว</string>
+    <string name="alarms_hover_vibration">การสั่น: %1$s</string>
+    <string name="alarms_hover_no_vibration">ไม่สั่น</string>
+    <string name="alarms_hover_snooze">เลื่อนปลุกครั้งละ %1$s %2$s</string>
+    <string name="alarms_hover_snooze_unlimited">เลื่อนปลุกครั้งละ %1$s ได้ไม่จำกัด</string>
+    <string name="alarms_hover_no_snooze">เลื่อนปลุกไม่ได้</string>
+    <string name="alarms_difficulty_easy">ง่าย</string>
+    <string name="alarms_difficulty_medium">ปานกลาง</string>
+    <string name="alarms_difficulty_hard">ยาก</string>
+    <string name="alarms_difficulty_expert">ยากมาก</string>
+    <plurals name="alarms_mission_count_problems">
+        <item quantity="other">%1$s ข้อ</item>
+    </plurals>
+    <plurals name="alarms_mission_count_shakes">
+        <item quantity="other">%1$s ครั้ง</item>
+    </plurals>
+    <plurals name="alarms_mission_count_steps">
+        <item quantity="other">%1$s ก้าว</item>
+    </plurals>
+    <plurals name="alarms_mission_count_sentences">
+        <item quantity="other">%1$s ประโยค</item>
+    </plurals>
+    <plurals name="alarms_mission_count_rounds">
+        <item quantity="other">%1$s รอบ</item>
+    </plurals>
+    <plurals name="alarms_mission_count_words">
+        <item quantity="other">%1$s คำ</item>
+    </plurals>
+    <string name="alarms_hover_spen_only">ใช้ S Pen เท่านั้น</string>
+    <plurals name="alarms_hover_more_missions">
+        <item quantity="other">และอีก %1$s ภารกิจ</item>
+    </plurals>
+    <plurals name="alarms_hover_more">
+        <item quantity="other">และอีก %1$s รายการ</item>
+    </plurals>
+    <string name="alarms_hover_smart_wake">ปลุกอัจฉริยะ ก่อนเวลาได้ไม่เกิน %1$s · %2$s</string>
+    <string name="alarms_hover_sunrise">แสงรุ่งอรุณเริ่มก่อนปลุก %1$s · %2$s</string>
+    <string name="alarms_hover_sunrise_screen">หน้าจอ</string>
+    <string name="alarms_hover_sunrise_lights">ไฟ SmartThings</string>
+    <string name="alarms_hover_sunrise_both">หน้าจอและไฟ SmartThings</string>
+    <string name="alarms_hover_weather">ปลุกเร็วขึ้นได้ถึง %1$s · %2$s</string>
+    <string name="alarms_hover_bedtime">เตือนเข้านอน: %1$s</string>
+    <string name="alarms_hover_awake">ตรวจว่าตื่นแล้วหรือยัง %1$s หลังปิดปลุก</string>
+    <string name="alarms_hover_briefing_during">สรุปยามเช้าระหว่างที่ปลุกดัง</string>
+    <string name="alarms_hover_briefing_after">สรุปยามเช้าหลังปิดปลุก</string>
+    <string name="alarms_hover_scene_ring">SmartThings: %1$s เมื่อปลุกดัง</string>
+    <string name="alarms_hover_scene_dismiss">SmartThings: %1$s เมื่อปิดปลุก</string>
+    <string name="alarms_hover_scene_unnamed">ฉาก</string>
+    <string name="alarms_hover_opens">เปิด %1$s หลังปิดปลุก</string>
+    <string name="alarms_hover_routine">กิจวัตรยามเช้าหลังปิดปลุก</string>
 
     <!-- Multi-select -->
     <plurals name="alarms_selection_title">

@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -70,6 +71,10 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.ThemeTokens
  * the status bar; pass the content [PaddingValues] to your scrolling container.
  *
  * The content must scroll (LazyColumn / verticalScroll) for the header to collapse.
+ *
+ * [subtitleHoverCard] floats next to the subtitle while an S Pen or mouse hovers over it (see
+ * [HoverCardBox]), e.g. the details of the alarm a "Next alarm …" subtitle names. Any touch on
+ * the screen hides the hover cards in it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,31 +90,36 @@ fun AppScaffold(
     snackbarHostState: SnackbarHostState? = null,
     animatedBackground: Boolean = false,
     contentWindowInsets: WindowInsets = ScaffoldDefaults.contentWindowInsets,
+    subtitleHoverCard: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val tokens = AppTheme.tokens
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    ThemedBackground(modifier.fillMaxSize(), animated = animatedBackground) {
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = {
-                CollapsingHeader(
-                    title = title,
-                    subtitle = subtitle,
-                    navigationIcon = navigationIcon,
-                    actions = actions,
-                    scrollBehavior = scrollBehavior,
-                    largeTitle = largeTitle,
-                )
-            },
-            bottomBar = bottomBar,
-            floatingActionButton = floatingActionButton,
-            snackbarHost = { if (snackbarHostState != null) AppSnackbarHost(snackbarHostState) },
-            containerColor = Color.Transparent,
-            contentColor = tokens.colors.onBackground,
-            contentWindowInsets = contentWindowInsets,
-            content = content,
-        )
+    val hoverCards = remember { HoverCardHost() }
+    ThemedBackground(modifier.fillMaxSize().reportPresses(hoverCards), animated = animatedBackground) {
+        CompositionLocalProvider(LocalHoverCardHost provides hoverCards) {
+            Scaffold(
+                modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                topBar = {
+                    CollapsingHeader(
+                        title = title,
+                        subtitle = subtitle,
+                        subtitleHoverCard = subtitleHoverCard,
+                        navigationIcon = navigationIcon,
+                        actions = actions,
+                        scrollBehavior = scrollBehavior,
+                        largeTitle = largeTitle,
+                    )
+                },
+                bottomBar = bottomBar,
+                floatingActionButton = floatingActionButton,
+                snackbarHost = { if (snackbarHostState != null) AppSnackbarHost(snackbarHostState) },
+                containerColor = Color.Transparent,
+                contentColor = tokens.colors.onBackground,
+                contentWindowInsets = contentWindowInsets,
+                content = content,
+            )
+        }
     }
 }
 
@@ -127,6 +137,7 @@ private val CollapsedHeight = 64.dp
 private fun CollapsingHeader(
     title: String,
     subtitle: String?,
+    subtitleHoverCard: (@Composable () -> Unit)?,
     navigationIcon: (@Composable () -> Unit)?,
     actions: @Composable RowScope.() -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
@@ -164,6 +175,9 @@ private fun CollapsingHeader(
                 LargeTitle(
                     title = title,
                     subtitle = subtitle,
+                    subtitleHoverCard = subtitleHoverCard,
+                    // Not while the large title fades out (it is hardly visible then).
+                    subtitleHoverEnabled = fraction < 0.5f,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = tokens.spacing.screen, end = tokens.spacing.screen, bottom = 18.dp)
@@ -203,19 +217,27 @@ private fun barTitle(title: String, tokens: ThemeTokens) =
     if (tokens.traits.headerDecor == HeaderDecor.Prompt) "> $title" else title
 
 @Composable
-private fun LargeTitle(title: String, subtitle: String?, modifier: Modifier) {
+private fun LargeTitle(
+    title: String,
+    subtitle: String?,
+    subtitleHoverCard: (@Composable () -> Unit)?,
+    subtitleHoverEnabled: Boolean,
+    modifier: Modifier,
+) {
     val tokens = AppTheme.tokens
     val c = tokens.colors
     val decor = tokens.traits.headerDecor
     Column(modifier.semantics(mergeDescendants = false) { heading() }) {
         if (decor == HeaderDecor.Masthead && subtitle != null) {
-            Text(
-                text = subtitle.uppercase(currentLocale),
-                style = tokens.typography.sectionLabel.forText(subtitle),
-                color = c.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            SubtitleHover(subtitleHoverCard, subtitleHoverEnabled) {
+                Text(
+                    text = subtitle.uppercase(currentLocale),
+                    style = tokens.typography.sectionLabel.forText(subtitle),
+                    color = c.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Spacer(Modifier.height(4.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,37 +265,47 @@ private fun LargeTitle(title: String, subtitle: String?, modifier: Modifier) {
             }
             HeaderDecor.Rule -> if (subtitle != null) {
                 Spacer(Modifier.height(10.dp))
-                Box(
-                    Modifier
-                        .themedContainer(
-                            tokens.shapes.chip,
-                            SolidColor(if (tokens.border.outlineFilledControls) c.accent else c.surfaceVariant),
-                            filledControlBorder() ?: ContainerBorder(1.dp, c.outline),
-                            tokens.smallShadow,
+                SubtitleHover(subtitleHoverCard, subtitleHoverEnabled) {
+                    Box(
+                        Modifier
+                            .themedContainer(
+                                tokens.shapes.chip,
+                                SolidColor(if (tokens.border.outlineFilledControls) c.accent else c.surfaceVariant),
+                                filledControlBorder() ?: ContainerBorder(1.dp, c.outline),
+                                tokens.smallShadow,
+                            )
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(
+                            subtitle.uppercase(currentLocale),
+                            style = tokens.typography.labelLarge.forText(subtitle),
+                            color = if (tokens.border.outlineFilledControls) c.onAccent else c.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                ) {
-                    Text(
-                        subtitle.uppercase(currentLocale),
-                        style = tokens.typography.labelLarge.forText(subtitle),
-                        color = if (tokens.border.outlineFilledControls) c.onAccent else c.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    }
                 }
             }
             else -> if (subtitle != null) {
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    text = subtitle,
-                    style = tokens.typography.bodyLarge,
-                    color = c.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                SubtitleHover(subtitleHoverCard, subtitleHoverEnabled) {
+                    Text(
+                        text = subtitle,
+                        style = tokens.typography.bodyLarge,
+                        color = c.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
+}
+
+/** [content] with the subtitle's hover card, if the screen has one (otherwise exactly [content]). */
+@Composable
+private fun SubtitleHover(card: (@Composable () -> Unit)?, enabled: Boolean, content: @Composable () -> Unit) {
+    if (card == null) content() else HoverCardBox(card = card, enabled = enabled, content = content)
 }
 
 /** A blinking block cursor (Terminal). Static with reduce motion. */

@@ -178,10 +178,10 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   Buddhist year), pickers (time/date/duration), permission helpers, `TopLevelActions`,
   `NextAlarmBanner`, `ErrorState` (shows `LocalizedError`), `appViewModel { graph -> … }`.
 - `core/alarm/README.md` — how the ring screen, timers, watch bridge and app use the engine.
-- Feature modules (`feature/<name>/README.md`: missions, ringing, clock, sleep, integrations,
-  connected, widgets, settings), `shared/wearprotocol/README.md` (paths, payloads, compatibility)
-  and `wear/README.md` describe their wiring, manifest entries, notification channels and entry
-  points.
+- Feature modules (`feature/<name>/README.md`: alarms, missions, ringing, clock, sleep,
+  integrations, connected, widgets, settings), `shared/wearprotocol/README.md` (paths, payloads,
+  compatibility) and `wear/README.md` describe their wiring, manifest entries, notification
+  channels and entry points.
 
 Opening the main activity from anywhere: `core.ui.navigation.MainIntents` —
 `main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`alarms`, `new_alarm`,
@@ -252,6 +252,9 @@ one notification and one vibration). The stopwatch is one for both: last writer 
 - Compose state: `collectAsStateWithLifecycle()`, `rememberSaveable` for form state, no blocking I/O on main.
 - Accessibility: every icon-only control has `contentDescription`; touch targets ≥ 48 dp; supports font
   scale up to 200 %; TalkBack order sensible; respect `AccessibilitySettings` (large buttons, reduce motion).
+- Details on S Pen / mouse hover: `HoverCardBox` + `AppHoverCard` (core:designsystem). They only watch
+  the pointer (the element keeps its gestures) and are an extra for pointer users: the element's own
+  semantics must still give TalkBack the essentials.
 - Time/date text goes through `core:ui` formatters, which honour 12/24 h, Thai numerals and Buddhist year.
 
 ### 5.2 Strings & languages
@@ -361,3 +364,6 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
 - Install requires temporarily disabling **Auto Blocker** (Settings › Security and privacy › Auto Blocker).
 - S Pen: Air actions media-key presses are handled via a `MediaSession` while ringing
   (`DismissConfig.mediaButton`); the handwriting mission uses ML Kit Digital Ink with stylus detection.
+  Hovering the S Pen over an alarm (or the "Next alarm" subtitle) shows its details
+  (`feature/alarms/README.md`): Compose gets S Pen hover as ordinary hover events
+  (`TOOL_TYPE_STYLUS`), so no Samsung SDK is needed, and a mouse in DeX works the same way.
