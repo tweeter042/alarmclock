@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Science Blog</title>
+  <link href="https://blog.example.org/" rel="alternate" />
+  <link href="https://blog.example.org/feed.atom" rel="self" />
+  <updated>2026-11-29T05:00:00+07:00</updated>
+  <id>urn:uuid:feed</id>
+  <entry>
+    <title type="html">Why the sky looks orange at dawn &#8211; explained</title>
+    <link rel="self" href="https://blog.example.org/api/1" />
+    <link rel="alternate" href="https://blog.example.org/dawn" />
+    <id>urn:uuid:1</id>
+    <published>2026-11-29T05:00:00+07:00</published>
+    <updated>2026-11-29T06:00:00+07:00</updated>
+    <author><name>Writer</name></author>
+    <source><title>Some other feed</title></source>
+  </entry>
+  <entry>
+    <title>Sleep cycles, measured</title>
+    <link href="https://blog.example.org/sleep" />
+    <id>urn:uuid:2</id>
+    <updated>2026-11-27T20:00:00Z</updated>
+  </entry>
+</feed>

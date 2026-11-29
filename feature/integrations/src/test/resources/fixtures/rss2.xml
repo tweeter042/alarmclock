@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Morning Desk</title>
+    <link>https://news.example.com/</link>
+    <atom:link href="https://news.example.com/rss" rel="self" type="application/rss+xml" />
+    <description>Example headlines</description>
+    <item>
+      <title>Rain expected across Bangkok this afternoon</title>
+      <link>https://news.example.com/rain</link>
+      <pubDate>Sun, 29 Nov 2026 06:30:00 +0700</pubDate>
+      <guid isPermaLink="false">rain-1</guid>
+      <media:group><media:title>Video: clouds over the river</media:title></media:group>
+    </item>
+    <item>
+      <title><![CDATA[<b>Markets</b> open higher &amp; steady]]></title>
+      <guid>https://news.example.com/markets</guid>
+      <dc:date>2026-11-28T23:15:00Z</dc:date>
+      <source url="https://wire.example.com">Example Wire</source>
+    </item>
+    <item>
+      <description>An item without a title is skipped.</description>
+    </item>
+    <item>
+      <title>Night trains return to the northern line</title>
+      <link>https://news.example.com/trains</link>
+      <pubDate>28 Nov 2026 18:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>
