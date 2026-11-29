@@ -45,7 +45,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import java.time.DayOfWeek
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** An assist chip: a compact action ("+5 min", "Weekdays"). */
 @Composable
@@ -103,7 +102,7 @@ private fun ChipImpl(
         traits.cardFill == CardFill.Frosted -> { fill = c.card; content = c.onSurface; border = ContainerBorder(1.dp, c.cardBorder) }
         else -> { fill = Color.Transparent; content = c.onSurface; border = ContainerBorder(1.dp, c.outline, dashed = traits.bracketedLabels) }
     }
-    val label = text.let { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it }
+    val label = text.let { if (traits.uppercaseLabels) it.uppercase(currentLocale) else it }
     val clickModifier = if (toggle) {
         Modifier.toggleable(
             value = selected,
@@ -176,7 +175,7 @@ fun DayOfWeekSelector(
     val tokens = AppTheme.tokens
     val c = tokens.colors
     val haptics = rememberAppHaptics()
-    val first = if (firstDayOfWeek in 1..7) firstDayOfWeek else WeekFields.of(Locale.getDefault()).firstDayOfWeek.value
+    val first = if (firstDayOfWeek in 1..7) firstDayOfWeek else WeekFields.of(currentLocale).firstDayOfWeek.value
     val days = (0 until 7).map { ((first - 1 + it) % 7) + 1 }
     val narrow = days.map { stringResource(dayNarrowRes(it)) }
     val full = days.map { stringResource(dayFullRes(it)) }

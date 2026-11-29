@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -41,7 +42,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.HeaderDecor
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ThemeTokens
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
-import java.util.Locale
 
 /**
  * A list row: optional leading icon (in a themed container, [leadingIconTone] Danger for
@@ -130,7 +130,7 @@ private fun ListRowLayout(
         Column(Modifier.weight(1f)) {
             if (overline != null) {
                 Text(
-                    text = overline.let { if (tokens.traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it },
+                    text = overline.let { if (tokens.traits.uppercaseLabels) it.uppercase(LocalConfiguration.current.locales[0]) else it },
                     style = tokens.typography.labelMedium,
                     color = c.onSurfaceVariant.dim(alpha),
                     maxLines = 1,
@@ -263,9 +263,10 @@ fun SectionHeader(
     val tokens = AppTheme.tokens
     val c = tokens.colors
     val traits = tokens.traits
+    val locale = LocalConfiguration.current.locales[0]
     val label = when {
         traits.bracketedLabels -> "# $text"
-        traits.uppercaseLabels -> text.uppercase(Locale.getDefault())
+        traits.uppercaseLabels -> text.uppercase(locale)
         else -> text
     }
     val color = when {

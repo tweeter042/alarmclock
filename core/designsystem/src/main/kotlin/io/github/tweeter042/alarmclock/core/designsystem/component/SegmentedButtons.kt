@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextMeasurer
@@ -47,13 +48,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.CardFill
 import io.github.tweeter042.alarmclock.core.designsystem.theme.NavIndicator
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
-import java.util.Locale
 import kotlin.math.ceil
 
 /**
@@ -77,7 +78,8 @@ fun AppSegmentedButtons(
     if (options.isEmpty()) return
     val tokens = AppTheme.tokens
     val traits = tokens.traits
-    val labels = options.map { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it }
+    val locale = LocalConfiguration.current.locales[0]
+    val labels = options.map { if (traits.uppercaseLabels) it.uppercase(locale) else it }
     val hasIcon = options.indices.map { icons?.getOrNull(it) != null }
     // Bold, as the selected segment is drawn, so selecting never changes the layout.
     val measureStyle = tokens.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
@@ -265,7 +267,7 @@ private fun HorizontalSegments(state: SegmentsState, v: SegmentVisuals, segmentW
             val indicatorX by animateDpAsState(segmentWidth * state.index, tokens.motion.spec(), label = "segment")
             Box(
                 Modifier
-                    .offset(x = indicatorX)
+                    .offset { IntOffset(indicatorX.roundToPx(), 0) }
                     .width(segmentWidth)
                     .fillMaxHeight()
                     .padding(v.indicatorInset)
