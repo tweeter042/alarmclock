@@ -75,4 +75,5 @@ stored in device-protected storage so the photo mission can show them at any tim
 
 `./gradlew :feature:missions:testDebugUnitTest` runs the JVM and Robolectric tests and writes
 Roborazzi screenshots (Minimal light, Brutal light, Neon dark, Thai, 200 % font) to
-`build/screenshots-out/`.
+`build/screenshots-out/`; the editor's sheets are drawn with `AppSheetSurface`, exactly as
+`AppBottomSheet` draws them.
