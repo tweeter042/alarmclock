@@ -60,6 +60,8 @@ import io.github.tweeter042.alarmclock.feature.connected.ui.common.HelpText
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.InfoCard
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.Load
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.StatusHeader
+import io.github.tweeter042.alarmclock.feature.connected.ui.common.RowButtons
+import io.github.tweeter042.alarmclock.feature.connected.ui.common.isLargeFont
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.StatusTone
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.Steps
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.toneColor
@@ -506,33 +508,31 @@ private fun DeviceRow(device: SmartDevice, running: Boolean, actions: SmartThing
         .filter { it.isNotBlank() }
         .joinToString(stringResource(R.string.conn_dot_separator))
         .ifBlank { null }
+    val switchable = SmartThingsCommands.SWITCH in device.capabilities
+    val buttons: @Composable () -> Unit = {
+        AppButton(
+            text = stringResource(R.string.conn_st_device_on),
+            onClick = { actions.onTestDevice(device, true) },
+            variant = AppButtonVariant.Text,
+            size = AppButtonSize.Small,
+            enabled = !running,
+        )
+        AppButton(
+            text = stringResource(R.string.conn_st_device_off),
+            onClick = { actions.onTestDevice(device, false) },
+            variant = AppButtonVariant.Text,
+            size = AppButtonSize.Small,
+            enabled = !running,
+        )
+    }
+    val large = isLargeFont()
     AppListItem(
         headline = device.name,
         supporting = supporting,
         leadingIcon = if (SmartThingsCommands.SWITCH_LEVEL in device.capabilities) AppIcons.Lightbulb else AppIcons.Devices,
-        trailing = if (SmartThingsCommands.SWITCH in device.capabilities) {
-            {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppButton(
-                        text = stringResource(R.string.conn_st_device_on),
-                        onClick = { actions.onTestDevice(device, true) },
-                        variant = AppButtonVariant.Text,
-                        size = AppButtonSize.Small,
-                        enabled = !running,
-                    )
-                    AppButton(
-                        text = stringResource(R.string.conn_st_device_off),
-                        onClick = { actions.onTestDevice(device, false) },
-                        variant = AppButtonVariant.Text,
-                        size = AppButtonSize.Small,
-                        enabled = !running,
-                    )
-                }
-            }
-        } else {
-            null
-        },
+        trailing = if (switchable && !large) ({ Row(verticalAlignment = Alignment.CenterVertically) { buttons() } }) else null,
     )
+    if (switchable && large) RowButtons { buttons() }
 }
 
 /** "Dimmable · Colour temperature" for the capabilities the app uses. */
@@ -558,22 +558,21 @@ private fun ScenesGroup(state: SmartThingsUiState, actions: SmartThingsActions) 
                 if (scenes.value.isEmpty()) {
                     BodyText(stringResource(R.string.conn_st_no_scenes))
                 } else {
+                    val large = isLargeFont()
                     scenes.value.forEachIndexed { index, scene ->
                         if (index > 0) GroupDivider()
-                        AppListItem(
-                            headline = scene.name,
-                            leadingIcon = AppIcons.Sparkle,
-                            trailing = {
-                                AppButton(
-                                    text = stringResource(R.string.conn_st_scene_run),
-                                    onClick = { actions.onRunScene(scene) },
-                                    variant = AppButtonVariant.Tonal,
-                                    size = AppButtonSize.Small,
-                                    enabled = scene.id !in state.running,
-                                    leadingIcon = AppIcons.Play,
-                                )
-                            },
-                        )
+                        val run: @Composable () -> Unit = {
+                            AppButton(
+                                text = stringResource(R.string.conn_st_scene_run),
+                                onClick = { actions.onRunScene(scene) },
+                                variant = AppButtonVariant.Tonal,
+                                size = AppButtonSize.Small,
+                                enabled = scene.id !in state.running,
+                                leadingIcon = AppIcons.Play,
+                            )
+                        }
+                        AppListItem(headline = scene.name, leadingIcon = AppIcons.Sparkle, trailing = if (large) null else run)
+                        if (large) RowButtons { run() }
                     }
                 }
             }

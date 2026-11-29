@@ -172,13 +172,5 @@ internal fun SetupField(modifier: Modifier, onOpenSetup: () -> Unit, hint: Strin
         onClick = onOpenSetup,
         onClickLabel = stringResource(R.string.conn_picker_set_up),
         modifier = modifier,
-        trailing = {
-            AppButton(
-                text = stringResource(R.string.conn_picker_set_up),
-                onClick = onOpenSetup,
-                variant = AppButtonVariant.Text,
-                size = AppButtonSize.Small,
-            )
-        },
     )
 }

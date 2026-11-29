@@ -344,6 +344,22 @@ internal fun CopyButton(text: String) {
     )
 }
 
+/**
+ * True at large font scales (dynamic type, plus the app's own text size): buttons then go under
+ * the text of a row instead of squeezing it from the side.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun isLargeFont(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale >= LARGE_FONT_SCALE
+
+private const val LARGE_FONT_SCALE = 1.5f
+
+/** Buttons under a list row's text, lined up with it (past the 40 dp leading icon). */
+@Composable
+internal fun RowButtons(content: @Composable () -> Unit) {
+    ButtonRow(Modifier.padding(start = 40.dp + AppTheme.spacing.lg), content = content)
+}
+
 /** Trailing small spacer used between stacked groups inside a card. */
 @Composable
 internal fun GroupSpacer(height: Dp = AppTheme.spacing.xs) {

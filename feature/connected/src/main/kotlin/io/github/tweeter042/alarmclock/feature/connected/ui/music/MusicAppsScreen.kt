@@ -35,6 +35,8 @@ import io.github.tweeter042.alarmclock.feature.connected.ui.common.HelpText
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.InfoCard
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.StatusHeader
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.StatusTone
+import io.github.tweeter042.alarmclock.feature.connected.ui.common.RowButtons
+import io.github.tweeter042.alarmclock.feature.connected.ui.common.isLargeFont
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.toneColor
 
 internal class MusicAppsActions(
@@ -65,20 +67,21 @@ internal fun MusicAppsScreen(state: MusicAppsUiState, actions: MusicAppsActions,
                 when {
                     !state.loaded -> LoadingState()
                     state.apps.isEmpty() -> BodyText(stringResource(R.string.conn_music_none))
-                    else -> state.apps.forEachIndexed { index, app ->
-                        if (index > 0) GroupDivider()
-                        AppListItem(
-                            headline = app.label,
-                            leading = { AppIconImage(app.packageName) },
-                            trailing = {
+                    else -> {
+                        val large = isLargeFont()
+                        state.apps.forEachIndexed { index, app ->
+                            if (index > 0) GroupDivider()
+                            val open: @Composable () -> Unit = {
                                 AppButton(
                                     text = stringResource(R.string.conn_music_open),
                                     onClick = { actions.onOpen(app) },
                                     variant = AppButtonVariant.Text,
                                     size = AppButtonSize.Small,
                                 )
-                            },
-                        )
+                            }
+                            AppListItem(headline = app.label, leading = { AppIconImage(app.packageName) }, trailing = if (large) null else open)
+                            if (large) RowButtons { open() }
+                        }
                     }
                 }
             }
