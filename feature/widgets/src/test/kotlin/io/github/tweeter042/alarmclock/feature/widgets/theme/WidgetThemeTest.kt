@@ -1,0 +1,119 @@
+package io.github.tweeter042.alarmclock.feature.widgets.theme
+
+import io.github.tweeter042.alarmclock.core.model.font.FontIds
+import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
+import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
+import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
+import io.github.tweeter042.alarmclock.core.model.theme.DYNAMIC_PALETTE_ID
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WidgetThemeTest {
+
+    @Test
+    fun `follows the user's theme, palette and dark mode`() {
+        val sand = WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MINIMAL, paletteByTheme = mapOf(ThemeId.MINIMAL to "sand")))
+        assertEquals("sand", sand.paletteId)
+        assertEquals(WidgetDarkMode.SYSTEM, sand.mode)
+        val palette = ThemeCatalog.palette(ThemeId.MINIMAL, "sand")
+        assertEquals(palette.light, sand.light)
+        assertEquals(palette.dark, sand.dark)
+        assertEquals(WidgetDarkMode.LIGHT, WidgetThemeSpec.from(AppearanceSettings(darkMode = DarkModePref.LIGHT)).mode)
+        assertEquals(WidgetDarkMode.DARK, WidgetThemeSpec.from(AppearanceSettings(darkMode = DarkModePref.DARK)).mode)
+    }
+
+    @Test
+    fun `dark-only themes are always dark`() {
+        for (id in listOf(ThemeId.NEON, ThemeId.TERMINAL, ThemeId.AMOLED)) {
+            assertEquals(id.name, WidgetDarkMode.DARK, WidgetThemeSpec.from(AppearanceSettings(themeId = id, darkMode = DarkModePref.LIGHT)).mode)
+        }
+    }
+
+    @Test
+    fun `following the system gives light and dark colours, a fixed mode one colour`() {
+        val system = WidgetColors.from(WidgetThemeSpec.from(AppearanceSettings()))
+        assertTrue(system.background is WidgetColor.DayNight)
+        val dark = WidgetColors.from(WidgetThemeSpec.from(AppearanceSettings(darkMode = DarkModePref.DARK)))
+        val expected = ThemeCatalog.palette(ThemeId.MINIMAL, null).dark.background.toInt()
+        assertEquals(WidgetColor.Fixed(expected), dark.background)
+    }
+
+    @Test
+    fun `material you with the wallpaper palette uses the system's dynamic colours`() {
+        val spec = WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU, paletteByTheme = mapOf(ThemeId.MATERIAL_YOU to DYNAMIC_PALETTE_ID)))
+        assertTrue(spec.dynamic)
+        val colors = WidgetColors.from(spec)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.PRIMARY, WidgetDarkMode.SYSTEM), colors.primary)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.WIDGET_BACKGROUND, WidgetDarkMode.SYSTEM), colors.background)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.ON_SURFACE, WidgetDarkMode.SYSTEM), colors.onBackground)
+        val forcedDark = WidgetColors.from(spec.copy(mode = WidgetDarkMode.DARK))
+        assertEquals(WidgetColor.Dynamic(DynamicRole.PRIMARY, WidgetDarkMode.DARK), forcedDark.primary)
+    }
+
+    @Test
+    fun `a fixed material you palette uses its own colours`() {
+        val palette = ThemeCatalog.theme(ThemeId.MATERIAL_YOU).palettes.first { it.id != DYNAMIC_PALETTE_ID }
+        val spec = WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU, paletteByTheme = mapOf(ThemeId.MATERIAL_YOU to palette.id)))
+        assertFalse(spec.dynamic)
+        val colors = WidgetColors.from(spec)
+        assertFalse(colors.primary is WidgetColor.Dynamic)
+    }
+
+    @Test
+    fun `dynamic roles use one tonal palette entry per variant`() {
+        for (role in DynamicRole.entries) {
+            assertNotEquals(role.name, role.light, role.dark)
+        }
+        assertEquals(android.R.color.system_accent1_600, DynamicRole.PRIMARY.light)
+        assertEquals(android.R.color.system_accent1_200, DynamicRole.PRIMARY.dark)
+    }
+
+    @Test
+    fun `glass widgets are translucent`() {
+        val colors = WidgetColors.from(WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.GLASS, darkMode = DarkModePref.LIGHT)))
+        val background = (colors.background as WidgetColor.Fixed).argb
+        val alpha = background ushr 24
+        assertTrue("alpha $alpha", alpha in 150..230)
+    }
+
+    @Test
+    fun `high contrast makes secondary text and outlines full strength`() {
+        val colors = WidgetColors.from(WidgetThemeSpec.from(AppearanceSettings(), AccessibilitySettings(highContrast = true)))
+        assertEquals(colors.onBackground, colors.muted)
+        assertEquals(colors.onBackground, colors.outline)
+    }
+
+    @Test
+    fun `every theme has a style that follows its design language`() {
+        for (id in ThemeId.entries) {
+            val style = WidgetStyle.of(id)
+            assertTrue(style.cornerRadius >= 0f)
+        }
+        assertEquals(0f, WidgetStyle.of(ThemeId.BRUTAL).cornerRadius)
+        assertTrue(WidgetStyle.of(ThemeId.BRUTAL).hasShadow)
+        assertTrue(WidgetStyle.of(ThemeId.PIXEL).hasShadow)
+        assertFalse(WidgetStyle.of(ThemeId.MINIMAL).hasShadow)
+        assertEquals(28f, WidgetStyle.of(ThemeId.GLASS).cornerRadius)
+        assertTrue(WidgetStyle.of(ThemeId.GLASS).frosted)
+        assertTrue(WidgetStyle.of(ThemeId.MATERIAL_YOU).systemCorners)
+        assertEquals("> Alarms", WidgetStyle.of(ThemeId.TERMINAL).title("Alarms"))
+        assertEquals("SKIP", WidgetStyle.of(ThemeId.BRUTAL).label("Skip"))
+    }
+
+    @Test
+    fun `clock font is the theme's unless the user picked one widgets can show`() {
+        assertEquals(WidgetClockFont.SHARE_TECH_MONO, WidgetStyle.clockFont(ThemeId.RETRO_LCD, FontIds.THEME_DEFAULT))
+        assertEquals(WidgetClockFont.ORBITRON, WidgetStyle.clockFont(ThemeId.MINIMAL, "orbitron"))
+        assertEquals(WidgetClockFont.INTER, WidgetStyle.clockFont(ThemeId.MINIMAL, FontIds.SYSTEM))
+        assertEquals(WidgetClockFont.INTER, WidgetStyle.clockFont(ThemeId.MINIMAL, "custom:mine.ttf"))
+        // Every theme's own clock font has a widget layout.
+        for (theme in ThemeCatalog.themes) {
+            assertTrue(theme.id.name, WidgetClockFont.byFontId(theme.defaultClockFontId) != null)
+        }
+    }
+}

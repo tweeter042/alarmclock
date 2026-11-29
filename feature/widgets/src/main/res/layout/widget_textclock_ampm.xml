@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AM/PM next to the live clock; empty with a 24-hour clock. -->
+<TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_textclock_ampm"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:format12Hour="a"
+    android:format24Hour=""
+    android:importantForAccessibility="no"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textSize="14sp" />

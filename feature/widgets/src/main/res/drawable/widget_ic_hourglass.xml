@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material Icons (Rounded), Apache License 2.0. Same glyph as core:designsystem AppIcons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M8,2 C6.9,2 6,2.9 6,4 l0.01,3.18 c0,0.53 0.21,1.03 0.58,1.41 L10,12 l-3.41,3.43 c-0.37,0.37 -0.58,0.88 -0.58,1.41 L6,20 c0,1.1 0.9,2 2,2 h8 c1.1,0 2,-0.9 2,-2 v-3.16 c0,-0.53 -0.21,-1.04 -0.58,-1.41 L14,12 l3.41,-3.4 C17.79,8.22 18,7.71 18,7.18 V4 c0,-1.1 -0.9,-2 -2,-2 H8 Z M16,16.91 V19 c0,0.55 -0.45,1 -1,1 H9 c-0.55,0 -1,-0.45 -1,-1 v-2.09 c0,-0.27 0.11,-0.52 0.29,-0.71 L12,12.5 l3.71,3.71 C15.89,16.39 16,16.65 16,16.91 Z" />
+</vector>

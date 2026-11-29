@@ -6,6 +6,15 @@ plugins {
 
 android {
     namespace = "io.github.tweeter042.alarmclock.feature.widgets"
+
+    testOptions {
+        unitTests.all {
+            // Roborazzi without its Gradle plugin: always record, PNGs go to build/screenshots-out/.
+            it.systemProperty("roborazzi.test.record", "true")
+            it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            it.maxHeapSize = "3g"
+        }
+    }
 }
 
 dependencies {

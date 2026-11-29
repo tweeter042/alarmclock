@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An alarm time in the space_mono clock font (core:designsystem). The app sets the size to fit the widget. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widget_time"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/space_mono_700"
+    android:importantForAccessibility="no"
+    android:includeFontPadding="false"
+    android:maxLines="1"
+    android:textSize="32dp"
+    tools:ignore="SpUsage" />

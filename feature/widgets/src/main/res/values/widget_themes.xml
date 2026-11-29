@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Windows of this module's activities. They have no window content of their own: the
+        AlarmClock intent and automation activities only act and confirm with a toast, the skip
+        confirmation draws a themed bottom sheet (AlarmClockAppRoot) over whatever is behind.
+    -->
+    <style name="Theme.AlarmClock.Widgets.Translucent" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Trampolines that finish in onCreate (tile long-press). -->
+    <style name="Theme.AlarmClock.Widgets.NoDisplay" parent="android:Theme.NoDisplay" />
+</resources>
