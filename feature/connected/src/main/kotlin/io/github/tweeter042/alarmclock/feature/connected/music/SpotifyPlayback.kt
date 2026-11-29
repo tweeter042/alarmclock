@@ -9,6 +9,8 @@ import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.service.media.MediaBrowserService
 import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
@@ -16,6 +18,8 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -39,20 +43,36 @@ internal object SpotifyAudibility {
         if (max <= 0) return current
         return maxOf(current, ceil(max * MIN_VOLUME_FRACTION).toInt()).coerceAtMost(max)
     }
+
+    /**
+     * True if a session in [state] (PlaybackState.STATE_…) with [playbackType]
+     * (MediaController.PlaybackInfo.PLAYBACK_TYPE_…) plays on this phone. Playback on another device
+     * (Spotify Connect: a remote session that only mirrors PLAYING) wakes nobody here.
+     */
+    fun playingHere(state: Int?, playbackType: Int?): Boolean =
+        state == PlaybackState.STATE_PLAYING && playbackType != MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE
 }
 
 /**
  * EXPERIMENTAL Spotify playback as an alarm sound: connects to Spotify's media browser service
  * (android.media.browse.MediaBrowser), asks it to play the URI and confirms through the media
- * session's PlaybackState. Anything unexpected (Spotify missing, not logged in, the service refusing
- * this app, DND, no playback within [CONFIRM_TIMEOUT_MILLIS]) returns false and the engine keeps
- * its built-in tone.
+ * session's PlaybackState (playing on this phone, not on a Spotify Connect device). Anything
+ * unexpected (Spotify missing, not logged in, the service refusing this app, DND, no playback
+ * within [CONFIRM_TIMEOUT_MILLIS]) returns false and the engine keeps its built-in tone.
+ *
+ * Confirmed playback is followed until [stop] ([playing]): the engine plays its tone again when
+ * Spotify stops later (connection lost, Spotify killed, the queue ended, playback moved away).
  */
 internal class SpotifyPlayback(private val context: Context) {
 
     private var browser: MediaBrowser? = null
     private var controller: MediaController? = null
     private var restoreVolume: Int? = null
+    private var watch: Pair<MediaController, MediaController.Callback>? = null
+    private val _playing = MutableStateFlow(false)
+
+    /** True while the playback [start] confirmed plays on this phone (MusicLauncher.spotifyPlaying). */
+    val playing: StateFlow<Boolean> get() = _playing
 
     /** True if Spotify exposes a media browser service this app can try. */
     fun serviceAvailable(): Boolean = findService() != null
@@ -83,7 +103,9 @@ internal class SpotifyPlayback(private val context: Context) {
                 runCatching { session.transportControls.playFromMediaId(spotifyUri, Bundle()) }
                 awaitPlaying(session, CONFIRM_TIMEOUT_MILLIS)
             } == true
-            if (!playing) {
+            if (playing) {
+                watchPlayback(session)
+            } else {
                 ConnLog.i(ConnLog.MUSIC, "Spotify playback not confirmed")
                 stopInternal()
             }
@@ -96,6 +118,9 @@ internal class SpotifyPlayback(private val context: Context) {
     }
 
     private fun stopInternal() {
+        watch?.let { (session, callback) -> runCatching { session.unregisterCallback(callback) } }
+        watch = null
+        _playing.value = false
         controller?.let { runCatching { it.transportControls.pause() } }
         controller = null
         browser?.let { runCatching { it.disconnect() } }
@@ -159,16 +184,41 @@ internal class SpotifyPlayback(private val context: Context) {
         return true
     }
 
+    /** True if [session] plays on this phone right now. */
+    private fun playsHere(session: MediaController, state: PlaybackState? = session.playbackState): Boolean =
+        SpotifyAudibility.playingHere(state?.state, runCatching { session.playbackInfo?.playbackType }.getOrNull())
+
+    /** Follows the confirmed playback of [session] until [stop]: [playing] mirrors it. */
+    private fun watchPlayback(session: MediaController) {
+        val callback = object : MediaController.Callback() {
+            override fun onPlaybackStateChanged(state: PlaybackState?) {
+                _playing.value = playsHere(session, state)
+            }
+
+            override fun onAudioInfoChanged(info: MediaController.PlaybackInfo) {
+                _playing.value = SpotifyAudibility.playingHere(session.playbackState?.state, info.playbackType)
+            }
+
+            override fun onSessionDestroyed() {
+                _playing.value = false
+            }
+        }
+        val registered = runCatching { session.registerCallback(callback, Handler(Looper.getMainLooper())) }.isSuccess
+        if (registered) watch = session to callback
+        // Not watchable: reported as stopped, so the engine's tone plays (never a silent alarm).
+        _playing.value = registered && playsHere(session)
+    }
+
     private suspend fun awaitPlaying(session: MediaController, timeoutMillis: Long): Boolean {
-        if (session.playbackState?.state == PlaybackState.STATE_PLAYING) {
+        if (playsHere(session)) {
             // Already playing something: give the new request a moment, then accept the state.
             delay(SETTLE_MILLIS)
-            return session.playbackState?.state == PlaybackState.STATE_PLAYING
+            return playsHere(session)
         }
         val playing = CompletableDeferred<Boolean>()
         val callback = object : MediaController.Callback() {
             override fun onPlaybackStateChanged(state: PlaybackState?) {
-                if (state?.state == PlaybackState.STATE_PLAYING) playing.complete(true)
+                if (playsHere(session, state)) playing.complete(true)
             }
 
             override fun onSessionDestroyed() {

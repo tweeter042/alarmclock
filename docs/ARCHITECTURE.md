@@ -144,6 +144,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
 - `ActiveRing.sourceFinished = false` — the engine switched off (or deleted) the ring's one-time
   alarm at the dismissal that started its awake check; such a ring is not cancelled because its
   alarm is off or gone.
+- `MusicLauncher.spotifyPlaying(): Flow<Boolean>` — whether the Spotify playback the engine
+  started still plays on this phone (feature:connected watches the media session); the engine
+  plays its own tone again when it stops. Default: empty (not watched).
 - `Alarm.deleteAfterDismiss = false` — one-time alarm deleted by the engine after a terminal
   outcome (dismissed, also on the watch or in advance; auto-stopped; missed), never while
   snoozed, never if it repeats.

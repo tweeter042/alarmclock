@@ -1,6 +1,8 @@
 package io.github.tweeter042.alarmclock.feature.connected.music
 
 import android.app.NotificationManager
+import android.media.session.MediaController
+import android.media.session.PlaybackState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -105,5 +107,20 @@ class MusicLinksTest {
         assertEquals(8, SpotifyAudibility.targetVolume(current = 2, max = 15))
         assertEquals(12, SpotifyAudibility.targetVolume(current = 12, max = 15))
         assertEquals(3, SpotifyAudibility.targetVolume(current = 3, max = 0))
+    }
+
+    @Test
+    fun `Spotify only counts while it plays on this phone`() {
+        val local = MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL
+        assertTrue(SpotifyAudibility.playingHere(PlaybackState.STATE_PLAYING, local))
+        assertTrue("type unknown: this phone", SpotifyAudibility.playingHere(PlaybackState.STATE_PLAYING, null))
+        assertFalse(
+            "Spotify Connect: the phone's session only mirrors another device",
+            SpotifyAudibility.playingHere(PlaybackState.STATE_PLAYING, MediaController.PlaybackInfo.PLAYBACK_TYPE_REMOTE),
+        )
+        assertFalse(SpotifyAudibility.playingHere(PlaybackState.STATE_BUFFERING, local))
+        assertFalse(SpotifyAudibility.playingHere(PlaybackState.STATE_PAUSED, local))
+        assertFalse(SpotifyAudibility.playingHere(PlaybackState.STATE_ERROR, local))
+        assertFalse(SpotifyAudibility.playingHere(null, null))
     }
 }

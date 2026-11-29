@@ -113,6 +113,11 @@ occurrence when the watch message has no ring id).
   offline can block for minutes): the lookup runs as its own job and is abandoned at the bound,
   and the fallback tone plays. Vibration starts before the lookup. A playlist opens its items one
   by one, at most four.
+- Experimental Spotify (`SoundSource.Spotify`): the fallback tone plays until
+  `MusicLauncher.startSpotifyPlayback` confirms playback on this phone, then the engine watches
+  `MusicLauncher.spotifyPlaying()` for the whole ring: once Spotify has not played for 5 s
+  (connection lost, Spotify killed, the queue ended, playback moved to another device), Spotify is
+  stopped and the alarm's own sound plays again.
 
 ## Bundled tones
 

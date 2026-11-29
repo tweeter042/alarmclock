@@ -8,6 +8,7 @@ import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.core.model.alarm.OpenAppTarget
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
+import kotlinx.coroutines.flow.Flow
 
 /** Extra music functions for the Music apps screen and the picker. */
 interface MusicSetup {
@@ -60,6 +61,8 @@ class AppMusicLauncher internal constructor(context: Context) : MusicLauncher, M
     override suspend fun startSpotifyPlayback(uri: String): Boolean = runCatching { spotify.start(uri) }.getOrDefault(false)
 
     override fun stopSpotifyPlayback() = spotify.stop()
+
+    override fun spotifyPlaying(): Flow<Boolean> = spotify.playing
 
     override fun isInstalled(packageName: String): Boolean = runCatching {
         appContext.packageManager.getApplicationInfo(packageName, 0).enabled

@@ -63,8 +63,24 @@ internal class RingPlayer(private val context: Context, private val listener: Li
 
     /** Another app (Spotify) took over the sound: stop our tone but keep the audio focus. */
     fun stopOwnAudio() {
+        // A pending "did not start in time" check would otherwise start the next candidate.
+        handler.removeCallbacksAndMessages(null)
         releasePlayer()
         if (beeping) beeper.stop()
+        beeping = false
+    }
+
+    /**
+     * The app that took over ([stopOwnAudio]) stopped playing: our own sound plays again, the plan
+     * from its first candidate (same fallbacks), with the focus requested again.
+     */
+    fun resumeOwnAudio() {
+        if (released || player != null || beeping) return
+        handler.removeCallbacksAndMessages(null)
+        abandonFocus()
+        requestFocus()
+        index = 0
+        playCurrent()
     }
 
     fun release() {

@@ -200,19 +200,29 @@ internal class RingSession(
         player?.setGain(currentGain())
     }
 
-    /** Experimental Spotify: the fallback tone keeps playing unless Spotify confirms playback. */
+    /**
+     * Experimental Spotify: the fallback tone keeps playing unless Spotify confirms playback, and
+     * plays again whenever confirmed playback stops for [SpotifyWatch.GRACE_MILLIS] (connection
+     * lost, Spotify killed, the queue ended, playback moved to another device): never a silent alarm.
+     */
     private fun launchSpotify(uri: String) {
         val music = deps.music ?: return
         scope.launch {
             val confirmed = withContext(Dispatchers.IO) {
                 guardedOrNull("Spotify playback", SPOTIFY_TIMEOUT_MILLIS, log) { music.startSpotifyPlayback(uri) }
             } == true
-            if (confirmed && !stopped) {
-                spotifyPlaying = true
-                player?.stopOwnAudio()
-                log.i("Spotify confirmed playback; fallback tone stopped")
-                reportTest(true)
-            }
+            if (!confirmed || stopped) return@launch
+            spotifyPlaying = true
+            player?.stopOwnAudio()
+            log.i("Spotify confirmed playback; fallback tone stopped")
+            reportTest(true)
+
+            if (!SpotifyWatch.awaitStopped(SpotifyWatch.reports(music), SpotifyWatch.GRACE_MILLIS) || stopped) return@launch
+            log.w("Spotify stopped playing; the alarm tone plays again")
+            spotifyPlaying = false
+            runCatching { music.stopSpotifyPlayback() }
+            // Our player kept the plan (the fallback tone for a Spotify sound): it starts over.
+            player?.resumeOwnAudio()
         }
     }
 

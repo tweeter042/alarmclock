@@ -131,4 +131,5 @@ internal class LazyMusicLauncher(create: () -> MusicLauncher) : LazyStandIn<Musi
     override fun launch(context: Context, target: OpenAppTarget): Boolean = delegate.launch(context, target)
     override suspend fun startSpotifyPlayback(uri: String): Boolean = delegate.startSpotifyPlayback(uri)
     override fun stopSpotifyPlayback() = delegate.stopSpotifyPlayback()
+    override fun spotifyPlaying(): Flow<Boolean> = delegate.spotifyPlaying()
 }

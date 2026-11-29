@@ -294,6 +294,15 @@ interface MusicLauncher {
     /** Experimental: tries to make Spotify play [uri]. Returns true only if playback was confirmed. */
     suspend fun startSpotifyPlayback(uri: String): Boolean
     fun stopSpotifyPlayback()
+
+    /**
+     * Whether the playback [startSpotifyPlayback] last confirmed still plays on this phone: true
+     * while it does; false once it paused, stopped or failed, its session ended, or it moved to
+     * another device (Spotify Connect). A hot flow that gives every new collector the latest value;
+     * the alarm engine watches it for the whole ring and plays its own tone again when Spotify
+     * stops. Never throws; empty by default (playback not watched).
+     */
+    fun spotifyPlaying(): Flow<Boolean> = emptyFlow()
 }
 
 // ---------------------------------------------------------------------------------------------
