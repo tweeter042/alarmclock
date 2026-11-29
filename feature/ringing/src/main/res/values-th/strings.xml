@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Activity labels (window titles read by TalkBack) -->
+    <string name="ring_activity_label">นาฬิกาปลุก</string>
+    <string name="ring_sunrise_label">แสงอรุณ</string>
+
+    <!-- Titles of rings without a label -->
+    <string name="ring_kind_alarm">นาฬิกาปลุก</string>
+    <string name="ring_kind_nap">งีบหลับ</string>
+    <string name="ring_kind_test">ทดสอบการปลุก</string>
+    <string name="ring_kind_timer">ตัวจับเวลา</string>
+    <string name="ring_kind_calendar">ปลุกตามปฏิทิน</string>
+    <string name="ring_kind_location">ปลุกตามสถานที่</string>
+
+    <!-- Ringing -->
+    <string name="ring_announce_ringing">%1$s นาฬิกาปลุกกำลังดัง</string>
+    <string name="ring_snooze">เลื่อนปลุก</string>
+    <string name="ring_snooze_for">เลื่อนปลุก %1$s</string>
+    <string name="ring_snooze_off">ปลุกนี้ปิดการเลื่อนปลุกไว้</string>
+    <string name="ring_snooze_limit">เลื่อนปลุกครบจำนวนครั้งแล้ว</string>
+    <string name="ring_snooze_needs_missions">ทำภารกิจให้เสร็จก่อนจึงจะเลื่อนปลุกได้</string>
+    <plurals name="ring_snoozes_left">
+        <item quantity="other">เลื่อนปลุกได้อีก %1$s ครั้ง</item>
+    </plurals>
+    <string name="ring_dismiss">ปิดปลุก</string>
+    <plurals name="ring_start_missions">
+        <item quantity="other">เริ่มภารกิจ</item>
+    </plurals>
+    <string name="ring_slide_to_dismiss">ปัดเพื่อปิดปลุก</string>
+    <plurals name="ring_slide_to_start_missions">
+        <item quantity="other">ปัดเพื่อเริ่มภารกิจ</item>
+    </plurals>
+    <string name="ring_missions_line">ภารกิจ: %1$s</string>
+    <string name="ring_missions_separator">" · "</string>
+
+    <!-- Mission names -->
+    <string name="ring_mission_math">โจทย์เลข</string>
+    <string name="ring_mission_shake">เขย่าเครื่อง</string>
+    <string name="ring_mission_barcode">สแกน QR</string>
+    <string name="ring_mission_photo">ถ่ายรูป</string>
+    <string name="ring_mission_steps">เดิน</string>
+    <string name="ring_mission_typing">พิมพ์ประโยค</string>
+    <string name="ring_mission_memory">เกมความจำ</string>
+    <string name="ring_mission_handwriting">เขียนลายมือ</string>
+
+    <!-- Weather -->
+    <string name="ring_weather_clear">ท้องฟ้าแจ่มใส</string>
+    <string name="ring_weather_partly_cloudy">มีเมฆบางส่วน</string>
+    <string name="ring_weather_cloudy">เมฆมาก</string>
+    <string name="ring_weather_fog">มีหมอก</string>
+    <string name="ring_weather_drizzle">ฝนปรอย</string>
+    <string name="ring_weather_rain">ฝนตก</string>
+    <string name="ring_weather_heavy_rain">ฝนตกหนัก</string>
+    <string name="ring_weather_thunderstorm">พายุฝนฟ้าคะนอง</string>
+    <string name="ring_weather_snow">หิมะตก</string>
+    <string name="ring_weather_unknown">สภาพอากาศ</string>
+    <string name="ring_temperature">%1$s°</string>
+    <string name="ring_temperature_c_cd">%1$s องศาเซลเซียส</string>
+    <string name="ring_temperature_f_cd">%1$s องศาฟาเรนไฮต์</string>
+    <string name="ring_weather_high_low">สูงสุด %1$s° · ต่ำสุด %2$s°</string>
+    <string name="ring_weather_high_low_cd">สูงสุด %1$s ต่ำสุด %2$s</string>
+    <string name="ring_weather_rain_chance">โอกาสฝนตก %1$s%%</string>
+
+    <!-- Missions -->
+    <string name="ring_mission_progress">ภารกิจที่ %1$s จาก %2$s</string>
+    <string name="ring_mission_back">กลับไปหน้าปลุก</string>
+    <string name="ring_mission_for_snooze">ทำให้เสร็จเพื่อเลื่อนปลุก %1$s</string>
+
+    <!-- Awake check -->
+    <string name="ring_awake_title">ตื่นแล้วหรือยัง</string>
+    <string name="ring_awake_body">แตะปุ่มด้านล่าง ไม่อย่างนั้นนาฬิกาจะปลุกอีกครั้ง</string>
+    <string name="ring_awake_confirm">ตื่นแล้ว</string>
+    <string name="ring_awake_time_left">เหลือเวลาตอบอีก %1$s</string>
+    <string name="ring_awake_scheduled">จะถามอีกครั้งตอน %1$s ว่าตื่นแล้วหรือยัง</string>
+
+    <!-- Timer -->
+    <string name="ring_timer_title">หมดเวลาแล้ว</string>
+    <string name="ring_timer_add_minute">+1 นาที</string>
+    <string name="ring_timer_add_minute_cd">เพิ่มอีก 1 นาที</string>
+    <string name="ring_timer_stop">หยุด</string>
+    <string name="ring_timer_overrun">-%1$s</string>
+    <string name="ring_timer_overrun_cd">หมดเวลาไปแล้ว %1$s</string>
+    <string name="ring_timer_ended_at">หมดเวลาเมื่อ %1$s</string>
+
+    <!-- Snoozed -->
+    <string name="ring_snoozed_title">เลื่อนปลุกแล้ว</string>
+    <string name="ring_snoozed_until">จะปลุกอีกครั้งเวลา %1$s</string>
+    <plurals name="ring_snoozed_count">
+        <item quantity="other">เลื่อนปลุกไปแล้ว %1$s ครั้ง</item>
+    </plurals>
+    <string name="ring_snoozed_dismiss">ปิดปลุกเลย</string>
+    <string name="ring_snoozed_keep">เลื่อนปลุกต่อ</string>
+
+    <!-- Morning screen after dismissing -->
+    <string name="ring_greeting_morning">อรุณสวัสดิ์</string>
+    <string name="ring_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="ring_greeting_evening">สวัสดีตอนเย็น</string>
+    <string name="ring_greeting_night">สวัสดี</string>
+    <string name="ring_briefing_weather">สภาพอากาศ</string>
+    <string name="ring_briefing_events">นัดหมายวันนี้</string>
+    <string name="ring_briefing_no_events">วันนี้ไม่มีนัดหมาย</string>
+    <plurals name="ring_briefing_events_locked">
+        <item quantity="other">วันนี้มี %1$s นัดหมาย ปลดล็อกเพื่อดูรายละเอียด</item>
+    </plurals>
+    <string name="ring_briefing_unlock">ปลดล็อก</string>
+    <string name="ring_briefing_all_day">ทั้งวัน</string>
+    <string name="ring_briefing_quote">คำคมประจำวัน</string>
+    <string name="ring_briefing_quote_author">— %1$s</string>
+    <string name="ring_briefing_headlines">ข่าวเด่น</string>
+    <string name="ring_briefing_loading">กำลังเตรียมสรุปประจำวัน…</string>
+    <string name="ring_briefing_unavailable">ตอนนี้ยังดูสรุปประจำวันไม่ได้</string>
+    <string name="ring_routine_title">กิจวัตรยามเช้า</string>
+    <string name="ring_routine_progress">เสร็จแล้ว %1$s จาก %2$s</string>
+    <string name="ring_routine_all_done">เสร็จครบแล้ว</string>
+    <string name="ring_open_app">เปิด %1$s</string>
+    <string name="ring_open_app_countdown">จะเปิด %1$s ใน %2$s</string>
+    <string name="ring_open_app_stay">อยู่หน้านี้ต่อ</string>
+    <string name="ring_open_app_failed">เปิด %1$s ไม่ได้</string>
+    <string name="ring_close">ปิด</string>
+
+    <!-- Anti-cheat: bring the ring screen back -->
+    <string name="ring_channel_return_name">กลับไปหน้าปลุก</string>
+    <string name="ring_channel_return_desc">แสดงหน้าปลุกอีกครั้งเมื่อคุณออกจากหน้านี้ระหว่างที่ปลุกแบบกันโกงยังดังอยู่</string>
+    <string name="ring_return_title">นาฬิกาปลุกยังดังอยู่</string>
+    <string name="ring_return_text">แตะเพื่อกลับไปปิดปลุก</string>
+
+    <!-- Sunrise -->
+    <string name="ring_sunrise_title">แสงอรุณ</string>
+    <string name="ring_sunrise_alarm_at">ปลุกเวลา %1$s</string>
+    <string name="ring_sunrise_stop">หยุดแสงอรุณ</string>
+    <string name="ring_sunrise_brightness">ความสว่าง %1$s%%</string>
+</resources>

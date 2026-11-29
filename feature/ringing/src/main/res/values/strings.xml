@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Activity labels (window titles read by TalkBack) -->
+    <string name="ring_activity_label">Alarm</string>
+    <string name="ring_sunrise_label">Sunrise</string>
+
+    <!-- Titles of rings without a label -->
+    <string name="ring_kind_alarm">Alarm</string>
+    <string name="ring_kind_nap">Nap</string>
+    <string name="ring_kind_test">Test alarm</string>
+    <string name="ring_kind_timer">Timer</string>
+    <string name="ring_kind_calendar">Calendar alarm</string>
+    <string name="ring_kind_location">Location alarm</string>
+
+    <!-- Ringing -->
+    <string name="ring_announce_ringing">%1$s. Alarm ringing.</string>
+    <string name="ring_snooze">Snooze</string>
+    <string name="ring_snooze_for">Snooze %1$s</string>
+    <string name="ring_snooze_off">Snooze is off for this alarm</string>
+    <string name="ring_snooze_limit">No snoozes left</string>
+    <string name="ring_snooze_needs_missions">Finish the missions to snooze</string>
+    <plurals name="ring_snoozes_left">
+        <item quantity="one">%1$s snooze left</item>
+        <item quantity="other">%1$s snoozes left</item>
+    </plurals>
+    <string name="ring_dismiss">Dismiss</string>
+    <plurals name="ring_start_missions">
+        <item quantity="one">Start mission</item>
+        <item quantity="other">Start missions</item>
+    </plurals>
+    <string name="ring_slide_to_dismiss">Slide to dismiss</string>
+    <plurals name="ring_slide_to_start_missions">
+        <item quantity="one">Slide to start the mission</item>
+        <item quantity="other">Slide to start the missions</item>
+    </plurals>
+    <string name="ring_missions_line">Missions: %1$s</string>
+    <string name="ring_missions_separator">" · "</string>
+
+    <!-- Mission names -->
+    <string name="ring_mission_math">Math</string>
+    <string name="ring_mission_shake">Shake</string>
+    <string name="ring_mission_barcode">QR code</string>
+    <string name="ring_mission_photo">Photo</string>
+    <string name="ring_mission_steps">Steps</string>
+    <string name="ring_mission_typing">Typing</string>
+    <string name="ring_mission_memory">Memory</string>
+    <string name="ring_mission_handwriting">Handwriting</string>
+
+    <!-- Weather -->
+    <string name="ring_weather_clear">Clear</string>
+    <string name="ring_weather_partly_cloudy">Partly cloudy</string>
+    <string name="ring_weather_cloudy">Cloudy</string>
+    <string name="ring_weather_fog">Fog</string>
+    <string name="ring_weather_drizzle">Drizzle</string>
+    <string name="ring_weather_rain">Rain</string>
+    <string name="ring_weather_heavy_rain">Heavy rain</string>
+    <string name="ring_weather_thunderstorm">Thunderstorms</string>
+    <string name="ring_weather_snow">Snow</string>
+    <string name="ring_weather_unknown">Weather</string>
+    <string name="ring_temperature">%1$s°</string>
+    <string name="ring_temperature_c_cd">%1$s degrees Celsius</string>
+    <string name="ring_temperature_f_cd">%1$s degrees Fahrenheit</string>
+    <string name="ring_weather_high_low">H %1$s° · L %2$s°</string>
+    <string name="ring_weather_high_low_cd">High %1$s, low %2$s</string>
+    <string name="ring_weather_rain_chance">%1$s%% chance of rain</string>
+
+    <!-- Missions -->
+    <string name="ring_mission_progress">Mission %1$s of %2$s</string>
+    <string name="ring_mission_back">Back to the alarm</string>
+    <string name="ring_mission_for_snooze">Finish to snooze for %1$s</string>
+
+    <!-- Awake check -->
+    <string name="ring_awake_title">Are you awake?</string>
+    <string name="ring_awake_body">Tap the button, or the alarm rings again.</string>
+    <string name="ring_awake_confirm">I\'m awake</string>
+    <string name="ring_awake_time_left">%1$s left to answer</string>
+    <string name="ring_awake_scheduled">We\'ll check you\'re awake at %1$s</string>
+
+    <!-- Timer -->
+    <string name="ring_timer_title">Time\'s up</string>
+    <string name="ring_timer_add_minute">+1 min</string>
+    <string name="ring_timer_add_minute_cd">Add one minute</string>
+    <string name="ring_timer_stop">Stop</string>
+    <string name="ring_timer_overrun">-%1$s</string>
+    <string name="ring_timer_overrun_cd">Ended %1$s ago</string>
+    <string name="ring_timer_ended_at">Ended at %1$s</string>
+
+    <!-- Snoozed -->
+    <string name="ring_snoozed_title">Snoozed</string>
+    <string name="ring_snoozed_until">Rings again at %1$s</string>
+    <plurals name="ring_snoozed_count">
+        <item quantity="one">Snoozed once</item>
+        <item quantity="other">Snoozed %1$s times</item>
+    </plurals>
+    <string name="ring_snoozed_dismiss">Dismiss now</string>
+    <string name="ring_snoozed_keep">Keep snoozing</string>
+
+    <!-- Morning screen after dismissing -->
+    <string name="ring_greeting_morning">Good morning</string>
+    <string name="ring_greeting_afternoon">Good afternoon</string>
+    <string name="ring_greeting_evening">Good evening</string>
+    <string name="ring_greeting_night">Hello</string>
+    <string name="ring_briefing_weather">Weather</string>
+    <string name="ring_briefing_events">Today\'s events</string>
+    <string name="ring_briefing_no_events">Nothing on your calendar today</string>
+    <plurals name="ring_briefing_events_locked">
+        <item quantity="one">%1$s event today. Unlock to see it.</item>
+        <item quantity="other">%1$s events today. Unlock to see them.</item>
+    </plurals>
+    <string name="ring_briefing_unlock">Unlock</string>
+    <string name="ring_briefing_all_day">All day</string>
+    <string name="ring_briefing_quote">Quote of the day</string>
+    <string name="ring_briefing_quote_author">— %1$s</string>
+    <string name="ring_briefing_headlines">Headlines</string>
+    <string name="ring_briefing_loading">Getting your briefing…</string>
+    <string name="ring_briefing_unavailable">Your briefing isn\'t available right now.</string>
+    <string name="ring_routine_title">Morning routine</string>
+    <string name="ring_routine_progress">%1$s of %2$s done</string>
+    <string name="ring_routine_all_done">All done</string>
+    <string name="ring_open_app">Open %1$s</string>
+    <string name="ring_open_app_countdown">Opening %1$s in %2$s</string>
+    <string name="ring_open_app_stay">Stay here</string>
+    <string name="ring_open_app_failed">Couldn\'t open %1$s</string>
+    <string name="ring_close">Close</string>
+
+    <!-- Anti-cheat: bring the ring screen back -->
+    <string name="ring_channel_return_name">Back to the alarm</string>
+    <string name="ring_channel_return_desc">Brings the ring screen back when you leave it while an anti-cheat alarm rings</string>
+    <string name="ring_return_title">Your alarm is still ringing</string>
+    <string name="ring_return_text">Tap to go back and turn it off</string>
+
+    <!-- Sunrise -->
+    <string name="ring_sunrise_title">Sunrise</string>
+    <string name="ring_sunrise_alarm_at">Alarm at %1$s</string>
+    <string name="ring_sunrise_stop">Stop sunrise</string>
+    <string name="ring_sunrise_brightness">Brightness %1$s%%</string>
+</resources>
