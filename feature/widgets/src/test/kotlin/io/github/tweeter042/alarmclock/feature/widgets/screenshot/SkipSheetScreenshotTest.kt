@@ -135,6 +135,13 @@ class SkipSheetScreenshotTest {
         compose.setContent { SheetHost(sheetSettings(ThemeId.NEON, use24h = true), dark = true, turnOff = true) }
         compose.onRoot().captureRoboImage("$OUT/widget_skip_sheet_neon.png")
     }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun minimalAt200Percent() {
+        compose.setContent { SheetHost(sheetSettings(ThemeId.MINIMAL, use24h = false), dark = false) }
+        compose.onRoot().captureRoboImage("$OUT/widget_skip_sheet_minimal_font200.png")
+    }
 }
 
 @RunWith(AndroidJUnit4::class)
