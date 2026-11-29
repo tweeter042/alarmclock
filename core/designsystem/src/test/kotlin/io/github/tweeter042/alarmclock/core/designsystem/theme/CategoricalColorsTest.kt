@@ -69,6 +69,16 @@ class CategoricalColorsTest {
     }
 
     @Test
+    fun beyondTwelveTheColoursRepeat() {
+        allColors.forEach { (where, c) ->
+            val many = c.categorical(30)
+            assertEquals(where, 30, many.size)
+            assertEquals(where, c.categorical(12), many.take(12))
+            assertTrue(where, many.drop(12).all { it in many.take(12) })
+        }
+    }
+
+    @Test
     fun indexWrapsAround() {
         val c = allColors.first().second
         val five = c.categorical(5)

@@ -69,13 +69,20 @@ data class AppColors(
      * [background]; palettes with few hues continue with graded shades and tints. Opaque, and
      * prefix-stable: a category keeps its colour when [count] grows.
      */
-    fun categorical(count: Int): List<Color> =
-        CategoricalPalette.pick(
-            roles = listOf(accent, success, warning, primary, glow, secondary, error, clockDigit),
-            backgrounds = listOf(surface, background),
-            ink = onBackground,
-            count = count,
-        )
+    fun categorical(count: Int): List<Color> {
+        if (count <= 0) return emptyList()
+        return categoricalCache.getOrPut(count) {
+            CategoricalPalette.pick(
+                roles = listOf(accent, success, warning, primary, glow, secondary, error, clockDigit),
+                backgrounds = listOf(surface, background),
+                ink = onBackground,
+                count = count,
+            )
+        }
+    }
+
+    /** Computed lists by count (the colours never change for one AppColors). */
+    private val categoricalCache = java.util.concurrent.ConcurrentHashMap<Int, List<Color>>()
 
     /** The colour of category [index] (wrapping around) among [count] categorical colours. */
     fun categorical(index: Int, count: Int): Color {

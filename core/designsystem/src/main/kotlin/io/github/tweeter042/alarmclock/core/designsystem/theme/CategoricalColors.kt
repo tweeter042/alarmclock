@@ -25,7 +25,8 @@ import kotlin.math.sqrt
  * Distances are CIEDE2000.
  *
  * The result is prefix-stable: the first n colours of `pick(…, count = n + 1)` are those of
- * `pick(…, count = n)`, so a category keeps its colour when more categories are shown.
+ * `pick(…, count = n)`, so a category keeps its colour when more categories are shown. Beyond
+ * [MAX_DISTINCT] (or when nothing distinguishable is left) the colours repeat.
  */
 internal object CategoricalPalette {
 
@@ -37,6 +38,9 @@ internal object CategoricalPalette {
 
     /** Below this, extra colours would look like ones already shown: they repeat instead. */
     const val FALLBACK_FLOOR: Float = 8f
+
+    /** No one tells more small colour marks apart; further categories repeat the colours. */
+    const val MAX_DISTINCT: Int = 12
 
     /**
      * The first [count] colours (opaque) for [roles] in priority order, on [backgrounds] (the
@@ -62,13 +66,13 @@ internal object CategoricalPalette {
 
         // 1. The theme's roles, in priority order, that are clearly different from those taken.
         for (role in roleColors) {
-            if (picked.size == count) return picked
+            if (picked.size == minOf(count, MAX_DISTINCT)) break
             val lab = ColorDifference.lab(role)
             if (visible(lab) && nearest(lab) >= DISTINCT) add(role, lab)
         }
         // 2. Palettes with few hues: each further colour is the visible candidate (a remaining
         //    role, a shade or tint of a taken colour, or a blend of two) farthest from all taken.
-        while (picked.size < count) {
+        while (picked.size < minOf(count, MAX_DISTINCT)) {
             val bases = picked.ifEmpty { roleColors.take(1) }
             var best: Color? = null
             var bestLab: ColorDifference.Lab? = null
