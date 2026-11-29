@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.widgets.refresh
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -51,6 +52,8 @@ internal object WidgetTicker {
         set(context, at)
     }
 
+    // Exact only when canScheduleExactAlarms() allows it (the app holds USE_EXACT_ALARM, from core:alarm).
+    @SuppressLint("MissingPermission")
     private fun set(context: Context, at: Long?) {
         val alarms = context.getSystemService(AlarmManager::class.java) ?: return
         val intent = PendingIntent.getBroadcast(

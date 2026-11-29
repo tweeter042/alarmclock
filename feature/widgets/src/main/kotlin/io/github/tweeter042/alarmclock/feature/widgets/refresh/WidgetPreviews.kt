@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.widgets.refresh
 
 import android.content.Context
+import androidx.core.content.edit
 import android.os.Build
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import io.github.tweeter042.alarmclock.core.model.AppGraph
@@ -36,7 +37,7 @@ internal object WidgetPreviews {
                 published = false
             }
         }
-        if (published) withContext(Dispatchers.IO) { prefs.edit().putString(KEY_FINGERPRINT, fingerprint).commit() }
+        if (published) withContext(Dispatchers.IO) { prefs.edit(commit = true) { putString(KEY_FINGERPRINT, fingerprint) } }
     }
 
     /** Everything the previews depend on: theme, palette, dark mode, fonts, language, formats, app version. */

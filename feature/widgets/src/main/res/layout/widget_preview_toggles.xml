@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Static preview of the alarm switches widget (widget pickers before Android 15). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_background"
@@ -33,7 +34,8 @@
             android:fontFamily="@font/anuphan_400"
             android:text="@string/widget_preview_time_gym"
             android:textColor="@color/widget_dyn_on_surface"
-            android:textSize="22dp" />
+            android:textSize="22dp"
+            tools:ignore="SpUsage" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -58,7 +60,8 @@
             android:fontFamily="@font/anuphan_400"
             android:text="@string/widget_preview_time"
             android:textColor="@color/widget_dyn_on_surface"
-            android:textSize="22dp" />
+            android:textSize="22dp"
+            tools:ignore="SpUsage" />
 
         <TextView
             android:layout_width="wrap_content"

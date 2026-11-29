@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.widgets.automation
 
 import android.content.Context
+import androidx.core.content.edit
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
@@ -52,9 +53,9 @@ class PreferencesAutomationMemory(context: Context) : AutomationMemory {
 
     override suspend fun setDisabledByAutomation(ids: Set<Long>?) {
         withContext(Dispatchers.IO) {
-            prefs.edit().apply {
+            prefs.edit(commit = true) {
                 if (ids == null) remove(KEY_DISABLED) else putStringSet(KEY_DISABLED, ids.map { it.toString() }.toSet())
-            }.commit()
+            }
         }
     }
 

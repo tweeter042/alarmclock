@@ -7,9 +7,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
-import android.net.Uri
 import android.os.UserManager
 import android.widget.Toast
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
@@ -98,7 +98,7 @@ private const val RECEIVER_BUDGET_MILLIS = 9_000L
 /** Title of a ringtone the app can read, else null (an unreadable sound would not play at ring time either). */
 internal suspend fun readableRingtoneTitle(context: Context, uri: String, fallbackTitle: String): String? = withContext(Dispatchers.IO) {
     try {
-        val parsed = Uri.parse(uri)
+        val parsed = uri.toUri()
         val readable = context.contentResolver.openAssetFileDescriptor(parsed, "r")?.use { true } ?: false
         if (!readable) return@withContext null
         RingtoneManager.getRingtone(context, parsed)?.getTitle(context)?.takeIf { it.isNotBlank() } ?: fallbackTitle

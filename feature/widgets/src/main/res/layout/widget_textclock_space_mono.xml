@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The live clock of the clock widget in the space_mono clock font (core:designsystem). The app sets the size to fit. -->
 <TextClock xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_textclock"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -10,4 +11,5 @@
     android:importantForAccessibility="no"
     android:includeFontPadding="false"
     android:maxLines="1"
-    android:textSize="48dp" />
+    android:textSize="48dp"
+    tools:ignore="SpUsage" />
