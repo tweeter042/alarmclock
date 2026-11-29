@@ -2,33 +2,21 @@ package io.github.tweeter042.alarmclock.feature.widgets.screenshot
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppSheetSurface
 import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
-import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AlarmClockTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
-import io.github.tweeter042.alarmclock.core.designsystem.theme.BorderStyle
-import io.github.tweeter042.alarmclock.core.designsystem.theme.CardFill
-import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
@@ -50,41 +38,16 @@ import org.robolectric.annotation.GraphicsMode
 import java.util.TimeZone
 
 /**
- * A still picture of an `AppBottomSheet` over the dimmed home screen. A real `ModalBottomSheet`
- * lives in its own dialog window, which Robolectric composites at the wrong size, so the sheet's
- * body is captured in this frame (like the other modules do).
+ * A still picture of the skip sheet over the dimmed home screen. A real `ModalBottomSheet` lives
+ * in its own dialog window, which Robolectric draws blank, so the sheet's body is drawn by
+ * [AppSheetSurface], exactly as `AppBottomSheet` draws it in its window (no title, as in
+ * `SkipNextConfirmActivity`).
  */
 @Composable
-internal fun SheetFrame(content: @Composable ColumnScope.() -> Unit) {
-    val tokens = AppTheme.tokens
-    val c = tokens.colors
-    val container = when (tokens.traits.cardFill) {
-        CardFill.Frosted -> c.surface.copy(alpha = 0.96f)
-        CardFill.Outline -> c.background
-        CardFill.Solid -> c.surface
-    }
-    val b = AppTheme.border
-    val border = if (b.isVisible) ContainerBorder(b.width, b.color, b.style == BorderStyle.Dashed) else null
+private fun SheetOverHomeScreen(content: @Composable ColumnScope.() -> Unit) {
     ThemedBackground(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().background(c.scrim)) {
-            Column(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .themedContainer(tokens.shapes.sheet, SolidColor(container), border, ShadowSpec.None)
-                    .navigationBarsPadding(),
-            ) {
-                Box(
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(top = 12.dp, bottom = 8.dp)
-                        .size(width = 36.dp, height = 4.dp)
-                        .themedContainer(tokens.shapes.track, SolidColor(c.onSurfaceVariant.copy(alpha = 0.5f)), null, ShadowSpec.None),
-                )
-                CompositionLocalProvider(LocalContentColor provides c.onSurface) {
-                    Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp)) { content() }
-                }
-            }
+        Box(Modifier.fillMaxSize().background(AppTheme.colors.scrim), contentAlignment = Alignment.BottomCenter) {
+            AppSheetSurface(title = null, content = content)
         }
     }
 }
@@ -98,7 +61,7 @@ private fun SheetHost(settings: AppSettings, dark: Boolean, turnOff: Boolean = f
     ProvideAppEnvironment(graph, settings) {
         CompositionLocalProvider(LocalUiClock provides FixedUiClock(Board.now, Board.clock.zone)) {
             AlarmClockTheme(settings.appearance, settings.accessibility, forceDark = dark) {
-                SheetFrame {
+                SheetOverHomeScreen {
                     val sample = WidgetSamples.nextAlarm(LocalContext.current, Board.now, Board.clock.zone)
                     SkipNextSheetContent(
                         display = if (turnOff) sample.copy(skip = SkipAction.TURN_OFF) else sample,
