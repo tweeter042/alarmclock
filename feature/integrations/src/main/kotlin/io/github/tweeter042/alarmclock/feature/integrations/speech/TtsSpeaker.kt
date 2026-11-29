@@ -7,6 +7,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -113,7 +114,13 @@ class TtsSpeaker(
                 log.w("The speech engine refused the text")
                 return false
             }
-            val finished = withTimeoutOrNull(SpeechText.timeoutMillis(text, ratePercent)) { done.await() }
+            val finished = try {
+                withTimeoutOrNull(SpeechText.timeoutMillis(text, ratePercent)) { done.await() }
+            } catch (e: CancellationException) {
+                // The caller gave up (its own time limit, the ring ended): silence the engine too.
+                runCatching { engine.stop() }
+                throw e
+            }
             if (finished == null) {
                 log.w("Speech timed out")
                 runCatching { engine.stop() }
