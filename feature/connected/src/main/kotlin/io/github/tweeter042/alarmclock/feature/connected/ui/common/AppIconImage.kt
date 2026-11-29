@@ -21,7 +21,11 @@ import kotlinx.coroutines.withContext
  * themed music icon while loading or when the app has none.
  */
 @Composable
-internal fun AppIconImage(packageName: String?, modifier: Modifier = Modifier) {
+internal fun AppIconImage(
+    packageName: String?,
+    modifier: Modifier = Modifier,
+    fallback: @Composable () -> Unit = { LeadingIcon(AppIcons.Music) },
+) {
     val context = LocalContext.current
     val icon by produceState<ImageBitmap?>(null, packageName) {
         value = if (packageName == null) {
@@ -38,7 +42,7 @@ internal fun AppIconImage(packageName: String?, modifier: Modifier = Modifier) {
     if (bitmap != null) {
         Image(bitmap = bitmap, contentDescription = null, modifier = modifier.size(40.dp))
     } else {
-        LeadingIcon(AppIcons.Music)
+        fallback()
     }
 }
 

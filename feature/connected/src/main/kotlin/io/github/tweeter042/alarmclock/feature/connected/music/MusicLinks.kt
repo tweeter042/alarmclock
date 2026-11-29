@@ -23,6 +23,9 @@ internal object MusicApps {
     fun sortKey(packageName: String): Int = KNOWN.indexOf(packageName).let { if (it < 0) KNOWN.size else it }
 }
 
+/** What a music link opens (for "Opens a playlist" under the picker). */
+internal enum class LinkKind { PLAYLIST, ALBUM, TRACK, ARTIST, OTHER }
+
 /** Result of checking a playlist / album link the user typed. */
 internal sealed interface LinkCheck {
     data object Empty : LinkCheck
@@ -54,6 +57,26 @@ internal object MusicLinks {
             else -> genericLink(text)
         }
         return normalized?.let { LinkCheck.Valid(it) } ?: LinkCheck.Invalid
+    }
+
+    /** What [uri] opens: Spotify item types and YouTube Music playlists, albums and songs. */
+    fun kindOf(uri: String): LinkKind {
+        spotifyUri(uri)?.let { spotify ->
+            return when (spotify.split(':')[1]) {
+                "playlist" -> LinkKind.PLAYLIST
+                "album" -> LinkKind.ALBUM
+                "track" -> LinkKind.TRACK
+                "artist" -> LinkKind.ARTIST
+                else -> LinkKind.OTHER
+            }
+        }
+        val youtube = youtubeMusicLink(uri) ?: return LinkKind.OTHER
+        return when {
+            youtube.contains("/playlist?") -> LinkKind.PLAYLIST
+            youtube.contains("/browse/") -> LinkKind.ALBUM
+            youtube.contains("/watch?") -> LinkKind.TRACK
+            else -> LinkKind.OTHER
+        }
     }
 
     /** The app a pasted link belongs to (to pick it automatically), or null. */

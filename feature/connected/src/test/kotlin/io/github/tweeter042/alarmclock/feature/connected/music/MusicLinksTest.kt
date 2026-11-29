@@ -73,6 +73,19 @@ class MusicLinksTest {
     }
 
     @Test
+    fun `links say what they open`() {
+        assertEquals(LinkKind.PLAYLIST, MusicLinks.kindOf("spotify:playlist:37i9dQZF1DXcBWIGoYBM5M"))
+        assertEquals(LinkKind.ALBUM, MusicLinks.kindOf("https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy"))
+        assertEquals(LinkKind.TRACK, MusicLinks.kindOf("spotify:track:11dFghVXANMlKmJXsNCbNl"))
+        assertEquals(LinkKind.ARTIST, MusicLinks.kindOf("spotify:artist:0OdUWJ0sBjDrqHygGUXeCF"))
+        assertEquals(LinkKind.OTHER, MusicLinks.kindOf("spotify:show:5CfCWKI5pZ28U0uOzXkDHe"))
+        assertEquals(LinkKind.PLAYLIST, MusicLinks.kindOf("https://music.youtube.com/playlist?list=PLx0sYbCqOb8TB"))
+        assertEquals(LinkKind.TRACK, MusicLinks.kindOf("https://youtu.be/dQw4w9WgXcQ"))
+        assertEquals(LinkKind.ALBUM, MusicLinks.kindOf("https://music.youtube.com/browse/MPREb_abc123"))
+        assertEquals(LinkKind.OTHER, MusicLinks.kindOf("https://www.joox.com/th/playlist/abc"))
+    }
+
+    @Test
     fun `known apps come in a fixed order`() {
         assertEquals(0, MusicApps.sortKey(MusicApps.SPOTIFY))
         assertEquals(1, MusicApps.sortKey(MusicApps.YOUTUBE_MUSIC))

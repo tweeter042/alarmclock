@@ -319,8 +319,6 @@ internal fun Steps(steps: List<String>, modifier: Modifier = Modifier) {
 internal fun CopyLine(text: String, modifier: Modifier = Modifier) {
     val tokens = AppTheme.tokens
     val c = tokens.colors
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -330,12 +328,20 @@ internal fun CopyLine(text: String, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, style = tokens.typography.bodyMedium, color = c.onSurfaceVariant, modifier = Modifier.weight(1f).padding(vertical = tokens.spacing.sm))
-        AppIconButton(
-            icon = AppIcons.Copy,
-            contentDescription = stringResource(R.string.conn_copy_description, text),
-            onClick = { scope.launch { runCatching { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(text, text))) } } },
-        )
+        CopyButton(text)
     }
+}
+
+/** Copies [text] to the clipboard. */
+@Composable
+internal fun CopyButton(text: String) {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    AppIconButton(
+        icon = AppIcons.Copy,
+        contentDescription = stringResource(R.string.conn_copy_description, text),
+        onClick = { scope.launch { runCatching { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(text, text))) } } },
+    )
 }
 
 /** Trailing small spacer used between stacked groups inside a card. */

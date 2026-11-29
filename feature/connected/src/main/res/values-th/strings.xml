@@ -43,6 +43,7 @@
     <string name="conn_st_section_connection">การเชื่อมต่อ</string>
     <string name="conn_st_status_connected">เชื่อมต่อแล้ว</string>
     <string name="conn_st_status_rejected">โทเค็นถูกปฏิเสธ</string>
+    <string name="conn_st_status_expired">การลงชื่อเข้าใช้หมดอายุ</string>
     <string name="conn_st_status_paused">หยุดไว้ชั่วคราว</string>
     <string name="conn_st_status_not_connected">ยังไม่ได้เชื่อมต่อ</string>
     <string name="conn_st_not_connected_detail">เชื่อมต่อด้วยโทเค็นส่วนตัวหรือ OAuth ด้านล่าง</string>
@@ -89,6 +90,7 @@
     <string name="conn_st_redirect_app_hint">หลังลงชื่อเข้าใช้ เบราว์เซอร์จะกลับมาที่แอปนี้เอง</string>
     <string name="conn_st_redirect_manual_hint">หลังลงชื่อเข้าใช้ ให้คัดลอกที่อยู่เว็บหน้าสุดท้ายในเบราว์เซอร์มาวางด้านล่าง</string>
     <string name="conn_st_sign_in">ลงชื่อเข้าใช้ SmartThings</string>
+    <string name="conn_st_sign_in_again">ลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="conn_st_opening">กำลังเปิด…</string>
     <string name="conn_st_save_client">บันทึก</string>
     <string name="conn_st_code_hint">ถ้าเบราว์เซอร์ไม่กลับมาที่แอป ให้วางที่อยู่เว็บหน้าสุดท้าย (หรือเฉพาะรหัส) ที่นี่</string>
@@ -189,13 +191,13 @@
     <string name="conn_watch_section_install">ติดตั้งแอปบนนาฬิกา</string>
     <string name="conn_watch_install_intro">แอปบนนาฬิกาไม่มีใน Play Store ต้องติดตั้งจากคอมพิวเตอร์ผ่าน Wi-Fi หนึ่งครั้ง</string>
     <string name="conn_watch_install_step_dev">บนนาฬิกา เปิดการตั้งค่า › เกี่ยวกับนาฬิกา › ข้อมูลซอฟต์แวร์ แล้วแตะเวอร์ชันซอฟต์แวร์ 5 ครั้งเพื่อเปิดตัวเลือกสำหรับนักพัฒนา</string>
-    <string name="conn_watch_install_step_debug">ในการตั้งค่า › ตัวเลือกสำหรับนักพัฒนา เปิดการดีบั๊ก ADB และการดีบั๊กไร้สาย นาฬิกากับคอมพิวเตอร์ต้องใช้ Wi-Fi เดียวกัน</string>
-    <string name="conn_watch_install_step_pair">แตะการดีบั๊กไร้สาย › จับคู่อุปกรณ์ใหม่ แล้วจดรหัสจับคู่ ที่อยู่ IP และพอร์ตไว้</string>
-    <string name="conn_watch_install_step_adb">บนคอมพิวเตอร์ รัน adb pair ด้วยที่อยู่นั้นแล้วใส่รหัส จากนั้นรัน adb connect ด้วยที่อยู่ที่แสดงในหน้าการดีบั๊กไร้สาย</string>
+    <string name="conn_watch_install_step_debug">ในการตั้งค่า › ตัวเลือกสำหรับนักพัฒนา เปิดการดี&#x2060;บั๊ก ADB และการดี&#x2060;บั๊กไร้สาย นาฬิกากับคอมพิวเตอร์ต้องใช้ Wi-Fi เดียวกัน</string>
+    <string name="conn_watch_install_step_pair">แตะการดี&#x2060;บั๊กไร้สาย › จับคู่อุปกรณ์ใหม่ แล้วจดรหัสจับคู่ ที่อยู่ IP และพอร์ตไว้</string>
+    <string name="conn_watch_install_step_adb">บนคอมพิวเตอร์ รัน adb pair ด้วยที่อยู่นั้นแล้วใส่รหัส จากนั้นรัน adb connect ด้วยที่อยู่ที่แสดงในหน้าการดี&#x2060;บั๊กไร้สาย</string>
     <string name="conn_watch_install_step_install">ติดตั้งแอปบนนาฬิกา: adb install -r %1$s</string>
     <string name="conn_watch_install_step_open">เปิด Alarm Clock บนนาฬิกาหนึ่งครั้ง แล้วแตะซิงก์ตอนนี้ด้านบน</string>
     <string name="conn_watch_install_ip_hint">เปลี่ยนที่อยู่ตัวอย่างเป็นที่อยู่ที่แสดงบนนาฬิกาของคุณ</string>
-    <string name="conn_watch_install_footer">ใช้ไฟล์ APK ของนาฬิกาจาก build เดียวกับแอปนี้ เพราะทั้งสองต้องเซ็นด้วยคีย์เดียวกันจึงจะสื่อสารกันได้ เมื่อติดตั้งเสร็จแล้วให้ปิดการดีบั๊ก ADB</string>
+    <string name="conn_watch_install_footer">ใช้ไฟล์ APK ของนาฬิกาจาก build เดียวกับแอปนี้ เพราะทั้งสองต้องเซ็นด้วยคีย์เดียวกันจึงจะสื่อสารกันได้ เมื่อติดตั้งเสร็จแล้วให้ปิดการดี&#x2060;บั๊ก ADB</string>
     <plurals name="conn_watch_notice_synced">
         <item quantity="other">ส่งรายการปลุกไปที่นาฬิกา %1$s เรือนแล้ว</item>
     </plurals>
@@ -313,6 +315,11 @@
     <string name="conn_picker_no_app">ไม่เปิดแอป</string>
     <string name="conn_picker_app_hint">แตะเพื่อเลือกแอปเพลง</string>
     <string name="conn_picker_app_opens">เปิดแอป</string>
+    <string name="conn_picker_opens_playlist">เปิดเพลย์ลิสต์</string>
+    <string name="conn_picker_opens_album">เปิดอัลบั้ม</string>
+    <string name="conn_picker_opens_track">เปิดเพลง</string>
+    <string name="conn_picker_opens_artist">เปิดหน้าศิลปิน</string>
+    <string name="conn_picker_opens_link">เปิดลิงก์</string>
     <string name="conn_picker_app_title">แอปที่จะเปิด</string>
     <string name="conn_picker_app_not_installed">ไม่ได้ติดตั้ง</string>
     <string name="conn_picker_link_label">ลิงก์เพลย์ลิสต์หรืออัลบั้ม (ไม่บังคับ)</string>

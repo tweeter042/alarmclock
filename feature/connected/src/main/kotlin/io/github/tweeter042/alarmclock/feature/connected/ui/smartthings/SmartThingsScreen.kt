@@ -52,6 +52,7 @@ import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartTh
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.BodyText
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.ButtonRow
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.ConnectedScaffold
+import io.github.tweeter042.alarmclock.feature.connected.ui.common.CopyButton
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.CopyLine
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.Group
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.GroupDivider
@@ -158,6 +159,8 @@ private fun ConnectionGroup(state: SmartThingsUiState, actions: SmartThingsActio
     val now = rememberNow(60_000L)
     val zone = rememberZone()
     val (pill, tone) = when {
+        status.connected && status.credentialsRejected && status.lastFailureKind == SmartThingsException.Kind.AUTH_EXPIRED ->
+            stringResource(R.string.conn_st_status_expired) to StatusTone.ERROR
         status.connected && status.credentialsRejected -> stringResource(R.string.conn_st_status_rejected) to StatusTone.ERROR
         status.connected -> stringResource(R.string.conn_st_status_connected) to StatusTone.GOOD
         status.hasToken && !status.enabled -> stringResource(R.string.conn_st_status_paused) to StatusTone.WARNING
@@ -169,7 +172,7 @@ private fun ConnectionGroup(state: SmartThingsUiState, actions: SmartThingsActio
                 if (status.mode == SmartThingsAuthMode.OAUTH) R.string.conn_st_method_oauth else R.string.conn_st_method_token,
             )
             add(status.tokenSavedAt?.let { stringResource(R.string.conn_st_method_saved, method, f.duration.since(now - it)) } ?: method)
-            if (status.mode == SmartThingsAuthMode.OAUTH && status.accessTokenExpiresAt != null) {
+            if (status.mode == SmartThingsAuthMode.OAUTH && status.accessTokenExpiresAt != null && !status.credentialsRejected) {
                 add(stringResource(R.string.conn_st_oauth_renews, f.time.dayAndTime(status.accessTokenExpiresAt, zone, now)))
             }
             status.lastSuccessAt?.let { add(stringResource(R.string.conn_st_last_ok, f.duration.since(now - it))) }
@@ -195,6 +198,17 @@ private fun ConnectionGroup(state: SmartThingsUiState, actions: SmartThingsActio
             GroupDivider()
             CheckResult(state.check)
             ButtonRow {
+                // An expired OAuth sign-in: sign in again right here (the client is already saved).
+                val canSignInAgain = status.credentialsRejected && status.mode == SmartThingsAuthMode.OAUTH &&
+                    status.clientId.isNotBlank() && status.redirectUri.isNotBlank() && status.hasClientSecret
+                if (canSignInAgain) {
+                    AppButton(
+                        text = stringResource(R.string.conn_st_sign_in_again),
+                        onClick = { actions.onSignIn(status.clientId, null, status.redirectUri) },
+                        enabled = state.busy == null,
+                        leadingIcon = AppIcons.Lock,
+                    )
+                }
                 AppButton(
                     text = stringResource(if (state.busy == SmartThingsBusy.CHECKING) R.string.conn_st_checking else R.string.conn_st_test_connection),
                     onClick = actions.onCheck,
@@ -207,6 +221,7 @@ private fun ConnectionGroup(state: SmartThingsUiState, actions: SmartThingsActio
     }
 }
 
+/** The result of the last check when it worked (failures are in the status lines above). */
 @Composable
 private fun CheckResult(check: Load<List<String>>) {
     when (check) {
@@ -219,7 +234,6 @@ private fun CheckResult(check: Load<List<String>>) {
             }
             HelpText(text, color = toneColor(StatusTone.GOOD, 4.5f), modifier = Modifier.padding(top = AppTheme.spacing.xs))
         }
-        is Load.Failed -> HelpText(errorText(check.error), color = toneColor(StatusTone.ERROR, 4.5f), modifier = Modifier.padding(top = AppTheme.spacing.xs))
         else -> Unit
     }
 }
@@ -367,6 +381,7 @@ private fun OAuthForm(state: SmartThingsUiState, actions: SmartThingsActions) {
                 if (redirect == SmartThingsOAuth.APP_REDIRECT_URI) R.string.conn_st_redirect_app_hint else R.string.conn_st_redirect_manual_hint,
             ),
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+            trailing = { CopyButton(redirect) },
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             AppFilterChip(

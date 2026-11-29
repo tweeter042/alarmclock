@@ -167,8 +167,9 @@ private fun SessionRow(session: SleepSessionInfo) {
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val range = stringResource(R.string.conn_health_range, f.time.time(session.start, zone), f.time.time(session.end, zone))
     val headline = stringResource(R.string.conn_health_session, range, f.duration.duration(session.end - session.start))
+    // Non-breaking spaces keep "Light 4 h 5 min" on one line; lines break between stages.
     val stageParts = stageTotals(session).map { (type, millis) ->
-        stringResource(R.string.conn_health_stage_value, stringResource(stageLabel(type)), f.duration.duration(millis))
+        stringResource(R.string.conn_health_stage_value, stringResource(stageLabel(type)), f.duration.duration(millis)).replace(' ', '\u00A0')
     }
     val stages = stageParts.joinToString(stringResource(R.string.conn_dot_separator))
     val source = when (session.source) {

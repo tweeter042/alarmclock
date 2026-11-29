@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import io.github.tweeter042.alarmclock.core.ui.LocalAppGraph
 import io.github.tweeter042.alarmclock.core.ui.component.LoadingState
 import io.github.tweeter042.alarmclock.feature.connected.R
 import io.github.tweeter042.alarmclock.feature.connected.music.LinkCheck
+import io.github.tweeter042.alarmclock.feature.connected.music.LinkKind
 import io.github.tweeter042.alarmclock.feature.connected.music.MusicApps
 import io.github.tweeter042.alarmclock.feature.connected.music.MusicLinks
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.AppIconImage
@@ -52,15 +55,24 @@ internal fun MusicPickerImpl(
 ) {
     val music = LocalAppGraph.current.music
     var open by rememberSaveable { mutableStateOf(false) }
+    val link = selected?.uri?.takeIf { it.isNotBlank() }
     PickerField(
         icon = AppIcons.Music,
         value = selected?.label ?: stringResource(R.string.conn_picker_no_app),
         hint = when {
             selected == null -> stringResource(R.string.conn_picker_app_hint)
-            selected.uri.isNullOrBlank() -> stringResource(R.string.conn_picker_app_opens)
-            else -> selected.uri
+            link == null -> stringResource(R.string.conn_picker_app_opens)
+            else -> stringResource(opensLabel(MusicLinks.kindOf(link)))
         },
-        leading = if (selected != null) ({ AppIconImage(selected.packageName) }) else null,
+        leading = if (selected != null) {
+            {
+                AppIconImage(selected.packageName, Modifier.size(32.dp)) {
+                    Icon(AppIcons.Music, contentDescription = null, tint = AppTheme.colors.primary)
+                }
+            }
+        } else {
+            null
+        },
         onClick = { open = true },
         onClickLabel = stringResource(R.string.conn_picker_app_title),
         modifier = modifier,
@@ -148,6 +160,15 @@ internal fun ColumnScope.MusicPickerSheetContent(
             },
         )
     }
+}
+
+/** "Opens a playlist" for a link of that kind. */
+internal fun opensLabel(kind: LinkKind): Int = when (kind) {
+    LinkKind.PLAYLIST -> R.string.conn_picker_opens_playlist
+    LinkKind.ALBUM -> R.string.conn_picker_opens_album
+    LinkKind.TRACK -> R.string.conn_picker_opens_track
+    LinkKind.ARTIST -> R.string.conn_picker_opens_artist
+    LinkKind.OTHER -> R.string.conn_picker_opens_link
 }
 
 private fun linkExample(packageName: String): Int = when (packageName) {

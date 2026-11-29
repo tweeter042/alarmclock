@@ -43,6 +43,7 @@
     <string name="conn_st_section_connection">Connection</string>
     <string name="conn_st_status_connected">Connected</string>
     <string name="conn_st_status_rejected">Token rejected</string>
+    <string name="conn_st_status_expired">Sign-in expired</string>
     <string name="conn_st_status_paused">Paused</string>
     <string name="conn_st_status_not_connected">Not connected</string>
     <string name="conn_st_not_connected_detail">Connect with a personal access token or with OAuth below.</string>
@@ -89,6 +90,7 @@
     <string name="conn_st_redirect_app_hint">After you sign in, the browser comes back to this app by itself.</string>
     <string name="conn_st_redirect_manual_hint">After you sign in, copy the address the browser ends on and paste it below.</string>
     <string name="conn_st_sign_in">Sign in with SmartThings</string>
+    <string name="conn_st_sign_in_again">Sign in again</string>
     <string name="conn_st_opening">Opening…</string>
     <string name="conn_st_save_client">Save</string>
     <string name="conn_st_code_hint">If the browser didn\'t come back to the app, paste the address it ended on (or just the code) here.</string>
@@ -319,6 +321,11 @@
     <string name="conn_picker_no_app">Don\'t open an app</string>
     <string name="conn_picker_app_hint">Tap to choose a music app</string>
     <string name="conn_picker_app_opens">Opens the app</string>
+    <string name="conn_picker_opens_playlist">Opens a playlist</string>
+    <string name="conn_picker_opens_album">Opens an album</string>
+    <string name="conn_picker_opens_track">Opens a song</string>
+    <string name="conn_picker_opens_artist">Opens an artist</string>
+    <string name="conn_picker_opens_link">Opens a link</string>
     <string name="conn_picker_app_title">App to open</string>
     <string name="conn_picker_app_not_installed">Not installed</string>
     <string name="conn_picker_link_label">Playlist or album link (optional)</string>

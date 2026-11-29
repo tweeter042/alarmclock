@@ -10,7 +10,6 @@ import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
 import io.github.tweeter042.alarmclock.feature.connected.internal.guarded
 import io.github.tweeter042.alarmclock.feature.connected.internal.isUserUnlockedSafe
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.SmartThingsController
-import io.github.tweeter042.alarmclock.feature.connected.smartthings.SmartThingsException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -65,8 +64,8 @@ internal class SunriseLights(
             return
         }
         if (!controller.isReady()) {
+            // Paused or disconnected by the user: nothing to report.
             ConnLog.i(ConnLog.SUNRISE, "SmartThings not connected: sunrise lights skipped")
-            notifier.showFailure(ConnectedNotifier.Failure.SUNRISE_LIGHTS, SmartThingsException(SmartThingsException.Kind.NOT_CONFIGURED))
             return
         }
         if (sessions.value.containsKey(alarm.id)) return
