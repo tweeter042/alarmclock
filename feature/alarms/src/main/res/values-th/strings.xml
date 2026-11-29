@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Alarm list -->
-    <string name="alarms_title">นาฬิกาปลุก</string>
+    <string name="alarms_title">การปลุก</string>
     <string name="alarms_header_next">ปลุกครั้งถัดไปใน%1$s · %2$s</string>
     <string name="alarms_header_day_time">%1$s %2$s</string>
     <string name="alarms_header_no_alarms">ยังไม่ได้ตั้งปลุก</string>
@@ -108,7 +108,7 @@
     <string name="alarms_selection_none">เลือกการปลุก</string>
     <string name="alarms_selection_close">ปิดการเลือก</string>
     <string name="alarms_selection_all">เลือกทั้งหมด</string>
-    <string name="alarms_selection_clear">ไม่เลือกทั้งหมด</string>
+    <string name="alarms_selection_clear">ยกเลิกการเลือกทั้งหมด</string>
     <string name="alarms_bulk_on">เปิด</string>
     <string name="alarms_bulk_off">ปิด</string>
     <string name="alarms_bulk_duplicate">ทำสำเนา</string>
@@ -181,7 +181,7 @@
 
     <!-- Groups screen -->
     <string name="alarms_groups_title">กลุ่มการปลุก</string>
-    <string name="alarms_groups_subtitle">เปิดหรือปิดหลายการปลุกพร้อมกัน</string>
+    <string name="alarms_groups_subtitle">เปิดหรือปิดการปลุกหลายรายการพร้อมกัน</string>
     <string name="alarms_groups_empty_title">ยังไม่มีกลุ่ม</string>
     <string name="alarms_groups_empty_body">กลุ่มช่วยให้เปิดหรือปิดการปลุกหลายรายการได้ในครั้งเดียว เช่น วันทำงาน กะดึก หรือช่วงปิดเทอม</string>
     <string name="alarms_groups_create">สร้างกลุ่ม</string>
