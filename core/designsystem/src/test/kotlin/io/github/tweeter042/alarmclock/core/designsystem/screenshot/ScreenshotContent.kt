@@ -18,13 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarVisuals
-import androidx.compose.ui.graphics.SolidColor
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppListItem
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSnackbar
 import io.github.tweeter042.alarmclock.core.designsystem.component.DialogContainer
-import io.github.tweeter042.alarmclock.core.designsystem.component.SheetBody
-import io.github.tweeter042.alarmclock.core.designsystem.component.SheetDragHandle
-import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppSheetSurface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -251,35 +248,29 @@ internal fun ComponentsSheet(s: Sample) {
 internal fun OverlaysSheet(s: Sample) {
     val spacing = AppTheme.spacing
     ThemedBackground(Modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = spacing.screen, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            DialogContainer(
-                title = s.dialogTitle,
-                text = s.dialogBody,
-                confirmButton = { AppButton(s.delete, onClick = {}, variant = AppButtonVariant.Danger, size = AppButtonSize.Small) },
-                dismissButton = { AppButton(s.cancel, onClick = {}, variant = AppButtonVariant.Text, size = AppButtonSize.Small) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            AppSnackbar(FakeSnackbar(s.snackbar, s.undo))
-            EmptyState(icon = AppIcons.Hourglass, title = s.emptyTitle, body = s.emptyBody, actionLabel = s.add, onAction = {})
-            Spacer(Modifier.weight(1f))
+        Column(Modifier.fillMaxSize()) {
             Column(
                 Modifier
-                    .fillMaxWidth()
-                    .themedContainer(AppTheme.shapes.sheet, SolidColor(AppTheme.colors.surface), null, AppTheme.shadow),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .statusBarsPadding()
+                    .padding(horizontal = spacing.screen, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                SheetDragHandle()
-                SheetBody(title = s.sound) {
-                    AppListItem(headline = s.soundValue, leadingIcon = AppIcons.Music, trailing = { AppRadioButton(selected = true, onClick = null) }, onClick = {})
-                    AppListItem(headline = s.gentle, leadingIcon = AppIcons.Sunrise, trailing = { AppRadioButton(selected = false, onClick = null) }, onClick = {})
-                    AppLinearProgress(progress = null, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-                }
+                DialogContainer(
+                    title = s.dialogTitle,
+                    text = s.dialogBody,
+                    confirmButton = { AppButton(s.delete, onClick = {}, variant = AppButtonVariant.Danger, size = AppButtonSize.Small) },
+                    dismissButton = { AppButton(s.cancel, onClick = {}, variant = AppButtonVariant.Text, size = AppButtonSize.Small) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                AppSnackbar(FakeSnackbar(s.snackbar, s.undo))
+                EmptyState(icon = AppIcons.Hourglass, title = s.emptyTitle, body = s.emptyBody, actionLabel = s.add, onAction = {})
+            }
+            Spacer(Modifier.weight(1f))
+            // The bottom sheet's body exactly as AppBottomSheet draws it.
+            AppSheetSurface(title = s.sound) {
+                AppListItem(headline = s.soundValue, leadingIcon = AppIcons.Music, trailing = { AppRadioButton(selected = true, onClick = null) }, onClick = {})
+                AppListItem(headline = s.gentle, leadingIcon = AppIcons.Sunrise, trailing = { AppRadioButton(selected = false, onClick = null) }, onClick = {})
+                AppLinearProgress(progress = null, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             }
         }
     }
