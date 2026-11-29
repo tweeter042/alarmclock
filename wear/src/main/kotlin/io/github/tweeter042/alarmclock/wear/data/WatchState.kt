@@ -31,7 +31,10 @@ data class WatchState(
     val pendingToggles: List<PendingToggle> = emptyList(),
     /** Rings on the watch (ringing or snoozed) and recently handled occurrences. */
     val rings: RingBook = RingBook(),
-    /** Nap scheduled on the watch itself because the phone was out of reach. */
+    /**
+     * The nap the watch rings itself: its own (the phone was out of reach), or its backup of the
+     * phone's nap the watch asked for ([LocalNap.phoneNap]).
+     */
     val nap: LocalNap? = null,
     val timers: List<WatchTimer> = emptyList(),
     val nextTimerId: Long = 1L,
@@ -78,8 +81,33 @@ data class WatchState(
 @Serializable
 data class PendingToggle(val alarmId: Long, val enabled: Boolean, val requestedAt: Long)
 
+/** A nap the watch rings itself at [until] ([ringsAt] for a [phoneNap]). */
 @Serializable
-data class LocalNap(val minutes: Int, val startedAt: Long, val until: Long)
+data class LocalNap(
+    val minutes: Int,
+    val startedAt: Long,
+    val until: Long,
+    /**
+     * The phone set this nap (the watch asked) and rings it; the watch keeps it as a backup that
+     * rings only when the phone's ring of it did not reach the watch by [ringsAt] (out of range,
+     * phone flat or off, watch sync off). False: the watch's own nap (the phone was out of reach).
+     */
+    val phoneNap: Boolean = false,
+) {
+    /** When the watch rings it itself: at [until], a little later for a [phoneNap] (the phone's RING_STARTED comes first). */
+    val ringsAt: Long get() = if (phoneNap) until + PHONE_NAP_GRACE_MILLIS else until
+
+    /** A phone ring of a nap at [occurrenceAt] is this [phoneNap] (the phone timed it from its own clock). */
+    fun isRungByPhone(occurrenceAt: Long): Boolean = phoneNap && kotlin.math.abs(occurrenceAt - until) <= PHONE_NAP_MATCH_MILLIS
+
+    companion object {
+        /** How long after its end a [phoneNap] waits for the phone's ring before ringing by itself. */
+        const val PHONE_NAP_GRACE_MILLIS = 90_000L
+
+        /** The phone's nap ends within this much of the watch's [until] (request time, clocks). */
+        const val PHONE_NAP_MATCH_MILLIS = 2 * 60_000L
+    }
+}
 
 /** What the watch knows about the phone connection. */
 @Serializable

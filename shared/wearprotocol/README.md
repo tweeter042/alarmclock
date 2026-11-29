@@ -27,6 +27,9 @@ The table of paths, who sends them and what they carry is in `docs/ARCHITECTURE.
 - **A phone timer that is up** rings on the phone; the watch rings it too only when
   `WearRingPayload.ringsOnWatch()` (WATCH_ONLY, or a phone too old to send `watchMode`), otherwise
   it shows it ringing with one vibration.
+- **Naps** the watch asks for are set on the phone (`WearNapRequest`; with `ringOnWatch` the
+  phone's nap is never phone-only, so the watch gets its RING_STARTED); the watch keeps a backup
+  that rings a moment after the nap's end if the phone's ring never reached it.
 - **Stopwatch**: one for both devices; each publishes its copy after every change
   (`PHONE_STOPWATCH` / `WATCH_STOPWATCH`) and takes over the other's when it is newer.
 

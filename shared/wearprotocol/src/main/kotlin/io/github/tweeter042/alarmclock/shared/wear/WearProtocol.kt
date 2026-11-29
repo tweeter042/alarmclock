@@ -310,7 +310,15 @@ data class WearSmartWakeTrigger(val alarmId: Long, val occurrenceAt: Long, val d
 data class WearToggleAlarm(val alarmId: Long, val enabled: Boolean)
 
 @Serializable
-data class WearNapRequest(val minutes: Int)
+data class WearNapRequest(
+    val minutes: Int,
+    /**
+     * The watch rings this nap, too: it keeps a backup of it and rings when the phone's ring does
+     * not reach it. The phone's nap is then never PHONE_ONLY (the alarm defaults on phone and watch),
+     * so its RING_STARTED goes to the watch. False from older watches: the alarm defaults' mode.
+     */
+    val ringOnWatch: Boolean = false,
+)
 
 /** [WearPaths.MSG_TEST_VIBRATION]: vibrate once so the user can check the watch gets alarms. */
 @Serializable

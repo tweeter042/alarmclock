@@ -134,7 +134,9 @@ app, a fake in tests).
 - `PhoneWearListenerService` (path prefix `/alarmclock`): snooze, dismiss
   (`DISMISSED_ON_WATCH`; matched among every ring the engine holds, by ring id, else by alarm +
   occurrence, waiting up to 20 s for the phone's ring), ringing, smart-wake trigger (only for a
-  pending occurrence inside its window), request sync, alarm on/off, nap, timer requests; and the
+  pending occurrence inside its window), request sync, alarm on/off, nap (one the watch rings too
+  — `WearNapRequest.ringOnWatch` — is never phone-only: the alarm defaults on phone and watch,
+  `WatchMessages.napTemplate`), timer requests; and the
   watch's items `WATCH_TIMERS` / `WATCH_STOPWATCH` (`DATA_CHANGED`, exact paths in the manifest:
   register every new watch item there). Decisions are pure (`WatchMessages`). The watch can
   dismiss only alarms whose missions it can run (math, shake). No callback ever throws.

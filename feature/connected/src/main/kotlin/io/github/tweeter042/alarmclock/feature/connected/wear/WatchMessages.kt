@@ -5,6 +5,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.shared.wear.WATCH_SUPPORTED_MISSIONS
 import io.github.tweeter042.alarmclock.shared.wear.WearNapRequest
@@ -33,7 +34,8 @@ internal sealed interface WatchDecision {
 
     data class SmartWake(val alarmId: Long) : WatchDecision
     data class SetEnabled(val alarmId: Long, val enabled: Boolean) : WatchDecision
-    data class StartNap(val minutes: Int) : WatchDecision
+    /** A nap of [minutes]; [ringOnWatch]: the watch rings it too (never phone-only, see [WatchMessages.napTemplate]). */
+    data class StartNap(val minutes: Int, val ringOnWatch: Boolean = false) : WatchDecision
     data object Sync : WatchDecision
     data class Ignore(val reason: String) : WatchDecision
 }
@@ -135,7 +137,18 @@ internal object WatchMessages {
     }
 
     fun nap(request: WearNapRequest): WatchDecision =
-        if (request.minutes <= 0) WatchDecision.Ignore("invalid nap") else WatchDecision.StartNap(request.minutes.coerceAtMost(MAX_NAP_MINUTES))
+        if (request.minutes <= 0) WatchDecision.Ignore("invalid nap") else WatchDecision.StartNap(request.minutes.coerceAtMost(MAX_NAP_MINUTES), request.ringOnWatch)
+
+    /**
+     * What a nap the watch asked for rings like: null (the engine takes the alarm [defaults]) unless
+     * the watch rings it too ([ringOnWatch]: it keeps a backup) and the defaults are phone-only —
+     * then the defaults on phone and watch, so the phone's RING_STARTED reaches the watch and the
+     * watch rings the phone's ring instead of its backup a moment later.
+     */
+    fun napTemplate(ringOnWatch: Boolean, defaults: Alarm?): Alarm? {
+        if (!ringOnWatch || defaults == null || defaults.watch.mode != WatchRingMode.PHONE_ONLY) return null
+        return defaults.copy(label = "", watch = defaults.watch.copy(mode = WatchRingMode.PHONE_AND_WATCH))
+    }
 
     /**
      * MSG_TIMER_COMMAND: a request for a phone timer, applied like the timer screen's buttons

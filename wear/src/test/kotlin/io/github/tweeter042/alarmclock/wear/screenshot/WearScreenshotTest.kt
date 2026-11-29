@@ -14,6 +14,7 @@ import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchNow
 import io.github.tweeter042.alarmclock.wear.clock.StopwatchState
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
+import io.github.tweeter042.alarmclock.wear.data.LocalNap
 import io.github.tweeter042.alarmclock.wear.data.NextUp
 import io.github.tweeter042.alarmclock.wear.data.PhoneContact
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeReason
@@ -236,6 +237,18 @@ class WearScreenshotTest {
     @Config(qualifiers = ROUND_THAI)
     fun napThai() = compose.shoot("wear_nap_thai", ThemeId.MINIMAL, language = "th") {
         NapScreen(NapUiState(), onNap = {}, onCancelLocalNap = {}, onResultSeen = {})
+    }
+
+    @Test
+    fun napOnWatch() = compose.shoot("wear_nap_on_watch", ThemeId.NEON) {
+        // The watch's own nap (the phone was away): it can be cancelled here.
+        NapScreen(NapUiState(localNap = LocalNap(20, now, now + 20 * MINUTE)), onNap = {}, onCancelLocalNap = {}, onResultSeen = {})
+    }
+
+    @Test
+    fun napOnPhone() = compose.shoot("wear_nap_on_phone", ThemeId.NEON) {
+        // The phone's nap, backed up on the watch: shown, but it is the phone's to cancel.
+        NapScreen(NapUiState(localNap = LocalNap(20, now, now + 20 * MINUTE, phoneNap = true)), onNap = {}, onCancelLocalNap = {}, onResultSeen = {})
     }
 
     @Test

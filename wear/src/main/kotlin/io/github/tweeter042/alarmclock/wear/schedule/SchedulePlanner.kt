@@ -96,8 +96,9 @@ object SchedulePlanner {
         book.active.filter { it.phase == RingPhase.SNOOZED && it.snoozedUntil != null }.forEach { snoozed ->
             ring(WatchTrigger(TriggerType.SNOOZE, snoozed.seq, snoozed.snoozedUntil!!, snoozed.occurrenceAt), null, Long.MAX_VALUE)
         }
+        // The watch's own nap at its end; the backup of a phone's nap a little later (LocalNap.ringsAt).
         state.nap?.let { nap ->
-            ring(WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, nap.until), RingKey.localNap(nap.until), Long.MAX_VALUE)
+            ring(WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, nap.ringsAt, nap.until), RingKey.localNap(nap.until), Long.MAX_VALUE)
         }
         state.timers.filter { it.status == TimerStatus.RUNNING && it.endAt != null }.forEach { timer ->
             ring(WatchTrigger(TriggerType.TIMER, timer.id, timer.endAt!!), RingKey.localTimer(timer.id, timer.endAt), Long.MAX_VALUE)

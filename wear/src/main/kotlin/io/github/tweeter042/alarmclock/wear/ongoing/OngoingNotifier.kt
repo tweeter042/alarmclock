@@ -41,7 +41,7 @@ class OngoingNotifier(context: Context) {
         val timers: List<Any>,
         val stopwatch: Any,
         val snoozed: List<Triple<Long, Long?, Boolean>>,
-        val nap: Long?,
+        val nap: Pair<Long, Boolean>?,
         val phoneTimers: List<Any>,
         val language: String,
         val use24h: Boolean,
@@ -52,7 +52,7 @@ class OngoingNotifier(context: Context) {
             timers = state.timers.map { Triple(it.id, it.status, it.endAt ?: it.remainingMillis) },
             stopwatch = Triple(state.stopwatch.running, state.stopwatch.startedAtWall, state.stopwatch.accumulatedMillis),
             snoozed = state.rings.active.filter { it.phase == RingPhase.SNOOZED }.map { Triple(it.seq, it.snoozedUntil, RingRules.missions(it).isEmpty()) },
-            nap = state.nap?.until,
+            nap = state.nap?.let { it.until to it.phoneNap },
             phoneTimers = PhoneTimers.alerts(state).map { Triple(it.id, it.endAt, it.label) },
             language = state.language,
             use24h = state.use24h,
@@ -207,7 +207,8 @@ class OngoingNotifier(context: Context) {
     }
 
     private fun nap(context: Context, text: WatchText, state: WatchState) {
-        val nap = state.nap
+        // The watch's own nap; the backup of a phone's nap is the phone's to show (and cancel).
+        val nap = state.nap?.takeIf { !it.phoneNap }
         if (nap == null || nap.until <= System.currentTimeMillis()) {
             manager.cancel(WatchNotifications.ID_NAP)
             return

@@ -78,7 +78,10 @@ fun NapRoute(onDone: () -> Unit) {
     )
 }
 
-/** Nap: 5, 10, 20 or 30 minutes. The phone sets it; with the phone away the watch rings itself. */
+/**
+ * Nap: 5, 10, 20 or 30 minutes. The phone sets it (the watch keeps a backup that rings if the
+ * phone's ring does not reach it); with the phone away the watch rings itself.
+ */
 @Composable
 fun NapScreen(state: NapUiState, onNap: (Int) -> Unit, onCancelLocalNap: () -> Unit, onResultSeen: () -> Unit) {
     val text = rememberWatchText()
@@ -99,14 +102,17 @@ fun NapScreen(state: NapUiState, onNap: (Int) -> Unit, onCancelLocalNap: () -> U
                         Modifier.transformedHeight(this, spec),
                     )
                 }
-                item(key = "cancel") {
-                    OutlinedButton(
-                        onClick = onCancelLocalNap,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
-                        transformation = SurfaceTransformation(spec),
-                        icon = { Icon(Icons.Rounded.Close, contentDescription = null) },
-                        label = { Text(stringResource(R.string.wear_nap_cancel)) },
-                    )
+                // Only the watch's own nap is cancelled here; the phone's nap is the phone's.
+                if (!nap.phoneNap) {
+                    item(key = "cancel") {
+                        OutlinedButton(
+                            onClick = onCancelLocalNap,
+                            modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                            transformation = SurfaceTransformation(spec),
+                            icon = { Icon(Icons.Rounded.Close, contentDescription = null) },
+                            label = { Text(stringResource(R.string.wear_nap_cancel)) },
+                        )
+                    }
                 }
             }
             NAP_CHOICES.chunked(2).forEachIndexed { index, pair ->

@@ -164,7 +164,8 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
 - shared:wearprotocol: `WearAlarm.upcomingOccurrences` (≤ 7 within 14 days), `missionConfigs`
   (`WearMission`: type, difficulty, count) on `WearAlarm` and `WearRingPayload`,
   `WearAlarm.autoAction` + snooze settings (`snoozeConfig()`, `autoSnoozeMinutes(count)`),
-  `WearRingPayload.snoozeCount`, `MSG_TEST_VIBRATION` + `WearTestVibration`.
+  `WearRingPayload.snoozeCount`, `MSG_TEST_VIBRATION` + `WearTestVibration`,
+  `WearNapRequest.ringOnWatch = false` (a nap the watch asked for and backs up: never phone-only).
 - Timers and stopwatch synced with the watch (§4.5):
   - `StopwatchState.updatedAt = 0` (core:model) — when the stopwatch last changed; stamped by
     every change (feature:clock `StopwatchMath`), compared with the watch's copy (newer wins).

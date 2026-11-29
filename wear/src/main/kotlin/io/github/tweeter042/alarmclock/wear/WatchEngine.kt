@@ -162,18 +162,42 @@ class WatchEngine(
 
     suspend fun phoneRingStarted(payload: WearRingPayload) {
         change("ring started on the phone") { state, now ->
-            val alarm = if (payload.kind == RingKind.ALARM) state.alarm(payload.alarmId) else null
-            ringChange(state, RingDecisions.phoneStarted(state.rings, payload, alarm, now))
+            val base = if (payload.kind == RingKind.NAP) withoutNapBackup(state, payload.occurrenceAt) else state
+            val alarm = if (payload.kind == RingKind.ALARM) base.alarm(payload.alarmId) else null
+            ringChange(base, RingDecisions.phoneStarted(base.rings, payload, alarm, now))
         }
     }
 
     suspend fun phoneRingSnoozed(message: WearRingSnoozed) {
-        change("snoozed on the phone") { state, now -> ringChange(state, RingDecisions.phoneSnoozed(state.rings, message, now)) }
+        change("snoozed on the phone") { state, now ->
+            val base = if (namesPhoneNap(message.alarmId, message.occurrenceAt)) withoutNapBackup(state, message.occurrenceAt) else state
+            ringChange(base, RingDecisions.phoneSnoozed(base.rings, message, now))
+        }
     }
 
     suspend fun phoneRingStopped(message: WearRingStopped) {
-        change("stopped on the phone") { state, now -> ringChange(state, RingDecisions.phoneStopped(state.rings, message, now)) }
+        change("stopped on the phone") { state, now ->
+            val base = if (namesPhoneNap(message.alarmId, message.occurrenceAt)) withoutNapBackup(state, message.occurrenceAt) else state
+            ringChange(base, RingDecisions.phoneStopped(base.rings, message, now))
+        }
     }
+
+    /**
+     * The phone's ring of the nap the watch keeps a backup of ([LocalNap.phoneNap]) reached the
+     * watch: the backup is no longer needed — and its own ring, if it already started (the phone's
+     * message came late), gives way to the phone's, so the nap rings once.
+     */
+    private fun withoutNapBackup(state: WatchState, occurrenceAt: Long): WatchState {
+        val nap = state.nap?.takeIf { it.isRungByPhone(occurrenceAt) } ?: return state
+        val backup = RingKey.localNap(nap.until)
+        return state.copy(nap = null, rings = state.rings.copy(active = state.rings.active.filterNot { it.key == backup }))
+    }
+
+    /**
+     * Snoozed / stopped name no kind: a phone nap is the ring whose source id is its own time (the
+     * phone's engine identifies a nap by when it rings). Anything else leaves the backup alone.
+     */
+    private fun namesPhoneNap(alarmId: Long, occurrenceAt: Long): Boolean = alarmId != 0L && alarmId == occurrenceAt
 
     /** SMART_WAKE_START from the phone (the window opened there). */
     fun smartWakeRequested(request: WearSmartWakeRequest) {
@@ -209,6 +233,8 @@ class WatchEngine(
             TriggerType.SNOOZE -> change("snooze over") { state, now -> ringChange(state, RingDecisions.snoozeDue(state.rings, id, now)) }
             TriggerType.NAP -> change("nap over") { state, now ->
                 val nap = state.nap ?: return@change Change(state)
+                // Never early: the backup of a phone's nap waits until the phone had its chance.
+                if (now < nap.ringsAt - TIMER_EARLY_TOLERANCE_MILLIS) return@change Change(state)
                 ringChange(state, RingDecisions.startLocal(state.rings, RingKey.localNap(nap.until), RingOrigin.LOCAL_NAP, NAP_SPEC, now))
             }
             TriggerType.TIMER -> change("timer done") { state, now ->
@@ -291,6 +317,18 @@ class WatchEngine(
             Change(state.copy(nap = LocalNap(length, now, now + length * 60_000L)))
         }
         return state.nap?.until ?: clock.now()
+    }
+
+    /**
+     * The phone set the nap the watch asked for: the watch keeps a backup of it, which rings a
+     * moment after its end ([LocalNap.ringsAt]) unless the phone's ring of it arrives first (out of
+     * range, phone flat or off, watch sync off: the watch still rings, as it said it would).
+     */
+    suspend fun backUpPhoneNap(minutes: Int) {
+        change("nap on the phone") { state, now ->
+            val length = minutes.coerceIn(1, MAX_NAP_MINUTES)
+            Change(state.copy(nap = LocalNap(length, now, now + length * 60_000L, phoneNap = true)))
+        }
     }
 
     suspend fun cancelLocalNap() {

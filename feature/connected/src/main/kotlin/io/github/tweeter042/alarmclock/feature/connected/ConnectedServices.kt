@@ -177,6 +177,7 @@ class ConnectedServices(
             reportRinging = wearBridge::watchReportedRinging,
             scope = appScope,
             timerAction = { id, action -> clockSync.applyWatchRequest(id, action) },
+            alarmDefaults = { deps.settings.current().alarmDefaults },
         )
     }
 

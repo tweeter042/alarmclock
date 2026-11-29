@@ -86,6 +86,19 @@ class SchedulePlannerTest {
     }
 
     @Test
+    fun `the backup of the phone's nap is registered a moment after its end`() {
+        val backup = LocalNap(20, now, now + 20 * MINUTE, phoneNap = true)
+        val plan = SchedulePlanner.plan(WatchState(nap = backup), now)
+        assertEquals(
+            listOf(WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, now + 20 * MINUTE + LocalNap.PHONE_NAP_GRACE_MILLIS, now + 20 * MINUTE)),
+            plan.triggers,
+        )
+        // Past it (the watch was off): it rings now.
+        val late = SchedulePlanner.plan(WatchState(nap = backup), backup.ringsAt + MINUTE)
+        assertEquals(listOf(TriggerType.NAP), late.dueNow.map { it.type })
+    }
+
+    @Test
     fun `a timer that ended while the watch was off rings now`() {
         val timer = TimerLogic.create(3L, MINUTE, now - 30 * MINUTE)
         assertEquals(listOf(WatchTrigger(TriggerType.TIMER, 3L, now - 29 * MINUTE)), SchedulePlanner.plan(WatchState(timers = listOf(timer)), now).dueNow)

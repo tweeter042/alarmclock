@@ -5,6 +5,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.engine.IntegrityReport
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
@@ -98,7 +99,8 @@ class FakeAlarmEngine(active: ActiveRing? = null) : AlarmEngine {
         data class Dismiss(val ringId: String, val outcome: RingOutcome) : Call
         data class DismissUpcoming(val alarmId: Long) : Call
         data class TriggerNow(val kind: RingKind, val sourceId: Long) : Call
-        data class Nap(val minutes: Int) : Call
+        /** [watchMode]: the template's, null without one (the engine takes the alarm defaults). */
+        data class Nap(val minutes: Int, val watchMode: WatchRingMode? = null) : Call
     }
 
     val calls = CopyOnWriteArrayList<Call>()
@@ -123,7 +125,7 @@ class FakeAlarmEngine(active: ActiveRing? = null) : AlarmEngine {
         calls += Call.DismissUpcoming(alarmId)
     }
     override suspend fun startNap(minutes: Int, template: Alarm?): Long {
-        calls += Call.Nap(minutes)
+        calls += Call.Nap(minutes, template?.watch?.mode)
         return 0L
     }
     override suspend fun testRing(alarm: Alarm, delaySeconds: Int) = Unit

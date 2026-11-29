@@ -129,6 +129,12 @@ class WearCodecTest {
         assertEquals(listOf(WearMission(MissionType.SHAKE, count = MissionDefaults.defaultCount(MissionType.SHAKE))), ring.effectiveMissions())
     }
 
+    @Test fun aNapRequestSaysWhetherTheWatchRingsItToo() {
+        assertEquals(WearNapRequest(20, ringOnWatch = true), roundTrip(WearNapRequest(20, ringOnWatch = true), WearNapRequest.serializer()))
+        // An older watch: the phone's nap keeps the alarm defaults' watch mode.
+        assertEquals(WearNapRequest(20, ringOnWatch = false), WearCodec.decode(WearNapRequest.serializer(), """{"minutes":20}""".encodeToByteArray()))
+    }
+
     @Test fun newerPayloadsDecodeOnOlderReaders() {
         // A future build adds fields: they are ignored, everything known still decodes.
         val newer = """

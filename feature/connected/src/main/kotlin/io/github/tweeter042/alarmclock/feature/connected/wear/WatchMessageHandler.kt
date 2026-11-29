@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.connected.wear
 
 import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
@@ -26,7 +27,8 @@ import kotlinx.serialization.KSerializer
  * WATCH_SNOOZE / WATCH_DISMISS → engine.snooze / engine.dismiss(DISMISSED_ON_WATCH),
  * WATCH_RINGING → [reportRinging] (the bridge's watchRinging(), which keeps a WATCH_ONLY phone ring
  * silent), SMART_WAKE_TRIGGER → engine.triggerNow, REQUEST_SYNC → push everything, TOGGLE_ALARM →
- * alarms.setEnabled, NAP → engine.startNap, TIMER_COMMAND → [timerAction] (PhoneClockSync: the
+ * alarms.setEnabled, NAP → engine.startNap (never phone-only when the watch rings it too:
+ * [WatchMessages.napTemplate]), TIMER_COMMAND → [timerAction] (PhoneClockSync: the
  * timer screen's code, nothing while watch sync is off). Unknown or malformed messages are ignored.
  *
  * @param scope where a ringing report waits for the phone ring it belongs to, so the listener
@@ -40,6 +42,8 @@ internal class WatchMessageHandler(
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
     private val ringWaitMillis: Long = RING_WAIT_MILLIS,
+    /** The user's defaults for new alarms (a nap's settings; null: unknown, the engine reads them). */
+    private val alarmDefaults: suspend () -> Alarm? = { null },
     private val timerAction: suspend (timerId: Long, action: RemoteTimerAction) -> Boolean = { _, _ -> false },
 ) {
 
@@ -122,7 +126,8 @@ internal class WatchMessageHandler(
                 alarms.setEnabled(decision.alarmId, decision.enabled)
             }
             is WatchDecision.StartNap -> engine != null && guardedRun(ConnLog.WEAR, "Nap from the watch", ACTION_TIMEOUT_MILLIS) {
-                engine.startNap(decision.minutes)
+                val defaults = if (decision.ringOnWatch) alarmDefaults() else null
+                engine.startNap(decision.minutes, WatchMessages.napTemplate(decision.ringOnWatch, defaults))
             }
             WatchDecision.Sync -> guardedRun(ConnLog.WEAR, "Sync for the watch", SYNC_TIMEOUT_MILLIS) { syncEverything() }
             is WatchDecision.TimerAction -> guarded(ConnLog.WEAR, "Timer request from the watch", ACTION_TIMEOUT_MILLIS) {

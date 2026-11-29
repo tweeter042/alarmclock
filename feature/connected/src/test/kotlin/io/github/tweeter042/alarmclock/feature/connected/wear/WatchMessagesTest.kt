@@ -9,6 +9,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeSource
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchConfig
+import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.feature.connected.testing.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.connected.testing.FakeAlarmRepository
@@ -45,8 +47,17 @@ class WatchMessagesTest {
 
     private val reports = CopyOnWriteArrayList<String>()
 
-    private fun handler(engine: FakeAlarmEngine, alarms: FakeAlarmRepository = FakeAlarmRepository(listOf(alarm)), scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined), ringWaitMillis: Long = WatchMessageHandler.RING_WAIT_MILLIS, sync: suspend () -> Unit = {}) =
-        WatchMessageHandler({ engine }, alarms, syncEverything = sync, reportRinging = { reports += it }, scope = scope, clock = { now }, ringWaitMillis = ringWaitMillis)
+    private fun handler(
+        engine: FakeAlarmEngine,
+        alarms: FakeAlarmRepository = FakeAlarmRepository(listOf(alarm)),
+        scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined),
+        ringWaitMillis: Long = WatchMessageHandler.RING_WAIT_MILLIS,
+        sync: suspend () -> Unit = {},
+        defaults: Alarm = Alarm(),
+    ) = WatchMessageHandler(
+        { engine }, alarms, syncEverything = sync, reportRinging = { reports += it }, scope = scope, clock = { now },
+        ringWaitMillis = ringWaitMillis, alarmDefaults = { defaults },
+    )
 
     @Test
     fun `snooze and dismiss act on the ring the watch names`() {
@@ -173,8 +184,22 @@ class WatchMessagesTest {
         assertEquals(WatchDecision.Sync, WatchMessages.toggle(WearToggleAlarm(1, true), alarm))
         assertTrue(WatchMessages.toggle(WearToggleAlarm(9, true), null) is WatchDecision.Ignore)
         assertEquals(WatchDecision.StartNap(20), WatchMessages.nap(WearNapRequest(20)))
+        assertEquals(WatchDecision.StartNap(20, ringOnWatch = true), WatchMessages.nap(WearNapRequest(20, ringOnWatch = true)))
         assertEquals(WatchDecision.StartNap(WatchMessages.MAX_NAP_MINUTES), WatchMessages.nap(WearNapRequest(1_000)))
         assertTrue(WatchMessages.nap(WearNapRequest(0)) is WatchDecision.Ignore)
+    }
+
+    @Test
+    fun `a nap the watch rings too is never phone-only`() {
+        val phoneOnly = Alarm(label = "Default label", watch = WatchConfig(WatchRingMode.PHONE_ONLY, watchSound = true))
+        // Phone-only defaults: the phone would never tell the watch, which rang its backup instead.
+        val template = WatchMessages.napTemplate(ringOnWatch = true, defaults = phoneOnly)!!
+        assertEquals(WatchRingMode.PHONE_AND_WATCH, template.watch.mode)
+        assertEquals(phoneOnly.copy(label = "", watch = phoneOnly.watch.copy(mode = WatchRingMode.PHONE_AND_WATCH)), template)
+        // Defaults that reach the watch anyway are left to the engine, as is every older watch's nap.
+        assertEquals(null, WatchMessages.napTemplate(ringOnWatch = true, defaults = phoneOnly.copy(watch = WatchConfig(WatchRingMode.WATCH_ONLY))))
+        assertEquals(null, WatchMessages.napTemplate(ringOnWatch = true, defaults = Alarm()))
+        assertEquals(null, WatchMessages.napTemplate(ringOnWatch = false, defaults = phoneOnly))
     }
 
     // --- the handler with a fake engine ---------------------------------------------------------
@@ -221,6 +246,19 @@ class WatchMessagesTest {
         assertEquals(listOf(FakeAlarmEngine.Call.TriggerNow(RingKind.ALARM, 1), FakeAlarmEngine.Call.Nap(15)), engine.calls.toList())
         assertEquals(listOf(1L to false), alarms.enabledCalls)
         assertEquals(1, synced)
+    }
+
+    @Test
+    fun `handler starts a nap the watch rings too on phone and watch, even with phone-only defaults`() = runBlocking {
+        val engine = FakeAlarmEngine(null)
+        val handler = handler(engine, defaults = Alarm(watch = WatchConfig(WatchRingMode.PHONE_ONLY)))
+        handler.handle(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), WearNapRequest(20, ringOnWatch = true)))
+        // An older watch's request keeps the defaults (the engine's own template).
+        handler.handle(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), WearNapRequest(10)))
+        assertEquals(
+            listOf(FakeAlarmEngine.Call.Nap(20, WatchRingMode.PHONE_AND_WATCH), FakeAlarmEngine.Call.Nap(10, null)),
+            engine.calls.toList(),
+        )
     }
 
     @Test

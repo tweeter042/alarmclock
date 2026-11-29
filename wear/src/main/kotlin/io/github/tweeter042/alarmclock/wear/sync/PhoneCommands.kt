@@ -10,7 +10,7 @@ import io.github.tweeter042.alarmclock.wear.WatchEngine
 
 /** Result of a nap request from the watch. */
 sealed interface NapResult {
-    /** The phone set the nap (it rings on both, like any phone nap). */
+    /** The phone set the nap: it rings on both (the watch also keeps a backup of it). */
     data class OnPhone(val minutes: Int) : NapResult
 
     /** The phone was out of reach: the watch rings by itself at [until]. */
@@ -20,7 +20,8 @@ sealed interface NapResult {
 /**
  * The watch's requests to the phone (switch an alarm, nap, sync, open the app, a phone timer's
  * buttons), with the watch's fallbacks: switches are shown flipped at once (optimistic) and snap
- * back when the phone cannot be reached; a nap becomes a watch nap when the phone is away.
+ * back when the phone cannot be reached; a nap becomes a watch nap when the phone is away, and the
+ * phone's nap is backed up on the watch.
  */
 class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLink) {
 
@@ -33,11 +34,20 @@ class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLin
         return delivered
     }
 
+    /**
+     * A nap of [minutes]: set on the phone, which rings it on both (never phone-only for a nap the
+     * watch asked for) — and the watch keeps a backup that rings if the phone's ring does not reach
+     * it ([WatchEngine.backUpPhoneNap]); with the phone away, a watch nap.
+     */
     suspend fun nap(minutes: Int): NapResult {
         val length = minutes.coerceIn(1, WatchEngine.MAX_NAP_MINUTES)
-        val delivered = phone.send(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), WearNapRequest(length)))
+        val request = WearNapRequest(length, ringOnWatch = true)
+        val delivered = phone.send(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), request))
         engine.recordPhone(reachable = delivered, name = null)
-        if (delivered) return NapResult.OnPhone(length)
+        if (delivered) {
+            engine.backUpPhoneNap(length)
+            return NapResult.OnPhone(length)
+        }
         return NapResult.OnWatch(length, engine.startLocalNap(length))
     }
 

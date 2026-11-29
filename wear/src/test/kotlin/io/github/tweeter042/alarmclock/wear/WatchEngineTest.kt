@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.wear
 import io.github.tweeter042.alarmclock.core.model.alarm.AutoAction
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
@@ -21,11 +22,13 @@ import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
 import io.github.tweeter042.alarmclock.shared.wear.WearMission
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
+import io.github.tweeter042.alarmclock.wear.data.LocalNap
 import io.github.tweeter042.alarmclock.wear.data.MemoryWatchStore
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeReason
 import io.github.tweeter042.alarmclock.wear.ring.DismissMode
 import io.github.tweeter042.alarmclock.wear.ring.HandledBy
 import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
+import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
 import io.github.tweeter042.alarmclock.wear.ring.RingPhase
 import io.github.tweeter042.alarmclock.wear.ring.RingRules
@@ -204,8 +207,13 @@ class WatchEngineTest {
     @Test
     fun `a nap goes to the phone, or rings on the watch when the phone is away`() = runTest {
         assertEquals(NapResult.OnPhone(20), commands.nap(20))
-        assertEquals(WearNapRequest(20), lastSent(WearPaths.MSG_NAP, WearNapRequest.serializer()))
-        assertNull(store.value.nap)
+        // The watch rings it too: the phone must not make it phone-only.
+        assertEquals(WearNapRequest(20, ringOnWatch = true), lastSent(WearPaths.MSG_NAP, WearNapRequest.serializer()))
+        // A backup on the watch, a moment after the nap's end.
+        val backup = store.value.nap!!
+        assertTrue(backup.phoneNap)
+        assertEquals(Fixtures.NOW + 20 * MINUTE, backup.until)
+        assertEquals(backup.until + LocalNap.PHONE_NAP_GRACE_MILLIS, registrar.registered.single { it.type == TriggerType.NAP }.at)
 
         phone.reachable = false
         val result = commands.nap(10) as NapResult.OnWatch
@@ -220,6 +228,86 @@ class WatchEngineTest {
         assertNull(store.value.nap)
         // A watch nap is the watch's business: nothing is sent for it.
         assertFalse(phone.paths.contains(WearPaths.MSG_WATCH_DISMISS))
+    }
+
+    @Test
+    fun `a nap set on the phone rings on the watch when the phone's ring never comes`() = runTest {
+        // "Nap 20 min" on the tile next to the phone, then out of Bluetooth range (or the phone dies).
+        commands.nap(20)
+        val backup = store.value.nap!!
+        clock.nowMillis = backup.until
+        engine.reschedule("the nap's end")
+        assertNull("the phone's ring comes first", store.value.rings.sounding)
+
+        clock.nowMillis = backup.ringsAt
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, backup.until)
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.LOCAL_NAP, ring.origin)
+        engine.dismiss(ring.seq)
+        assertNull(store.value.nap)
+        assertTrue(store.value.rings.active.isEmpty())
+    }
+
+    @Test
+    fun `the phone's ring of the nap replaces the backup, so the nap rings once`() = runTest {
+        commands.nap(20)
+        val backup = store.value.nap!!
+        // The phone timed it from its own clock, a moment apart.
+        val phoneEnd = backup.until - 1_500L
+        clock.nowMillis = phoneEnd
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(phoneEnd, phoneEnd, ringId = "nap-1", kind = RingKind.NAP)))
+        assertNull(store.value.nap)
+        assertTrue(registrar.registered.none { it.type == TriggerType.NAP })
+        assertEquals(RingOrigin.PHONE, store.value.rings.sounding!!.origin)
+        assertEquals("nap-1", lastSent(WearPaths.MSG_WATCH_RINGING, WearRingAction.serializer()).ringId)
+
+        // A stale backup alarm that fires anyway rings nothing more.
+        clock.nowMillis = backup.ringsAt
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, backup.until)
+        assertEquals(1, store.value.rings.active.size)
+    }
+
+    @Test
+    fun `a phone nap stopped on the phone before its ring reached the watch is not rung by the backup`() = runTest {
+        commands.nap(20)
+        val backup = store.value.nap!!
+        val phoneEnd = backup.until + 2_000L
+        clock.nowMillis = phoneEnd + 30_000L
+        sync.onMessage(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("nap-1", phoneEnd, phoneEnd, RingOutcome.DISMISSED)))
+        assertNull(store.value.nap)
+        assertTrue(registrar.registered.none { it.type == TriggerType.NAP })
+
+        // An alarm's stop at that time is not the nap's.
+        commands.nap(20)
+        val next = store.value.nap!!
+        sync.onMessage(WearPaths.MSG_RING_STOPPED, WearCodec.encode(WearRingStopped.serializer(), WearRingStopped("a-1", 1L, next.until, RingOutcome.DISMISSED)))
+        assertEquals(next, store.value.nap)
+    }
+
+    @Test
+    fun `a late phone ring of the nap takes over the backup's ring`() = runTest {
+        commands.nap(20)
+        val backup = store.value.nap!!
+        clock.nowMillis = backup.ringsAt
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, backup.until)
+        assertEquals(RingOrigin.LOCAL_NAP, store.value.rings.sounding!!.origin)
+
+        // The phone comes back into reach while its nap still rings: one ring, the phone's.
+        clock.advance(MINUTE)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(backup.until, backup.until, ringId = "nap-1", kind = RingKind.NAP)))
+        assertEquals(listOf(RingOrigin.PHONE), store.value.rings.active.map { it.origin })
+        assertNull(store.value.nap)
+    }
+
+    @Test
+    fun `the watch's own nap is not taken for a phone nap`() = runTest {
+        phone.reachable = false
+        val own = commands.nap(20) as NapResult.OnWatch
+        phone.reachable = true
+        clock.nowMillis = own.until
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(own.until, own.until, ringId = "nap-9", kind = RingKind.NAP)))
+        assertEquals(own.until, store.value.nap!!.until)
+        assertFalse(store.value.nap!!.phoneNap)
     }
 
     @Test
