@@ -60,7 +60,7 @@ internal fun AlarmListRoute(navController: NavHostController, entry: NavBackStac
     val graph = LocalAppGraph.current
     val clock = LocalUiClock.current
     val vm: AlarmListViewModel = viewModel {
-        AlarmListViewModel(createSavedStateHandle(), graph.alarms, graph.engine, graph.holidayProvider, clock)
+        AlarmListViewModel(createSavedStateHandle(), graph.alarms, graph.engine, graph.holidayProvider, clock, graph.calendarRules.observe())
     }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }

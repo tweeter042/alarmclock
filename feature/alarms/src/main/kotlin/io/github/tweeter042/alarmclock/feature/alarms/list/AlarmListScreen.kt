@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +50,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppFab
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppIconButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppScaffold
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSwitch
+import io.github.tweeter042.alarmclock.core.designsystem.component.HoverCardBox
 import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
 import io.github.tweeter042.alarmclock.core.designsystem.component.ProgressRing
 import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
@@ -62,11 +64,16 @@ import io.github.tweeter042.alarmclock.core.ui.permission.NotificationPermission
 import io.github.tweeter042.alarmclock.core.ui.time.rememberNow
 import io.github.tweeter042.alarmclock.core.ui.time.rememberZone
 import io.github.tweeter042.alarmclock.feature.alarms.R
+import io.github.tweeter042.alarmclock.feature.alarms.details.AlarmListContext
+import io.github.tweeter042.alarmclock.feature.alarms.details.AlarmRowHoverCard
+import io.github.tweeter042.alarmclock.feature.alarms.details.NextAlarmHoverCard
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmListLogic
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSection
 import io.github.tweeter042.alarmclock.feature.alarms.ui.dayAndTimeLabel
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberDayTimeLabel
 import io.github.tweeter042.alarmclock.feature.alarms.ui.GroupSwatch
 import io.github.tweeter042.alarmclock.feature.alarms.ui.thaiSafe
+import java.time.Instant
 
 /** Callbacks of [AlarmListScreen]. */
 @Immutable
@@ -98,6 +105,8 @@ object AlarmsTestTags {
     /** The editor's "Deletes itself after it rings" row (one-time alarms set by another app). */
     const val EDITOR_DELETES_ITSELF = "alarms:editor:deletes-itself"
     const val GROUPS = "alarms:groups"
+    /** The S Pen / mouse hover card (an alarm row's or the header's). */
+    const val HOVER_CARD = "alarms:hover-card"
     fun alarm(id: Long) = "alarms:alarm:$id"
 }
 
@@ -105,6 +114,8 @@ object AlarmsTestTags {
  * The home screen: One UI large title "Alarms" whose subtitle tells when the next alarm rings,
  * alarms grouped by [AlarmGroup] (collapsible, with a group switch) and then the ungrouped ones.
  * Long press starts multi-select (bulk actions in a bar at the bottom); swipe deletes.
+ * Hovering the S Pen (or a mouse) over an alarm, or over the "Next alarm" subtitle, shows that
+ * alarm's details in a floating card without touching it.
  *
  * @param topActions the top-bar actions outside multi-select (nap, groups, menu, settings).
  */
@@ -127,6 +138,7 @@ internal fun AlarmListScreen(
     AppScaffold(
         title = title,
         subtitle = if (selecting || !state.loaded) null else nextAlarmSubtitle(state, nowMillis),
+        subtitleHoverCard = if (selecting || !state.loaded) null else nextAlarmHoverCard(state, nowMillis),
         modifier = modifier.testTag(AlarmsTestTags.LIST),
         navigationIcon = if (selecting) {
             { AppIconButton(AppIcons.Close, stringResource(R.string.alarms_selection_close), actions.onExitSelection) }
@@ -166,6 +178,7 @@ internal fun AlarmListScreen(
 private fun AlarmList(state: AlarmListUiState, actions: AlarmListActions, padding: PaddingValues, nowMillis: Long) {
     val spacing = AppTheme.spacing
     val listState = rememberLazyListState()
+    val context = remember(state.alarms, state.groups, state.holidays) { state.hoverContext() }
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(
@@ -190,7 +203,7 @@ private fun AlarmList(state: AlarmListUiState, actions: AlarmListActions, paddin
                             modifier = Modifier.animateItem(),
                         )
                     }
-                    if (!section.collapsed) alarmItems(section.alarms, state, actions, nowMillis)
+                    if (!section.collapsed) alarmItems(section.alarms, state, actions, nowMillis, context)
                 }
                 is AlarmSection.Ungrouped -> {
                     if (section.showHeader) {
@@ -198,38 +211,64 @@ private fun AlarmList(state: AlarmListUiState, actions: AlarmListActions, paddin
                             SectionHeader(stringResource(R.string.alarms_section_other), Modifier.animateItem())
                         }
                     }
-                    alarmItems(section.alarms, state, actions, nowMillis)
+                    alarmItems(section.alarms, state, actions, nowMillis, context)
                 }
             }
         }
     }
 }
 
-private fun LazyListScope.alarmItems(alarms: List<Alarm>, state: AlarmListUiState, actions: AlarmListActions, nowMillis: Long) {
+private fun LazyListScope.alarmItems(
+    alarms: List<Alarm>,
+    state: AlarmListUiState,
+    actions: AlarmListActions,
+    nowMillis: Long,
+    context: AlarmListContext,
+) {
     items(alarms, key = { it.id }, contentType = { "alarm" }) { alarm ->
-        val groupOff = alarm.groupId?.let { id -> state.groups.firstOrNull { it.id == id && !it.enabled }?.name }
+        val groupOff = AlarmListLogic.groupOffName(alarm, state.groups)
         val selected = alarm.id in state.selection
+        val zone = rememberZone()
+        val nextRingAt = remember(alarm, state.groups, state.holidays, nowMillis, zone) {
+            AlarmListLogic.nextRing(alarm, state.groups, state.holidays, Instant.ofEpochMilli(nowMillis).atZone(zone))
+        }
         SwipeToDelete(
             enabled = !state.selectionMode,
             onDelete = { actions.onDelete(alarm) },
             modifier = Modifier.animateItem().testTag(AlarmsTestTags.alarm(alarm.id)),
         ) {
-            AlarmCard(
-                alarm = alarm,
-                groupOffName = groupOff,
-                selectionMode = state.selectionMode,
-                selected = selected,
-                nowMillis = nowMillis,
-                onClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onOpen(alarm) },
-                onLongClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onStartSelection(alarm) },
-                onToggle = { actions.onToggle(alarm, it) },
-                onMore = { actions.onMore(alarm) },
-                onDelete = { actions.onDelete(alarm) },
-                onDuplicate = { actions.onDuplicate(alarm) },
-            )
+            // The S Pen / mouse hover card: watches the pointer only, the row keeps every gesture.
+            HoverCardBox(card = { AlarmRowHoverCard(alarm, nextRingAt, context, nowMillis) }) {
+                AlarmCard(
+                    alarm = alarm,
+                    groupOffName = groupOff,
+                    selectionMode = state.selectionMode,
+                    selected = selected,
+                    nowMillis = nowMillis,
+                    nextRingAt = nextRingAt,
+                    onClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onOpen(alarm) },
+                    onLongClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onStartSelection(alarm) },
+                    onToggle = { actions.onToggle(alarm, it) },
+                    onMore = { actions.onMore(alarm) },
+                    onDelete = { actions.onDelete(alarm) },
+                    onDuplicate = { actions.onDuplicate(alarm) },
+                )
+            }
         }
     }
 }
+
+/**
+ * The hover card of the ring the "Next alarm …" subtitle names (an alarm of the list, a calendar
+ * rule's alarm or a nap), or null when nothing is about to ring.
+ */
+private fun nextAlarmHoverCard(state: AlarmListUiState, nowMillis: Long): (@Composable () -> Unit)? {
+    val next = state.nextAlarm?.takeIf { it.triggerAt > nowMillis } ?: return null
+    return { NextAlarmHoverCard(next, state.hoverContext(), state.calendarRules, nowMillis) }
+}
+
+/** What the hover cards need to know about the whole list. */
+private fun AlarmListUiState.hoverContext() = AlarmListContext(alarms, groups, holidays)
 
 /** "Next alarm in 7 h 23 min · Fri 06:30", "All alarms are off" or "No alarms set". */
 @Composable
