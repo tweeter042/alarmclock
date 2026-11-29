@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.data.DeviceStorage
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.ui.locale.AppLocales
+import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupScheduler
 import kotlinx.coroutines.launch
 
 /**
@@ -42,7 +43,11 @@ class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, 
         super.onCreate()
         // Direct Boot safe and returns immediately: restores rings, reschedules, repairs.
         alarmEngine.start()
-        if (isUserUnlocked()) syncLanguage()
+        if (isUserUnlocked()) {
+            syncLanguage()
+            // Keeps the automatic-backup job in line with the settings (also after a restore).
+            AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope)
+        }
     }
 
     /**
