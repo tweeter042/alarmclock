@@ -123,6 +123,12 @@
             android:directBootAware="true"
             android:exported="false" />
 
+        <!-- Local midnight: the complication's "Today" / "Tomorrow" (an inexact alarm, not exported). -->
+        <receiver
+            android:name=".surfaces.DayChangeReceiver"
+            android:directBootAware="true"
+            android:exported="false" />
+
         <receiver
             android:name=".schedule.BootReceiver"
             android:directBootAware="true"

@@ -152,7 +152,9 @@ colour scheme (`PaletteMapper`: black screen, containers lifted to read on black
 
 Tile "Next alarm": time, label, a switch-off / switch-on button and "Nap 20 min" (LoadActions,
 handled once). Complication: SHORT_TEXT "06:30" (12 h: "6:30" + "AM"), LONG_TEXT "06:30 Work",
-pushed when the next alarm changes.
+pushed when the next alarm changes, and when the day or the time zone does (its title says
+"Today" / "Tomorrow": `Surfaces` keys on the local date and zone, and `DayChangeReceiver`, an
+inexact alarm within 10 minutes after local midnight, refreshes it when nothing else changes).
 
 ## Tests
 

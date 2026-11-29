@@ -22,7 +22,8 @@ import java.time.ZoneId
 
 /**
  * Complication "Next alarm": SHORT_TEXT "06:30" (12 h: "6:30" + "AM"), LONG_TEXT "06:30 Work".
- * Tapping it opens the app. Pushed by Surfaces when the next alarm changes (no polling).
+ * Tapping it opens the app. Pushed by Surfaces when the next alarm, the day (the long text's
+ * "Today" / "Tomorrow": DayChangeReceiver at local midnight) or the time zone changes; no polling.
  */
 class NextAlarmComplicationService : SuspendingComplicationDataSourceService() {
 
