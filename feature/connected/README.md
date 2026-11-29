@@ -1,0 +1,120 @@
+# feature:connected
+
+SmartThings, the Galaxy Watch bridge (phone side), Health Connect and music apps. Nothing here is
+on the ring path: every integration call is bounded by a timeout, never throws, and an alarm rings
+whether or not SmartThings, the watch, Health Connect or Spotify answer.
+
+## Wiring (:app)
+
+```kotlin
+val connected = ConnectedServices(
+    app,
+    ConnectedDependencies(
+        settings = data.settings, secrets = data.secrets, alarms = data.alarms,
+        events = data.events, holidays = data.holidays,
+        holidayProvider = holidayProvider,          // optional (feature:integrations)
+        engine = { engineOrNull },                  // the engine is built after these services
+    ),
+    appScope,
+)
+// AppGraph:   smartHome = connected.smartHome, wear = connected.wear, health = connected.health, music = connected.music
+// Engine:     CompositeEngineHooks(listOf(…, connected.hooks)); EngineDependencies(wear = connected.wear, music = connected.music)
+// Reliability: DefaultReliabilityChecker(app, data, engine, wear = connected.wear)
+// Application: implement ConnectedServicesHost; call connected.start() once the user is unlocked.
+```
+
+Construction does no I/O (Direct Boot safe). `start()` creates the notification channels, keeps
+the watch in sync (alarms after every reschedule, appearance on theme changes, everything when a
+watch with the app appears) and schedules the SmartThings token keep-alive (WorkManager, every
+3 days with network). This module's services and activities find the instance through
+`ConnectedServicesHost` (or, as a fallback, through the SmartThings controller in the app graph).
+
+## Public API
+
+| API | Notes |
+|---|---|
+| `SmartThingsScenePicker`, `SmartThingsDevicePicker`, `MusicAppPicker` (frozen, `ConnectedApi.kt`) | Compact outlined fields that open bottom sheets; they read `LocalAppGraph` (smartHome / music). Not configured → "Set up" link (`onOpenSetup`). |
+| `connectedGraph(navController)` | `SmartThingsRoute`, `WatchRoute`, `HealthConnectRoute`, `MusicAppsRoute`. |
+| `ConnectedServices`, `ConnectedDependencies`, `ConnectedServicesHost`, `ConnectedHooks` | See wiring. |
+| `SmartThingsAccount`, `WatchAccount`, `HealthConnectSetup`, `MusicSetup` | Setup APIs of the real implementations (the screens cast `AppGraph` members to them). |
+| `SmartThingsException` | Every SmartThings failure; implements `LocalizedError` (EN/TH message). |
+
+## SmartThings
+
+- REST (`smartthings/api`): `GET /devices` (paged, `_links.next` on the same host only),
+  `GET /locations`, `GET /locations/{id}/rooms` (room names, optional), `GET /scenes`,
+  `POST /scenes/{id}/execute`, `POST /devices/{id}/commands` with
+  `{"commands":[{"component":"main","capability":"switch","command":"on"}]}`,
+  `switchLevel/setLevel [percent]`, `colorTemperature/setColorTemperature [kelvin]` (sent to the
+  component that has the capability).
+- Personal access token (default): pasted, checked with `GET /locations`; a token SmartThings
+  rejects is not kept. Newly created tokens may expire after 24 hours: the screen shows when the
+  token was saved, when it may stop working, the last success and the last problem; a 401 is
+  reported as "token rejected".
+- OAuth (advanced): your own "API Access" app from the SmartThings CLI (`smartthings apps:create`,
+  OAuth-In App, scopes `r:devices:* x:devices:* r:scenes:* x:scenes:* r:locations:*`). Sign-in
+  opens `https://api.smartthings.com/oauth/authorize` with a random `state`; the redirect comes
+  back to `SmartThingsOAuthActivity` (`io.github.tweeter042.alarmclock://smartthings-oauth`, state
+  must match) or the user pastes the final URL / code (e.g. redirect `https://httpbin.org/get`).
+  Tokens come from `https://auth-global.api.smartthings.com/oauth/token` (HTTP basic auth,
+  `authorization_code` / `refresh_token`), are refreshed 5 minutes before expiry and after a 401,
+  one refresh at a time (refresh tokens rotate).
+- Secrets (tokens, client secret) live in `SecretStore`; the rest in `AppSettings.smartThings`
+  and the module's `conn_smartthings` preferences (health, pending state, cached names).
+
+## Sunrise lights
+
+`SUNRISE_START` → `SunriseLights.begin` starts `SunriseLightsService` (foreground, type
+`specialUse`, subtype `sunrise_lights`), which ramps the alarm's `sunrise.lightDeviceIds` from 1 %
+to `maxBrightnessPercent`, every 30 s, ending at the alarm time (`SunriseRamp`, pure), and from
+2200 K to 5000 K with `warmToCool` (only for lights that support colour temperature). The first
+step that reaches a light switches it on; on/off-only lights switch on at the alarm time. The ramp
+jumps to the maximum when the alarm starts ringing early, stops when the ring ends or the
+occurrence is no longer pending, and stops on credential problems or three failed steps in a row
+(then a `conn_smart_home` notice says so; the alarm rings as usual).
+
+## Galaxy Watch (phone side)
+
+- DataClient items: `ALARMS` (`WearAlarmsPayload`: every alarm with `nextOccurrenceAt` computed
+  like the engine — groups, holidays, skips, handled occurrences — and repeat summaries in English
+  and Thai) and `APPEARANCE` (theme, palette, dark colours; removed when the watch should not
+  follow the phone). Unchanged payloads are not pushed again; sync off removes the alarms.
+- Messages to reachable watches with `alarmclock_watch`: ring started / snoozed / stopped (not for
+  `PHONE_ONLY` alarms), smart-wake start. The "test vibration" is a short `TEST` ring.
+- `PhoneWearListenerService` (path prefix `/alarmclock`): snooze, dismiss
+  (`DISMISSED_ON_WATCH`; a watch that rang on its own is matched by alarm + occurrence, waiting
+  up to 20 s for the phone's ring), smart-wake trigger (only for a pending occurrence inside its
+  window), request sync, alarm on/off, nap. Decisions are pure (`WatchMessages`). The watch can
+  dismiss only alarms whose missions it can run (math, shake).
+- `res/values/wear.xml` declares the phone capability `alarmclock_phone`.
+
+## Health Connect
+
+`HealthConnectSleepSource`: availability (`getSdkStatus`), permission
+`android.permission.health.READ_SLEEP`, sleep sessions with stages (paged). The privacy rationale
+is `HealthPermissionsRationaleActivity` (`ACTION_SHOW_PERMISSIONS_RATIONALE`) and, on Android
+14+, the `VIEW_PERMISSION_USAGE` / `HEALTH_PERMISSIONS` activity-alias.
+
+## Music apps
+
+`AppMusicLauncher`: known apps (`MusicApps.KNOWN`) plus every music player (`CATEGORY_APP_MUSIC`),
+opened with the playlist link (`ACTION_VIEW` restricted to the app) or its launch intent.
+`MusicLinks` normalizes Spotify (`spotify:…`, open.spotify.com, spotify.link) and YouTube Music
+links. Experimental `startSpotifyPlayback`: connects to Spotify's `MediaBrowserService`, calls
+`playFromUri` (then `playFromMediaId`), and returns true only when the media session reports
+PLAYING within 10 s, Do Not Disturb is off and media is not muted (the media volume is raised to
+at least half and restored on stop). YouTube Music has no playback API: it is only opened after
+dismissing.
+
+## Notifications
+
+Small icon `@drawable/ds_ic_notification`; channels `conn_sunrise` (silent, foreground service) and
+`conn_smart_home` (lights or scene did not work).
+
+## Tests
+
+`./gradlew :feature:connected:testDebugUnitTest` — SmartThings JSON fixtures, command JSON, token
+refresh against a fake OkHttp interceptor, controller, sunrise ramp and runner (virtual time),
+wear payloads (Robolectric for the EN/TH summaries), watch message decisions and handler, Health
+Connect mapping, music links and launcher, engine hooks, view models, and Roborazzi screenshots
+(`build/screenshots-out/conn_*.png`: Minimal, Neon, Brutal, Thai).
