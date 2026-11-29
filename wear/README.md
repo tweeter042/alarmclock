@@ -92,8 +92,8 @@ watch's).
   (`RingDecisions.userSnooze` / `userDismiss`: the ring ends; Stop removes the timer), Reset = back
   to its full length, paused. A ringing watch timer never tells the phone it rings.
 - **The phone's timers** (`PHONE_TIMERS`, `WatchState.phoneTimers`; deleted item = sync off) are
-  listed under "On phone" (`PhoneTimers.shown`: ringing first), counting down from the phone's
-  end time. Tapping one opens `PhoneTimerScreen` (`Routes.PHONE_TIMER`): Stop and +1 min while it
+  listed under "On phone" (`PhoneTimers.shown`: running, paused or up, ringing first; idle ones —
+  stopped, reset or not started — stay on the phone), counting down from the phone's end time. Tapping one opens `PhoneTimerScreen` (`Routes.PHONE_TIMER`): Stop and +1 min while it
   is up, otherwise Pause / Resume / Start, +1 min, Reset and Delete — each a request to the phone
   (`PhoneCommands.phoneTimer`; "Phone not reachable" when no phone got it); the screen closes when
   the phone no longer has the timer. While the phone is out of reach (`WatchState.phoneConnected`)

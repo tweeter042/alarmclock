@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.wear.sync
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.UserManager
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.DataItem
@@ -87,10 +88,16 @@ class GmsPhoneLink(context: Context) : PhoneLink {
         }.flatten()
     }
 
-    override suspend fun putData(path: String, data: ByteArray): Boolean = bounded("Publishing ${path.substringAfterLast('/')}", false) {
-        this.data.putDataItem(PutDataRequest.create(path).setData(data).setUrgent()).await()
-        true
+    override suspend fun putData(path: String, data: ByteArray): Boolean {
+        // Play services is not there before the first unlock (Direct Boot): try again later.
+        if (!unlocked()) return false
+        return bounded("Publishing ${path.substringAfterLast('/')}", false) {
+            this.data.putDataItem(PutDataRequest.create(path).setData(data).setUrgent()).await()
+            true
+        }
     }
+
+    private fun unlocked(): Boolean = runCatching { appContext.getSystemService(UserManager::class.java)?.isUserUnlocked != false }.getOrDefault(true)
 
     override suspend fun openOnPhone(): Boolean {
         val phone = phones().firstOrNull() ?: return false

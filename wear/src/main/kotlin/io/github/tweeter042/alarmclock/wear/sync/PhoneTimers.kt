@@ -12,9 +12,15 @@ import io.github.tweeter042.alarmclock.wear.data.WatchState
  */
 object PhoneTimers {
 
-    /** The phone's timers, ringing ones first, then oldest first. Empty while the phone publishes none. */
+    /**
+     * The phone's active timers (running, paused or up), ringing ones first, then oldest first.
+     * Idle ones — stopped, reset or never started — stay on the phone: a timer dismissed there
+     * leaves the watch. Empty while the phone publishes none.
+     */
     fun shown(state: WatchState): List<WearTimer> =
-        state.phoneTimers?.timers.orEmpty().sortedWith(compareBy({ if (it.state == WearTimerState.RINGING) 0 else 1 }, { it.createdAt }, { it.id }))
+        state.phoneTimers?.timers.orEmpty()
+            .filter { it.state != WearTimerState.IDLE }
+            .sortedWith(compareBy({ if (it.state == WearTimerState.RINGING) 0 else 1 }, { it.createdAt }, { it.id }))
 
     /**
      * [timer] counts down and takes requests: the phone is in reach and the timer is not out of

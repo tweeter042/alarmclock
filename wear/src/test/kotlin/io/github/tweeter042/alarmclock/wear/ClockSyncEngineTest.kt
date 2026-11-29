@@ -156,9 +156,13 @@ class ClockSyncEngineTest {
 
     @Test
     fun `the phone's timers are kept for On phone, newest item wins, removed with sync off`() = runTest {
+        val idle = pasta.copy(id = 8, state = WearTimerState.IDLE, endAt = null)
+        val ringing = pasta.copy(id = 9, state = WearTimerState.RINGING, createdAt = 5)
+        sync.onItems(listOf(phoneTimersItem(pasta, idle, ringing)))
+        assertEquals(listOf(pasta, idle, ringing), store.value.phoneTimers!!.timers)
+        // Ringing first; idle ones (stopped or reset on the phone) are not shown on the watch.
+        assertEquals(listOf(ringing, pasta), PhoneTimers.shown(store.value))
         sync.onItems(listOf(phoneTimersItem(pasta)))
-        assertEquals(listOf(pasta), store.value.phoneTimers!!.timers)
-        assertEquals(listOf(pasta), PhoneTimers.shown(store.value))
 
         // An item read back after a newer one changes nothing.
         sync.onItems(listOf(phoneTimersItem(updatedAt = clock.nowMillis - 1)))
