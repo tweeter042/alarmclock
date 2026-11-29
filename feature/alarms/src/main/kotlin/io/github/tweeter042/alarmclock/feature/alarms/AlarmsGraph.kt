@@ -3,15 +3,20 @@ package io.github.tweeter042.alarmclock.feature.alarms
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
-import io.github.tweeter042.alarmclock.core.ui.PlaceholderScreen
-import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
+import androidx.navigation.toRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmEditRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmGroupsRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
+import io.github.tweeter042.alarmclock.feature.alarms.edit.AlarmEditorRoute
+import io.github.tweeter042.alarmclock.feature.alarms.groups.AlarmGroupsRoute as AlarmGroupsDestination
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListRoute
 
-/** Registers every destination owned by :feature:alarms. Called from the app's NavHost. */
-@Suppress("UNUSED_PARAMETER")
+/**
+ * Registers every destination owned by :feature:alarms (called from the app's NavHost):
+ * the alarm list (home screen), the alarm editor and the groups screen.
+ */
 fun NavGraphBuilder.alarmsGraph(navController: NavHostController) {
-    composable<AlarmsRoute> { PlaceholderScreen("AlarmsRoute") }
-    composable<AlarmEditRoute> { PlaceholderScreen("AlarmEditRoute") }
-    composable<AlarmGroupsRoute> { PlaceholderScreen("AlarmGroupsRoute") }
+    composable<AlarmsRoute> { entry -> AlarmListRoute(navController, entry) }
+    composable<AlarmEditRoute> { entry -> AlarmEditorRoute(entry.toRoute<AlarmEditRoute>(), navController) }
+    composable<AlarmGroupsRoute> { AlarmGroupsDestination(navController) }
 }
