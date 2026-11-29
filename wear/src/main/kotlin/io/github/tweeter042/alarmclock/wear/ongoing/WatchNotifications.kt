@@ -50,7 +50,6 @@ object WatchNotifications {
     /** Opens the app on [route] (null = home). */
     fun openApp(context: Context, route: String?, requestCode: Int): PendingIntent {
         val intent = Intent(context, WearMainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             .apply { if (route != null) putExtra(WearMainActivity.EXTRA_ROUTE, route) }
         return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }

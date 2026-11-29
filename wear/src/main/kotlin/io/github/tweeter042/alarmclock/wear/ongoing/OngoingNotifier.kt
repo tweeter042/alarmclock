@@ -1,7 +1,6 @@
 package io.github.tweeter042.alarmclock.wear.ongoing
 
 import android.Manifest
-import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.SystemClock
@@ -51,9 +50,8 @@ class OngoingNotifier(context: Context) {
             language = state.language,
             use24h = state.use24h,
         )
-        if (key == lastKey) return
+        if (key == lastKey || !canPost()) return
         lastKey = key
-        if (!canPost()) return
         val context = WatchLocale.localized(appContext, state.language)
         val text = WatchText(context)
         runCatching { timers(context, text, state) }.onFailure { WatchLog.clock.w("Timer notification failed", it) }

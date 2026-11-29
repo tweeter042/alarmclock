@@ -65,7 +65,7 @@ val NAP_CHOICES = listOf(5, 10, 20, 30)
 
 @Composable
 fun NapRoute(onDone: () -> Unit) {
-    val viewModel = wearViewModel { NapViewModel(it.engine, it.commands, it.store.state) }
+    val viewModel = wearViewModel { NapViewModel(it.engine, it.commands, it.store.state, it.scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     NapScreen(
         state = state,

@@ -81,7 +81,7 @@ class HomeActions(
 
 @Composable
 fun HomeRoute(onNap: () -> Unit, onTimers: () -> Unit, onStopwatch: () -> Unit, onInfo: () -> Unit) {
-    val viewModel = wearViewModel { HomeViewModel(it.commands, it.store.state, tickerFlow(it.clock)) }
+    val viewModel = wearViewModel { HomeViewModel(it.commands, it.store.state, tickerFlow(it.clock), it.scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = rememberPermissionRequests()
     var askedNotifications by rememberSaveable { mutableStateOf(false) }
@@ -281,11 +281,12 @@ private fun AlarmSwitch(
         WatchRingMode.WATCH_ONLY -> stringResource(R.string.wear_alarm_watch_only)
         WatchRingMode.PHONE_AND_WATCH -> null
     }
+    val smartWakeText = if (alarm.smartWake) stringResource(R.string.wear_alarm_smart_wake) else null
     SwitchButton(
         checked = shown.enabled,
         onCheckedChange = onToggle,
         modifier = modifier.semantics {
-            contentDescription = listOfNotNull(description, modeText).joinToString(", ")
+            contentDescription = listOfNotNull(description, modeText, smartWakeText).joinToString(", ")
             stateDescription = stateText
         },
         transformation = transformation,

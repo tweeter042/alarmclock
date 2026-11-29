@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.wear.ring
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -12,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,15 +51,19 @@ class WatchRingActivity : ComponentActivity() {
     }
 
     companion object {
+        /** For PendingIntents (full-screen intent, notification taps). */
         fun intent(context: Context): Intent = Intent(context, WatchRingActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+
+        /** For starting it directly from the ring service (outside an activity, so a new task). */
+        @SuppressLint("WearRecents")
+        fun directIntent(context: Context): Intent = intent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
     }
 }
 
 @Composable
 private fun RingRoute(graph: WatchGraph, onFinished: () -> Unit) {
-    val state by graph.store.state.collectAsStateWithLifecycle(initialValue = graph.snapshot.value)
-    val scope = rememberCoroutineScope()
+    val initial = remember(graph) { graph.latest() }
+    val state by graph.store.state.collectAsStateWithLifecycle(initialValue = initial)
     val ring = state?.rings?.sounding
     var missionStep by rememberSaveable(ring?.seq) { mutableStateOf<Int?>(null) }
 
@@ -86,7 +90,8 @@ private fun RingRoute(graph: WatchGraph, onFinished: () -> Unit) {
         val mode = RingRules.dismissMode(ring, reachable)
         val missions = (mode as? DismissMode.WatchMissions)?.missions.orEmpty()
         val step = missionStep
-        val dismiss = { scope.launch { graph.engine.dismiss(ring.seq) } }
+        // The process scope: the message to the phone must go out even as this screen closes.
+        val dismiss = { graph.scope.launch { graph.engine.dismiss(ring.seq) } }
         when {
             step != null && step < missions.size -> when (missions[step]) {
                 MissionType.SHAKE -> ShakeMission(target = ShakeCounter.target(), onDone = {
@@ -101,7 +106,7 @@ private fun RingRoute(graph: WatchGraph, onFinished: () -> Unit) {
                 mode = mode,
                 use24h = state?.use24h ?: true,
                 now = remember(ring.seq) { graph.clock::now },
-                onSnooze = { scope.launch { graph.engine.snooze(ring.seq) } },
+                onSnooze = { graph.scope.launch { graph.engine.snooze(ring.seq) } },
                 onDismiss = {
                     if (missions.isEmpty()) dismiss() else missionStep = 0
                 },

@@ -11,10 +11,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowAlarmManager
 
 @RunWith(AndroidJUnit4::class)
 // A plain Application: the app's own would start its graph (and DataStore) in the background.
@@ -24,6 +26,21 @@ class AlarmRegistrarTest {
     private val alarms = shadowOf(context.getSystemService(AlarmManager::class.java))
     private val registrar = AndroidAlarmRegistrar(context) { Fixtures.NOW }
     private val six = Fixtures.tomorrowAt(6, 30)
+
+    @Before
+    fun exactAlarmsAllowed() {
+        // USE_EXACT_ALARM grants this on a device.
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+    }
+
+    @Test
+    fun `without exact alarms the watch still registers the closest allowed alarm`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(false)
+        registrar.apply(listOf(WatchTrigger(TriggerType.ALARM, 1L, six, six)), previous = emptyList())
+        val alarm = alarms.scheduledAlarms.single()
+        assertEquals(six, alarm.triggerAtMs)
+        assertTrue(alarm.allowWhileIdle)
+    }
 
     @Test
     fun `rings use setAlarmClock and smart-wake windows an exact idle alarm`() {

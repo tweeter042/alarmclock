@@ -2,7 +2,7 @@ package io.github.tweeter042.alarmclock.wear.ui.timers
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.wear.compose.material3.ScreenScaffold
@@ -28,7 +28,7 @@ fun TimerPickerRoute(onStarted: () -> Unit) {
  */
 @Composable
 fun TimerPickerScreen(onPicked: (Long) -> Unit) {
-    var initial by rememberSaveable { mutableStateOf(DEFAULT_SECONDS) }
+    var initial by rememberSaveable { mutableIntStateOf(DEFAULT_SECONDS) }
     // The picker has its own heading where the time would be.
     ScreenScaffold(timeText = {}) {
         DurationPicker(initial) { seconds ->

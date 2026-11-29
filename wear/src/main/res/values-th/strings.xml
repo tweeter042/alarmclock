@@ -45,7 +45,6 @@
 
     <!-- Timers -->
     <string name="wear_timer_new">ตั้งเวลาใหม่</string>
-    <string name="wear_timer_start">เริ่ม</string>
     <string name="wear_timer_pause">หยุดชั่วคราว</string>
     <string name="wear_timer_resume">นับต่อ</string>
     <string name="wear_timer_delete">ลบ</string>
@@ -53,9 +52,6 @@
     <string name="wear_timer_ends_at">ครบเวลา %1$s</string>
     <string name="wear_timer_paused_left">เหลือ %1$s · หยุดชั่วคราว</string>
     <string name="wear_timer_quick">เริ่มเร็ว</string>
-    <string name="wear_timer_hours">ชั่วโมง</string>
-    <string name="wear_timer_minutes">นาที</string>
-    <string name="wear_timer_seconds">วินาที</string>
     <string name="wear_timer_limit">ตั้งได้พร้อมกันสูงสุด 6 ตัว</string>
     <plurals name="wear_timers_running">
         <item quantity="other">ตัวจับเวลา %1$d ตัว</item>
@@ -154,5 +150,5 @@
     <string name="wear_in_moment">อีกไม่ถึงนาที</string>
     <string name="wear_duration_hours">%1$d ชม.</string>
     <string name="wear_duration_minutes">%1$d นาที</string>
-    <string name="wear_duration_seconds">%1$d วิ</string>
+    <string name="wear_duration_seconds">%1$d วินาที</string>
 </resources>

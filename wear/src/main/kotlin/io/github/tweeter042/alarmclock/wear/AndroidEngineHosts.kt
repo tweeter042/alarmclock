@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.core.content.ContextCompat
 import io.github.tweeter042.alarmclock.wear.data.WatchState
 import io.github.tweeter042.alarmclock.wear.ongoing.OngoingNotifier
+import io.github.tweeter042.alarmclock.wear.ongoing.WatchNotifications
 import io.github.tweeter042.alarmclock.wear.ring.RingBook
 import io.github.tweeter042.alarmclock.wear.ring.WatchRingService
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
@@ -46,6 +47,8 @@ class AndroidEngineHosts(
 
     override fun languageChanged(language: String) {
         WatchLocale.apply(appContext, language)
+        // Channel names show in the watch's notification settings: keep them in the app language.
+        WatchNotifications.createChannels(WatchLocale.localized(appContext, language))
     }
 
     /** At most one kick every few seconds (if even the kick cannot start the service, do not loop). */

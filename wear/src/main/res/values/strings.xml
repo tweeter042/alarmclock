@@ -52,7 +52,6 @@
 
     <!-- Timers -->
     <string name="wear_timer_new">New timer</string>
-    <string name="wear_timer_start">Start</string>
     <string name="wear_timer_pause">Pause</string>
     <string name="wear_timer_resume">Resume</string>
     <string name="wear_timer_delete">Delete</string>
@@ -62,9 +61,6 @@
     <!-- %1$s = "4 min 30 s" -->
     <string name="wear_timer_paused_left">%1$s left · paused</string>
     <string name="wear_timer_quick">Quick start</string>
-    <string name="wear_timer_hours">Hours</string>
-    <string name="wear_timer_minutes">Minutes</string>
-    <string name="wear_timer_seconds">Seconds</string>
     <string name="wear_timer_limit">Up to 6 timers at a time</string>
     <plurals name="wear_timers_running">
         <item quantity="one">%1$d timer</item>

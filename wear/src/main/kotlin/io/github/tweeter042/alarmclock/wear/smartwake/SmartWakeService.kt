@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.wear.smartwake
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.content.Context
 import android.content.Intent
@@ -112,7 +113,10 @@ class SmartWakeService : LifecycleService() {
     private fun goForeground(target: SmartWakeTarget?) {
         val notification = notification(target)
         try {
-            ServiceCompat.startForeground(this, WatchNotifications.ID_SMART_WAKE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH)
+            // On API 33 the health type bit is simply not checked (declared in the manifest).
+            @SuppressLint("InlinedApi")
+            val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH
+            ServiceCompat.startForeground(this, WatchNotifications.ID_SMART_WAKE, notification, type)
         } catch (t: Throwable) {
             WatchLog.smartWake.e("Smart wake could not go foreground", t)
         }

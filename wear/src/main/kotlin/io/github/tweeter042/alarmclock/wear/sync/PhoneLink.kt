@@ -10,6 +10,7 @@ import com.google.android.gms.wearable.PutDataRequest
 import com.google.android.gms.wearable.Wearable
 import io.github.tweeter042.alarmclock.shared.wear.WearPaths
 import io.github.tweeter042.alarmclock.wear.WatchLog
+import androidx.core.net.toUri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -80,7 +81,7 @@ class GmsPhoneLink(context: Context) : PhoneLink {
         return bounded("Opening the phone app", false) {
             val intent = Intent(Intent.ACTION_VIEW)
                 .addCategory(Intent.CATEGORY_BROWSABLE)
-                .setData(Uri.parse(OPEN_APP_URI))
+                .setData(OPEN_APP_URI.toUri())
             RemoteActivityHelper(appContext).startRemoteActivity(intent, phone.id).await()
             true
         }

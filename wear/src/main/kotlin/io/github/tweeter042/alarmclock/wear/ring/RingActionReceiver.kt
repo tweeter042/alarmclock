@@ -4,7 +4,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.wear.WatchLog
 import io.github.tweeter042.alarmclock.wear.watchGraph
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +47,7 @@ class RingActionReceiver : BroadcastReceiver() {
         fun pendingIntent(context: Context, action: String, seq: Long): PendingIntent {
             val intent = Intent(context, RingActionReceiver::class.java)
                 .setAction(action)
-                .setData(Uri.parse("alarmclock-watch://ring/${action.substringAfterLast('.').lowercase()}/$seq"))
+                .setData("alarmclock-watch://ring/${action.substringAfterLast('.').lowercase()}/$seq".toUri())
                 .putExtra(EXTRA_SEQ, seq)
             return PendingIntent.getBroadcast(context, (seq and 0xFFFF).toInt(), intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }

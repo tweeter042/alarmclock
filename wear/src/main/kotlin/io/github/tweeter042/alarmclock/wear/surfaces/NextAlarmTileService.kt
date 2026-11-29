@@ -61,7 +61,7 @@ class NextAlarmTileService : TileService() {
         val now = graph.clock.now()
         val context = WatchLocale.localized(this@NextAlarmTileService, state.language)
         val content = TileContent.build(state, now, ZoneId.systemDefault(), ResourceSurfaceTexts(context, state.language), napRequestedAt)
-        val layout = layout(context, requestParams.deviceConfiguration, state, content, now)
+        val layout = tileLayout(context, requestParams.deviceConfiguration, state, content, now)
         TileBuilders.Tile.Builder()
             .setResourcesVersion(RESOURCES_VERSION)
             .setFreshnessIntervalMillis(FRESHNESS_MILLIS)
@@ -108,63 +108,63 @@ class NextAlarmTileService : TileService() {
         }
     }
 
-    // icon(id): classic resource ids from onTileResourcesRequest work on every tile renderer.
-    @Suppress("DEPRECATION")
-    private fun layout(
-        context: Context,
-        device: DeviceParametersBuilders.DeviceParameters,
-        state: WatchState,
-        content: TileContent,
-        now: Long,
-    ): LayoutElementBuilders.LayoutElement {
-        val palette = state.appearance?.colors ?: PaletteMapper.defaultPalette()
-        val openApp = ModifiersBuilders.Clickable.Builder().setId(CLICK_OPEN).setOnClick(launchApp(context)).build()
-        return materialScope(context, device, allowDynamicTheme = false, defaultColorScheme = colorScheme(palette)) {
-            primaryLayout(
-                titleSlot = { text(LayoutString(content.title)) },
-                mainSlot = {
-                    val elements = buildList {
-                        content.time?.let { time ->
-                            add(text(LayoutString(time.full), typography = Typography.DISPLAY_SMALL, color = colorScheme.primary, maxLines = 1))
-                        }
-                        add(text(LayoutString(content.label), typography = Typography.TITLE_SMALL, color = colorScheme.onSurface, maxLines = 1))
-                        content.detail?.let { add(text(LayoutString(it), typography = Typography.BODY_SMALL, color = colorScheme.onSurfaceVariant, maxLines = 1)) }
-                        content.toggle?.let { toggle ->
-                            val clickId = "$CLICK_TOGGLE/${toggle.alarmId}/${if (toggle.enable) 1 else 0}/$now"
-                            add(
-                                compactButton(
-                                    onClick = clickable(ActionBuilders.LoadAction.Builder().build(), clickId),
-                                    labelContent = { text(LayoutString(toggle.label)) },
-                                    iconContent = { icon(if (toggle.enable) ICON_ALARM else ICON_ALARM_OFF) },
-                                ),
-                            )
-                        }
-                    }
-                    column(*elements.toTypedArray())
-                },
-                bottomSlot = {
-                    val onClick = if (content.napActive) openApp else clickable(ActionBuilders.LoadAction.Builder().build(), "$CLICK_NAP/$now")
-                    textEdgeButton(onClick = onClick, labelContent = { text(LayoutString(content.napLabel)) })
-                },
-                onClick = openApp,
-            )
-        }
-    }
-
-    private fun launchApp(context: Context): ActionBuilders.LaunchAction = ActionBuilders.LaunchAction.Builder()
-        .setAndroidActivity(
-            ActionBuilders.AndroidActivity.Builder()
-                .setPackageName(context.packageName)
-                .setClassName(WearMainActivity::class.java.name)
-                .build(),
-        )
-        .build()
-
     private fun image(resId: Int) = ResourceBuilders.ImageResource.Builder()
         .setAndroidResourceByResId(ResourceBuilders.AndroidImageResourceByResId.Builder().setResourceId(resId).build())
         .build()
 
     companion object {
+        // icon(id): classic resource ids from onTileResourcesRequest work on every tile renderer.
+        @Suppress("DEPRECATION")
+        internal fun tileLayout(
+            context: Context,
+            device: DeviceParametersBuilders.DeviceParameters,
+            state: WatchState,
+            content: TileContent,
+            now: Long,
+        ): LayoutElementBuilders.LayoutElement {
+            val palette = state.appearance?.colors ?: PaletteMapper.defaultPalette()
+            val openApp = ModifiersBuilders.Clickable.Builder().setId(CLICK_OPEN).setOnClick(launchApp(context)).build()
+            return materialScope(context, device, allowDynamicTheme = false, defaultColorScheme = colorScheme(palette)) {
+                primaryLayout(
+                    titleSlot = { text(LayoutString(content.title)) },
+                    mainSlot = {
+                        val elements = buildList {
+                            content.time?.let { time ->
+                                add(text(LayoutString(time.full), typography = Typography.DISPLAY_SMALL, color = colorScheme.primary, maxLines = 1))
+                            }
+                            add(text(LayoutString(content.label), typography = Typography.TITLE_SMALL, color = colorScheme.onSurface, maxLines = 1))
+                            content.detail?.let { add(text(LayoutString(it), typography = Typography.BODY_SMALL, color = colorScheme.onSurfaceVariant, maxLines = 1)) }
+                            content.toggle?.let { toggle ->
+                                val clickId = "$CLICK_TOGGLE/${toggle.alarmId}/${if (toggle.enable) 1 else 0}/$now"
+                                add(
+                                    compactButton(
+                                        onClick = clickable(ActionBuilders.LoadAction.Builder().build(), clickId),
+                                        labelContent = { text(LayoutString(toggle.label)) },
+                                        iconContent = { icon(if (toggle.enable) ICON_ALARM else ICON_ALARM_OFF) },
+                                    ),
+                                )
+                            }
+                        }
+                        column(*elements.toTypedArray())
+                    },
+                    bottomSlot = {
+                        val onClick = if (content.napActive) openApp else clickable(ActionBuilders.LoadAction.Builder().build(), "$CLICK_NAP/$now")
+                        textEdgeButton(onClick = onClick, labelContent = { text(LayoutString(content.napLabel)) })
+                    },
+                    onClick = openApp,
+                )
+            }
+        }
+
+        private fun launchApp(context: Context): ActionBuilders.LaunchAction = ActionBuilders.LaunchAction.Builder()
+            .setAndroidActivity(
+                ActionBuilders.AndroidActivity.Builder()
+                    .setPackageName(context.packageName)
+                    .setClassName(WearMainActivity::class.java.name)
+                    .build(),
+            )
+            .build()
+
         private const val RESOURCES_VERSION = "1"
         private const val FRESHNESS_MILLIS = 60_000L
         private const val CLICK_TOGGLE = "toggle"

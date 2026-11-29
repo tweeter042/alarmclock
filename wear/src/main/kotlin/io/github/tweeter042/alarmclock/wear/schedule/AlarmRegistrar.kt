@@ -1,10 +1,11 @@
 package io.github.tweeter042.alarmclock.wear.schedule
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.wear.WatchLog
 import io.github.tweeter042.alarmclock.wear.ui.WearMainActivity
 
@@ -41,9 +42,12 @@ class AndroidAlarmRegistrar(context: Context, private val clock: () -> Long = Sy
         register(manager, WatchTrigger(TriggerType.SMART_WAKE, KICK_ID, clock() + delayMillis.coerceAtLeast(0L)), kick = true)
     }
 
+    // USE_EXACT_ALARM (declared) grants exact alarms to an alarm app; canScheduleExactAlarms() checks it.
+    @SuppressLint("MissingPermission")
     private fun register(manager: AlarmManager, trigger: WatchTrigger, kick: Boolean = false) {
         val operation = operation(trigger.type, trigger.id, trigger.occurrenceAt, PendingIntent.FLAG_UPDATE_CURRENT, kick)
         try {
+            if (!manager.canScheduleExactAlarms()) throw SecurityException("Exact alarms not allowed")
             if (trigger.isRing || kick) {
                 manager.setAlarmClock(AlarmManager.AlarmClockInfo(trigger.at, showIntent()), operation)
             } else {
@@ -60,7 +64,7 @@ class AndroidAlarmRegistrar(context: Context, private val clock: () -> Long = Sy
         val intent = Intent(appContext, WatchAlarmReceiver::class.java)
             .setAction(WatchAlarmReceiver.ACTION_TRIGGER)
             // The data makes every registration a distinct PendingIntent; extras carry the details.
-            .setData(Uri.parse("$URI_PREFIX${if (kick) "kick" else type.name.lowercase()}/$id"))
+            .setData("$URI_PREFIX${if (kick) "kick" else type.name.lowercase()}/$id".toUri())
             .putExtra(WatchAlarmReceiver.EXTRA_TYPE, if (kick) WatchAlarmReceiver.TYPE_KICK else type.name)
             .putExtra(WatchAlarmReceiver.EXTRA_ID, id)
             .putExtra(WatchAlarmReceiver.EXTRA_OCCURRENCE, occurrenceAt)
@@ -70,7 +74,7 @@ class AndroidAlarmRegistrar(context: Context, private val clock: () -> Long = Sy
     private fun showIntent(): PendingIntent = PendingIntent.getActivity(
         appContext,
         SHOW_REQUEST_CODE,
-        Intent(appContext, WearMainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        Intent(appContext, WearMainActivity::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 

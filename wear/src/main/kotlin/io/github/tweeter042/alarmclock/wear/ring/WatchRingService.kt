@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.wear.ring
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -139,7 +140,7 @@ class WatchRingService : LifecycleService() {
     private fun showScreen() {
         // Usually the full-screen intent opens the ring screen; starting it directly helps when the
         // watch is awake and Android allows it (otherwise this is ignored).
-        runCatching { startActivity(WatchRingActivity.intent(this)) }
+        runCatching { startActivity(WatchRingActivity.directIntent(this)) }
     }
 
     private fun screenIntent(): PendingIntent =
@@ -203,7 +204,10 @@ class WatchRingService : LifecycleService() {
     private fun goForeground(id: Int, notification: Notification) {
         val previous = foregroundId
         try {
-            ServiceCompat.startForeground(this, id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED)
+            // systemExempted (API 34+): alarm apps holding USE_EXACT_ALARM; ignored on API 33.
+            @SuppressLint("InlinedApi")
+            val type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SYSTEM_EXEMPTED
+            ServiceCompat.startForeground(this, id, notification, type)
         } catch (t: Throwable) {
             WatchLog.ring.w("systemExempted foreground refused; using mediaPlayback", t)
             try {
@@ -217,7 +221,7 @@ class WatchRingService : LifecycleService() {
         if (previous != null && previous != id) NotificationManagerCompat.from(this).cancel(previous)
     }
 
-    @android.annotation.SuppressLint("MissingPermission")
+    @SuppressLint("MissingPermission")
     private fun post(id: Int, notification: Notification) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
             NotificationManagerCompat.from(this).notify(id, notification)

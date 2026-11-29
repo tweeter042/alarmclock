@@ -48,7 +48,7 @@ class InfoActions(
 
 @Composable
 fun InfoRoute() {
-    val viewModel = wearViewModel { InfoViewModel(it.commands, it.store.state, tickerFlow(it.clock)) }
+    val viewModel = wearViewModel { InfoViewModel(it.commands, it.store.state, tickerFlow(it.clock), it.scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = rememberPermissionRequests()
     LaunchedEffect(Unit) { viewModel.checkPhone() }

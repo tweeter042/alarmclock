@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.wear.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,7 +41,8 @@ inline fun <reified VM : ViewModel> wearViewModel(crossinline create: (WatchGrap
  */
 @Composable
 fun WearAppRoot(graph: WatchGraph, content: @Composable () -> Unit) {
-    val state by graph.store.state.collectAsStateWithLifecycle(initialValue = graph.snapshot.value)
+    val initial = remember(graph) { graph.latest() }
+    val state by graph.store.state.collectAsStateWithLifecycle(initialValue = initial)
     CompositionLocalProvider(LocalWatchGraph provides graph) {
         WearTheme(appearance = state?.appearance, language = state?.language ?: WatchState.LANGUAGE_ENGLISH, content = content)
     }

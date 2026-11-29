@@ -18,6 +18,7 @@ import io.github.tweeter042.alarmclock.wear.sync.NapResult
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.sync.PhoneCommands
 import io.github.tweeter042.alarmclock.wear.sync.ShownAlarm
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,6 +60,8 @@ class HomeViewModel(
     private val commands: PhoneCommands,
     states: Flow<WatchState>,
     ticker: Flow<Long>,
+    /** Process-wide scope: a request to the phone finishes even if the screen closes. */
+    private val work: CoroutineScope,
 ) : ViewModel() {
     private val message = MutableStateFlow<HomeMessage?>(null)
 
@@ -77,19 +80,19 @@ class HomeViewModel(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), HomeUiState())
 
     fun toggle(alarmId: Long, enabled: Boolean) {
-        viewModelScope.launch {
+        work.launch {
             if (!commands.toggleAlarm(alarmId, enabled)) message.value = HomeMessage.TOGGLE_FAILED
         }
     }
 
     fun openOnPhone() {
-        viewModelScope.launch {
+        work.launch {
             message.value = if (commands.openOnPhone()) HomeMessage.OPENED_ON_PHONE else HomeMessage.OPEN_FAILED
         }
     }
 
     fun requestSync() {
-        viewModelScope.launch { commands.requestSync() }
+        work.launch { commands.requestSync() }
     }
 
     fun clearMessage() {
@@ -109,6 +112,7 @@ class NapViewModel(
     private val engine: WatchEngine,
     private val commands: PhoneCommands,
     states: Flow<WatchState>,
+    private val work: CoroutineScope,
 ) : ViewModel() {
     private val local = MutableStateFlow(NapUiState())
 
@@ -118,7 +122,7 @@ class NapViewModel(
     fun nap(minutes: Int) {
         if (local.value.busy) return
         local.update { it.copy(busy = true) }
-        viewModelScope.launch {
+        work.launch {
             val result = commands.nap(minutes)
             local.update { it.copy(busy = false, result = result) }
         }
@@ -192,7 +196,12 @@ data class InfoUiState(
     val syncResult: Boolean? = null,
 )
 
-class InfoViewModel(private val commands: PhoneCommands, states: Flow<WatchState>, ticker: Flow<Long>) : ViewModel() {
+class InfoViewModel(
+    private val commands: PhoneCommands,
+    states: Flow<WatchState>,
+    ticker: Flow<Long>,
+    private val work: CoroutineScope,
+) : ViewModel() {
     private val checking = MutableStateFlow(false)
     private val syncResult = MutableStateFlow<Boolean?>(null)
 
@@ -222,7 +231,7 @@ class InfoViewModel(private val commands: PhoneCommands, states: Flow<WatchState
     }
 
     fun syncNow() {
-        viewModelScope.launch { syncResult.value = commands.requestSync() }
+        work.launch { syncResult.value = commands.requestSync() }
     }
 
     fun clearSyncResult() {

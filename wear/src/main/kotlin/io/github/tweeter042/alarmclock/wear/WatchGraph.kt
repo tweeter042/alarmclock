@@ -34,6 +34,9 @@ class WatchGraph(
 
     /** The latest stored state for code that cannot suspend (notification builders); null until read. */
     val snapshot: StateFlow<WatchState?> = store.state.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** [snapshot]'s current value (for a first frame before the store emits). */
+    fun latest(): WatchState? = snapshot.value
     val sync: WatchSync = WatchSync(engine, phone)
     val commands: PhoneCommands = PhoneCommands(engine, phone)
 

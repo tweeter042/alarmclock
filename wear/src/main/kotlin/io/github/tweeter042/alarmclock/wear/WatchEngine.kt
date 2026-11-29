@@ -38,8 +38,10 @@ import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
 import io.github.tweeter042.alarmclock.wear.schedule.WatchTrigger
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
 import io.github.tweeter042.alarmclock.wear.sync.PhoneLink
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** What the engine drives outside the state (the Android parts; fakes in tests). */
 interface EngineHosts {
@@ -365,19 +367,22 @@ class WatchEngine(
                 pruned.copy(scheduled = plan.triggers)
             }
         }
-        runCatching { registrar.apply(plan.triggers, previous) }.onFailure { WatchLog.schedule.e("Registering alarms failed ($reason)", it) }
-        hosts.ringsChanged(state.rings)
-        runCatching { hosts.surfacesChanged(state) }.onFailure { WatchLog.tile.w("Surface refresh failed", it) }
-        plan.smartWakeNow?.let { hosts.startSmartWake(it) }
-        tells.forEach { tell(it.path, it.action) }
-        // Rings that are due already (missed while the watch was off, data that arrived late).
-        var latest = state
-        plan.dueNow.forEach { due ->
-            WatchLog.schedule.i("Due now: ${due.identity} ($reason)")
-            triggerFired(due.type, due.id, due.occurrenceAt)
-            latest = store.current()
+        // Stored: carry it out even if the caller goes away now (a closed screen, a finished receiver).
+        return withContext(NonCancellable) {
+            runCatching { registrar.apply(plan.triggers, previous) }.onFailure { WatchLog.schedule.e("Registering alarms failed ($reason)", it) }
+            runCatching { hosts.ringsChanged(state.rings) }.onFailure { WatchLog.ring.e("Ring service not started ($reason)", it) }
+            runCatching { hosts.surfacesChanged(state) }.onFailure { WatchLog.tile.w("Surface refresh failed", it) }
+            plan.smartWakeNow?.let { target -> runCatching { hosts.startSmartWake(target) } }
+            tells.forEach { tell(it.path, it.action) }
+            // Rings that are due already (missed while the watch was off, data that arrived late).
+            var latest = state
+            plan.dueNow.forEach { due ->
+                WatchLog.schedule.i("Due now: ${due.identity} ($reason)")
+                triggerFired(due.type, due.id, due.occurrenceAt)
+                latest = store.current()
+            }
+            latest
         }
-        return latest
     }
 
     private suspend fun tell(path: String, action: WearRingAction) {
