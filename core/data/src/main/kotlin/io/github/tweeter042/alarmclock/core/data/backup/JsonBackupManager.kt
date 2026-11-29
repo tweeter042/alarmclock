@@ -12,6 +12,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.MorningRoutineItem
@@ -52,6 +53,13 @@ import kotlin.coroutines.cancellation.CancellationException
  *   remapped to the new rows. A built-in override is added only for a date this device has none
  *   for. Settings are left untouched.
  *
+ * Calendar ids are row ids of the calendar provider of the phone that made the backup, so they
+ * only come back on that phone ([BackupDocument.deviceId]). Restored on another phone (or from a
+ * backup that does not say), the holiday import keeps this phone's calendars — the backup's
+ * CALENDAR holidays are restored as they are, and no other calendar's events become holidays —
+ * and a calendar alarm rule limited to some calendars matches every calendar until calendars are
+ * chosen again: its alarms still ring, never for another calendar of the same number alone.
+ *
  * In both modes references that point nowhere (deleted groups, unknown mission targets) are dropped,
  * and timers are restored as IDLE. The input is fully validated before anything is changed, so a
  * rejected file never touches the data. Settings are written after the database transaction has
@@ -65,6 +73,8 @@ internal class JsonBackupManager(
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** This phone ([BackupDeviceId]). */
+    private val deviceId: () -> String = { BackupDeviceId.of(context) },
 ) : BackupManager {
 
     private val folder = SafBackupFolder((context.applicationContext ?: context).contentResolver)
@@ -132,9 +142,15 @@ internal class JsonBackupManager(
                 photoTargets = db.photoTargets().getAll().mapNotNull { it.toModel() },
                 calendarRules = db.calendarRules().getAll().mapNotNull { it.toModel() },
                 locationAlarms = db.locationAlarms().getAll().mapNotNull { it.toModel() },
+                deviceId = thisDevice(),
             )
         }
     }
+
+    private fun thisDevice(): String = runCatching(deviceId).getOrDefault("")
+
+    /** True if [doc] was made on this phone: its calendar ids name this phone's calendars. */
+    private fun madeHere(doc: BackupDocument): Boolean = doc.deviceId.isNotBlank() && doc.deviceId == thisDevice()
 
     /** This device's switched-off built-in holidays (BUILT_IN rows with enabled = false), one per date. */
     private suspend fun builtInOverrides(): List<Holiday> =
@@ -151,6 +167,7 @@ internal class JsonBackupManager(
         // An older backup has no overrides, which says nothing about the user's: keep this device's.
         val overrides = if (doc.builtInOverridesIncluded) doc.builtInOverrides() else emptyList()
         val holidays = doc.ownHolidays() + overrides
+        val madeHere = madeHere(doc)
         val references = db.withTransaction {
             wipeBackedUpData(withBuiltInOverrides = doc.builtInOverridesIncluded)
             val groupIds = insertTracked(doc.groups, AlarmGroup::id) { db.groups().insert(it.toEntity()) }
@@ -168,19 +185,20 @@ internal class JsonBackupManager(
             doc.timerPresets.forEach { db.timerPresets().insert(it.toEntity()) }
             doc.worldClocks.forEach { db.worldClocks().insert(it.toEntity()) }
             doc.routineItems.forEach { db.routineItems().insert(it.toEntity()) }
-            doc.calendarRules.forEach { db.calendarRules().insert(it.copy(template = refs.alarm(it.template)).toEntity()) }
+            doc.calendarRules.forEach { db.calendarRules().insert(it.forDevice(madeHere).copy(template = refs.alarm(it.template)).toEntity()) }
             doc.locationAlarms.forEach { db.locationAlarms().insert(it.copy(template = refs.alarm(it.template)).toEntity()) }
             refs
         }
         doc.settings?.let { restored ->
             val sanitized = restored.copy(alarmDefaults = references.alarm(restored.alarmDefaults))
-            settings.update { current -> sanitized.keepingDeviceStateOf(current) }
+            settings.update { current -> sanitized.keepingDeviceStateOf(current, calendarsOfThisPhone = madeHere) }
         }
         return doc.copy(holidays = holidays).summary()
     }
 
     private suspend fun restoreMerging(doc: BackupDocument): BackupSummary {
         val now = clock()
+        val madeHere = madeHere(doc)
         val holidays = db.withTransaction {
             // One built-in override per date: one this device already has wins.
             val overridden = db.holidays().bySources(BUILT_IN_SOURCE).mapNotNull { it.toModel() }.mapTo(HashSet()) { it.date }
@@ -222,7 +240,7 @@ internal class JsonBackupManager(
                 db.routineItems().insert(item.copy(id = 0L, sortOrder = routineBase + index).toEntity())
             }
             doc.calendarRules.forEach { rule ->
-                db.calendarRules().insert(rule.copy(id = 0L, template = refs.alarm(rule.template)).toEntity())
+                db.calendarRules().insert(rule.forDevice(madeHere).copy(id = 0L, template = refs.alarm(rule.template)).toEntity())
             }
             doc.locationAlarms.forEach { location ->
                 db.locationAlarms().insert(location.copy(id = 0L, template = refs.alarm(location.template)).toEntity())
@@ -318,6 +336,13 @@ internal class References(
     }
 }
 
+/**
+ * A restored calendar alarm rule: as backed up on the phone that made the backup ([madeHere]);
+ * elsewhere its calendar ids name other calendars, so the rule matches every calendar (an empty
+ * choice) until calendars are chosen again — its alarms still ring.
+ */
+internal fun CalendarAlarmRule.forDevice(madeHere: Boolean): CalendarAlarmRule = if (madeHere) this else copy(calendarIds = emptyList())
+
 /** A timer as it is backed up and restored: stopped, full duration remaining. */
 internal fun TimerModel.asIdle(): TimerModel = copy(state = TimerState.IDLE, endAt = null, remainingMs = durationMs)
 
@@ -325,17 +350,22 @@ internal fun TimerModel.asIdle(): TimerModel = copy(state = TimerState.IDLE, end
  * Restored settings with the parts that describe THIS device/install kept from [current]:
  * the backup destination (its SAF permission is per install), Samsung settings the user confirmed
  * on this phone and the last self-test, the per-app language (LocaleManager is the source of
- * truth), token expiry (tokens are never backed up), onboarding and "What's new" state, and the
- * last calendar import time.
+ * truth), token expiry (tokens are never backed up), onboarding and "What's new" state, the last
+ * calendar import time, and — unless [calendarsOfThisPhone] — the calendars holidays are imported
+ * from: another phone's calendar ids name other calendars here (its birthdays could become
+ * holidays that "skip holidays" alarms skip).
  */
-internal fun AppSettings.keepingDeviceStateOf(current: AppSettings): AppSettings = copy(
+internal fun AppSettings.keepingDeviceStateOf(current: AppSettings, calendarsOfThisPhone: Boolean = true): AppSettings = copy(
     region = region.copy(language = current.region.language),
     reliability = reliability.copy(
         manualChecks = current.reliability.manualChecks,
         lastTestAt = current.reliability.lastTestAt,
         lastTestOk = current.reliability.lastTestOk,
     ),
-    holidays = holidays.copy(lastCalendarImportAt = current.holidays.lastCalendarImportAt),
+    holidays = holidays.copy(
+        lastCalendarImportAt = current.holidays.lastCalendarImportAt,
+        calendarIds = if (calendarsOfThisPhone) holidays.calendarIds else current.holidays.calendarIds,
+    ),
     smartThings = smartThings.copy(accessTokenExpiresAt = current.smartThings.accessTokenExpiresAt),
     backup = current.backup,
     onboardingCompleted = current.onboardingCompleted,

@@ -57,8 +57,19 @@ internal data class BackupDocument(
     val routineItems: List<MorningRoutineItem> = emptyList(),
     val registeredCodes: List<RegisteredCode> = emptyList(),
     val photoTargets: List<PhotoTarget> = emptyList(),
+    /**
+     * Their calendar ids are the calendar row ids of the phone the backup was made on ([deviceId]):
+     * restored on another phone, a rule matches the events of every calendar (an empty choice)
+     * until calendars are chosen again there.
+     */
     val calendarRules: List<CalendarAlarmRule> = emptyList(),
     val locationAlarms: List<LocationAlarm> = emptyList(),
+    /**
+     * The phone the backup was made on ([BackupDeviceId], a hash; blank in older backups): the
+     * device-local ids in it (calendar ids of the holiday import and of calendar alarm rules) are
+     * only restored on that phone.
+     */
+    val deviceId: String = "",
 ) {
     /** The switched-off built-in holidays in [holidays]: one override per date (the date is the key). */
     fun builtInOverrides(): List<Holiday> =

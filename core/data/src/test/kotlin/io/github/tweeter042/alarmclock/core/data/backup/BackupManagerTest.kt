@@ -69,6 +69,11 @@ import java.util.Locale
 @Config(sdk = [35])
 class BackupManagerTest {
 
+    private companion object {
+        const val THIS_PHONE = "phone-a"
+        const val OTHER_PHONE = "phone-b"
+    }
+
     @get:Rule
     val database = InMemoryDatabaseRule()
 
@@ -108,8 +113,9 @@ class BackupManagerTest {
         extraDatabases.forEach { it.close() }
     }
 
-    private fun managerFor(db: AlarmClockDatabase, settings: FakeSettingsRepository) =
-        JsonBackupManager(context, db, settings, versionName = "1.0.0", clock = clock, zone = { zone })
+    /** [device]: the phone the manager runs on (BackupDeviceId). */
+    private fun managerFor(db: AlarmClockDatabase, settings: FakeSettingsRepository, device: String = THIS_PHONE) =
+        JsonBackupManager(context, db, settings, versionName = "1.0.0", clock = clock, zone = { zone }, deviceId = { device })
 
     private fun freshDatabase() = AlarmClockDatabase.inMemory(context).also { extraDatabases += it }
 
@@ -378,6 +384,54 @@ class BackupManagerTest {
         assertTrue(restored.presets.isEmpty())
         assertEquals(listOf(HolidaySource.BUILT_IN), restored.holidays.map { it.source })
         assertEquals("no settings section: settings untouched", deviceSettings, settings.current())
+    }
+
+    // --- calendar ids --------------------------------------------------------------------------
+
+    @Test
+    fun calendarIdsComeBackOnlyOnThePhoneThatMadeTheBackup() = runTest {
+        populate()
+        settings.update { it.copy(holidays = it.holidays.copy(calendarIds = listOf(7L))) }
+        RoomCalendarRuleRepository(db).upsert(CalendarAlarmRule(name = "Work meetings", calendarIds = listOf(7L, 9L)))
+        val bytes = exportBytes()
+        val importedHolidays = snapshot(db).holidays.filter { it.source == HolidaySource.CALENDAR }
+
+        // Restored on the same phone (e.g. after a reinstall): its calendars still have these ids.
+        import(bytes, replace = true).getOrThrow()
+        assertEquals(listOf(7L), settings.current().holidays.calendarIds)
+        assertEquals(listOf(7L, 9L), RoomCalendarRuleRepository(db).getAll().single { it.name == "Work meetings" }.calendarIds)
+
+        // On a new phone calendar 7 may be "Birthdays": the holiday import keeps that phone's
+        // calendars (none yet) and the rule matches every calendar, so its alarms still ring.
+        val newPhone = freshDatabase()
+        val newSettings = FakeSettingsRepository()
+        import(bytes, replace = true, manager = managerFor(newPhone, newSettings, device = OTHER_PHONE)).getOrThrow()
+        assertEquals(emptyList<Long>(), newSettings.current().holidays.calendarIds)
+        assertEquals(ThemeId.RETRO_LCD, newSettings.current().appearance.themeId)
+        val rule = RoomCalendarRuleRepository(newPhone).getAll().single { it.name == "Work meetings" }
+        assertEquals(emptyList<Long>(), rule.calendarIds)
+        assertTrue(rule.enabled)
+        assertEquals(
+            "the holidays imported on the old phone stay",
+            importedHolidays.map { it.copy(id = 0) },
+            snapshot(newPhone).holidays.filter { it.source == HolidaySource.CALENDAR }.map { it.copy(id = 0) },
+        )
+
+        // Merged into another phone, the same.
+        val third = freshDatabase()
+        import(bytes, replace = false, manager = managerFor(third, FakeSettingsRepository(), device = OTHER_PHONE)).getOrThrow()
+        assertTrue(RoomCalendarRuleRepository(third).getAll().all { it.calendarIds.isEmpty() })
+    }
+
+    @Test
+    fun aBackupThatDoesNotSayWhichPhoneMadeItKeepsThisPhonesCalendars() = runTest {
+        settings.update { it.copy(holidays = it.holidays.copy(calendarIds = listOf(2L))) }
+        importText(
+            """{"format":"alarmclock-backup","version":1,"settings":{"holidays":{"calendarIds":[7]}},
+                "calendarRules":[{"id":4,"name":"Older","calendarIds":[3]}]}""",
+        ).getOrThrow()
+        assertEquals(listOf(2L), settings.current().holidays.calendarIds)
+        assertEquals(emptyList<Long>(), RoomCalendarRuleRepository(db).getAll().single().calendarIds)
     }
 
     // --- merge ---------------------------------------------------------------------------------

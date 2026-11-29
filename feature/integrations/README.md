@@ -74,6 +74,9 @@ Failures are `Result.failure(IntegrationException)`; every `IntegrationException
   give one holiday with both names; Google "Observance" events are imported switched off; the user's
   switches survive re-imports. Holiday-looking calendars are recognised by
   `HolidayCalendarHeuristics` (`#holiday@group.v.calendar.google.com`, "holiday", "วันหยุด", …).
+  Calendar ids are per phone: a JSON backup restored on another phone keeps that phone's chosen
+  calendars (and its calendar alarm rules match every calendar until calendars are chosen again);
+  see core:data `JsonBackupManager`.
 
 ## Calendar alarms
 
