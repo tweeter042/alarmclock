@@ -29,6 +29,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.service.ChangelogEntry
 import io.github.tweeter042.alarmclock.core.model.service.LocalizedText
+import io.github.tweeter042.alarmclock.core.ui.LocalAppGraph
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.component.LoadingState
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
@@ -42,9 +43,10 @@ import io.github.tweeter042.alarmclock.feature.settings.ui.thaiSafe
 /** About › Changelog. */
 @Composable
 internal fun ChangelogRoute(onBack: () -> Unit) {
-    val vm = appViewModel { g -> AboutViewModel(g.buildInfo, g.changelog, g.appIcons, g.settings) }
+    val graph = LocalAppGraph.current
+    val vm = appViewModel { g -> ChangelogViewModel(g.changelog) }
     val state by vm.state.collectAsStateWithLifecycle()
-    ChangelogScreen(state.entries, state.entriesLoaded, vm.buildInfo.versionCode, onBack)
+    ChangelogScreen(state.entries, state.loaded, graph.buildInfo.versionCode, onBack)
 }
 
 /** Every version, newest first, with its New / Improved / Fixed notes in the app language. */

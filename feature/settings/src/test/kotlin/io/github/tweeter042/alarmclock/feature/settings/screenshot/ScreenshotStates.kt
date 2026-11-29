@@ -59,8 +59,6 @@ internal object ScreenshotStates {
     fun about() = AboutUiState(
         icon = AppIconVariant.DEFAULT,
         current = SampleChangelog.entries.first(),
-        entries = SampleChangelog.entries,
-        entriesLoaded = true,
         showWhatsNewOnUpdate = true,
     )
 

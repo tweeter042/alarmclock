@@ -49,13 +49,12 @@ object AboutLogic {
 
 data class AboutUiState(
     val icon: AppIconVariant = AppIconVariant.DEFAULT,
+    /** The changelog entry of the installed version (or the newest one), for "What's new". */
     val current: ChangelogEntry? = null,
-    val entries: List<ChangelogEntry> = emptyList(),
-    val entriesLoaded: Boolean = false,
     val showWhatsNewOnUpdate: Boolean = true,
 )
 
-/** About, What's new and the changelog. */
+/** About and its "What's new" sheet. */
 class AboutViewModel(
     val buildInfo: BuildInfo,
     private val changelog: ChangelogRepository,
@@ -73,16 +72,9 @@ class AboutViewModel(
             mutableState.update { it.copy(icon = icon) }
         }
         viewModelScope.launch {
-            val entries = try {
-                AboutLogic.sorted(changelog.entries())
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w("AlarmClock/Settings", "Changelog unreadable (${e.javaClass.simpleName})")
-                emptyList()
-            }
+            val entries = loadChangelog(changelog)
             val current = entries.firstOrNull { it.versionCode == buildInfo.versionCode } ?: entries.firstOrNull()
-            mutableState.update { it.copy(entries = entries, current = current, entriesLoaded = true) }
+            mutableState.update { it.copy(current = current) }
         }
         viewModelScope.launch {
             settings.settings.catch { emit(AppSettings()) }.collect { s -> mutableState.update { it.copy(showWhatsNewOnUpdate = s.showWhatsNewOnUpdate) } }
@@ -92,4 +84,29 @@ class AboutViewModel(
     fun setShowWhatsNewOnUpdate(show: Boolean) {
         viewModelScope.launch { settings.update { it.copy(showWhatsNewOnUpdate = show) } }
     }
+}
+
+data class ChangelogUiState(val loaded: Boolean = false, val entries: List<ChangelogEntry> = emptyList())
+
+/** The changelog: every entry, newest first. */
+class ChangelogViewModel(private val changelog: ChangelogRepository) : ViewModel() {
+    private val mutableState = MutableStateFlow(ChangelogUiState())
+    val state: StateFlow<ChangelogUiState> = mutableState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val entries = loadChangelog(changelog)
+            mutableState.update { ChangelogUiState(loaded = true, entries = entries) }
+        }
+    }
+}
+
+/** Every changelog entry, newest first; an unreadable changelog is shown as an empty one. */
+private suspend fun loadChangelog(changelog: ChangelogRepository): List<ChangelogEntry> = try {
+    AboutLogic.sorted(changelog.entries())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Log.w("AlarmClock/Settings", "Changelog unreadable (${e.javaClass.simpleName})")
+    emptyList()
 }

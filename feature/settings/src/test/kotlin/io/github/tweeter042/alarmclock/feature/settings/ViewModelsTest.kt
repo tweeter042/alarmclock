@@ -7,6 +7,8 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.theme.AppIconVariant
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.settings.about.AboutViewModel
+import io.github.tweeter042.alarmclock.feature.settings.about.ChangelogViewModel
 import io.github.tweeter042.alarmclock.feature.settings.appearance.AppearanceAction
 import io.github.tweeter042.alarmclock.feature.settings.appearance.AppearanceMessage
 import io.github.tweeter042.alarmclock.feature.settings.appearance.AppearanceViewModel
@@ -22,11 +24,14 @@ import io.github.tweeter042.alarmclock.feature.settings.onboarding.OnboardingVie
 import io.github.tweeter042.alarmclock.feature.settings.reliability.HealthLevel
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAppIcons
+import io.github.tweeter042.alarmclock.feature.settings.testing.FakeChangelog
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeNewsProvider
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeReliabilityChecker
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeRoutineRepository
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeSettingsRepository
 import io.github.tweeter042.alarmclock.feature.settings.testing.MainDispatcherRule
+import io.github.tweeter042.alarmclock.feature.settings.testing.SampleBuild
+import io.github.tweeter042.alarmclock.feature.settings.testing.SampleChangelog
 import io.github.tweeter042.alarmclock.feature.settings.testing.SampleHealth
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
@@ -207,5 +212,31 @@ class ViewModelsTest {
         engine.failTestRing = true
         vm.test("Alarm defaults")
         assertEquals(false, vm.testResult.value)
+    }
+
+    @Test
+    fun changelogIsLoadedNewestFirst() {
+        val vm = ChangelogViewModel(FakeChangelog(SampleChangelog.entries.reversed()))
+        assertTrue(vm.state.value.loaded)
+        assertEquals(listOf("1.0.0", "0.9.0"), vm.state.value.entries.map { it.versionName })
+    }
+
+    @Test
+    fun aboutShowsTheInstalledVersionsNotesAndStoresTheWhatsNewChoice() {
+        val settings = FakeSettingsRepository()
+        val vm = AboutViewModel(
+            SampleBuild.info.copy(versionName = "0.9.0", versionCode = 0),
+            FakeChangelog(SampleChangelog.entries),
+            FakeAppIcons(AppIconVariant.NEON),
+            settings,
+            io = Dispatchers.Unconfined,
+        )
+        // The installed version's notes, not simply the newest entry.
+        assertEquals("0.9.0", vm.state.value.current?.versionName)
+        assertEquals(AppIconVariant.NEON, vm.state.value.icon)
+        assertTrue(vm.state.value.showWhatsNewOnUpdate)
+        vm.setShowWhatsNewOnUpdate(false)
+        assertFalse(settings.state.value.showWhatsNewOnUpdate)
+        assertFalse(vm.state.value.showWhatsNewOnUpdate)
     }
 }
