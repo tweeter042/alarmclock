@@ -74,6 +74,7 @@ class HomeActions(
     val openOnPhone: () -> Unit = {},
     val sync: () -> Unit = {},
     val allowNotifications: () -> Unit = {},
+    val allowFullScreen: () -> Unit = {},
     val allowSensors: () -> Unit = {},
     val allowBackgroundHeartRate: () -> Unit = {},
     val clearMessage: () -> Unit = {},
@@ -104,6 +105,7 @@ fun HomeRoute(onNap: () -> Unit, onTimers: () -> Unit, onStopwatch: () -> Unit, 
             openOnPhone = viewModel::openOnPhone,
             sync = viewModel::requestSync,
             allowNotifications = permissions.requestNotifications,
+            allowFullScreen = permissions.openFullScreenSettings,
             allowSensors = permissions.requestSensors,
             allowBackgroundHeartRate = permissions.requestBackgroundHeartRate,
             clearMessage = viewModel::clearMessage,
@@ -136,6 +138,18 @@ fun HomeScreen(state: HomeUiState, permissions: WatchPermissions, actions: HomeA
                         detail = stringResource(R.string.wear_allow_notifications_why),
                         icon = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null) },
                         onClick = actions.allowNotifications,
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
+                        transformation = SurfaceTransformation(spec),
+                    )
+                }
+            }
+            if (permissions.notifications && !permissions.fullScreen) {
+                item(key = "allow-full-screen") {
+                    PermissionButton(
+                        label = stringResource(R.string.wear_allow_full_screen),
+                        detail = stringResource(R.string.wear_allow_full_screen_why),
+                        icon = { Icon(Icons.Rounded.NotificationsActive, contentDescription = null) },
+                        onClick = actions.allowFullScreen,
                         modifier = Modifier.fillMaxWidth().transformedHeight(this, spec),
                         transformation = SurfaceTransformation(spec),
                     )

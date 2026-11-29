@@ -30,6 +30,8 @@
     <string name="wear_toggle_failed">ปลุกยังไม่ถูกเปลี่ยน ลองนำโทรศัพท์มาใกล้ ๆ แล้วลองอีกครั้ง</string>
     <string name="wear_allow_notifications">อนุญาตการแจ้งเตือน</string>
     <string name="wear_allow_notifications_why">จำเป็นสำหรับแสดงหน้าจอปลุกตอนที่ปลุกดัง</string>
+    <string name="wear_allow_full_screen">อนุญาตหน้าจอปลุก</string>
+    <string name="wear_allow_full_screen_why">ให้ปลุกที่กำลังดังแสดงทับหน้าปัดนาฬิกาได้</string>
     <string name="wear_allow_sensors">อนุญาตเซ็นเซอร์</string>
     <string name="wear_allow_sensors_why">ปลุกอัจฉริยะจะอ่านการเคลื่อนไหวและอัตราการเต้นหัวใจในช่วงครึ่งชั่วโมงก่อนเวลาปลุก</string>
     <string name="wear_allow_background_sensors">อนุญาตให้อ่านอัตราการเต้นหัวใจเบื้องหลัง</string>

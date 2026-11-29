@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AlarmOff
@@ -47,6 +46,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.wear.R
+import io.github.tweeter042.alarmclock.wear.ui.common.rotaryVerticalScroll
 import io.github.tweeter042.alarmclock.wear.ui.common.BigTime
 import io.github.tweeter042.alarmclock.wear.ui.common.rememberWatchText
 import kotlinx.coroutines.delay
@@ -84,7 +84,7 @@ fun RingScreen(
         BoxWithConstraints {
             Column(
                 modifier = Modifier
-                    .verticalScroll(scroll)
+                    .rotaryVerticalScroll(scroll)
                     .fillMaxWidth()
                     .heightIn(min = maxHeight)
                     .padding(contentPadding)

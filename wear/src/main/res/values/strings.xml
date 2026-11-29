@@ -34,6 +34,8 @@
     <string name="wear_toggle_failed">The alarm wasn\'t changed. Bring your phone closer and try again.</string>
     <string name="wear_allow_notifications">Allow notifications</string>
     <string name="wear_allow_notifications_why">Needed to show the alarm screen when an alarm rings.</string>
+    <string name="wear_allow_full_screen">Allow the alarm screen</string>
+    <string name="wear_allow_full_screen_why">Lets a ringing alarm show over the watch face.</string>
     <string name="wear_allow_sensors">Allow sensors</string>
     <string name="wear_allow_sensors_why">Smart wake reads movement and heart rate in the half hour before the alarm.</string>
     <string name="wear_allow_background_sensors">Allow heart rate in the background</string>

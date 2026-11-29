@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.TextButton
 import androidx.wear.compose.material3.TextButtonDefaults
 import io.github.tweeter042.alarmclock.wear.R
+import io.github.tweeter042.alarmclock.wear.ui.common.rotaryVerticalScroll
 import io.github.tweeter042.alarmclock.wear.ui.theme.LocalWearLook
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -94,7 +94,7 @@ fun MathMissionContent(problem: MathProblem, step: Int, count: Int, wrong: Boole
         BoxWithConstraints {
             Column(
                 modifier = Modifier
-                    .verticalScroll(scroll)
+                    .rotaryVerticalScroll(scroll)
                     .fillMaxWidth()
                     .heightIn(min = maxHeight)
                     .padding(contentPadding),
