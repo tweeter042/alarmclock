@@ -38,6 +38,7 @@ import io.github.tweeter042.alarmclock.shared.wear.WearTestVibration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
@@ -150,6 +151,26 @@ class PhoneWearBridgeTest {
         s.bridge.pushAlarms(null, null, force = true)
         assertEquals(3, s.layer.puts.count { it == WearPaths.ALARMS })
         assertTrue(s.bridge.status.value.lastSyncAt == now)
+    }
+
+    @Test
+    fun `a new app language or 12-24 h setting reaches the watch without waiting for a reschedule`() = runBlocking {
+        val s = setup()
+        // Unconfined: start() returns with every collector subscribed (the first settings value seen).
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            WearSync(s.bridge, s.settings, scope) { emptyFlow() }.start()
+            s.bridge.syncAlarms(listOf(work, weekend), next = null)
+            assertEquals("en", alarmsPayload(s.layer).language)
+            assertTrue(alarmsPayload(s.layer).use24h)
+
+            // Nothing reschedules for these settings: the watch would stay English and 24 h for a day.
+            s.settings.update { it.copy(region = it.region.copy(language = AppLanguage.THAI, timeFormat = TimeFormatPref.H12)) }
+            withTimeout(10_000L) { while (runCatching { alarmsPayload(s.layer).language }.getOrNull() != "th") delay(20L) }
+            assertFalse(alarmsPayload(s.layer).use24h)
+        } finally {
+            scope.cancel()
+        }
     }
 
     @Test

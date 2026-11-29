@@ -26,8 +26,9 @@ val connected = ConnectedServices(
 ```
 
 Construction does no I/O (Direct Boot safe). `start()` creates the notification channels, keeps
-the watch in sync (alarms after every reschedule, appearance on theme changes, timers and the
-stopwatch after every change, everything when a watch with the app appears) and schedules the
+the watch in sync (alarms after every reschedule and after a change of the app language, 12/24 h
+or numerals — the watch takes those from the alarms item —, appearance on theme changes, timers and
+the stopwatch after every change, everything when a watch with the app appears) and schedules the
 SmartThings token keep-alive (WorkManager, every 3 days with network). This module's services and activities find the instance through
 `ConnectedServicesHost` (or, as a fallback, through the SmartThings controller in the app graph).
 

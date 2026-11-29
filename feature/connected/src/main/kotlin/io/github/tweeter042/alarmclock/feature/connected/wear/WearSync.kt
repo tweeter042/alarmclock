@@ -19,7 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Keeps the watch in step with the phone:
- * - alarms after every reschedule (engine hook), coalesced so a burst of edits is one push;
+ * - alarms after every reschedule (engine hook), coalesced so a burst of edits is one push, and
+ *   after a change of the app language, 12/24 h or numerals (the watch's language, time format and
+ *   repeat summaries come with the alarms);
  * - the appearance whenever the theme or palette changes (and "watch theme follows phone");
  * - everything when sync is switched back on or a watch with the app appears.
  *
@@ -60,6 +62,18 @@ internal class WearSync(
                 .drop(1)
                 .catch { e -> if (e is CancellationException) throw e }
                 .collect { enabled -> if (enabled) requestAlarms(force = true) else bridge.pushAlarms(null, null, force = true) }
+        }
+        scope.launch {
+            // The watch takes its language, 12/24 h and repeat summaries from the ALARMS item, and the
+            // engine does not reschedule for these settings: push it again when they change (the
+            // 12/24 h system setting arrives as a time change, which reschedules). An unchanged
+            // payload is not pushed.
+            settings.settings
+                .map { it.region }
+                .distinctUntilChanged()
+                .drop(1)
+                .catch { e -> if (e is CancellationException) throw e }
+                .collect { requestAlarms() }
         }
         scope.launch {
             runCatching {
