@@ -5,7 +5,10 @@ import android.content.Intent
 import android.os.LocaleList
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -16,6 +19,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,8 +33,9 @@ import org.robolectric.annotation.Config
 
 /**
  * The app shell on Robolectric with an in-memory graph: onboarding gate, bottom bar, MainIntents
- * deep links, What's New and the language mirror. Feature screens are still placeholders that
- * show their route name.
+ * deep links, What's New and the language mirror. The alarm list and editor are the real
+ * :feature:alarms screens (found by [AlarmsTestTags]); the other feature screens are still
+ * placeholders that show their route name.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], application = TestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -65,6 +70,9 @@ class MainActivityTest {
     private fun launch(settings: AppSettings, intent: Intent = Intent(app, MainActivity::class.java)) =
         launch(TestAppGraph(FakeSettingsRepository(settings)), intent)
 
+    /** A bottom bar tab (the alarm list's title also reads "Alarms"). */
+    private fun tab(label: String) = compose.onNode(hasText(label) and isSelectable())
+
     @Test
     fun freshInstallShowsOnboardingWithoutTheBottomBar() {
         launch(AppSettings())
@@ -75,9 +83,9 @@ class MainActivityTest {
     @Test
     fun onboardedUserLandsOnAlarmsWithTheBottomBar() {
         launch(onboarded)
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
-        listOf("Alarms", "World clock", "Timer", "Stopwatch", "Sleep").forEach { compose.onNodeWithText(it).assertIsDisplayed() }
-        compose.onNodeWithText("Alarms").assertIsSelected()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        listOf("Alarms", "World clock", "Timer", "Stopwatch", "Sleep").forEach { tab(it).assertIsDisplayed() }
+        tab("Alarms").assertIsSelected()
     }
 
     @Test
@@ -88,7 +96,7 @@ class MainActivityTest {
 
         settings.state.value = settings.state.value.copy(onboardingCompleted = true)
         compose.waitForIdle()
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
         compose.onNodeWithText("OnboardingRoute").assertDoesNotExist()
 
         // Onboarding is not on the back stack any more: back leaves the app.
@@ -105,7 +113,7 @@ class MainActivityTest {
         compose.onNodeWithText("Sleep").performClick()
         compose.onNodeWithText("SleepRoute").assertIsDisplayed()
         activity.onBackPressedDispatcher.onBackPressed()
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
     }
 
     @Test
@@ -122,15 +130,15 @@ class MainActivityTest {
         compose.onNodeWithText("World clock").assertDoesNotExist()
         // Back goes to the alarm list below it.
         activity.onBackPressedDispatcher.onBackPressed()
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
     }
 
     @Test
     fun newIntentOpensTheAlarmEditor() {
         launch(onboarded)
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
         controller!!.newIntent(MainIntents.openAlarm(app, 7))
-        compose.onNodeWithText("AlarmEditRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
     }
 
     @Test
@@ -190,7 +198,7 @@ class MainActivityTest {
     fun firstInstallRecordsTheVersionSilently() {
         val settings = FakeSettingsRepository(AppSettings(onboardingCompleted = true, lastSeenVersionCode = 0))
         launch(TestAppGraph(settings, FakeChangelog(listOf(changelogEntry(1, "1.0.0", "Hello" to "สวัสดี")))))
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
         compose.waitForIdle()
         compose.onNodeWithText("Hello").assertDoesNotExist()
         assertEquals(1, settings.state.value.lastSeenVersionCode)
@@ -200,7 +208,7 @@ class MainActivityTest {
     fun whatsNewTurnedOffIsNeverShown() {
         val settings = FakeSettingsRepository(onboarded.copy(showWhatsNewOnUpdate = false))
         launch(TestAppGraph(settings, FakeChangelog(listOf(changelogEntry(2, "1.1.0", "Hidden" to "ซ่อน"))), versionCode = 2))
-        compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
         compose.onNodeWithText("Hidden").assertDoesNotExist()
         assertEquals(2, settings.state.value.lastSeenVersionCode)
     }

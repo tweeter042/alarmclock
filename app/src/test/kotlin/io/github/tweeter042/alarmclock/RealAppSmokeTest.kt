@@ -3,14 +3,17 @@ package io.github.tweeter042.alarmclock
 import android.app.LocaleManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.alarm.reliability.DefaultReliabilityChecker
 import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
 import io.github.tweeter042.alarmclock.icon.AppIconSwitcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -74,8 +77,8 @@ class RealAppSmokeTest {
             compose.onNodeWithText("OnboardingRoute").assertIsDisplayed()
 
             runBlocking { graph.settings.update { it.copy(onboardingCompleted = true) } }
-            compose.waitUntilAtLeastOneExists(hasText("AlarmsRoute"), timeoutMillis = 10_000)
-            compose.onNodeWithText("AlarmsRoute").assertIsDisplayed()
+            compose.waitUntilAtLeastOneExists(hasTestTag(AlarmsTestTags.LIST), timeoutMillis = 10_000)
+            compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
             compose.onNodeWithText("World clock").assertIsDisplayed()
 
             // First install: the version is recorded without showing What's New.

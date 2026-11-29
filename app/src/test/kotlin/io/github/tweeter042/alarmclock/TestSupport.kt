@@ -3,7 +3,9 @@ package io.github.tweeter042.alarmclock
 import android.app.Application
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
+import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.engine.ReliabilityChecker
 import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
 import io.github.tweeter042.alarmclock.core.model.repository.CalendarRuleRepository
@@ -53,6 +55,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /** Application for shell tests: the graph is swapped per test (no disk, no shared state). */
@@ -73,6 +76,46 @@ class FakeChangelog(private val entries: List<ChangelogEntry> = emptyList()) : C
     override suspend fun entryFor(versionCode: Int): ChangelogEntry? = entries.firstOrNull { it.versionCode == versionCode }
 }
 
+/** In-memory alarms and groups: the real alarm list and editor (:feature:alarms) run on it. */
+class FakeAlarmRepository : AlarmRepository {
+    val alarmsState = MutableStateFlow<List<Alarm>>(emptyList())
+    val groupsState = MutableStateFlow<List<AlarmGroup>>(emptyList())
+    private var nextId = 1L
+
+    override fun observeAlarms(): Flow<List<Alarm>> = alarmsState
+    override fun observeAlarm(id: Long): Flow<Alarm?> = alarmsState.map { list -> list.firstOrNull { it.id == id } }
+    override suspend fun getAlarm(id: Long): Alarm? = alarmsState.value.firstOrNull { it.id == id }
+    override suspend fun getAlarms(): List<Alarm> = alarmsState.value
+
+    override suspend fun upsert(alarm: Alarm): Long {
+        val id = if (alarm.id > 0) alarm.id else nextId++
+        alarmsState.update { list -> list.filter { it.id != id } + alarm.copy(id = id) }
+        return id
+    }
+
+    override suspend fun delete(id: Long) = alarmsState.update { list -> list.filter { it.id != id } }
+    override suspend fun setEnabled(id: Long, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
+    override suspend fun update(id: Long, transform: (Alarm) -> Alarm) =
+        alarmsState.update { list -> list.map { if (it.id == id) transform(it).copy(id = id) else it } }
+
+    override fun observeGroups(): Flow<List<AlarmGroup>> = groupsState
+    override suspend fun getGroups(): List<AlarmGroup> = groupsState.value
+
+    override suspend fun upsertGroup(group: AlarmGroup): Long {
+        val id = if (group.id > 0) group.id else nextId++
+        groupsState.update { list -> list.filter { it.id != id } + group.copy(id = id) }
+        return id
+    }
+
+    override suspend fun deleteGroup(id: Long) {
+        alarmsState.update { list -> list.map { if (it.groupId == id) it.copy(groupId = null) else it } }
+        groupsState.update { list -> list.filter { it.id != id } }
+    }
+
+    override suspend fun setGroupEnabled(id: Long, enabled: Boolean) =
+        groupsState.update { list -> list.map { if (it.id == id) it.copy(enabled = enabled) else it } }
+}
+
 fun changelogEntry(versionCode: Int, versionName: String, vararg highlights: Pair<String, String>) = ChangelogEntry(
     versionName = versionName,
     versionCode = versionCode,
@@ -80,7 +123,7 @@ fun changelogEntry(versionCode: Int, versionName: String, vararg highlights: Pai
     highlights = highlights.map { (en, th) -> LocalizedText(en, th) },
 )
 
-/** An [AppGraph] with in-memory settings and changelog, the NoOp stand-ins and nothing on disk. */
+/** An [AppGraph] with in-memory settings, alarms and changelog, the NoOp stand-ins and nothing on disk. */
 class TestAppGraph(
     override val settings: FakeSettingsRepository = FakeSettingsRepository(),
     override val changelog: ChangelogRepository = FakeChangelog(),
@@ -103,6 +146,7 @@ class TestAppGraph(
 
     private val icons = appIcons
     override val appIcons: AppIconController get() = icons ?: unused()
+    override val alarms: AlarmRepository = FakeAlarmRepository()
     override val engine: AlarmEngine = NoOpAlarmEngine()
     override val reliability: ReliabilityChecker = NoOpReliabilityChecker()
     override val weather: WeatherProvider = NoOpWeatherProvider()
@@ -118,7 +162,6 @@ class TestAppGraph(
     override val music: MusicLauncher = NoOpMusicLauncher()
 
     override val secrets: SecretStore get() = unused()
-    override val alarms: AlarmRepository get() = unused()
     override val holidays: HolidayRepository get() = unused()
     override val timers: TimerRepository get() = unused()
     override val stopwatch: StopwatchRepository get() = unused()
