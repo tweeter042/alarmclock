@@ -326,19 +326,43 @@ class RingViewModel(
 
     /**
      * The screen is no longer visible while the display is on (Home, Recents, another app): a
-     * running mission is left (full volume again; anti-cheat restarts the missions). Returns the
-     * ring id when the alarm uses anti-cheat and should bring its screen back.
+     * running mission is left (full volume again; anti-cheat restarts the missions). With
+     * anti-cheat the engine brings the screen back at once ([AlarmEngine.reannounceRing]: its ring
+     * notification is posted anew, and its full-screen intent opens this screen while the phone is
+     * locked, or shows a heads-up while it is in use). Returns that ring's id, which the screen
+     * keeps bringing back every time the display turns on ([onDisplayOn]), or null.
      */
     fun onScreenLeft(): String? {
         val ring = engine.activeRing.value?.takeIf { it.isSounding } ?: return null
         if (ring.state == RingState.MISSION) abandonMission(ring.ringId)
         val antiCheat = ring.alarm.dismiss.antiCheat && ring.kind != RingKind.TIMER && ring.state != RingState.AWAKE_CHECK
-        return ring.ringId.takeIf { antiCheat }
+        if (!antiCheat) return null
+        reannounce(ring.ringId)
+        return ring.ringId
+    }
+
+    /**
+     * The display turned on while the screen was away: anti-cheat brings [ringId] back again if it
+     * still rings. Returns false once there is nothing left to bring back.
+     */
+    fun onDisplayOn(ringId: String): Boolean {
+        if (!stillRinging(ringId)) return false
+        reannounce(ringId)
+        return true
     }
 
     /** True while [ringId] still rings or runs its missions (anti-cheat keeps bringing it back). */
     fun stillRinging(ringId: String): Boolean =
         engine.activeRing.value?.let { it.ringId == ringId && (it.state == RingState.RINGING || it.state == RingState.MISSION) } == true
+
+    /** Non-blocking; the alarm keeps ringing whatever happens here. */
+    private fun reannounce(ringId: String) {
+        try {
+            engine.reannounceRing(ringId)
+        } catch (t: Throwable) {
+            Log.w(TAG, "The ring screen could not be brought back", t)
+        }
+    }
 
     // --- morning screen -------------------------------------------------------------------------
 

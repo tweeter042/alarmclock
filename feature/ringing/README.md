@@ -52,11 +52,13 @@ The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen n
   are swallowed.
 - Leaving the screen while the display is on (Home, Recents, another app) leaves a running
   mission (full volume again; anti-cheat restarts the missions). With **anti-cheat** the screen
-  is brought back by `platform/RingReturnNotifier`: a full-screen notification (channel
-  `ring_return`) — the system opens the ring screen at once while the phone is locked and shows
-  a heads-up "Your alarm is still ringing" while it is in use; it is posted again each time the
-  screen turns on. Android does not allow a background activity start, so this is the reliable
-  way back; the alarm keeps ringing regardless (the engine).
+  is brought back by the engine: `engine.reannounceRing(ringId)` posts its ring notification
+  anew (a new full-screen intent) — the system opens the ring screen at once while the phone is
+  locked and shows the ring as a heads-up (Snooze / Dismiss, missions open this screen) while it
+  is in use; it is asked again each time the display turns on, while the alarm still rings.
+  Android does not allow a background activity start, so this is the reliable way back; the
+  alarm keeps ringing regardless. The module posts no notifications of its own; the screen
+  deletes the `ring_return` channel earlier versions created (`platform/ObsoleteChannels`).
 - Accessibility: each state has a pane title ("Wake up. Alarm ringing."), headings, spoken forms
   of times and temperatures, a slide track that TalkBack confirms with a double tap, large
   buttons, reduce motion (no breathing bell, no animated background), 200 % text (information
@@ -84,7 +86,8 @@ SmartThings light ramp — and closes the screen once that is done (at most 2 s,
   engine that holds several rings (waiting, snoozing, missions to snooze, dismissing into the
   morning screen, queued rings, a snoozed ring that is not the current one, awake check, timers,
   keys, anti-cheat, slow or failing integrations).
-- Robolectric tests of both activities (keys, back, keep-screen-on, closing, anti-cheat
-  notification, sunrise brightness).
+- Robolectric tests of both activities (keys, back, keep-screen-on, closing, anti-cheat through
+  the engine also when the display turns on, the obsolete channel, sunrise brightness, "Stop
+  sunrise" in the engine).
 - Roborazzi screenshots in `build/screenshots-out/`: the ring screen in all 12 themes, every
   state in Minimal (light) and Neon (dark), Thai, 200 % text, and the sunrise at 0/50/100 %.

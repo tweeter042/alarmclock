@@ -466,12 +466,43 @@ class RingViewModelTest {
     }
 
     @Test
-    fun `leaving the screen leaves the mission, anti-cheat asks to come back`() = runTest(dispatcher) {
+    fun `leaving the screen leaves the mission, anti-cheat brings it back through the engine`() = runTest(dispatcher) {
         val h = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION))
         assertEquals("ring-1", h.vm.onScreenLeft())
         h.state.expect<RingUiState.Ringing>()
-        assertTrue("abandonMission:ring-1" in h.calls)
+        assertEquals(setOf("abandonMission:ring-1", "reannounce:ring-1"), h.calls.toSet())
         assertTrue(h.vm.stillRinging("ring-1"))
+    }
+
+    @Test
+    fun `every time the display turns on, anti-cheat brings the ringing alarm back`() = runTest(dispatcher) {
+        val h = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm))
+        assertEquals("ring-1", h.vm.onScreenLeft())
+        assertTrue(h.vm.onDisplayOn("ring-1"))
+        assertEquals(listOf("reannounce:ring-1", "reannounce:ring-1"), h.calls)
+        // Snoozed (watch, flip, timeout): nothing left to bring back.
+        h.publish(Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.SNOOZED, snoozeCount = 1, snoozedUntil = NOW + 5 * MINUTE))
+        assertFalse(h.vm.onDisplayOn("ring-1"))
+        assertEquals(2, h.calls.size)
+    }
+
+    @Test
+    fun `anti-cheat leaves timers and the awake check alone, and survives a failing engine`() = runTest(dispatcher) {
+        val timer = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm, kind = RingKind.TIMER, ringId = "timer"))
+        assertNull(timer.vm.onScreenLeft())
+        assertTrue(timer.calls.isEmpty())
+        store.clear()
+
+        val prompt = Samples.ring(alarm = Samples.antiCheatAlarm, ringId = "awake", state = RingState.AWAKE_CHECK, awakePromptShowing = true)
+        val awake = Harness(this, prompt)
+        assertNull(awake.vm.onScreenLeft())
+        assertTrue(awake.calls.isEmpty())
+        store.clear()
+
+        val failing = Harness(this, Samples.ring(alarm = Samples.antiCheatAlarm))
+        failing.engine.failNext = IllegalStateException("engine gone")
+        assertEquals("ring-1", failing.vm.onScreenLeft())
+        assertEquals(listOf("reannounce:ring-1"), failing.calls)
     }
 
     @Test

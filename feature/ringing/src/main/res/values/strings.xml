@@ -123,12 +123,6 @@
     <string name="ring_open_app_failed">Couldn\'t open %1$s</string>
     <string name="ring_close">Close</string>
 
-    <!-- Anti-cheat: bring the ring screen back -->
-    <string name="ring_channel_return_name">Back to the alarm</string>
-    <string name="ring_channel_return_desc">Brings the ring screen back when you leave it while an anti-cheat alarm rings</string>
-    <string name="ring_return_title">Your alarm is still ringing</string>
-    <string name="ring_return_text">Tap to go back and turn it off</string>
-
     <!-- Sunrise -->
     <string name="ring_sunrise_title">Sunrise</string>
     <string name="ring_sunrise_alarm_at">Alarm at %1$s</string>

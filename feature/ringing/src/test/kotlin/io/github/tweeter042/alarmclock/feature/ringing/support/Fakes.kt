@@ -208,6 +208,8 @@ class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
         if (simulate && ring(ringId) != null) apply(ringId, null)
     }
 
+    override fun reannounceRing(ringId: String) = record("reannounce:$ringId")
+
     /** True: stopSunrise never returns (a stuck engine). */
     var hangStopSunrise = false
 
