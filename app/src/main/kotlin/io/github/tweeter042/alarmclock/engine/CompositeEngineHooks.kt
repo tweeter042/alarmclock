@@ -29,6 +29,9 @@ internal class CompositeEngineHooks(private val delegates: List<AlarmEngineHooks
     override suspend fun onScheduleChanged(next: NextAlarm?, alarms: List<Alarm>) =
         each("onScheduleChanged") { it.onScheduleChanged(next, alarms) }
 
+    override suspend fun onSunriseStopped(alarmId: Long, occurrenceAt: Long) =
+        each("onSunriseStopped") { it.onSunriseStopped(alarmId, occurrenceAt) }
+
     private suspend inline fun each(event: String, block: (AlarmEngineHooks) -> Unit) {
         for (hook in delegates) {
             try {
