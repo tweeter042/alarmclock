@@ -130,7 +130,7 @@ internal fun TimerCard(
     val connected = source !is TimerSource.Watch || source.connected
     val ringing = timer.state == TimerState.RINGING
     val running = timer.state == TimerState.RUNNING
-    val stale = source is TimerSource.Watch && rememberStale(timer)
+    val stale = rememberStale(timer, watch = source is TimerSource.Watch)
     val live = connected && !stale
     // Per frame while running (smooth ring), per second while ringing (overtime count).
     val now = rememberTickingNow(active = live && (running || ringing), intervalMillis = if (ringing) 1_000L else 0L)
@@ -171,15 +171,16 @@ internal fun TimerCard(
 }
 
 /**
- * True once watch timer [timer] runs so long past its end without news from the watch that it is
- * out of touch ([WatchTimers.isStale]); a newer [timer] from the watch starts over.
+ * True once [watch] timer [timer] runs so long past its end without news from the watch that it is
+ * out of touch ([WatchTimers.isStale]); a newer [timer] from the watch starts over. Always false
+ * for the phone's own timers.
  */
 @Composable
-private fun rememberStale(timer: TimerModel): Boolean {
+private fun rememberStale(timer: TimerModel, watch: Boolean): Boolean {
     val clock = LocalUiClock.current
-    var stale by remember(timer, clock) { mutableStateOf(WatchTimers.isStale(timer, clock.now())) }
+    var stale by remember(timer, clock, watch) { mutableStateOf(watch && WatchTimers.isStale(timer, clock.now())) }
     val endAt = timer.endAt
-    if (!stale && timer.state == TimerState.RUNNING && endAt != null && clock !is FixedUiClock) {
+    if (watch && !stale && timer.state == TimerState.RUNNING && endAt != null && clock !is FixedUiClock) {
         LaunchedEffect(timer, clock) {
             delay((endAt + WatchTimers.STALE_AFTER_END_MILLIS + 1 - clock.now()).coerceAtLeast(0L))
             stale = true
