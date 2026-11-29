@@ -29,6 +29,7 @@ import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
 import io.github.tweeter042.alarmclock.wear.ring.RingEffect
 import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
+import io.github.tweeter042.alarmclock.wear.ring.RingPolicy
 import io.github.tweeter042.alarmclock.wear.ring.RingResult
 import io.github.tweeter042.alarmclock.wear.ring.RingSpec
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
@@ -111,8 +112,8 @@ class WatchEngine(
 
     suspend fun phoneRingStarted(payload: WearRingPayload) {
         change("ring started on the phone") { state, now ->
-            val minutes = if (payload.kind == RingKind.ALARM) state.alarm(payload.alarmId)?.ringDurationMinutes else null
-            ringChange(state, RingDecisions.phoneStarted(state.rings, payload, minutes ?: RingSpec.DEFAULT_RING_MINUTES, now))
+            val alarm = if (payload.kind == RingKind.ALARM) state.alarm(payload.alarmId) else null
+            ringChange(state, RingDecisions.phoneStarted(state.rings, payload, alarm, now))
         }
     }
 
@@ -397,6 +398,14 @@ class WatchEngine(
         private const val TIMER_EARLY_TOLERANCE_MILLIS = 1_500L
 
         val NAP_SPEC = RingSpec(label = "", vibration = VibrationPattern.ESCALATING, sound = false, snoozeAllowed = true, snoozeMinutes = 5, ringMinutes = 10)
-        val TIMER_SPEC = RingSpec(label = "", vibration = VibrationPattern.RAPID, sound = true, snoozeAllowed = true, snoozeMinutes = 1, ringMinutes = 5)
+        val TIMER_SPEC = RingSpec(
+            label = "",
+            vibration = VibrationPattern.RAPID,
+            sound = true,
+            snoozeAllowed = true,
+            snoozeMinutes = 1,
+            ringMinutes = 5,
+            policy = RingPolicy.TIMER,
+        )
     }
 }

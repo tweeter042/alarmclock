@@ -18,7 +18,6 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.HourglassBottom
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Snooze
-import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,11 +73,11 @@ fun RingScreen(
         }
     }
     val timer = ring.origin == RingOrigin.LOCAL_TIMER || ring.key.kind == RingKind.TIMER
-    val canSnooze = ring.snoozeAllowed && ring.origin != RingOrigin.TEST
+    val canSnooze = RingRules.canSnooze(ring)
     val onPhone = mode == DismissMode.OnPhone
     val snoozeLabel = if (timer) stringResource(R.string.wear_action_add_minute) else stringResource(R.string.wear_action_snooze)
-    val snoozeDescription = if (timer) snoozeLabel else stringResource(R.string.wear_action_snooze_minutes, ring.snoozeMinutes)
-    val dismissLabel = stringResource(if (timer || ring.origin == RingOrigin.TEST) R.string.wear_action_stop else R.string.wear_action_dismiss)
+    val snoozeDescription = if (timer) snoozeLabel else stringResource(R.string.wear_action_snooze_minutes, RingRules.snoozeMinutes(ring))
+    val dismissLabel = stringResource(if (timer) R.string.wear_action_stop else R.string.wear_action_dismiss)
     val scroll = rememberScrollState()
     ScreenScaffold(scrollState = scroll) { contentPadding ->
         BoxWithConstraints {
@@ -95,7 +94,6 @@ fun RingScreen(
                 if (!onPhone) {
                     Icon(
                         imageVector = when {
-                            ring.origin == RingOrigin.TEST -> Icons.Rounded.Vibration
                             timer -> Icons.Rounded.HourglassBottom
                             ring.key.kind == RingKind.NAP || ring.origin == RingOrigin.SMART_WAKE -> Icons.Rounded.Bedtime
                             else -> Icons.Rounded.Alarm

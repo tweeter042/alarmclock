@@ -1,5 +1,8 @@
 package io.github.tweeter042.alarmclock.wear
 
+import io.github.tweeter042.alarmclock.core.model.alarm.AutoAction
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
+import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
@@ -14,13 +17,17 @@ import io.github.tweeter042.alarmclock.shared.wear.WearRingPayload
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.shared.wear.WearSmartWakeTrigger
 import io.github.tweeter042.alarmclock.shared.wear.WearToggleAlarm
+import io.github.tweeter042.alarmclock.shared.wear.WearMission
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
 import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
 import io.github.tweeter042.alarmclock.wear.data.MemoryWatchStore
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeReason
+import io.github.tweeter042.alarmclock.wear.ring.DismissMode
 import io.github.tweeter042.alarmclock.wear.ring.HandledBy
+import io.github.tweeter042.alarmclock.wear.ring.RingDecisions
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
 import io.github.tweeter042.alarmclock.wear.ring.RingPhase
+import io.github.tweeter042.alarmclock.wear.ring.RingRules
 import io.github.tweeter042.alarmclock.wear.schedule.SmartWakeTarget
 import io.github.tweeter042.alarmclock.wear.schedule.TriggerType
 import io.github.tweeter042.alarmclock.wear.sync.ItemChange
@@ -322,4 +329,47 @@ class WatchEngineTest {
         assertTrue(registrar.registered.any { it.type == TriggerType.ALARM && it.occurrenceAt == week[1] })
     }
 
+    @Test
+    fun `the watch tells the phone when it rings the phone's ring, and only then`() = runTest {
+        clock.nowMillis = six
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(1L, six, ringId = "abc")))
+        assertEquals(WearRingAction("abc", 1L, six, six), lastSent(WearPaths.MSG_WATCH_RINGING, WearRingAction.serializer()))
+        val confirmations = phone.paths.count { it == WearPaths.MSG_WATCH_RINGING }
+
+        // The watch snoozes; the phone's RING_STARTED that crossed it is answered with the snooze, not a ring.
+        clock.advance(10_000L)
+        engine.snooze(store.value.rings.sounding!!.seq)
+        clock.advance(5_000L)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(1L, six, ringId = "abc")))
+        assertEquals(confirmations, phone.paths.count { it == WearPaths.MSG_WATCH_RINGING })
+        assertEquals(WearPaths.MSG_WATCH_SNOOZE, phone.paths.last())
+    }
+
+    @Test
+    fun `the watch mission settings and the automatic action come from the phone`() = runTest {
+        val alarm = Fixtures.alarm(1L, missions = listOf(MissionType.MATH), upcoming = week).copy(
+            missionConfigs = listOf(WearMission(MissionType.MATH, MissionDifficulty.EXPERT, 6)),
+            autoAction = AutoAction.DISMISS,
+        )
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(alarm))))
+        clock.nowMillis = week.first()
+        engine.triggerFired(TriggerType.ALARM, 1L, week.first())
+        val ring = store.value.rings.sounding!!
+        assertEquals(DismissMode.WatchMissions(listOf(WearMission(MissionType.MATH, MissionDifficulty.EXPERT, 6))), RingRules.dismissMode(ring, phoneReachable = true))
+        // Nobody answers: it stops (no snooze), like the phone.
+        clock.nowMillis = RingDecisions.autoTimeoutAt(ring)
+        engine.autoTimeout(ring.seq)
+        assertTrue(store.value.rings.active.isEmpty())
+        assertEquals(HandledBy.AUTO_SILENCE, store.value.rings.handled.single().by)
+    }
+
+    @Test
+    fun `the old test ring from the phone no longer exists, a test alarm rings like a ring`() = runTest {
+        clock.nowMillis = six
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(0L, six, ringId = "t-1", kind = io.github.tweeter042.alarmclock.core.model.alarm.RingKind.TEST)))
+        val ring = store.value.rings.sounding!!
+        assertEquals(RingOrigin.PHONE, ring.origin)
+        engine.dismiss(ring.seq)
+        assertEquals("t-1", lastSent(WearPaths.MSG_WATCH_DISMISS, WearRingAction.serializer()).ringId)
+    }
 }

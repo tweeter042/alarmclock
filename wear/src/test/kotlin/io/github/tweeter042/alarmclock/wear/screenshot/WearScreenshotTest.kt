@@ -173,6 +173,22 @@ class WearScreenshotTest {
     }
 
     @Test
+    fun mathMissionHard() = compose.shoot("wear_mission_math_hard", ThemeId.BRUTAL) {
+        MathMissionContent(MathProblem(23, MathOp.TIMES, 7, 206, listOf(206, 216, 205, 602), plus = 45), step = 1, count = 4, wrong = false, onAnswer = {})
+    }
+
+    @Test
+    fun mathMissionExpertRetro() = compose.shoot("wear_mission_math_expert_retro", ThemeId.RETRO_LCD) {
+        MathMissionContent(MathProblem(27, MathOp.TIMES, 18, 578, listOf(578, 588, 577, 875), plus = 92), step = 3, count = 5, wrong = false, onAnswer = {})
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun mathMissionHardLargeText() = compose.shoot("wear_mission_math_hard_large_text", ThemeId.MINIMAL) {
+        MathMissionContent(MathProblem(23, MathOp.TIMES, 7, 206, listOf(206, 216, 205, 602), plus = 45), step = 1, count = 4, wrong = false, onAnswer = {})
+    }
+
+    @Test
     fun shakeMission() = compose.shoot("wear_mission_shake", ThemeId.NEON, timeText = false) {
         ShakeMissionContent(count = 12, target = 30)
     }
