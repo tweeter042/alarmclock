@@ -2,7 +2,6 @@ package io.github.tweeter042.alarmclock.feature.connected.health
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.health.connect.client.HealthConnectClient
@@ -11,6 +10,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.core.model.service.HealthAvailability
 import io.github.tweeter042.alarmclock.core.model.service.HealthSleepSource
 import io.github.tweeter042.alarmclock.core.model.service.SleepSessionInfo
@@ -161,7 +161,7 @@ class HealthConnectSleepSource internal constructor(context: Context) : HealthSl
         runCatching { appContext.packageManager.getLaunchIntentForPackage(SAMSUNG_HEALTH) }.getOrNull()?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     override fun installIntent(): Intent =
-        Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$HEALTH_CONNECT_APP"))
+        Intent(Intent.ACTION_VIEW, "market://details?id=$HEALTH_CONNECT_APP".toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     companion object {

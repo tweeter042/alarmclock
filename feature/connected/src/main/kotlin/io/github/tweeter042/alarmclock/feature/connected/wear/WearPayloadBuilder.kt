@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.connected.wear
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.text.format.DateFormat
@@ -36,6 +37,8 @@ internal class RepeatSummaries(private val context: Context) {
         return { alarm -> RepeatSummary(en.repeat.summary(alarm.repeat, alarm.time, now), th.repeat.summary(alarm.repeat, alarm.time, now)) }
     }
 
+    // Both languages are always in the APK (sideloaded, no app bundle language splits).
+    @SuppressLint("AppBundleLocaleChanges")
     private fun formatters(region: RegionSettings, tag: String): UiFormatters {
         val locale = Locale.forLanguageTag(tag)
         val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }

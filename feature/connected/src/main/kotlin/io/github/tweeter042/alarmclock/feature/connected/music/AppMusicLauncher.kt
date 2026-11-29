@@ -4,7 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.core.model.alarm.OpenAppTarget
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
@@ -71,7 +71,7 @@ class AppMusicLauncher internal constructor(context: Context) : MusicLauncher, M
     internal fun intentsFor(target: OpenAppTarget): List<Intent> = buildList {
         val link = target.uri?.takeIf { it.isNotBlank() }?.let { MusicLinks.check(target.packageName, it) as? LinkCheck.Valid }?.uri
         if (link != null) {
-            add(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(target.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            add(Intent(Intent.ACTION_VIEW, link.toUri()).setPackage(target.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         runCatching { appContext.packageManager.getLaunchIntentForPackage(target.packageName) }.getOrNull()
             ?.let { add(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

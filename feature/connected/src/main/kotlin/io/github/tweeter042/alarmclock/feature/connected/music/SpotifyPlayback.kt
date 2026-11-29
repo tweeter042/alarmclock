@@ -8,9 +8,9 @@ import android.media.AudioManager
 import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.PlaybackState
-import android.net.Uri
 import android.os.Bundle
 import android.service.media.MediaBrowserService
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.feature.connected.internal.ConnLog
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CompletableDeferred
@@ -77,7 +77,7 @@ internal class SpotifyPlayback(private val context: Context) {
                 return@withContext false
             }
             val playing = withTimeoutOrNull(CONFIRM_TIMEOUT_MILLIS) {
-                runCatching { session.transportControls.playFromUri(Uri.parse(spotifyUri), Bundle()) }
+                runCatching { session.transportControls.playFromUri(spotifyUri.toUri(), Bundle()) }
                 if (awaitPlaying(session, RETRY_AFTER_MILLIS)) return@withTimeoutOrNull true
                 // Some Spotify versions only accept media ids.
                 runCatching { session.transportControls.playFromMediaId(spotifyUri, Bundle()) }

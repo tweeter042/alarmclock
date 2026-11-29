@@ -1,13 +1,16 @@
 package io.github.tweeter042.alarmclock.feature.connected
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
@@ -90,8 +93,16 @@ internal class ConnectedNotifier(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_ERROR)
             .setContentIntent(openApp())
             .build()
-        runCatching { NotificationManagerCompat.from(context).notify(failureId(failure), notification) }
-            .onFailure { ConnLog.w(ConnLog.SUNRISE, "Failure notice not shown", it) }
+        val manager = NotificationManagerCompat.from(context)
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ConnLog.i(ConnLog.SUNRISE, "Notifications not allowed: failure notice skipped")
+            return
+        }
+        try {
+            manager.notify(failureId(failure), notification)
+        } catch (e: SecurityException) {
+            ConnLog.w(ConnLog.SUNRISE, "Failure notice not shown", e)
+        }
     }
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
