@@ -18,7 +18,12 @@ data class StopwatchReading(val main: String, val hundredths: String) {
     val text: String get() = "$main.$hundredths"
 }
 
-/** Stopwatch state changes, laps and formatting (pure, unit tested). Times are epoch millis. */
+/**
+ * Stopwatch state changes, laps and formatting (pure, unit tested). Times are epoch millis. Every
+ * change stamps [StopwatchState.updatedAt] with its time: the stopwatch is shared with the Galaxy
+ * Watch, and the newer copy wins when the two sync. A call that changes nothing returns the same
+ * state (and keeps its time).
+ */
 object StopwatchMath {
     /** One UI keeps up to 999 laps. */
     const val MAX_LAPS = 999
@@ -29,11 +34,11 @@ object StopwatchMath {
 
     /** Starts or resumes. */
     fun start(state: StopwatchState, now: Long): StopwatchState =
-        if (state.running) state else state.copy(running = true, startedAt = now)
+        if (state.running) state else state.copy(running = true, startedAt = now, updatedAt = now)
 
     /** Pauses, folding the running segment into the accumulated time. */
     fun pause(state: StopwatchState, now: Long): StopwatchState =
-        if (!state.running) state else state.copy(running = false, startedAt = null, accumulatedMs = elapsed(state, now))
+        if (!state.running) state else state.copy(running = false, startedAt = null, accumulatedMs = elapsed(state, now), updatedAt = now)
 
     /** Records a lap at [now] (only while running, at most [MAX_LAPS]). */
     fun lap(state: StopwatchState, now: Long): StopwatchState {
@@ -41,10 +46,11 @@ object StopwatchMath {
         val total = elapsed(state, now)
         // A clock that jumped backwards must not create a lap before the previous one.
         if (total < (state.laps.lastOrNull() ?: 0L)) return state
-        return state.copy(laps = state.laps + total)
+        return state.copy(laps = state.laps + total, updatedAt = now)
     }
 
-    fun reset(): StopwatchState = StopwatchState()
+    /** Back to zero, no laps (reset at [now]). */
+    fun reset(now: Long): StopwatchState = StopwatchState(updatedAt = now)
 
     /** Laps in the order taken. */
     fun laps(state: StopwatchState): List<Lap> {

@@ -115,6 +115,15 @@ class ClockScreenshotTest(private val themeId: ThemeId, private val dark: Boolea
     @Test
     fun timerSeveral() = timer("timer_several", Samples.threeTimers)
 
+    /** Phone timers and, under "On watch", the watch's own: one ringing (Stop, +1 min), one running. */
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun timerOnWatch() = timer("timer_on_watch", Samples.withWatch)
+
+    /** Only watch timers, the watch out of reach: no countdown, "Not connected", buttons off. */
+    @Test
+    fun timerOnWatchNotConnected() = timer("timer_on_watch_offline", Samples.watchOnly)
+
     @Test
     fun newTimerSheet() = capture("timer_new_sheet") {
         SheetFrame(stringResource(R.string.clock_timer_new_title)) {

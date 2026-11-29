@@ -14,4 +14,9 @@ object ClockTestTags {
 
     fun city(id: Long) = "clock:city:$id"
     fun timer(id: Long) = "clock:timer:$id"
+
+    /** A Galaxy Watch timer under "On watch" (watch ids are their own range). */
+    fun watchTimer(id: Long) = "clock:timer:watch:$id"
+
+    const val WATCH_TIMERS = "clock:timer:watch"
 }

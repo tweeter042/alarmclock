@@ -53,6 +53,12 @@
     <string name="clock_timer_rename_placeholder">e.g. Pasta</string>
     <string name="clock_timer_deleted">Timer deleted</string>
     <string name="clock_timer_error">The timer could not be saved. Try again.</string>
+    <!-- Section of the timer screen with the timers running on the Galaxy Watch -->
+    <string name="clock_timer_on_watch">On watch</string>
+    <string name="clock_timer_watch_not_connected">Not connected</string>
+    <string name="clock_timer_watch_unreachable">Your watch isn\'t connected. Try again when it\'s nearby.</string>
+    <!-- Shown instead of the countdown of a watch timer while the watch is out of reach -->
+    <string name="clock_timer_unknown_time" translatable="false">--:--</string>
     <string name="clock_preset_add">Add preset</string>
     <string name="clock_preset_new_title">New preset</string>
     <string name="clock_preset_edit_title">Edit preset</string>
