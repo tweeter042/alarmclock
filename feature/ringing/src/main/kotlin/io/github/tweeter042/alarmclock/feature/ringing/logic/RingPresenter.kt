@@ -9,8 +9,8 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 
 /** Everything [RingPresenter] maps to the UI. */
 data class RingPresenterInput(
-    /** `AlarmEngine.activeRing`. */
-    val active: ActiveRing?,
+    /** `AlarmEngine.observeRings()`: the current ring first, then the waiting and the parked ones. */
+    val rings: List<ActiveRing>,
     val session: RingScreenSession,
     val settings: AppSettings,
     /** `WeatherProvider.cached()`, read when the screen opened. */
@@ -19,33 +19,36 @@ data class RingPresenterInput(
 )
 
 /**
- * Maps the engine's ring, the screen's own session and the settings to [RingUiState]. Pure.
+ * Maps the engine's rings, the screen's own session and the settings to [RingUiState]. Pure.
+ * Which ring the screen is about comes from [RingSelection].
  *
  * Priorities:
- * 1. A sounding ring always wins (whichever ring the intent asked for): the awake-check prompt,
+ * 1. The sounding ring always wins (whichever ring the intent asked for): the awake-check prompt,
  *    a timer, a mission, or the ringing alarm.
  * 2. Once the user closed the screen, nothing else is shown.
  * 3. "Snoozed until …" right after a snooze.
  * 4. The morning screen for an alarm the user dismissed here (or close, opening the alarm's app,
  *    when it has nothing to show).
- * 5. A snoozed ring the screen was opened for (from its notification): offer "Dismiss now".
- * 6. Waiting up to [RingTimings.waitForRingMillis] for the requested ring; then close.
+ * 5. A snoozed ring the screen was opened for (from its notification), current or not: offer
+ *    "Dismiss now".
+ * 6. Waiting up to [RingTimings.waitForRingMillis] for the requested ring to appear; then close.
  */
 object RingPresenter {
 
     fun present(input: RingPresenterInput): RingUiState {
-        val active = input.active
         val session = input.session
-        if (active != null && active.isSounding) return sounding(active, input)
+        val selection = RingSelection.of(input.rings, session.requestedRingId)
+        selection.sounding?.let { return sounding(it, input) }
         if (session.closed) return RingUiState.Finished()
         session.snoozeConfirmation?.let { confirmation ->
             return snoozed(confirmation.ring, confirmation.until, confirmation = true)
         }
-        session.afterDismiss?.let { request -> return afterDismiss(request, active, input) }
-        if (active != null && active.state == RingState.SNOOZED && active.ringId == session.requestedRingId) {
-            return snoozed(active, active.snoozedUntil ?: active.startedAt, confirmation = false)
+        session.afterDismiss?.let { request -> return afterDismiss(request, input.rings.ringWithId(request.ring.ringId), input) }
+        val requested = selection.requested
+        if (requested != null && requested.state == RingState.SNOOZED) {
+            return snoozed(requested, requested.snoozedUntil ?: requested.startedAt, confirmation = false)
         }
-        val stillArriving = session.requestedRingId != null && !session.seenRequested && !session.waitExpired
+        val stillArriving = session.requestedRingId != null && requested == null && !session.seenRequested && !session.waitExpired
         return if (stillArriving) RingUiState.Waiting else RingUiState.Finished()
     }
 
@@ -119,7 +122,8 @@ object RingPresenter {
 
     // --- the morning screen ---------------------------------------------------------------------
 
-    private fun afterDismiss(request: AfterDismissRequest, active: ActiveRing?, input: RingPresenterInput): RingUiState {
+    /** [live]: the dismissed ring as the engine holds it now (its awake check), or null once it is over. */
+    private fun afterDismiss(request: AfterDismissRequest, live: ActiveRing?, input: RingPresenterInput): RingUiState {
         val ring = request.ring
         val config = ring.alarm.afterDismiss
         val morning = input.morning
@@ -138,8 +142,8 @@ object RingPresenter {
         val briefing = if (config.showBriefingCard) briefing(input) else null
         if (routine == null && briefing == null) return RingUiState.Finished(openApp = config.openApp)
 
-        val awakeCheckAt = active
-            ?.takeIf { it.ringId == ring.ringId && it.state == RingState.AWAKE_CHECK && !it.awakePromptShowing }
+        val awakeCheckAt = live
+            ?.takeIf { it.state == RingState.AWAKE_CHECK && !it.awakePromptShowing }
             ?.awakeCheckDueAt
         return RingUiState.AfterDismiss(
             header = header(ring),

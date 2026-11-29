@@ -91,7 +91,7 @@ internal object States {
         active: ActiveRing?,
         session: RingScreenSession = shown,
         morning: MorningData = MorningData(routineItems = emptyList()),
-    ): RingUiState = RingPresenter.present(RingPresenterInput(active, session, AppSettings(), Samples.weather, morning))
+    ): RingUiState = RingPresenter.present(RingPresenterInput(listOfNotNull(active), session, AppSettings(), Samples.weather, morning))
 
     fun ringing(alarm: Alarm = Samples.alarm, snoozeCount: Int = 1, kind: RingKind = RingKind.ALARM) =
         present(Samples.ring(alarm = alarm, snoozeCount = snoozeCount, kind = kind))

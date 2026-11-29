@@ -119,7 +119,7 @@ class RingActivityTest {
 
     @Test
     fun `shows the ring, keeps the screen on and back does not escape`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         compose.onNodeWithText("Dismiss").assertExists()
         compose.onNodeWithText("Wake up").assertExists()
@@ -135,7 +135,7 @@ class RingActivityTest {
     fun `a full-screen intent that arrives early waits for its ring`() {
         val scenario = launch()
         assertFalse("still waiting", scenario.finished())
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         idle()
         compose.onNodeWithText("Dismiss").assertExists()
     }
@@ -143,7 +143,7 @@ class RingActivityTest {
     @Test
     fun `volume keys snooze as configured and never change the volume while ringing`() {
         val alarm = Samples.alarm.copy(dismiss = Samples.alarm.dismiss.copy(volumeButtons = ButtonAction.SNOOZE))
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         val scenario = launch()
         assertEquals(true to true, key(scenario, KeyEvent.KEYCODE_VOLUME_DOWN))
         assertEquals(listOf("snooze:ring-1"), engine.calls)
@@ -153,7 +153,7 @@ class RingActivityTest {
     @Test
     fun `a volume key with nothing configured is swallowed without acting`() {
         val alarm = Samples.alarm.copy(dismiss = Samples.alarm.dismiss.copy(volumeButtons = ButtonAction.NONE))
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         val scenario = launch()
         assertEquals(true to true, key(scenario, KeyEvent.KEYCODE_VOLUME_UP))
         assertTrue(engine.calls.isEmpty())
@@ -161,7 +161,7 @@ class RingActivityTest {
 
     @Test
     fun `dismissing shows the morning screen, closing ends the screen`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         compose.onNodeWithText("Dismiss").performClick()
         idle()
@@ -178,16 +178,16 @@ class RingActivityTest {
 
     @Test
     fun `the screen closes when the ring ends elsewhere`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
-        engine.ring.value = null
+        engine.ring = null
         idle()
         assertTrue("finished", scenario.finished())
     }
 
     @Test
     fun `back from a mission returns to the ring view`() {
-        engine.ring.value = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.MISSION)
+        engine.ring = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.MISSION)
         val scenario = launch()
         scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         idle()
@@ -197,7 +197,7 @@ class RingActivityTest {
 
     @Test
     fun `leaving an anti-cheat alarm brings the screen back`() {
-        engine.ring.value = Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION)
+        engine.ring = Samples.ring(alarm = Samples.antiCheatAlarm, state = RingState.MISSION)
         val scenario = launch()
         scenario.moveToState(Lifecycle.State.CREATED)
         idle()
@@ -215,7 +215,7 @@ class RingActivityTest {
 
     @Test
     fun `leaving a plain alarm only leaves`() {
-        engine.ring.value = Samples.ring()
+        engine.ring = Samples.ring()
         val scenario = launch()
         scenario.moveToState(Lifecycle.State.CREATED)
         idle()
@@ -264,7 +264,7 @@ class SunriseActivityTest {
             assertTrue(attributes.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
         }
         compose.onNodeWithText("Stop sunrise").assertExists()
-        engine.ring.value = Samples.ring(alarm = alarm)
+        engine.ring = Samples.ring(alarm = alarm)
         idle()
         assertTrue("finished", scenario.finished())
     }

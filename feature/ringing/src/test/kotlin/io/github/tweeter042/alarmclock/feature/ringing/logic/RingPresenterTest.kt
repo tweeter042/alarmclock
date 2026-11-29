@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.ringing.logic
 
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.AfterDismissConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.DismissConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
@@ -30,13 +31,23 @@ class RingPresenterTest {
 
     private val requested = RingScreenSession(requestedRingId = "ring-1", seenRequested = true)
 
+    /** The engine holds only [active] (or nothing). */
     private fun present(
-        active: io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing?,
+        active: ActiveRing?,
         session: RingScreenSession = requested,
         settings: AppSettings = AppSettings(),
         weather: io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot? = null,
         morning: MorningData = MorningData(routineItems = Samples.routine.filter { it.enabled }),
-    ): RingUiState = RingPresenter.present(RingPresenterInput(active, session, settings, weather, morning))
+    ): RingUiState = presentAll(listOfNotNull(active), session, settings, weather, morning)
+
+    /** The engine holds [rings], current first. */
+    private fun presentAll(
+        rings: List<ActiveRing>,
+        session: RingScreenSession = requested,
+        settings: AppSettings = AppSettings(),
+        weather: io.github.tweeter042.alarmclock.core.model.service.WeatherSnapshot? = null,
+        morning: MorningData = MorningData(routineItems = Samples.routine.filter { it.enabled }),
+    ): RingUiState = RingPresenter.present(RingPresenterInput(rings, session, settings, weather, morning))
 
     private inline fun <reified T : RingUiState> RingUiState.expect(): T {
         assertTrue("expected ${T::class.simpleName} but was $this", this is T)
@@ -72,6 +83,51 @@ class RingPresenterTest {
         val waiting = RingScreenSession(requestedRingId = "ring-1")
         assertEquals(RingUiState.Waiting, present(snoozed, waiting))
         assertEquals(RingUiState.Finished(), present(snoozed, waiting.copy(waitExpired = true)))
+    }
+
+    // --- the engine's other rings ---------------------------------------------------------------
+
+    @Test
+    fun `opened for a snoozed ring that is not the current one, it shows that ring`() {
+        val earlier = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozeCount = 1, snoozedUntil = NOW + 2 * MINUTE)
+        val later = Samples.ring(alarm = Samples.withMissions(Samples.math), state = RingState.SNOOZED, snoozeCount = 2, snoozedUntil = NOW + 9 * MINUTE)
+        val state = presentAll(listOf(earlier, later)).expect<RingUiState.Snoozed>()
+        assertEquals("ring-1", state.header.ringId)
+        assertEquals(NOW + 9 * MINUTE, state.until)
+        assertEquals(2, state.snoozeCount)
+        assertFalse(state.confirmation)
+        assertTrue(state.dismissStartsMission)
+    }
+
+    @Test
+    fun `a ring waiting for the speaker is not heard yet, so the current ring is shown`() {
+        val sounding = Samples.ring(ringId = "ring-2")
+        val waiting = Samples.ring()
+        assertEquals("ring-2", presentAll(listOf(sounding, waiting)).expect<RingUiState.Ringing>().header.ringId)
+    }
+
+    @Test
+    fun `the sounding ring wins over the snoozed ring the screen was opened for`() {
+        val sounding = Samples.ring(ringId = "ring-2", kind = RingKind.NAP)
+        val snoozed = Samples.ring(state = RingState.SNOOZED, snoozedUntil = NOW + 5 * MINUTE)
+        assertEquals("ring-2", presentAll(listOf(sounding, snoozed)).expect<RingUiState.Ringing>().header.ringId)
+    }
+
+    @Test
+    fun `the requested ring gone while others stay closes the screen`() {
+        val other = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozedUntil = NOW + 5 * MINUTE)
+        assertEquals(RingUiState.Finished(), presentAll(listOf(other)))
+        // Not seen yet: it may still arrive.
+        assertEquals(RingUiState.Waiting, presentAll(listOf(other), RingScreenSession(requestedRingId = "ring-1")))
+    }
+
+    @Test
+    fun `the awake check of a dismissed alarm is found when another ring is current`() {
+        val snoozed = Samples.ring(ringId = "ring-2", state = RingState.SNOOZED, snoozedUntil = NOW + 2 * MINUTE)
+        val checking = Samples.ring(alarm = Samples.morningAlarm, state = RingState.AWAKE_CHECK, awakeCheckDueAt = NOW + 5 * MINUTE)
+        val session = requested.copy(afterDismiss = AfterDismissRequest(Samples.ring(alarm = Samples.morningAlarm), NOW, 6))
+        val state = presentAll(listOf(snoozed, checking), session).expect<RingUiState.AfterDismiss>()
+        assertEquals(NOW + 5 * MINUTE, state.awakeCheckAt)
     }
 
     // --- ringing --------------------------------------------------------------------------------

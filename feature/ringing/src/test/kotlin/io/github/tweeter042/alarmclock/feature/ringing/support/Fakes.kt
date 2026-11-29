@@ -61,18 +61,38 @@ import kotlinx.coroutines.flow.update
 import java.time.LocalDate
 
 /**
- * An [AlarmEngine] that records the ring screen's calls and applies them to [ring] roughly like
- * the real state machine (enough for the screen's flows). [snoozeAccepted] = null follows
- * SnoozePolicy (MISSION_TO_SNOOZE refuses).
+ * An [AlarmEngine] that records the ring screen's calls and applies them to its rings roughly like
+ * the real state machine (enough for the screen's flows): every ring it holds, the current one
+ * first (the sounding ring, else the parked ring due first), then the rings waiting for the
+ * speaker, then the parked ones by due time. [snoozeAccepted] = null follows SnoozePolicy
+ * (MISSION_TO_SNOOZE refuses).
  */
 class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
-    val ring = MutableStateFlow(initial)
-    override val activeRing: StateFlow<ActiveRing?> get() = ring
+    private val current = MutableStateFlow(initial)
+    private val book = MutableStateFlow(listOfNotNull(initial))
+    override val activeRing: StateFlow<ActiveRing?> get() = current
     override val nextAlarm: StateFlow<NextAlarm?> = MutableStateFlow(null)
+
+    override fun observeRings(): Flow<List<ActiveRing>> = book
+    override fun ring(ringId: String): ActiveRing? = book.value.firstOrNull { it.ringId == ringId }
+
+    /** Every ring, current first, as observeRings() emits them. */
+    val rings: List<ActiveRing> get() = book.value
+
+    /** The current ring alone (null = nothing rings). Setting it replaces every ring. */
+    var ring: ActiveRing?
+        get() = current.value
+        set(value) = publish(listOfNotNull(value))
+
+    /** Publishes [rings] as they are (current first): activeRing first, then the list, like the engine. */
+    fun publish(rings: List<ActiveRing>) {
+        current.value = rings.firstOrNull()
+        book.value = rings
+    }
 
     val calls = mutableListOf<String>()
     var snoozeAccepted: Boolean? = null
-    /** Applies the calls to [ring] (false: only records them). */
+    /** Applies the calls to the rings (false: only records them). */
     var simulate = true
     var failNext: Throwable? = null
     var now: Long = Samples.NOW
@@ -85,17 +105,32 @@ class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
         }
     }
 
+    /** Puts [changed] in place of the ring with its id (null removes it) and settles the order. */
+    private fun apply(ringId: String, changed: ActiveRing?) {
+        val updated = book.value.mapNotNull { if (it.ringId == ringId) changed else it }
+        publish(settle(updated))
+    }
+
+    /** Ready rings first (the current one, then the waiting ones in order), then parked rings by due time. */
+    private fun settle(rings: List<ActiveRing>): List<ActiveRing> {
+        val (ready, parked) = rings.partition { it.isReady() }
+        return ready + parked.sortedBy { it.snoozedUntil ?: it.awakeCheckDueAt ?: Long.MAX_VALUE }
+    }
+
+    private fun ActiveRing.isReady() = state == RingState.RINGING || state == RingState.MISSION ||
+        (state == RingState.AWAKE_CHECK && awakePromptShowing)
+
     override suspend fun snooze(ringId: String): Boolean {
         record("snooze:$ringId")
-        val current = ring.value?.takeIf { it.ringId == ringId } ?: return false
-        if (current.kind == RingKind.TIMER) {
-            if (simulate) ring.value = null
+        val ring = ring(ringId) ?: return false
+        if (ring.kind == RingKind.TIMER) {
+            if (simulate) apply(ringId, null)
             return true
         }
-        val accepted = snoozeAccepted ?: (SnoozePolicy.canSnooze(current.alarm.snooze, current.snoozeCount) &&
-            !SnoozePolicy.missionsRequiredToSnooze(current.alarm))
-        if (accepted && simulate) applySnooze(current)
-        if (!accepted && SnoozePolicy.missionsRequiredToSnooze(current.alarm) && SnoozePolicy.canSnooze(current.alarm.snooze, current.snoozeCount)) {
+        val accepted = snoozeAccepted ?: (SnoozePolicy.canSnooze(ring.alarm.snooze, ring.snoozeCount) &&
+            !SnoozePolicy.missionsRequiredToSnooze(ring.alarm))
+        if (accepted && simulate) applySnooze(ring)
+        if (!accepted && SnoozePolicy.missionsRequiredToSnooze(ring.alarm) && SnoozePolicy.canSnooze(ring.alarm.snooze, ring.snoozeCount)) {
             pendingSnooze += ringId
         }
         return accepted
@@ -104,38 +139,43 @@ class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
     /** Rings whose missions snooze instead of dismissing (MISSION_TO_SNOOZE). */
     val pendingSnooze = mutableSetOf<String>()
 
-    private fun applySnooze(current: ActiveRing) {
-        val minutes = SnoozePolicy.nextDurationMinutes(current.alarm.snooze, current.snoozeCount)
-        ring.value = current.copy(
-            state = RingState.SNOOZED,
-            snoozeCount = current.snoozeCount + 1,
-            snoozedUntil = now + minutes * 60_000L,
-            currentMissionIndex = 0,
+    private fun applySnooze(ring: ActiveRing) {
+        val minutes = SnoozePolicy.nextDurationMinutes(ring.alarm.snooze, ring.snoozeCount)
+        apply(
+            ring.ringId,
+            ring.copy(state = RingState.SNOOZED, snoozeCount = ring.snoozeCount + 1, snoozedUntil = now + minutes * 60_000L, currentMissionIndex = 0),
         )
     }
 
     override suspend fun dismiss(ringId: String, outcome: RingOutcome) {
         record("dismiss:$ringId")
-        val current = ring.value?.takeIf { it.ringId == ringId } ?: return
-        if (simulate) applyDismiss(current)
+        val ring = ring(ringId) ?: return
+        if (simulate) applyDismiss(ring)
     }
 
-    /** What a dismissal leaves behind: the awake check if enabled, otherwise nothing (or [queued]). */
-    private fun applyDismiss(current: ActiveRing) {
-        ring.value = if (current.alarm.awakeCheck.enabled && current.kind != RingKind.TIMER && current.state != RingState.AWAKE_CHECK) {
-            current.copy(state = RingState.AWAKE_CHECK, awakeCheckDueAt = now + current.alarm.awakeCheck.delayMinutes * 60_000L, awakePromptShowing = false)
+    /** What a dismissal leaves behind: the awake check if enabled, otherwise nothing (the next ring becomes current). */
+    private fun applyDismiss(ring: ActiveRing) {
+        val awake = ring.alarm.awakeCheck
+        val left = if (awake.enabled && ring.kind != RingKind.TIMER && ring.state != RingState.AWAKE_CHECK) {
+            ring.copy(state = RingState.AWAKE_CHECK, awakeCheckDueAt = now + awake.delayMinutes * 60_000L, awakePromptShowing = false, snoozedUntil = null)
         } else {
-            queued
+            null
         }
-        queued = null
+        apply(ring.ringId, left)
     }
 
-    /** The ring the engine makes current after the next dismissal. */
-    var queued: ActiveRing? = null
-
+    /** Like the engine: a snoozed ring's missions run only while no other ring sounds; it becomes the current ring. */
     override suspend fun startMission(ringId: String) {
         record("startMission:$ringId")
-        if (simulate) ring.update { r -> r?.takeIf { it.ringId == ringId }?.copy(state = RingState.MISSION, snoozedUntil = null) ?: r }
+        val ring = ring(ringId) ?: return
+        if (!simulate) return
+        val otherSounding = book.value.firstOrNull()?.takeIf { it.isReady() && it.ringId != ringId }
+        when (ring.state) {
+            RingState.RINGING, RingState.SNOOZED -> if (otherSounding != null) return
+            else -> return
+        }
+        val inMission = ring.copy(state = RingState.MISSION, snoozedUntil = null)
+        publish(settle(listOf(inMission) + book.value.filter { it.ringId != ringId }))
     }
 
     override fun onMissionInteraction(ringId: String) {
@@ -144,31 +184,28 @@ class FakeAlarmEngine(initial: ActiveRing? = null) : AlarmEngine {
 
     override suspend fun completeMission(ringId: String) {
         record("completeMission:$ringId")
-        val current = ring.value?.takeIf { it.ringId == ringId } ?: return
+        val ring = ring(ringId) ?: return
         if (!simulate) return
-        val next = current.currentMissionIndex + 1
-        if (next >= current.alarm.missions.size) {
-            if (pendingSnooze.remove(ringId)) applySnooze(current) else applyDismiss(current)
+        val next = ring.currentMissionIndex + 1
+        if (next >= ring.alarm.missions.size) {
+            if (pendingSnooze.remove(ringId)) applySnooze(ring) else applyDismiss(ring)
         } else {
-            ring.value = current.copy(currentMissionIndex = next)
+            apply(ringId, ring.copy(currentMissionIndex = next))
         }
     }
 
     override suspend fun abandonMission(ringId: String) {
         record("abandonMission:$ringId")
         pendingSnooze -= ringId
+        val ring = ring(ringId)?.takeIf { it.state == RingState.MISSION } ?: return
         if (simulate) {
-            ring.update { r ->
-                r?.takeIf { it.ringId == ringId && it.state == RingState.MISSION }
-                    ?.copy(state = RingState.RINGING, currentMissionIndex = if (r.alarm.dismiss.antiCheat) 0 else r.currentMissionIndex)
-                    ?: r
-            }
+            apply(ringId, ring.copy(state = RingState.RINGING, currentMissionIndex = if (ring.alarm.dismiss.antiCheat) 0 else ring.currentMissionIndex))
         }
     }
 
     override suspend fun confirmAwake(ringId: String) {
         record("confirmAwake:$ringId")
-        if (simulate) ring.update { r -> if (r?.ringId == ringId) null else r }
+        if (simulate && ring(ringId) != null) apply(ringId, null)
     }
 
     override suspend fun rescheduleAll(reason: String) = Unit

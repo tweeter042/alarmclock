@@ -44,8 +44,9 @@ import kotlinx.coroutines.launch
  * awake check, and the morning screen after dismissing).
  *
  * - Shown over the lock screen and turns the screen on; Direct Boot aware; its own task.
- * - Follows `engine.activeRing` through [RingViewModel] (EXTRA_RING_ID; a full-screen intent may
- *   arrive a moment before its ring is published; a queued ring that becomes current is shown).
+ * - Shows the ring of EXTRA_RING_ID through [RingViewModel], current or not (a snoozed alarm opened
+ *   from its notification); a ring that sounds always takes over, and a queued ring that becomes
+ *   current is shown next. A full-screen intent may arrive a moment before its ring is published.
  * - Keeps the screen on while the alarm sounds; back does nothing then (in a mission it returns
  *   to the ring view); volume keys act as configured and never change the volume while ringing.
  * - Anti-cheat: leaving the screen while an anti-cheat alarm rings brings it back through a

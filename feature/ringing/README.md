@@ -20,11 +20,14 @@ The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen n
 - Over the lock screen, turns the screen on, Direct Boot aware, its own task (`singleTask`,
   `taskAffinity`), excluded from Recents. Wrapped in `AlarmClockRingRoot(graph, alarm.appearance)`:
   the alarm's theme, else Settings › ring-screen theme, else the app theme.
-- Follows `engine.activeRing` (`ui/RingViewModel`). A full-screen intent may arrive before its
-  ring is published: the screen waits up to 5 s (blank, in the window's dark colour); a ring
-  that sounds is always shown, whichever one the intent named; a queued ring that becomes
-  current after a dismissal is shown next.
-- The UI state comes from the pure `logic/RingPresenter` (engine ring + the screen's own
+- Follows every ring the engine holds (`engine.observeRings()`, `ui/RingViewModel`); the pure
+  `logic/RingSelection` picks the ring: the one that sounds is always shown, whichever ring the
+  intent named (a queued ring that becomes current after a dismissal is shown next); otherwise
+  the ring the intent named, wherever it is — e.g. the later of two snoozed alarms, opened from
+  its "Snoozed" notification, shows its snoozed state with "Dismiss now". Commands look the ring
+  up with `engine.ring(ringId)`. A full-screen intent may arrive before its ring is published:
+  the screen waits up to 5 s (blank, in the window's dark colour), then closes.
+- The UI state comes from the pure `logic/RingPresenter` (the engine's rings + the screen's own
   `RingScreenSession` + settings + cached data):
 
 | State | Shows | Actions |
@@ -73,10 +76,11 @@ of that alarm starts, at the alarm time, or on "Stop sunrise" (the alarm still r
 
 `./gradlew :feature:ringing:testDebugUnitTest` runs:
 
-- JVM tests of the presenter (every state, kind and configuration), the volume keys, the
-  greeting, the sunrise maths and temperatures; ViewModel flows with a fake engine (waiting,
-  snoozing, missions to snooze, dismissing into the morning screen, queued rings, awake check,
-  timers, keys, anti-cheat, slow or failing integrations).
+- JVM tests of the ring selection and the presenter (every state, kind and configuration), the
+  volume keys, the greeting, the sunrise maths and temperatures; ViewModel flows with a fake
+  engine that holds several rings (waiting, snoozing, missions to snooze, dismissing into the
+  morning screen, queued rings, a snoozed ring that is not the current one, awake check, timers,
+  keys, anti-cheat, slow or failing integrations).
 - Robolectric tests of both activities (keys, back, keep-screen-on, closing, anti-cheat
   notification, sunrise brightness).
 - Roborazzi screenshots in `build/screenshots-out/`: the ring screen in all 12 themes, every
