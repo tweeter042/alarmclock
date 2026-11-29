@@ -114,6 +114,22 @@ class IntegrationHooksTest {
     }
 
     @Test
+    fun `a calendar that cannot be read is not cached as empty`() = runBlocking {
+        calendar.readable = false
+        hooks.onPreAlarm(event(PreAlarmKind.PREFETCH), Alarm())
+        assertNull(cache.eventsBetween(TestTime.at(2026, 11, 30, 0), TestTime.at(2026, 12, 1, 0), clock.now))
+    }
+
+    @Test
+    fun `a failed read keeps the last good copy`() = runBlocking {
+        hooks.onPreAlarm(event(PreAlarmKind.PREFETCH), Alarm())
+        calendar.readable = false
+        clock.advanceMinutes(30)
+        hooks.onPreAlarm(event(PreAlarmKind.PREFETCH), Alarm())
+        assertEquals(listOf(meeting), cache.eventsBetween(TestTime.at(2026, 11, 30, 0), TestTime.at(2026, 12, 1, 0), clock.now))
+    }
+
+    @Test
     fun `a stale cache is not trusted`() = runBlocking {
         hooks.onPreAlarm(event(PreAlarmKind.PREFETCH), Alarm())
         assertTrue(cache.eventsBetween(occurrence, occurrence + 1, clock.now + 25L * 60 * 60 * 1000) == null)

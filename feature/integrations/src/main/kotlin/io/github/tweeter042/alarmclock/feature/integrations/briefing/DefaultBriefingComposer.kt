@@ -21,6 +21,7 @@ import io.github.tweeter042.alarmclock.core.ui.format.FormatOptions
 import io.github.tweeter042.alarmclock.core.ui.format.ResourceFormatStrings
 import io.github.tweeter042.alarmclock.core.ui.format.TimeFormatter
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarEventCache
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.eventsIfReadable
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegLog
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationClock
 import io.github.tweeter042.alarmclock.feature.integrations.common.localizedContext
@@ -40,6 +41,11 @@ import java.time.ZoneId
  *
  * Works in Direct Boot: weather comes from its device-protected cache, events from the
  * [CalendarEventCache] filled before the alarm (the calendar provider needs an unlocked phone).
+ *
+ * [Briefing.eventsAvailable] is false when today's events are unknown: no READ_CALENDAR
+ * permission, or the calendar could not be read (provider unavailable or failing, too slow) and
+ * there is no recent prefetched copy. Then the events list is empty and the briefing says nothing
+ * about the calendar; true means the list is today's events — possibly none.
  */
 class DefaultBriefingComposer internal constructor(
     context: Context,
@@ -78,7 +84,14 @@ class DefaultBriefingComposer internal constructor(
             quote = quote,
         )
         val text = orNull(log, "Briefing text") { text(input, prefs, languageTag) }.orEmpty()
-        Briefing(spokenText = text, weather = snapshot, events = events.orEmpty(), quote = quote, headlines = headlines)
+        Briefing(
+            spokenText = text,
+            weather = snapshot,
+            events = events.orEmpty(),
+            quote = quote,
+            headlines = headlines,
+            eventsAvailable = events != null,
+        )
     }
 
     /** A snapshot of at most 3 h, refreshed (bounded) when the cache is older. */
@@ -88,7 +101,10 @@ class DefaultBriefingComposer internal constructor(
         return fresh ?: weather.cached(WEATHER_MAX_AGE_MINUTES)
     }
 
-    /** Today's remaining events; null if the calendar cannot be read (not allowed, nothing cached). */
+    /**
+     * Today's remaining events; null if they are unknown: the calendar may not be read, or it
+     * could not be read now (locked, provider failing, too slow) and nothing recent is cached.
+     */
     private suspend fun todaysEvents(atMillis: Long, zone: ZoneId): List<CalendarEvent>? {
         if (!calendar.hasPermission()) return null
         val now = clock.now()
@@ -97,7 +113,7 @@ class DefaultBriefingComposer internal constructor(
         if (isUserUnlocked()) {
             val from = minOf(now, atMillis) - CACHE_LOOKBACK_MILLIS
             val to = maxOf(endOfDay, now + CalendarEventCache.WINDOW_MILLIS)
-            val live = withTimeoutOrNull(CALENDAR_TIMEOUT_MILLIS) { calendar.events(from, to) }
+            val live = withTimeoutOrNull(CALENDAR_TIMEOUT_MILLIS) { calendar.eventsIfReadable(from, to) }
             if (live != null) {
                 orNull(log, "Caching events") { calendarCache.save(from, to, live, now) }
                 return BriefingText.eventsOfDay(live, atMillis, zone)

@@ -9,6 +9,7 @@ import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.service.NewsProvider
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarEventCache
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.eventsIfReadable
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegLog
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationClock
 import io.github.tweeter042.alarmclock.feature.integrations.common.orNull
@@ -52,7 +53,9 @@ class IntegrationHooks internal constructor(
                     val now = clock.now()
                     val from = minOf(now, event.occurrenceAt) - LOOKBACK_MILLIS
                     val to = maxOf(now, event.occurrenceAt) + CalendarEventCache.WINDOW_MILLIS
-                    calendarCache.save(from, to, calendar.events(from, to), now)
+                    // A failed read is not "no events": keep the last good copy (it expires by itself).
+                    val events = calendar.eventsIfReadable(from, to)
+                    if (events != null) calendarCache.save(from, to, events, now) else log.w("Calendar prefetch: calendar not readable")
                 }
             }
         }

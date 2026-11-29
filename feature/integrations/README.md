@@ -38,8 +38,8 @@ integrations.start()
   weather is on; geofence repair every 6 h while a location alarm is on) and re-imports the holiday
   calendars once a week. `IntegrationsBootReceiver` does the same after boot and app updates.
 - `hooks` (`IntegrationHooks`): on `PreAlarmKind.PREFETCH` it refreshes the weather (shared with the
-  engine's own prefetch: refreshes are single-flight), caches the calendar and warms the news cache,
-  within 7 s.
+  engine's own prefetch: refreshes are single-flight), caches the calendar (a read that fails keeps
+  the last good copy instead of caching "no events") and warms the news cache, within 7 s.
 - WorkManager is used through `Configuration.Provider` (the Application already implements it).
 
 ## Services
@@ -48,9 +48,9 @@ integrations.start()
 |---|---|---|
 | `weather` | `OpenMeteoWeatherProvider` | DEVICE mode: `LocationManager` (fused → network → GPS, approximate permission), last known fix, previous fix. MANUAL: the chosen place. Snapshot < 15 min reused unless forced. `conditionAt` reads the cached hourly forecast (refreshes it when older than 3 h; never uses one older than 24 h). WMO codes → `WeatherCondition` in `WmoCodes` (all of WMO 4677). |
 | `holidayProvider` | `DefaultHolidayProvider` | See *Holidays* below. `holidayDates` only reads settings + the repository (ring path, fast). |
-| `calendar` | `ContentCalendarSource` | `CalendarContract.Instances`, cancelled and declined instances left out; never throws (empty without permission or before unlock). |
+| `calendar` | `ContentCalendarSource` | `CalendarContract.Instances`, cancelled and declined instances left out; never throws (empty without permission or before unlock). `CalendarReader.readEvents` tells the two apart: null when the calendar could not be read (no permission, provider unavailable or failing), a list — maybe empty — when it was. |
 | `speaker` | `TtsSpeaker` | Lazy TextToSpeech, `USAGE_ALARM` when `useAlarmStream`, Thai/English voice or nothing (returns false), chunks long text, suspends until spoken/stopped/timeout, shuts the engine down after 2 min idle. |
-| `briefing` | `DefaultBriefingComposer` | Natural EN/TH sentences from `integ_briefing_*` (`BriefingText`): greeting, time (Thai voices get the time in words), date with the Buddhist year when chosen, label, weather in the user's unit, today's events (count + first three), quote. Sources run in parallel with their own time limits; cached data first. |
+| `briefing` | `DefaultBriefingComposer` | Natural EN/TH sentences from `integ_briefing_*` (`BriefingText`): greeting, time (Thai voices get the time in words), date with the Buddhist year when chosen, label, weather in the user's unit, today's events (count + first three), quote. Sources run in parallel with their own time limits; cached data first. `Briefing.eventsAvailable` is false when today's events are unknown (no permission; calendar unreadable or too slow with no recent prefetched copy): the events are then empty and not spoken; true also when there are simply no events. |
 | `quotes` | `ResourceQuoteProvider` | 64 original lines per language (`integ_quotes`, EN/TH aligned), one per day (`QuoteRotation`). |
 | `news` | `FeedNewsProvider` | `settings.morning.newsFeedUrl` (http → https), RSS 2.0 / RSS 1.0 / Atom via XmlPullParser (`FeedParser`), cached 1 h, up to 12 h old headlines when offline. |
 
