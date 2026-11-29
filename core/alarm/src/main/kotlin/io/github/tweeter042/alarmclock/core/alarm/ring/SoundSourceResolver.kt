@@ -9,6 +9,39 @@ import io.github.tweeter042.alarmclock.core.alarm.internal.EnginePrefs
 import io.github.tweeter042.alarmclock.core.model.alarm.BuiltInTones
 import io.github.tweeter042.alarmclock.core.model.alarm.PlaylistItem
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundSource
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * [plan] bounded by [timeoutMillis], whatever the providers behind the sound's documents do: the
+ * lookup runs as its own job in [scope] on [io], and only the wait for it is bounded. A lookup that
+ * blocks its thread (a cloud document while offline, a slow provider) is abandoned at the bound
+ * (it ends on its own; its result is dropped) and the ring plays [fallback] — as it does when the
+ * lookup fails. Never wait for the lookup inside the timeout block itself: a blocking call there
+ * cannot be interrupted, so the timeout would only fire once it returned.
+ */
+internal suspend fun planWithin(
+    scope: CoroutineScope,
+    timeoutMillis: Long,
+    fallback: () -> AudioPlan,
+    io: CoroutineDispatcher = Dispatchers.IO,
+    plan: () -> AudioPlan,
+): AudioPlan {
+    val pending = scope.async(io) { runCatching(plan) }
+    val result = withTimeoutOrNull(timeoutMillis) { pending.await() }
+    if (result == null) {
+        pending.cancel()
+        EngineLog.audio.w("The alarm sound was not found within $timeoutMillis ms; playing the fallback tone")
+        return fallback()
+    }
+    return result.getOrElse { error ->
+        EngineLog.audio.w("The alarm sound could not be resolved; playing the fallback tone", error)
+        fallback()
+    }
+}
 
 /** What the player should try, in order; the bundled fallback tone always comes last. */
 internal data class AudioPlan(
@@ -43,13 +76,21 @@ internal class SoundSourceResolver(private val context: Context, private val pre
         return AudioPlan((ordered + fallback).distinct(), spotify)
     }
 
+    /**
+     * Up to [MAX_CANDIDATES] readable items, in playing order. Items are opened one by one and only
+     * until enough are found: every check goes through the document's provider (a cloud document
+     * can take seconds), so a long playlist is never opened whole.
+     */
     private fun playlist(source: SoundSource.Playlist, sourceId: Long): List<Uri> {
         if (source.items.isEmpty()) return emptyList()
         val start = prefs.playlistPosition(sourceId)
         val order = order(source.items, source.shuffle, start, kotlin.random.Random.Default)
-        val readable = order.mapNotNull { index -> parse(source.items[index].uri)?.takeIf(::isReadable)?.let { index to it } }
+        val readable = order.asSequence()
+            .mapNotNull { index -> parse(source.items[index].uri)?.takeIf(::isReadable)?.let { index to it } }
+            .take(MAX_CANDIDATES)
+            .toList()
         readable.firstOrNull()?.let { (index, _) -> if (!source.shuffle) prefs.setPlaylistPosition(sourceId, index + 1) }
-        return readable.map { it.second }.take(MAX_CANDIDATES)
+        return readable.map { it.second }
     }
 
     private fun parse(uri: String): Uri? = runCatching { uri.toUri() }.getOrNull()?.takeIf { it.scheme != null }
@@ -67,7 +108,8 @@ internal class SoundSourceResolver(private val context: Context, private val pre
     }
 
     companion object {
-        private const val MAX_CANDIDATES = 4
+        /** Playlist items tried at most per ring (the fallback tone always follows). */
+        const val MAX_CANDIDATES = 4
 
         /**
          * Indices of [items] in the order to try: shuffled, or starting at [start] (wrapping), so the

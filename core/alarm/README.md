@@ -107,6 +107,13 @@ The bridge must emit the phone's ring id for every ring the watch actually sound
 RING_STARTED it received and for a ring from its own schedule or snooze (matched by alarm id and
 occurrence when the watch message has no ring id).
 
+## Sound
+
+- The configured sound is looked up within 2 s whatever the documents' providers do (a cloud file
+  offline can block for minutes): the lookup runs as its own job and is abandoned at the bound,
+  and the fallback tone plays. Vibration starts before the lookup. A playlist opens its items one
+  by one, at most four.
+
 ## Bundled tones
 
 `ToneUris.builtIn(context, toneId)` → `android.resource://<package>/raw/tone_<id>` (stable across

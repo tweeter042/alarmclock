@@ -119,27 +119,31 @@ internal class RingSession(
     private suspend fun startAudible() {
         val sound = ring.alarm.sound
         val vibration = ring.alarm.vibration
-        if (!sound.vibrateOnly) {
-            applyVolumePolicy(sound.overrideSystemVolume, sound.volumePercent)
-            targetGain = VolumeMath.targetGain(sound)
-            fadeMillis = sound.fadeInSeconds.coerceIn(0, MAX_FADE_SECONDS) * 1_000L
-            val plan = withContext(Dispatchers.IO) {
-                withTimeoutOrNull(RESOLVE_TIMEOUT_MILLIS) { SoundSourceResolver(context, engine.ringPrefs).plan(sound.source, ring.sourceId) }
-            } ?: AudioPlan(listOf(ToneResources.fallbackUri(context)))
-            if (stopped) return
-            audibleSince = SystemClock.elapsedRealtime()
-            player = RingPlayer(context, playerListener).also { it.start(plan.uris, currentGain()) }
-            if (fadeMillis > 0) launchFade()
-            plan.spotifyUri?.let(::launchSpotify)
-            launchBriefing()
-        } else if (ring.kind == RingKind.TEST) {
-            reportTest(true)
-        }
+        // Vibration does not depend on the sound: it starts at once, not after the sound is found.
         // Vibrate-only with vibration switched off would be a silent alarm: vibrate anyway.
         if (vibration.enabled || sound.vibrateOnly) {
             vibrator.start(vibration.pattern)
             vibrating = true
         }
+        if (sound.vibrateOnly) {
+            if (ring.kind == RingKind.TEST) reportTest(true)
+            return
+        }
+        applyVolumePolicy(sound.overrideSystemVolume, sound.volumePercent)
+        targetGain = VolumeMath.targetGain(sound)
+        fadeMillis = sound.fadeInSeconds.coerceIn(0, MAX_FADE_SECONDS) * 1_000L
+        // Bounded however the documents' providers behave (a cloud file offline may block for minutes).
+        val resolver = SoundSourceResolver(context, engine.ringPrefs)
+        val sourceId = ring.sourceId
+        val plan = planWithin(scope, RESOLVE_TIMEOUT_MILLIS, fallback = { AudioPlan(listOf(ToneResources.fallbackUri(context))) }) {
+            resolver.plan(sound.source, sourceId)
+        }
+        if (stopped) return
+        audibleSince = SystemClock.elapsedRealtime()
+        player = RingPlayer(context, playerListener).also { it.start(plan.uris, currentGain()) }
+        if (fadeMillis > 0) launchFade()
+        plan.spotifyUri?.let(::launchSpotify)
+        launchBriefing()
     }
 
     /**
