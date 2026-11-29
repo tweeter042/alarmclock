@@ -104,6 +104,34 @@ class RingDecisionsTest {
     }
 
     @Test
+    fun `a ring with missions is only dismissed once they are done, also while snoozed`() {
+        val math = RingSpec.of(Fixtures.alarm(1L, missions = listOf(MissionType.MATH)))
+        val ringing = RingDecisions.startLocal(RingBook(), key, RingOrigin.SCHEDULE, math, occ).book
+        val seq = ringing.sounding!!.seq
+        val snoozed = RingDecisions.userSnooze(ringing, seq, occ + MINUTE).book
+
+        // The snoozed notification's Dismiss (or any other button): refused, nothing sent.
+        val skipped = RingDecisions.userDismiss(snoozed, seq, occ + 2 * MINUTE)
+        assertEquals(snoozed, skipped.book)
+        assertTrue(skipped.effects.isEmpty())
+
+        // The ring screen after the missions.
+        val done = RingDecisions.userDismiss(snoozed, seq, occ + 2 * MINUTE, missionsDone = true)
+        assertTrue(done.book.active.isEmpty())
+        assertEquals(listOf(WearPaths.MSG_WATCH_DISMISS), tells(done))
+    }
+
+    @Test
+    fun `a snoozed ring without missions can be dismissed from its notification`() {
+        val ringing = local().book
+        val seq = ringing.sounding!!.seq
+        val snoozed = RingDecisions.userSnooze(ringing, seq, occ + MINUTE).book
+        val result = RingDecisions.userDismiss(snoozed, seq, occ + 2 * MINUTE)
+        assertTrue(result.book.active.isEmpty())
+        assertEquals(listOf(WearPaths.MSG_WATCH_DISMISS), tells(result))
+    }
+
+    @Test
     fun `RING_STARTED right after a watch dismiss repeats the dismiss with the ring id`() {
         val ringing = local().book
         val dismissed = RingDecisions.userDismiss(ringing, ringing.sounding!!.seq, occ + 5_000L).book

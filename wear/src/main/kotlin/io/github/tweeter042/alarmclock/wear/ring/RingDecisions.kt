@@ -200,9 +200,14 @@ object RingDecisions {
         }
     }
 
-    /** Dismissed on the watch (after the watch missions, if any). Works on snoozed rings, too. */
-    fun userDismiss(book: RingBook, seq: Long, now: Long): RingResult {
+    /**
+     * Dismissed on the watch. Works on snoozed rings, too. A ring with missions ends only when they
+     * were done ([missionsDone]: the ring screen after the watch missions); any other dismiss of it
+     * (a notification button) is refused, so a mission can never be skipped on the watch.
+     */
+    fun userDismiss(book: RingBook, seq: Long, now: Long, missionsDone: Boolean = false): RingResult {
         val ring = book.bySeq(seq) ?: return RingResult(book)
+        if (!missionsDone && RingRules.missions(ring).isNotEmpty()) return RingResult(book)
         val rest = remove(book, ring)
         return when (ring.origin) {
             RingOrigin.LOCAL_TIMER -> RingResult(

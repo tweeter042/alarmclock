@@ -157,6 +157,30 @@ class WatchEngineTest {
     }
 
     @Test
+    fun `a snoozed alarm with a math mission cannot be dismissed from its notification`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L, missions = listOf(MissionType.MATH))))))
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        val seq = store.value.rings.sounding!!.seq
+        engine.snooze(seq)
+        val sent = phone.paths.size
+
+        // The "Snoozed until…" notification's Dismiss (RingActionReceiver): refused, the phone hears nothing.
+        clock.advance(MINUTE)
+        engine.dismiss(seq)
+        assertEquals(RingPhase.SNOOZED, store.value.rings.bySeq(seq)!!.phase)
+        assertEquals(sent, phone.paths.size)
+        assertTrue(registrar.registered.any { it.type == TriggerType.SNOOZE && it.id == seq })
+
+        // It rings again and the ring screen dismisses it after the mission.
+        clock.nowMillis = registrar.registered.single { it.type == TriggerType.SNOOZE }.at
+        engine.triggerFired(TriggerType.SNOOZE, seq, six)
+        engine.dismissAfterMissions(seq)
+        assertTrue(store.value.rings.active.isEmpty())
+        assertEquals(WearPaths.MSG_WATCH_DISMISS, phone.paths.last())
+    }
+
+    @Test
     fun `missed occurrences ring right away at boot`() = runTest {
         sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
         clock.nowMillis = six + 3 * MINUTE

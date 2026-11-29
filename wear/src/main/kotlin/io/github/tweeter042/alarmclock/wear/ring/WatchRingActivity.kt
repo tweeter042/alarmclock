@@ -90,8 +90,9 @@ private fun RingRoute(graph: WatchGraph, onFinished: () -> Unit) {
         val mode = RingRules.dismissMode(ring, reachable)
         val missions = (mode as? DismissMode.WatchMissions)?.missions.orEmpty()
         val step = missionStep
-        // The process scope: the message to the phone must go out even as this screen closes.
-        val dismiss = { graph.scope.launch { graph.engine.dismiss(ring.seq) } }
+        // The process scope: the message to the phone must go out even as this screen closes. Only
+        // this screen ends a ring with missions: it called this after them (or there are none).
+        val dismiss = { graph.scope.launch { graph.engine.dismissAfterMissions(ring.seq) } }
         when {
             // Keyed by the step: two missions of one kind in a row each start from scratch.
             step != null && step < missions.size -> key(step) {

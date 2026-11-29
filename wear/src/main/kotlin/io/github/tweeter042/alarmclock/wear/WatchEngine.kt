@@ -242,8 +242,17 @@ class WatchEngine(
         change("snoozed on the watch") { state, now -> ringChange(state, RingDecisions.userSnooze(state.rings, seq, now)) }
     }
 
+    /**
+     * Dismiss from a notification button: refused for a ring with missions (they cannot be skipped;
+     * the ring screen runs them and calls [dismissAfterMissions]).
+     */
     suspend fun dismiss(seq: Long) {
         change("dismissed on the watch") { state, now -> ringChange(state, RingDecisions.userDismiss(state.rings, seq, now)) }
+    }
+
+    /** Dismiss on the ring screen, once the ring's watch missions (if it has any) are done. */
+    suspend fun dismissAfterMissions(seq: Long) {
+        change("dismissed on the watch") { state, now -> ringChange(state, RingDecisions.userDismiss(state.rings, seq, now, missionsDone = true)) }
     }
 
     suspend fun autoTimeout(seq: Long) {

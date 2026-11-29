@@ -64,7 +64,10 @@ refreshed.
   "27 × 18 + 92" (multiple choice); shake: the shake strength rises with the difficulty. Others show
   "Finish the mission on your phone" and the watch keeps going until the phone reports the stop.
   If the phone cannot be reached, the watch asks for its own missions instead (math when none
-  apply), so a ring is never impossible to stop.
+  apply), so a ring is never impossible to stop. Missions are never skipped from a notification:
+  the ring and "Snoozed until …" notifications offer Dismiss only for rings without missions, and
+  `WatchEngine.dismiss` (notification buttons) refuses a ring that has them — only the ring screen
+  ends it, after its missions (`dismissAfterMissions`).
 - Test vibration (MSG_TEST_VIBRATION from the phone's watch screen): the alarm vibration for a few
   seconds and a brief "Test" screen (notification with a full-screen intent,
   `TestVibrationActivity`); no ring, nothing stored, skipped while an alarm rings. A phone TEST

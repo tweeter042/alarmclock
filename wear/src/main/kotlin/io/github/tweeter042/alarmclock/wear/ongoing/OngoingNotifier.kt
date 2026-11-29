@@ -18,6 +18,7 @@ import io.github.tweeter042.alarmclock.wear.clock.TimerStatus
 import io.github.tweeter042.alarmclock.wear.data.WatchState
 import io.github.tweeter042.alarmclock.wear.ring.RingActionReceiver
 import io.github.tweeter042.alarmclock.wear.ring.RingPhase
+import io.github.tweeter042.alarmclock.wear.ring.RingRules
 import io.github.tweeter042.alarmclock.wear.sync.PhoneTimers
 import io.github.tweeter042.alarmclock.wear.ui.Routes
 import io.github.tweeter042.alarmclock.wear.ui.format.WatchText
@@ -26,9 +27,9 @@ import io.github.tweeter042.alarmclock.wear.ui.theme.WatchLocale
 /**
  * Ongoing notifications (Wear Ongoing Activities, shown on the watch face) for running timers and
  * the stopwatch, plus plain notifications for snoozed rings and the watch's own nap, each with the
- * action that ends it, and one for every phone timer that is up ([PhoneTimers.alerts]: one short
- * vibration from its channel, Stop and +1 min sent to the phone). Re-posted only when what they
- * show changes.
+ * action that ends it (none for a snoozed ring with missions: they cannot be skipped), and one for
+ * every phone timer that is up ([PhoneTimers.alerts]: one short vibration from its channel, Stop
+ * and +1 min sent to the phone). Re-posted only when what they show changes.
  */
 class OngoingNotifier(context: Context) {
     private val appContext = context.applicationContext ?: context
@@ -39,7 +40,7 @@ class OngoingNotifier(context: Context) {
     private data class Key(
         val timers: List<Any>,
         val stopwatch: Any,
-        val snoozed: List<Pair<Long, Long?>>,
+        val snoozed: List<Triple<Long, Long?, Boolean>>,
         val nap: Long?,
         val phoneTimers: List<Any>,
         val language: String,
@@ -50,7 +51,7 @@ class OngoingNotifier(context: Context) {
         val key = Key(
             timers = state.timers.map { Triple(it.id, it.status, it.endAt ?: it.remainingMillis) },
             stopwatch = Triple(state.stopwatch.running, state.stopwatch.startedAtWall, state.stopwatch.accumulatedMillis),
-            snoozed = state.rings.active.filter { it.phase == RingPhase.SNOOZED }.map { it.seq to it.snoozedUntil },
+            snoozed = state.rings.active.filter { it.phase == RingPhase.SNOOZED }.map { Triple(it.seq, it.snoozedUntil, RingRules.missions(it).isEmpty()) },
             nap = state.nap?.until,
             phoneTimers = PhoneTimers.alerts(state).map { Triple(it.id, it.endAt, it.label) },
             language = state.language,
@@ -197,7 +198,11 @@ class OngoingNotifier(context: Context) {
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .setContentIntent(WatchNotifications.openApp(context, null, REQUEST_SNOOZED))
-            .addAction(R.drawable.wear_ic_alarm_off, context.getString(R.string.wear_action_dismiss), RingActionReceiver.pendingIntent(context, RingActionReceiver.ACTION_DISMISS, snoozed.seq))
+        // Missions cannot be skipped from a notification: a ring with missions is ended on its ring
+        // screen when it rings again (or on the phone).
+        if (RingRules.missions(snoozed).isEmpty()) {
+            builder.addAction(R.drawable.wear_ic_alarm_off, context.getString(R.string.wear_action_dismiss), RingActionReceiver.pendingIntent(context, RingActionReceiver.ACTION_DISMISS, snoozed.seq))
+        }
         notify(WatchNotifications.ID_SNOOZED, builder)
     }
 
