@@ -2,7 +2,9 @@ package io.github.tweeter042.alarmclock
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.Configuration
@@ -58,6 +60,17 @@ class ManifestTest {
             0,
         )
         assertTrue(launchers.none { it.activityInfo.name == MainActivity::class.java.name })
+    }
+
+    @Test
+    fun watchOpenOnPhoneDeepLinkOpensTheMainActivity() {
+        // Exactly what the watch's "Open on phone" sends through RemoteActivityHelper
+        // (wear PhoneLink.OPEN_APP_URI): VIEW + BROWSABLE, started as an implicit intent.
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("io.github.tweeter042.alarmclock://open"))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage(context.packageName)
+        val matches = pm.queryIntentActivities(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+        assertEquals(listOf(MainActivity::class.java.name), matches.map { it.activityInfo.name })
     }
 
     @Test

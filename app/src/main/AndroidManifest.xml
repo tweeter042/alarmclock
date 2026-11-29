@@ -23,13 +23,23 @@
             The single activity. It has no launcher intent-filter: the launcher entries are the
             activity-aliases below, one per app icon variant (AppIconSwitcher enables exactly one).
             Other components open it explicitly (MainIntents in core:ui).
+            The browsable deep link io.github.tweeter042.alarmclock://open is what the watch's
+            "Open on phone" sends through RemoteActivityHelper; it just opens the app.
         -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:theme="@style/Theme.AlarmClock.Splash"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="io.github.tweeter042.alarmclock" />
+                <data android:host="open" />
+            </intent-filter>
+        </activity>
 
         <!--
             App icon variants (AppIconVariant.aliasSuffix). Only Default is enabled initially.
