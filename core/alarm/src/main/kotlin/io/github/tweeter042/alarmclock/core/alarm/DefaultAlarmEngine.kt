@@ -56,6 +56,7 @@ import io.github.tweeter042.alarmclock.core.model.engine.IntegrityReport
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.entity.ScheduledTrigger
+import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -70,6 +71,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
@@ -177,6 +179,7 @@ class DefaultAlarmEngine internal constructor(
     }
 
     private suspend fun startupSequence() {
+        guarded("Checking for restored data", RESTORED_DATA_TIMEOUT_MILLIS, log) { forgetAnotherInstallsRuntimeState() }
         step("restore rings") { rings.restore() }
         val lost = step("force-stop detection") { schedule.detectLostTriggers() } ?: false
         step("missed alarms") { handleMissedAlarms() }
@@ -195,6 +198,40 @@ class DefaultAlarmEngine internal constructor(
             val report = schedule.integrityReport(repair = true)
             if (report.repaired) log.w("Start-up integrity check repaired the schedule")
         }
+    }
+
+    /**
+     * The database is part of Android's backup, EnginePrefs and the ring journal are not. So on the
+     * first start of an install whose database came from a backup — a new phone, or this one after
+     * a reinstall — its ring state, schedule ledger and running timers are another phone's, or an
+     * earlier moment's: snoozed rings would ring at once, triggers that were in the future at backup
+     * time would be reported as missed (or rung), restored timers would ring. Without the install
+     * marker (EnginePrefs.InstallState.NEW) that state is dropped before anything reads it; the
+     * alarms, history and settings stay, and the reschedule registers the alarms again. Only when
+     * EnginePrefs could be read: a read error never clears the state of a live or snoozed ring. The
+     * marker is written once the state is cleared, so a failed clear is tried again next start.
+     */
+    private suspend fun forgetAnotherInstallsRuntimeState() {
+        when (prefs.installState()) {
+            EnginePrefs.InstallState.KNOWN -> return
+            EnginePrefs.InstallState.UNREADABLE -> {
+                log.w("Engine state unreadable; the stored ring state and schedule are kept")
+                return
+            }
+            EnginePrefs.InstallState.NEW -> Unit
+        }
+        val ringStore = data.ringStateStore
+        val rings = (listOfNotNull(ringStore.getActive()) + ringStore.queue()).size
+        val triggers = data.scheduleLedger.all().size
+        val timers = data.timers.observeTimers().first().filter { it.state == TimerState.RUNNING || it.state == TimerState.RINGING }
+        if (rings > 0 || triggers > 0 || timers.isNotEmpty()) {
+            log.w("First start of this install with restored data: dropping $rings rings, $triggers triggers and ${timers.size} running timers of the device it came from")
+            ringStore.setActive(null)
+            ringStore.clearQueue()
+            data.scheduleLedger.replaceAll(emptyList())
+            timers.forEach { data.timers.upsert(it.copy(state = TimerState.IDLE, endAt = null, remainingMs = it.durationMs)) }
+        }
+        prefs.markInstallKnown()
     }
 
     private suspend fun <T> step(name: String, block: suspend () -> T): T? = try {
@@ -630,6 +667,7 @@ class DefaultAlarmEngine internal constructor(
         const val FOREGROUND_CHECK_INTERVAL_MILLIS = 60_000L
         const val INTEGRITY_TIMEOUT_MILLIS = 30_000L
         const val RECORD_TIMEOUT_MILLIS = 5_000L
+        const val RESTORED_DATA_TIMEOUT_MILLIS = 8_000L
         const val EARLY_RING_WINDOW_MILLIS = 2L * 60 * 60 * 1000
         const val MAX_NAP_MINUTES = 24 * 60
         const val MAX_TEST_DELAY_SECONDS = 3_600

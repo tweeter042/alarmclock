@@ -270,6 +270,7 @@ class SchedulingTest {
                 listOf(ScheduledTrigger(101, TriggerKind.RING, id, clock.at(2026, 11, 27, 7, 0), clock.at(2026, 11, 27, 7, 0))),
             )
         }
+        rule.markInstalled()
         rule.startEngine()
         assertEquals(listOf(RingOutcome.DISMISSED_IN_ADVANCE), runBlocking { app.data.events.between(0, Long.MAX_VALUE) }.map { it.outcome })
         val notifications = shadowOf(app.getSystemService(NotificationManager::class.java)).allNotifications

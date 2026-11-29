@@ -13,7 +13,9 @@
     - Secrets: SecretStore (core:data), sealed with a Keystore key that never leaves the phone.
     - Runtime state of this phone, wrong on any other (or later on this one):
       core:alarm             alarmclock_engine_state.xml: volume to restore after a ring, pending
-                             snoozes, boot count, playlist positions, stopped sunrises;
+                             snoozes, boot count, playlist positions, stopped sunrises and the
+                             install marker (without it, the first start drops the ring state,
+                             schedule ledger and running timers alarmclock.db brought along);
                              engine_ring_journal.json: the rings of an interrupted update.
       feature:sleep          sleep_bedtime_state.xml: whether the app turned Do Not Disturb on (a
                              backup taken at night would make it "own" DND after a restore).

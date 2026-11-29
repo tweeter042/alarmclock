@@ -103,6 +103,7 @@ class DeleteAfterDismissTest {
                 listOf(ScheduledTrigger(101, TriggerKind.RING, missed.id, clock.at(2026, 11, 27, 7, 0), clock.at(2026, 11, 27, 7, 0))),
             )
         }
+        rule.markInstalled() // this phone's own ledger (the phone was off)
         rule.startEngine()
         assertNull(stored(missed.id))
         assertEquals(RingOutcome.MISSED, events().single().outcome)

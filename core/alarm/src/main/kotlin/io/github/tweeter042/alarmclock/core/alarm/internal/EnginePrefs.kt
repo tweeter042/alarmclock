@@ -10,10 +10,38 @@ import io.github.tweeter042.alarmclock.core.alarm.EngineLog
  * Small engine-private state in DEVICE-PROTECTED storage (readable in Direct Boot).
  * Ring state itself lives in RingStateStore; this only holds bookkeeping that must survive a
  * process death: the alarm-stream volume to restore, pending "snooze after missions" flags, the
- * boot count of the last schedule (force-stop detection), playlist positions and the sunrises the
- * user stopped.
+ * boot count of the last schedule (force-stop detection), playlist positions, the sunrises the
+ * user stopped and the install marker ([installState]).
+ *
+ * Never part of Android's backup (the app's backup rules exclude this file), unlike the database.
  */
 internal class EnginePrefs(context: Context) {
+
+    /** Whose runtime state the database holds, as far as these prefs know ([installState]). */
+    enum class InstallState {
+        /** This install's engine has run: the ring state, ledger and timers are its own. */
+        KNOWN,
+
+        /**
+         * No engine ran on this install yet: a fresh install, or Android restored the app's data
+         * (the database, without these prefs) on a new phone or after a reinstall.
+         */
+        NEW,
+
+        /** The prefs cannot be read: nothing is known. */
+        UNREADABLE,
+    }
+
+    /**
+     * [InstallState.KNOWN] once [markInstallKnown] ran — or if anything else is stored here: an
+     * engine of an older version (without the marker) ran on this install, e.g. before an update.
+     */
+    fun installState(): InstallState = read {
+        if (getBoolean(KEY_INSTALL_KNOWN, false) || all.isNotEmpty()) InstallState.KNOWN else InstallState.NEW
+    } ?: InstallState.UNREADABLE
+
+    /** Remembers that this install's engine has started (synchronously: it decides the next start). */
+    fun markInstallKnown() = write(commit = true) { putBoolean(KEY_INSTALL_KNOWN, true) }
 
     private val prefs: SharedPreferences by lazy {
         val deviceContext = if (context.isDeviceProtectedStorage) context else context.createDeviceProtectedStorageContext()
@@ -74,6 +102,7 @@ internal class EnginePrefs(context: Context) {
         const val KEY_BOOT_COUNT = "schedule_boot_count"
         const val KEY_PLAYLIST = "playlist_position_"
         const val KEY_STOPPED_SUNRISES = "stopped_sunrises"
+        const val KEY_INSTALL_KNOWN = "install_known"
 
         fun parseOccurrence(entry: String): Pair<Long, Long>? {
             val id = entry.substringBefore(':', "").toLongOrNull() ?: return null

@@ -361,6 +361,9 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
   any error: ring at once.
 - Missed alarms (device off, process killed) are detected from the ledger + event log; within
   `rebootGraceMinutes` they ring immediately after boot, otherwise a "missed alarm" notification is shown.
+  A database restored by Android's backup (new phone, reinstall) brings another install's ring state,
+  ledger and running timers: the first start of an install drops them (the engine's install marker
+  is in its prefs, which are never backed up), so nothing rings or is reported missed from them.
 
 ## 7. Samsung (One UI) specifics
 

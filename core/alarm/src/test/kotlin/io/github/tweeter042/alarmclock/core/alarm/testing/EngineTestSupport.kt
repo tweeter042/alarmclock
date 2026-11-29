@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.alarm.AlarmEngineHost
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.alarm.EngineClock
 import io.github.tweeter042.alarmclock.core.alarm.EngineDependencies
+import io.github.tweeter042.alarmclock.core.alarm.internal.EnginePrefs
 import io.github.tweeter042.alarmclock.core.data.DataGraph
 import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
@@ -149,6 +150,15 @@ class EngineTestRule : ExternalResource() {
         engine.start()
         runBlocking { engine.awaitStartup() }
         return engine
+    }
+
+    /**
+     * Marks this install's engine as one that ran before (its install marker), so state a test puts
+     * into the database before the first start counts as this phone's own, not as restored from a
+     * backup of another one (which the first start of an install drops).
+     */
+    fun markInstalled() {
+        EnginePrefs(app).markInstallKnown()
     }
 
     companion object {

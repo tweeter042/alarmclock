@@ -141,3 +141,10 @@ updates; unknown ids give the fallback tone), `ToneUris.fallback(context)`, `Ton
 - Missed alarms, force stops and lost triggers are handled at start (`schedule/MissedAlarmPolicy`,
   boot count) and repaired by the integrity check (watchdog, foreground, boot, time changes).
   A passed ring trigger whose alarm is now off, deleted or skips that occurrence is not missed.
+- Restored data: Android's backup brings `alarmclock.db` back, but not the engine's prefs and
+  ring journal (excluded). The first start of an install without the engine's install marker
+  (`internal/EnginePrefs.installState`) therefore drops the ring state, the schedule ledger and
+  running timers before anything reads them — another phone's, or an earlier moment's: no
+  snoozed rings ringing at once, no "Missed alarm" for alarms that rang on the old phone. An
+  update keeps its state (an older engine left other keys in the prefs); unreadable prefs never
+  clear anything.

@@ -8,6 +8,7 @@ import android.os.Looper
 import android.os.VibratorManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.alarm.engine.TriggerResult
+import io.github.tweeter042.alarmclock.core.alarm.internal.EnginePrefs
 import io.github.tweeter042.alarmclock.core.alarm.notify.EngineChannels
 import io.github.tweeter042.alarmclock.core.alarm.notify.NotificationIds
 import io.github.tweeter042.alarmclock.core.alarm.ring.AlarmRingService
@@ -20,6 +21,7 @@ import io.github.tweeter042.alarmclock.core.alarm.testing.EngineTestRule
 import io.github.tweeter042.alarmclock.core.alarm.testing.TestEngineApp
 import io.github.tweeter042.alarmclock.core.alarm.testing.TestRingUi
 import io.github.tweeter042.alarmclock.core.alarm.testing.eventually
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
@@ -291,6 +293,7 @@ class RingFlowTest {
                 ),
             )
         }
+        rule.markInstalled() // this phone's own ledger (the phone was off)
         val engine = rule.startEngine()
 
         val ringing = engine.activeRing.value!!
@@ -301,6 +304,59 @@ class RingFlowTest {
         assertTrue(notifications.count { it.channelId == EngineChannels.MISSED } >= 2)
         assertEquals("a missed one-time alarm must not ring tomorrow", false, runBlocking { app.data.alarms.getAlarm(once.id) }?.enabled)
         assertEquals(true, runBlocking { app.data.alarms.getAlarm(old.id) }?.enabled)
+    }
+
+    @Test fun aDatabaseRestoredOnANewPhoneBringsNoRingsTriggersOrRunningTimers() {
+        // Android restored alarmclock.db, backed up on the old phone at 03:00; the engine's own
+        // prefs (with the install marker) are never part of a backup.
+        val daily = save(weekday(7, 55, "Daily"))
+        val timerId = runBlocking {
+            app.data.timers.upsert(TimerModel(label = "Tea", durationMs = 180_000, state = TimerState.RUNNING, endAt = clock.now - 60_000, remainingMs = 0))
+        }
+        runBlocking {
+            app.data.ringStateStore.setActive(
+                ActiveRing(
+                    ringId = "old-phone",
+                    kind = RingKind.ALARM,
+                    sourceId = daily.id,
+                    alarm = daily,
+                    occurrenceAt = clock.at(2026, 11, 26, 7, 55),
+                    startedAt = clock.at(2026, 11, 26, 7, 55),
+                    state = RingState.SNOOZED,
+                    snoozeCount = 1,
+                    snoozedUntil = clock.at(2026, 11, 26, 8, 5),
+                ),
+            )
+            app.data.scheduleLedger.replaceAll(
+                listOf(
+                    ScheduledTrigger(101, TriggerKind.RING, daily.id, clock.at(2026, 11, 27, 7, 55), clock.at(2026, 11, 27, 7, 55)),
+                    ScheduledTrigger(102, TriggerKind.TIMER, timerId, clock.now - 60_000, clock.now - 60_000),
+                ),
+            )
+        }
+
+        val engine = rule.startEngine()
+
+        assertNull("the old phone's snoozed ring does not ring", engine.activeRing.value)
+        assertTrue("the alarm rang on the old phone: not missed here", events().none { it.outcome == RingOutcome.MISSED })
+        assertTrue(notifications.none { it.channelId == EngineChannels.MISSED })
+        assertEquals("a restored timer does not ring", TimerState.IDLE, runBlocking { app.data.timers.getTimer(timerId) }?.state)
+        assertTrue(ledger().none { it.kind == TriggerKind.TIMER })
+        assertEquals("the alarm itself is set again", clock.at(2026, 11, 30, 7, 55), ledger().single { it.kind == TriggerKind.RING && it.sourceId == daily.id }.triggerAt)
+        assertEquals(EnginePrefs.InstallState.KNOWN, EnginePrefs(app).installState())
+    }
+
+    @Test fun anUpdatedInstallKeepsItsRingState() {
+        // An engine without the install marker ran here before the update: its prefs are not empty.
+        EnginePrefs(app).savedAlarmVolume = 3
+        val alarm = save(weekday(7, 55, "Recent"))
+        runBlocking {
+            app.data.scheduleLedger.replaceAll(
+                listOf(ScheduledTrigger(101, TriggerKind.RING, alarm.id, clock.at(2026, 11, 27, 7, 55), clock.at(2026, 11, 27, 7, 55))),
+            )
+        }
+        val engine = rule.startEngine()
+        assertEquals("missed during the update (within the grace period): rings now", alarm.id, engine.activeRing.value?.sourceId)
     }
 
     @Test fun aRingSurvivesProcessDeath() {
