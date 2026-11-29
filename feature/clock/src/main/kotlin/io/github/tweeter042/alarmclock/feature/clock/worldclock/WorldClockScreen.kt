@@ -61,6 +61,7 @@ import io.github.tweeter042.alarmclock.core.ui.time.rememberNow
 import io.github.tweeter042.alarmclock.core.ui.time.rememberZone
 import io.github.tweeter042.alarmclock.feature.clock.ClockTestTags
 import io.github.tweeter042.alarmclock.feature.clock.R
+import io.github.tweeter042.alarmclock.feature.clock.ui.DragReorderState
 import io.github.tweeter042.alarmclock.feature.clock.ui.dragHandle
 import io.github.tweeter042.alarmclock.feature.clock.ui.draggedItem
 import io.github.tweeter042.alarmclock.feature.clock.ui.rememberDragReorderState
@@ -171,7 +172,8 @@ private fun CityList(state: WorldClockUiState, actions: WorldClockActions, reord
                     canMoveUp = index > 0,
                     canMoveDown = index < shown.lastIndex,
                     onMove = { delta -> actions.onMove(city, delta) },
-                    handle = Modifier.dragHandle(reorder, id) { pendingOrder?.let(actions.onReorder) },
+                    reorder = reorder,
+                    onDragEnd = { pendingOrder?.let(actions.onReorder) },
                     modifier = rowModifier.then(if (reorder.draggingKey == id) Modifier.draggedItem(reorder, id) else Modifier.animateItem()),
                 )
             } else {
@@ -262,7 +264,8 @@ private fun ReorderCityRow(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onMove: (Int) -> Unit,
-    handle: Modifier,
+    reorder: DragReorderState,
+    onDragEnd: () -> Unit,
     modifier: Modifier,
 ) {
     val thai = isThaiLocale()
@@ -280,7 +283,7 @@ private fun ReorderCityRow(
         contentPadding = PaddingValues(horizontal = AppTheme.spacing.xs, vertical = AppTheme.spacing.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(handle.size(48.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).dragHandle(reorder, city.clock.id, onDragEnd), contentAlignment = Alignment.Center) {
                 Icon(AppIcons.DragHandle, contentDescription = stringResource(R.string.clock_world_drag), tint = AppTheme.colors.onSurfaceVariant)
             }
             Column(Modifier.weight(1f)) {

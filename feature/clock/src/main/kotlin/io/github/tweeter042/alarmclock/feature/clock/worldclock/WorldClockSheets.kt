@@ -25,7 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -73,7 +74,9 @@ internal fun AddCityContent(existing: List<ResolvedCity>, onAdd: (CityChoice) ->
     val minute = now / MINUTE
     val results = remember(query, thai, minute) { CitySearch.search(query, thai, Instant.ofEpochMilli(now)) }
     val spacing = AppTheme.spacing
-    val maxListHeight = (LocalConfiguration.current.screenHeightDp * LIST_HEIGHT_FRACTION).dp
+    // A share of the window's height (before the window is measured: a phone-sized default).
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    val maxListHeight = if (windowHeight > 0) with(LocalDensity.current) { (windowHeight * LIST_HEIGHT_FRACTION).toDp() } else DEFAULT_LIST_HEIGHT
     Column(Modifier.fillMaxWidth().imePadding()) {
         AppTextField(
             value = query,
@@ -213,3 +216,4 @@ private const val MINUTE = 60_000L
 private const val SECOND = 1_000L
 private const val MAX_QUERY_LENGTH = 60
 private const val LIST_HEIGHT_FRACTION = 0.62f
+private val DEFAULT_LIST_HEIGHT = 520.dp

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.compose.runtime.Immutable
+import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,12 +61,12 @@ class DeviceBedsidePreferences(context: Context) : BedsidePreferences {
     override fun setBrightness(value: Float) {
         val v = BedsideMath.clampBrightness(value)
         state.update { it.copy(brightness = v) }
-        file?.edit()?.putFloat(KEY_BRIGHTNESS, v)?.apply()
+        file?.edit { putFloat(KEY_BRIGHTNESS, v) }
     }
 
     override fun setRedTint(enabled: Boolean) {
         state.update { it.copy(redTint = enabled) }
-        file?.edit()?.putBoolean(KEY_RED_TINT, enabled)?.apply()
+        file?.edit { putBoolean(KEY_RED_TINT, enabled) }
     }
 
     private companion object {
