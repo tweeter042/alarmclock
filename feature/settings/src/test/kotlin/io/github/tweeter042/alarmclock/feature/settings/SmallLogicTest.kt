@@ -92,12 +92,13 @@ class SmallLogicTest {
 
     @Test
     fun defaultsAreATemplateWithoutIdentity() {
-        val alarm = Alarm(id = 42, label = "Gym", time = AlarmTime(6, 0), createdAt = 5, updatedAt = 6, skippedOccurrenceAt = 7)
+        val alarm = Alarm(id = 42, label = "Gym", time = AlarmTime(6, 0), createdAt = 5, updatedAt = 6, skippedOccurrenceAt = 7, deleteAfterDismiss = true)
         val template = DefaultsOptions.template(alarm)
         assertEquals(0L, template.id)
         assertEquals("", template.label)
         assertNull(template.skippedOccurrenceAt)
         assertEquals(0L, template.createdAt)
+        assertFalse(template.deleteAfterDismiss)
         assertEquals(DefaultsOptions.SNOOZE_MINUTES.first(), DefaultsOptions.nearest(DefaultsOptions.SNOOZE_MINUTES, 0))
         assertEquals(5, DefaultsOptions.nearest(DefaultsOptions.SNOOZE_MINUTES, 6))
         assertEquals(30, DefaultsOptions.nearest(DefaultsOptions.RING_MINUTES, 45))
