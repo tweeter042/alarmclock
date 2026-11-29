@@ -160,6 +160,8 @@ class SmartThingsControllerTest {
         assertTrue(s.controller.saveOAuthClient("id-2", null, SmartThingsOAuth.APP_REDIRECT_URI).isSuccess)
         assertEquals("secret", s.secrets.get(SecretStore.SMARTTHINGS_CLIENT_SECRET))
         assertEquals("id-2", s.settings.current().smartThings.oauthClientId)
+        // Saving the client does not switch away from a personal token before a sign-in completes.
+        assertEquals(SmartThingsAuthMode.PERSONAL_TOKEN, s.settings.current().smartThings.authMode)
     }
 
     @Test

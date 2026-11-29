@@ -244,9 +244,8 @@ class SmartThingsController internal constructor(
         } else if (secrets.get(SecretStore.SMARTTHINGS_CLIENT_SECRET) == null) {
             throw SmartThingsException(Kind.MISSING_CLIENT)
         }
-        settings.update { s ->
-            s.copy(smartThings = s.smartThings.copy(oauthClientId = id, oauthRedirectUri = uri, authMode = SmartThingsAuthMode.OAUTH))
-        }
+        // The mode switches to OAuth only when a sign-in completes (a working token stays in use until then).
+        settings.update { s -> s.copy(smartThings = s.smartThings.copy(oauthClientId = id, oauthRedirectUri = uri)) }
         secretsChanged.value++
     }
 
