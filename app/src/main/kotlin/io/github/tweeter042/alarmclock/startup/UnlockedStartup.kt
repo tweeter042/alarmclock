@@ -24,7 +24,9 @@ import java.util.concurrent.atomic.AtomicReference
  * to it) and the state is checked again right after, so an unlock in between is not missed. The
  * receiver unregisters itself; whichever path comes first runs [block], the other does nothing.
  *
- * [start] and the receiver run on the main thread, like the rest of `Application.onCreate`.
+ * [start] and the receiver run on the main thread, like the rest of `Application.onCreate`. An
+ * exception from [block] is logged, never rethrown: at the first unlock an alarm may be ringing
+ * in this process.
  */
 internal class UnlockedStartup(
     context: Context,
@@ -76,7 +78,11 @@ internal class UnlockedStartup(
         }
         if (!ran.compareAndSet(false, true)) return
         Log.i(TAG, "Unlocked start-up ($reason)")
-        block()
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "Unlocked start-up failed", e)
+        }
     }
 
     private companion object {

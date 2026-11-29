@@ -88,6 +88,27 @@ class UnlockedStartupTest {
     }
 
     @Test
+    fun aFailureAtTheUnlockNeverEscapesTheReceiver() {
+        // An alarm may be ringing in this process when the phone is unlocked.
+        users.setUserUnlocked(false)
+        var runs = 0
+        val startup = UnlockedStartup(app) {
+            runs++
+            throw IllegalStateException("WorkManager could not start")
+        }
+        startup.start()
+        users.setUserUnlocked(true)
+
+        broadcastUnlock()
+
+        assertEquals(1, runs)
+        assertTrue(startup.hasRun)
+        assertTrue(unlockReceivers().isEmpty())
+        broadcastUnlock()
+        assertEquals("not retried", 1, runs)
+    }
+
+    @Test
     fun anUnlockWhileRegisteringIsNotMissed() {
         // Locked at the first check, unlocked by the time the receiver is registered: the
         // (not sticky) broadcast was already sent, so the second check runs it.

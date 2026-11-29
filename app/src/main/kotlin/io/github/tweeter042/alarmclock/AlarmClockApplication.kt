@@ -73,16 +73,28 @@ class AlarmClockApplication :
         unlockedStartup.start()
     }
 
-    /** Everything that needs credential-encrypted storage; runs once per process ([unlockedStartup]). */
+    /**
+     * Everything that needs credential-encrypted storage; runs once per process ([unlockedStartup]).
+     * At the first unlock an alarm may be ringing in this process: no part may take it down, and
+     * one failing part does not keep the others from starting.
+     */
     private fun startUnlocked() {
-        syncLanguage()
+        step("language") { syncLanguage() }
         // Keeps the automatic-backup job in line with the settings (also after a restore).
-        AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope)
+        step("automatic backups") { AutoBackupScheduler.start(this, appGraph.settings, appGraph.appScope) }
         // Keeps timer and stopwatch notifications in step with changes made outside the clock
         // screens (engine, watch, widgets) and restores them after a process restart.
-        ClockNotificationSync(this, appGraph).start()
+        step("clock notifications") { ClockNotificationSync(this, appGraph).start() }
         // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
-        graph.connected.start()
+        step("connected devices") { graph.connected.start() }
+    }
+
+    private inline fun step(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "Unlocked start-up: $name failed", e)
+        }
     }
 
     /**
