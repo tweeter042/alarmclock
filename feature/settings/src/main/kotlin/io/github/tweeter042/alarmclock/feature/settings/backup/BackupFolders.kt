@@ -3,9 +3,9 @@ package io.github.tweeter042.alarmclock.feature.settings.backup
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
+import androidx.core.net.toUri
 import io.github.tweeter042.alarmclock.core.model.settings.BackupSettings
 import java.io.FileNotFoundException
 import java.io.InputStream
@@ -38,7 +38,7 @@ internal class AndroidBackupStorage(context: Context) : BackupStorage {
     private val resolver: ContentResolver get() = app.contentResolver
 
     override fun takeFolder(treeUri: String): Boolean = try {
-        resolver.takePersistableUriPermission(Uri.parse(treeUri), FOLDER_FLAGS)
+        resolver.takePersistableUriPermission(treeUri.toUri(), FOLDER_FLAGS)
         true
     } catch (e: SecurityException) {
         Log.w(TAG, "Folder access could not be kept")
@@ -47,19 +47,19 @@ internal class AndroidBackupStorage(context: Context) : BackupStorage {
 
     override fun releaseFolder(treeUri: String) {
         try {
-            resolver.releasePersistableUriPermission(Uri.parse(treeUri), FOLDER_FLAGS)
+            resolver.releasePersistableUriPermission(treeUri.toUri(), FOLDER_FLAGS)
         } catch (e: SecurityException) {
             // Already gone.
         }
     }
 
     override fun canWrite(treeUri: String): Boolean {
-        val uri = Uri.parse(treeUri)
+        val uri = treeUri.toUri()
         return resolver.persistedUriPermissions.any { it.uri == uri && it.isWritePermission }
     }
 
     override fun folderName(treeUri: String): String? = try {
-        val tree = Uri.parse(treeUri)
+        val tree = treeUri.toUri()
         val document = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
         resolver.query(document, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
@@ -72,7 +72,7 @@ internal class AndroidBackupStorage(context: Context) : BackupStorage {
 
     /** "wt" truncates an existing file the user chose to overwrite; some providers only know "w". */
     override fun openOutput(uri: String): OutputStream? {
-        val target = Uri.parse(uri)
+        val target = uri.toUri()
         return try {
             resolver.openOutputStream(target, "wt")
         } catch (e: FileNotFoundException) {
@@ -84,7 +84,7 @@ internal class AndroidBackupStorage(context: Context) : BackupStorage {
         }
     }
 
-    override fun openInput(uri: String): InputStream? = resolver.openInputStream(Uri.parse(uri))
+    override fun openInput(uri: String): InputStream? = resolver.openInputStream(uri.toUri())
 
     override fun syncSchedule(settings: BackupSettings) = AutoBackupScheduler.sync(app, settings)
 

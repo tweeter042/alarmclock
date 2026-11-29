@@ -1,9 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.settings.appearance
 
 import android.content.Context
-import android.net.Uri
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.designsystem.font.CustomFonts
@@ -43,7 +43,7 @@ internal class CustomFontStore(context: Context) : FontStore {
         CustomFonts.list(app).map { ImportedFont(it.id, it.displayName, it.sizeBytes) }
 
     override suspend fun import(uri: String): Result<ImportedFont> =
-        CustomFonts.import(app, Uri.parse(uri))
+        CustomFonts.import(app, uri.toUri())
             .map { ImportedFont(it.id, it.displayName, it.sizeBytes) }
             .recoverCatching { error -> throw FontImportError(messageFor(error), error) }
 

@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 
 private const val TAG = "AlarmClock/Settings"
 
@@ -52,7 +53,7 @@ internal class SystemScreens(
     }
 
     /** A web page in the browser. */
-    fun openUrl(url: String): Boolean = open(listOf(Intent(Intent.ACTION_VIEW, Uri.parse(url))))
+    fun openUrl(url: String): Boolean = open(listOf(Intent(Intent.ACTION_VIEW, url.toUri())))
 
     /** Settings › Apps › Alarm Clock. */
     fun appDetails(): Boolean = open(
