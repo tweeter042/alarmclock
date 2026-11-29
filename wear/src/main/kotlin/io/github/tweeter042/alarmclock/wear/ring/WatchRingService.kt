@@ -85,8 +85,7 @@ class WatchRingService : LifecycleService() {
             startRinging(ring)
             armTimeout(ring)
         }
-        val id = WatchNotifications.ID_RING + (ring.seq % 1_000).toInt()
-        goForeground(id, notification(state, ring))
+        goForeground(WatchNotifications.ringId(ring.seq), notification(state, ring))
         if (fresh) showScreen()
     }
 
@@ -195,7 +194,7 @@ class WatchRingService : LifecycleService() {
         } else {
             builder.addAction(R.drawable.wear_ic_alarm, context.getString(R.string.wear_action_open), screen)
         }
-        OngoingActivity.Builder(context, WatchNotifications.ID_RING + (ring.seq % 1_000).toInt(), builder)
+        OngoingActivity.Builder(context, WatchNotifications.ringId(ring.seq), builder)
             .setStaticIcon(R.drawable.wear_ic_alarm)
             .setTouchIntent(screen)
             .setStatus(Status.Builder().addTemplate(title).build())
@@ -252,7 +251,7 @@ class WatchRingService : LifecycleService() {
         var isRunning: Boolean = false
             private set
 
-        private const val PLACEHOLDER_ID = WatchNotifications.ID_RING - 1
+        private const val PLACEHOLDER_ID = WatchNotifications.ID_RING_STARTING
         private const val REQUEST_SCREEN = 51
         private const val WAKE_LOCK_TAG = "AlarmClock:WatchRing"
         private const val WAKE_LOCK_MARGIN_MILLIS = 2 * 60_000L

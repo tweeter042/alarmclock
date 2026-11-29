@@ -21,13 +21,23 @@ object WatchNotifications {
     /** Tag of the phone-timer notifications (id = the phone's timer id). */
     const val TAG_PHONE_TIMER = "wear_phone_timer"
 
-    const val ID_RING = 4101
+    /** The ring service's first notification, before it shows a ring (it must go foreground at once). */
+    const val ID_RING_STARTING = 4100
     const val ID_SMART_WAKE = 4102
     const val ID_TIMERS = 4103
     const val ID_STOPWATCH = 4104
     const val ID_SNOOZED = 4105
     const val ID_NAP = 4106
     const val ID_TEST = 4107
+
+    /** First id of the ring notifications ([ringId]); the range is theirs alone. */
+    const val ID_RING_BASE = 5_000
+
+    /**
+     * The notification id of ring [seq]: a range of its own, so a ring never replaces (or, when it
+     * ends, removes) the timer, stopwatch, snoozed, nap, smart-wake or test notification.
+     */
+    fun ringId(seq: Long): Int = ID_RING_BASE + (seq % 1_000).toInt()
 
     fun createChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
