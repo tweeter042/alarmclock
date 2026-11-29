@@ -6,6 +6,10 @@ import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
+import io.github.tweeter042.alarmclock.core.model.entity.StopwatchState
+import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
+import io.github.tweeter042.alarmclock.core.model.entity.TimerPreset
+import io.github.tweeter042.alarmclock.core.model.entity.WorldClock
 import io.github.tweeter042.alarmclock.core.model.engine.ReliabilityChecker
 import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
 import io.github.tweeter042.alarmclock.core.model.repository.CalendarRuleRepository
@@ -55,6 +59,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -116,6 +121,32 @@ class FakeAlarmRepository : AlarmRepository {
         groupsState.update { list -> list.map { if (it.id == id) it.copy(enabled = enabled) else it } }
 }
 
+/** No timers or presets and writes are dropped: the Timer tab opens on its empty keypad. */
+class InertTimerRepository : TimerRepository {
+    override fun observeTimers(): Flow<List<TimerModel>> = flowOf(emptyList())
+    override suspend fun getTimer(id: Long): TimerModel? = null
+    override suspend fun upsert(timer: TimerModel): Long = 0L
+    override suspend fun delete(id: Long) = Unit
+    override fun observePresets(): Flow<List<TimerPreset>> = flowOf(emptyList())
+    override suspend fun upsertPreset(preset: TimerPreset): Long = 0L
+    override suspend fun deletePreset(id: Long) = Unit
+}
+
+/** A stopwatch that stays reset; writes are dropped. */
+class InertStopwatchRepository : StopwatchRepository {
+    override val state: Flow<StopwatchState> = flowOf(StopwatchState())
+    override suspend fun current(): StopwatchState = StopwatchState()
+    override suspend fun update(transform: (StopwatchState) -> StopwatchState) = Unit
+}
+
+/** No saved cities; writes are dropped. */
+class InertWorldClockRepository : WorldClockRepository {
+    override fun observe(): Flow<List<WorldClock>> = flowOf(emptyList())
+    override suspend fun upsert(clock: WorldClock): Long = 0L
+    override suspend fun delete(id: Long) = Unit
+    override suspend fun reorder(ids: List<Long>) = Unit
+}
+
 fun changelogEntry(versionCode: Int, versionName: String, vararg highlights: Pair<String, String>) = ChangelogEntry(
     versionName = versionName,
     versionCode = versionCode,
@@ -123,7 +154,10 @@ fun changelogEntry(versionCode: Int, versionName: String, vararg highlights: Pai
     highlights = highlights.map { (en, th) -> LocalizedText(en, th) },
 )
 
-/** An [AppGraph] with in-memory settings, alarms and changelog, the NoOp stand-ins and nothing on disk. */
+/**
+ * An [AppGraph] with in-memory settings, alarms and changelog, inert timers, stopwatch and world
+ * clocks, the NoOp stand-ins and nothing on disk.
+ */
 class TestAppGraph(
     override val settings: FakeSettingsRepository = FakeSettingsRepository(),
     override val changelog: ChangelogRepository = FakeChangelog(),
@@ -161,11 +195,12 @@ class TestAppGraph(
     override val health: HealthSleepSource = NoOpHealthSleepSource()
     override val music: MusicLauncher = NoOpMusicLauncher()
 
+    override val timers: TimerRepository = InertTimerRepository()
+    override val stopwatch: StopwatchRepository = InertStopwatchRepository()
+    override val worldClocks: WorldClockRepository = InertWorldClockRepository()
+
     override val secrets: SecretStore get() = unused()
     override val holidays: HolidayRepository get() = unused()
-    override val timers: TimerRepository get() = unused()
-    override val stopwatch: StopwatchRepository get() = unused()
-    override val worldClocks: WorldClockRepository get() = unused()
     override val events: EventLogRepository get() = unused()
     override val routine: RoutineRepository get() = unused()
     override val missionAssets: MissionAssetRepository get() = unused()

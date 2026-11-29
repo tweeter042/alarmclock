@@ -20,6 +20,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.MainIntents
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
+import io.github.tweeter042.alarmclock.feature.clock.ClockTestTags
 import io.github.tweeter042.alarmclock.feature.settings.SettingsTestTags
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -35,8 +36,9 @@ import org.robolectric.annotation.Config
 /**
  * The app shell on Robolectric with an in-memory graph: onboarding gate, bottom bar, MainIntents
  * deep links, What's New and the language mirror. The alarm list and editor are the real
- * :feature:alarms screens (found by [AlarmsTestTags]); the other feature screens are still
- * placeholders that show their route name.
+ * :feature:alarms screens (found by [AlarmsTestTags]) and the clock tabs the real :feature:clock
+ * screens (found by [ClockTestTags]); the other feature screens are still placeholders that show
+ * their route name.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], application = TestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -108,9 +110,9 @@ class MainActivityTest {
     @Test
     fun bottomBarSwitchesTabsAndBackReturnsToAlarms() {
         launch(onboarded)
-        compose.onNodeWithText("Timer").performClick()
-        compose.onNodeWithText("TimerRoute").assertIsDisplayed()
-        compose.onNodeWithText("Timer").assertIsSelected()
+        tab("Timer").performClick()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+        tab("Timer").assertIsSelected()
         compose.onNodeWithText("Sleep").performClick()
         compose.onNodeWithText("SleepRoute").assertIsDisplayed()
         activity.onBackPressedDispatcher.onBackPressed()
@@ -120,8 +122,8 @@ class MainActivityTest {
     @Test
     fun deepLinkOpensATab() {
         launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_STOPWATCH))
-        compose.onNodeWithText("StopwatchRoute").assertIsDisplayed()
-        compose.onNodeWithText("Stopwatch").assertIsSelected()
+        compose.onNodeWithTag(ClockTestTags.STOPWATCH).assertIsDisplayed()
+        tab("Stopwatch").assertIsSelected()
     }
 
     @Test
@@ -149,7 +151,7 @@ class MainActivityTest {
         compose.onNodeWithTag(SettingsTestTags.ONBOARDING).assertIsDisplayed()
         settings.state.value = settings.state.value.copy(onboardingCompleted = true)
         compose.waitForIdle()
-        compose.onNodeWithText("TimerRoute").assertIsDisplayed()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
     }
 
     @Test
