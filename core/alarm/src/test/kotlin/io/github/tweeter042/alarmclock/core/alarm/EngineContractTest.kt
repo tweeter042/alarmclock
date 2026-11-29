@@ -19,6 +19,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
+import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.PreAlarmKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
@@ -32,9 +33,15 @@ import io.github.tweeter042.alarmclock.core.model.entity.ScheduledTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.entity.TriggerKind
+import io.github.tweeter042.alarmclock.core.model.service.WearBridge
+import io.github.tweeter042.alarmclock.core.model.service.WearNode
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.model.time.IsoDays
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,7 +57,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The engine side of the integration-wave contract additions: every ring, custom snooze lengths,
- * re-announcing the ring screen and stopping a sunrise.
+ * re-announcing the ring screen, stopping a sunrise and watch confirmations.
  * (Self-deleting one-time alarms: DeleteAfterDismissTest.)
  */
 @RunWith(AndroidJUnit4::class)
@@ -266,5 +273,39 @@ class EngineContractTest {
         clock.now = occurrence
         val ring = ScheduledTrigger(RequestCodes.preferred(TriggerIdentities.ring(alarm.id)), TriggerKind.RING, alarm.id, occurrence, occurrence)
         assertEquals(TriggerResult.RANG, runBlocking { reborn.onRingTrigger(TriggerPayload.of(ring), null) })
+    }
+
+    // --- watch confirmations ------------------------------------------------------------------------
+
+    private class ConfirmingBridge(private val confirms: Boolean) : WearBridge {
+        val reports = MutableSharedFlow<String>(extraBufferCapacity = 16)
+        override val confirmsRinging: Boolean get() = confirms
+        override fun watchRinging(): Flow<String> = reports
+        override val nodes: Flow<List<WearNode>> = flowOf(emptyList())
+        override suspend fun refreshNodes(): List<WearNode> = listOf(WearNode("node", "Galaxy Watch5", nearby = true))
+        override suspend fun syncAlarms(alarms: List<Alarm>, next: NextAlarm?) = Unit
+        override suspend fun syncAppearance(themeId: ThemeId, paletteId: String, dark: Boolean) = Unit
+        override suspend fun ringStarted(ring: ActiveRing) = Unit
+        override suspend fun ringSnoozed(ringId: String, until: Long) = Unit
+        override suspend fun ringStopped(ringId: String, outcome: RingOutcome) = Unit
+        override suspend fun startSmartWake(alarmId: Long, occurrenceAt: Long, windowStartAt: Long) = Unit
+    }
+
+    @Test fun theEngineListensForWatchReportsFromTheStart() {
+        val bridge = ConfirmingBridge(confirms = true)
+        app.dependencies = { it.copy(wear = bridge) }
+        val engine = rule.startEngine()
+        eventually { assertEquals(1, bridge.reports.subscriptionCount.value) }
+        assertTrue(bridge.reports.tryEmit("ring-1"))
+        eventually { assertEquals(clock.now, engine.watchConfirmations.reportedAt("ring-1")) }
+        assertNull(engine.watchConfirmations.reportedAt("ring-2"))
+    }
+
+    @Test fun reportsOfABridgeThatDoesNotConfirmAreNotCollected() {
+        val bridge = ConfirmingBridge(confirms = false)
+        app.dependencies = { it.copy(wear = bridge) }
+        rule.startEngine()
+        Thread.sleep(300)
+        assertEquals(0, bridge.reports.subscriptionCount.value)
     }
 }

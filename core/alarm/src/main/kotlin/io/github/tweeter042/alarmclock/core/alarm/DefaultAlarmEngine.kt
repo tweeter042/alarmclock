@@ -28,6 +28,8 @@ import io.github.tweeter042.alarmclock.core.alarm.ring.RingBook
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingBookStore
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingInput
 import io.github.tweeter042.alarmclock.core.alarm.ring.RingReducer
+import io.github.tweeter042.alarmclock.core.alarm.ring.WatchConfirmations
+import io.github.tweeter042.alarmclock.core.alarm.ring.WatchOnlyGate
 import io.github.tweeter042.alarmclock.core.alarm.schedule.AlarmScheduler
 import io.github.tweeter042.alarmclock.core.alarm.schedule.MissedAlarmPolicy
 import io.github.tweeter042.alarmclock.core.alarm.schedule.Plan
@@ -133,6 +135,10 @@ class DefaultAlarmEngine internal constructor(
     )
     private val preAlarms = PreAlarmHandler(env, schedule, rings)
 
+    /** Watch reports for WATCH_ONLY rings (collected for the process lifetime) and the silence they allow. */
+    internal val watchConfirmations = WatchConfirmations(clock, scope)
+    internal val watchOnlyGate = WatchOnlyGate(clock, watchConfirmations)
+
     private val started = AtomicBoolean(false)
     private val startup = CompletableDeferred<Unit>()
     @Volatile private var lastForegroundCheck = Long.MIN_VALUE / 2
@@ -180,6 +186,7 @@ class DefaultAlarmEngine internal constructor(
         step("volume") { if (rings.book.value.sounding == null && !AlarmRingService.isRunning) volume.restore() }
         step("guard") { syncGuard(env.settings().reliability.guardServiceEnabled) }
         step("watchdog") { Watchdog.enqueueIfUnlocked(appContext) }
+        step("watch reports") { watchConfirmations.start(deps.wear) }
         observeSources()
         schedule.startDebouncer()
         step("integrity check") {
