@@ -20,7 +20,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.tweeter042.alarmclock.feature.alarms.model.PreviewVolume
-import androidx.core.net.toUri
 
 /**
  * Plays a sound preview the way the alarm will sound: on the alarm stream (USAGE_ALARM, so it is
@@ -142,10 +141,6 @@ internal class TonePreviewPlayer(context: Context) {
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
-
-        /** `android.resource://<package>/raw/tone_<id>`: the bundled tone (core:alarm res/raw). */
-        fun builtInToneUri(context: Context, toneId: String): Uri =
-            "android.resource://${context.packageName}/raw/tone_$toneId".toUri()
     }
 }
 

@@ -7,6 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBackButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppScaffold
 import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
@@ -16,6 +17,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.missions.R
 import io.github.tweeter042.alarmclock.feature.missions.logic.MathProblemGenerator
 import io.github.tweeter042.alarmclock.feature.missions.logic.MemorySequenceGenerator
 import io.github.tweeter042.alarmclock.feature.missions.logic.MemorySpec
@@ -30,6 +32,7 @@ import io.github.tweeter042.alarmclock.feature.missions.ui.editor.MissionSetting
 import io.github.tweeter042.alarmclock.feature.missions.ui.editor.MissionsEditorContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.HandwritingModelsContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.InkModelStatus
+import io.github.tweeter042.alarmclock.feature.missions.ui.nameRes
 import io.github.tweeter042.alarmclock.feature.missions.ui.preview.MissionPreviewContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.BarcodeMissionLayout
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.HandwritingMissionContent
@@ -78,6 +81,10 @@ class MissionScreenshotTest(private val themeId: ThemeId, private val dark: Bool
 
     private fun shot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) =
         capture("${name}_$slug", themeId, dark, content = content)
+
+    /** A bottom sheet with its [title], as the editor shows it. */
+    private fun sheet(name: String, title: @androidx.compose.runtime.Composable () -> String, content: @androidx.compose.runtime.Composable () -> Unit) =
+        captureSheet("${name}_$slug", themeId, dark, title) { content() }
 
     @Test
     fun math() {
@@ -212,22 +219,22 @@ class MissionScreenshotTest(private val themeId: ThemeId, private val dark: Bool
 
     @Test
     fun editorSheets() {
-        shot("mission_add_sheet") { AddMissionSheetContent(onPick = {}) }
-        shot("mission_settings_math") {
+        sheet("mission_add_sheet", { stringResource(R.string.mission_add_title) }) { AddMissionSheetContent(onPick = {}) }
+        sheet("mission_settings_math", { stringResource(MissionType.MATH.nameRes) }) {
             MissionSettingsContent(
                 mission = MissionConfig(MissionType.MATH, MissionDifficulty.HARD, count = 4),
                 codes = emptyList(), photos = emptyList(), environment = EditorEnvironment(), fixes = EditorFixes(),
                 onUpdate = {}, onRemove = {}, onTry = {}, onManageAssets = {}, onDone = {},
             )
         }
-        shot("mission_settings_barcode") {
+        sheet("mission_settings_barcode", { stringResource(MissionType.BARCODE.nameRes) }) {
             MissionSettingsContent(
                 mission = MissionConfig(MissionType.BARCODE, targetIds = listOf(2)),
                 codes = sampleCodes, photos = emptyList(), environment = EditorEnvironment(cameraGranted = false), fixes = EditorFixes(),
                 onUpdate = {}, onRemove = {}, onTry = {}, onManageAssets = {}, onDone = {},
             )
         }
-        shot("mission_settings_handwriting") {
+        sheet("mission_settings_handwriting", { stringResource(MissionType.HANDWRITING.nameRes) }) {
             MissionSettingsContent(
                 mission = MissionConfig(MissionType.HANDWRITING, MissionDifficulty.EXPERT, count = 3, stylusOnly = true),
                 codes = emptyList(), photos = emptyList(), environment = EditorEnvironment(inkStatus = InkModelStatus.NOT_DOWNLOADED), fixes = EditorFixes(),

@@ -6,7 +6,10 @@ import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 object GroupOrdering {
     const val NAME_MAX_LENGTH = 40
 
-    /** Number of group colours (indices into the theme's accent roles). */
+    /**
+     * Number of group colours: a group's colorIndex picks one of the theme's first COLOR_COUNT
+     * categorical colours. Kept fixed so every group keeps its colour.
+     */
     const val COLOR_COUNT = 5
 
     /**

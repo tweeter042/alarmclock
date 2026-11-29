@@ -33,9 +33,10 @@ object DefaultsOptions {
 
     /**
      * The defaults as a template: id, label and dates are never part of it, so a new alarm never
-     * inherits them.
+     * inherits them, and a template never deletes itself after use (`Alarm.deleteAfterDismiss`).
      */
-    fun template(alarm: Alarm): Alarm = alarm.copy(id = 0L, label = "", skippedOccurrenceAt = null, createdAt = 0L, updatedAt = 0L)
+    fun template(alarm: Alarm): Alarm =
+        alarm.copy(id = 0L, label = "", skippedOccurrenceAt = null, createdAt = 0L, updatedAt = 0L, deleteAfterDismiss = false)
 }
 
 /** Settings › Alarm defaults: edits `settings.alarmDefaults`, the template of new alarms. */

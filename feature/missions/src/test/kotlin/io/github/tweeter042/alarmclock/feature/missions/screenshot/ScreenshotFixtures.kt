@@ -5,13 +5,18 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.github.takahirom.roborazzi.captureRoboImage
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppSheetSurface
+import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
@@ -48,6 +53,23 @@ internal fun capture(
                 content()
             }
         }
+    }
+}
+
+/**
+ * A bottom sheet as `AppBottomSheet` shows it: its body drawn by [AppSheetSurface] ([title]
+ * included) at the bottom of the dimmed screen. Robolectric draws the sheet's own window blank.
+ */
+internal fun captureSheet(
+    name: String,
+    themeId: ThemeId,
+    dark: Boolean,
+    title: @Composable () -> String?,
+    region: RegionSettings = RegionSettings(),
+    content: @Composable ColumnScope.() -> Unit,
+) = capture(name, themeId, dark, region = region, insets = false) {
+    Box(Modifier.fillMaxSize().background(AppTheme.colors.scrim), contentAlignment = Alignment.BottomCenter) {
+        AppSheetSurface(title = title(), content = content)
     }
 }
 

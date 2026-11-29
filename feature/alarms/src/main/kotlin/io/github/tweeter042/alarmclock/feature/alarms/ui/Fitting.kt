@@ -1,14 +1,10 @@
 package io.github.tweeter042.alarmclock.feature.alarms.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -16,18 +12,6 @@ import kotlin.math.roundToInt
  * Layout helpers for large text: with the system font at up to 200 % (and Thai, which is wider),
  * controls that sit side by side at normal sizes must make room instead of cutting their labels.
  */
-
-/** The width of the widest of [texts] on one line in [style], at the current font scale. */
-@Composable
-internal fun rememberWidestText(texts: List<String>, style: TextStyle): Dp {
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    return remember(texts, style, density, measurer) {
-        texts.maxOfOrNull { text ->
-            with(density) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width.toDp() }
-        } ?: 0.dp
-    }
-}
 
 /**
  * Two buttons next to each other, [second] (the primary action) on the right and [secondWeight]
@@ -69,6 +53,41 @@ internal fun ButtonPair(
             layout(width, pa.height + gapPx + pb.height) {
                 pa.place(0, 0)
                 pb.place(0, pa.height + gapPx)
+            }
+        }
+    }
+}
+
+/**
+ * [text] with a small [action] (a text button) at its end: beside the text while the text fits
+ * there on one line, otherwise below it, at the end, so large text and Thai never squeeze the
+ * text into a narrow column.
+ */
+@Composable
+internal fun TextWithAction(
+    gap: Dp,
+    text: @Composable () -> Unit,
+    action: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Layout(contents = listOf(text, action), modifier = modifier) { (textMeasurables, actionMeasurables), constraints ->
+        val t = textMeasurables.single()
+        val a = actionMeasurables.single()
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else t.maxIntrinsicWidth(Constraints.Infinity)
+        val action = a.measure(Constraints(maxWidth = width))
+        val room = width - action.width - gap.roundToPx()
+        if (room > 0 && t.maxIntrinsicWidth(Constraints.Infinity) <= room) {
+            val placed = t.measure(Constraints(maxWidth = room))
+            val height = max(placed.height, action.height)
+            layout(width, height) {
+                placed.placeRelative(0, (height - placed.height) / 2)
+                action.placeRelative(width - action.width, (height - action.height) / 2)
+            }
+        } else {
+            val placed = t.measure(Constraints(maxWidth = width))
+            layout(width, placed.height + action.height) {
+                placed.placeRelative(0, 0)
+                action.placeRelative(width - action.width, placed.height)
             }
         }
     }

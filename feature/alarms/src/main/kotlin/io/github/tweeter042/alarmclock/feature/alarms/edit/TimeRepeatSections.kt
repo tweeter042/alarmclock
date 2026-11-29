@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,6 +56,8 @@ import io.github.tweeter042.alarmclock.core.ui.LocalRegionSettings
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
 import io.github.tweeter042.alarmclock.core.ui.picker.TimeWheelPicker
 import io.github.tweeter042.alarmclock.feature.alarms.R
+import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmRules
 import io.github.tweeter042.alarmclock.feature.alarms.model.EditorAction
 import io.github.tweeter042.alarmclock.feature.alarms.model.EditorSection
 import io.github.tweeter042.alarmclock.feature.alarms.model.RepeatMode
@@ -63,6 +66,7 @@ import io.github.tweeter042.alarmclock.feature.alarms.model.RotationPreset
 import io.github.tweeter042.alarmclock.feature.alarms.ui.dayAndTimeLabel
 import io.github.tweeter042.alarmclock.feature.alarms.ui.labelRes
 import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberDayTimeLabel
+import io.github.tweeter042.alarmclock.feature.alarms.ui.TextWithAction
 import io.github.tweeter042.alarmclock.feature.alarms.ui.thaiSafe
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -154,7 +158,48 @@ internal fun TimeSection(
                 onClick = onTypeTime,
             )
         }
+        if (AlarmRules.deletesAfterUse(alarm)) {
+            DeletesAfterUseRow(onKeep = { onAction(EditorAction.SetDeleteAfterDismiss(false)) })
+        }
     }
+}
+
+/**
+ * For a one-time alarm that deletes itself once it has rung (set by another app, e.g. the
+ * assistant): says so, and keeps the alarm instead (saved with the other edits).
+ */
+@Composable
+private fun DeletesAfterUseRow(onKeep: () -> Unit) {
+    val tokens = AppTheme.tokens
+    val text = stringResource(R.string.alarms_time_deletes_itself)
+    TextWithAction(
+        gap = tokens.spacing.sm,
+        modifier = Modifier.fillMaxWidth().testTag(AlarmsTestTags.EDITOR_DELETES_ITSELF),
+        text = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = AppIcons.Delete,
+                    contentDescription = null,
+                    tint = tokens.colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = tokens.spacing.sm).size(20.dp),
+                )
+                Text(
+                    text = text,
+                    style = tokens.typography.bodyMedium.thaiSafe(text),
+                    color = tokens.colors.onSurface,
+                    modifier = Modifier.padding(start = tokens.spacing.sm),
+                )
+            }
+        },
+        action = {
+            AppButton(
+                text = stringResource(R.string.alarms_time_keep),
+                onClick = onKeep,
+                variant = AppButtonVariant.Text,
+                size = AppButtonSize.Small,
+            )
+        },
+    )
 }
 
 /** Which date the repeat section asks for. */

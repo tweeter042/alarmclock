@@ -86,4 +86,5 @@ file (`clock_bedside`) — a device setting, not part of backups.
 math, timer transitions and controller, keypad parsing, stopwatch math, bedside rules, view
 models), the Robolectric tests (notification builders in English and Thai, receivers, the sync)
 and the Roborazzi screenshots in `build/screenshots-out/` (Minimal light, Neon dark, Thai, flip
-stopwatch, analog world clock, Retro LCD timers, 200 % text).
+stopwatch, analog world clock, Retro LCD timers, 200 % text); sheets are drawn with
+`AppSheetSurface`, exactly as `AppBottomSheet` draws them.

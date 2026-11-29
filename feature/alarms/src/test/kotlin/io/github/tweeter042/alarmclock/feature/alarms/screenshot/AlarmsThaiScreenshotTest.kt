@@ -107,6 +107,12 @@ class AlarmsThaiScreenshotTest {
     }
 
     @Test
+    fun editorDeletesItselfThai() {
+        editor(minimal, SampleData.editorState(alarm = SampleData.pasta))
+        compose.onRoot().captureRoboImage("$OUT/alarms_editor_th_deletes_itself_minimal.png")
+    }
+
+    @Test
     fun editorRotationThai() {
         val rotation = SampleData.wakeUp.copy(
             repeat = RepeatRule.Rotation(LocalDate.of(2026, 11, 26), RotationPreset.FOUR_ON_TWO_OFF.pattern),

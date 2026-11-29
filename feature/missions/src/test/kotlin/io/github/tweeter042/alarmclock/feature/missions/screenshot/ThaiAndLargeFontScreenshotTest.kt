@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBackButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppDivider
@@ -24,6 +25,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.missions.R
 import io.github.tweeter042.alarmclock.feature.missions.logic.MathProblemGenerator
 import io.github.tweeter042.alarmclock.feature.missions.logic.MemorySequenceGenerator
 import io.github.tweeter042.alarmclock.feature.missions.logic.MemorySpec
@@ -38,6 +40,7 @@ import io.github.tweeter042.alarmclock.feature.missions.ui.editor.MissionSetting
 import io.github.tweeter042.alarmclock.feature.missions.ui.editor.MissionsEditorContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.HandwritingModelsContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.InkModelStatus
+import io.github.tweeter042.alarmclock.feature.missions.ui.nameRes
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.BarcodeMissionLayout
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.HandwritingMissionContent
 import io.github.tweeter042.alarmclock.feature.missions.ui.runner.HandwritingMissionState
@@ -116,8 +119,10 @@ class ThaiScreenshotTest {
                 }
             }
         }
-        capture("th_mission_add_sheet_brutal_light", ThemeId.BRUTAL, false, region = thai) { AddMissionSheetContent(onPick = {}) }
-        capture("th_mission_settings_photo_neon_dark", ThemeId.NEON, true, region = thai) {
+        captureSheet("th_mission_add_sheet_brutal_light", ThemeId.BRUTAL, false, { stringResource(R.string.mission_add_title) }, region = thai) {
+            AddMissionSheetContent(onPick = {})
+        }
+        captureSheet("th_mission_settings_photo_neon_dark", ThemeId.NEON, true, { stringResource(MissionType.PHOTO.nameRes) }, region = thai) {
             MissionSettingsContent(
                 mission = MissionConfig(MissionType.PHOTO, MissionDifficulty.HARD, targetIds = listOf(11)),
                 codes = emptyList(), photos = samplePhotosThai, environment = EditorEnvironment(), fixes = EditorFixes(),

@@ -194,6 +194,8 @@
     <string name="alarms_time_group_off">Won\'t ring while the group %1$s is off</string>
     <string name="alarms_time_type">Type the time</string>
     <string name="alarms_time_skipping">Skipping %1$s</string>
+    <string name="alarms_time_deletes_itself">Deletes itself after it rings</string>
+    <string name="alarms_time_keep">Keep alarm</string>
 
     <!-- Repeat -->
     <string name="alarms_repeat_once">Once</string>

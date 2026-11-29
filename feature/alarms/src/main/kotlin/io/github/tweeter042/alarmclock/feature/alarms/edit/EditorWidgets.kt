@@ -57,10 +57,6 @@ import io.github.tweeter042.alarmclock.feature.alarms.ui.messageRes
 import io.github.tweeter042.alarmclock.feature.alarms.ui.thaiSafe
 import io.github.tweeter042.alarmclock.feature.alarms.ui.titleRes
 import kotlin.math.roundToInt
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.text.font.FontWeight
-import io.github.tweeter042.alarmclock.feature.alarms.ui.rememberWidestText
-import androidx.compose.ui.platform.LocalConfiguration
 
 /**
  * A collapsible editor section: a themed card whose header (icon, title, and the current values
@@ -233,8 +229,8 @@ internal fun <T> ChipChoice(
 }
 
 /**
- * A labelled segmented control (2–3 short options). Segments are equally wide and one line high,
- * so when a label would not fit (large text, Thai) the options are shown as wrapping chips.
+ * A labelled segmented control (2–3 short options). [AppSegmentedButtons] adapts by itself when
+ * a label does not fit its segment (large text, Thai): the labels wrap, or the options stack.
  */
 @Composable
 internal fun <T> SegmentedChoice(
@@ -246,41 +242,18 @@ internal fun <T> SegmentedChoice(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val tokens = AppTheme.tokens
     val labels = options.map { optionLabel(it) }
-    val selectedIndex = options.indexOf(selected).coerceAtLeast(0)
     Column(modifier.fillMaxWidth()) {
         FieldLabel(label)
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = tokens.spacing.lg, vertical = tokens.spacing.xs)) {
-            // As the segments draw them: bold when selected, upper case in some themes.
-            val shown = if (tokens.traits.uppercaseLabels) labels.map { it.uppercase(LocalConfiguration.current.locales[0]) } else labels
-            val widest = rememberWidestText(shown, tokens.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
-            val segment = maxWidth / labels.size.coerceAtLeast(1) - SEGMENT_INSETS
-            if (widest <= segment) {
-                AppSegmentedButtons(
-                    options = labels,
-                    selectedIndex = selectedIndex,
-                    onSelect = { onSelect(options[it]) },
-                    enabled = enabled,
-                )
-            } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(tokens.spacing.sm), verticalArrangement = Arrangement.spacedBy(tokens.spacing.sm)) {
-                    labels.forEachIndexed { index, text ->
-                        AppFilterChip(
-                            text = text,
-                            selected = index == selectedIndex,
-                            onClick = { if (index != selectedIndex) onSelect(options[index]) },
-                            enabled = enabled,
-                        )
-                    }
-                }
-            }
-        }
+        AppSegmentedButtons(
+            options = labels,
+            selectedIndex = options.indexOf(selected).coerceAtLeast(0),
+            onSelect = { onSelect(options[it]) },
+            enabled = enabled,
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
+        )
     }
 }
-
-/** Room a segment keeps around its label (selection inset and label padding on both sides). */
-private val SEGMENT_INSETS = 24.dp
 
 /** A radio list row with an explanation (snooze styles, watch modes). */
 @Composable

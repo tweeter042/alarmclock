@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherAdjustConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
+import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 
 /**
  * The ranges the editor offers, and [normalize], which keeps every value of an alarm inside them
@@ -97,8 +98,19 @@ object AlarmRules {
     fun nearest(options: List<Int>, value: Int): Int = options.minBy { kotlin.math.abs(it - value) }
 
     /**
-     * What gets saved: the editor's draft normalized, with the label trimmed. Saving from the
-     * editor always turns the alarm on (like Samsung Clock).
+     * True if [alarm] deletes itself once it has rung: a one-time alarm with
+     * `deleteAfterDismiss` (AlarmClock.ACTION_SET_ALARM with EXTRA_SKIP_UI, e.g. the assistant,
+     * creates them). The engine ignores the flag while the alarm repeats.
      */
-    fun forSaving(draft: Alarm): Alarm = normalize(draft).let { it.copy(enabled = true, label = it.label.trim()) }
+    fun deletesAfterUse(alarm: Alarm): Boolean = alarm.deleteAfterDismiss && !alarm.repeat.isRepeating
+
+    /**
+     * What gets saved: the editor's draft normalized, with the label trimmed. Saving from the
+     * editor always turns the alarm on (like Samsung Clock). A one-time alarm that deletes itself
+     * after use keeps doing so; saved as a repeating alarm it is kept for good (the flag is
+     * cleared, so making it one-time again later does not bring the deletion back).
+     */
+    fun forSaving(draft: Alarm): Alarm = normalize(draft).let {
+        it.copy(enabled = true, label = it.label.trim(), deleteAfterDismiss = deletesAfterUse(it))
+    }
 }

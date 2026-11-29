@@ -39,6 +39,9 @@ sealed interface EditorAction {
     data class SetGroup(val groupId: Long?) : EditorAction
     data class SetSkipHolidays(val skip: Boolean) : EditorAction
 
+    /** Whether a one-time alarm deletes itself once it has rung (`Alarm.deleteAfterDismiss`). */
+    data class SetDeleteAfterDismiss(val delete: Boolean) : EditorAction
+
     data class UpdateSound(val sound: SoundConfig) : EditorAction
     data class UpdateVibration(val vibration: VibrationConfig) : EditorAction
     data class UpdateSnooze(val snooze: SnoozeConfig) : EditorAction
@@ -68,7 +71,9 @@ sealed interface EditorAction {
  * - changing the time or the repeat rule forgets a "skip next" (it pointed at an occurrence of the
  *   old schedule);
  * - leaving a repeat mode remembers its input, so coming back restores it;
- * - choosing "vibrate only" switches vibration on (a silent, motionless alarm is impossible).
+ * - choosing "vibrate only" switches vibration on (a silent, motionless alarm is impossible);
+ * - nothing but [EditorAction.SetDeleteAfterDismiss] touches `deleteAfterDismiss`, so an alarm set
+ *   to delete itself after use (e.g. by the assistant) keeps doing so through every other edit.
  */
 object EditorReducer {
 
@@ -104,6 +109,7 @@ object EditorReducer {
         is EditorAction.SetLabel -> state.edit { it.copy(label = action.label.take(AlarmRules.LABEL_MAX_LENGTH)) }
         is EditorAction.SetGroup -> state.edit { it.copy(groupId = action.groupId?.takeIf { id -> id > 0 }) }
         is EditorAction.SetSkipHolidays -> state.edit { it.copy(skipHolidays = action.skip) }
+        is EditorAction.SetDeleteAfterDismiss -> state.edit { it.copy(deleteAfterDismiss = action.delete) }
 
         is EditorAction.UpdateSound -> state.edit { alarm ->
             val sound = AlarmRules.normalize(action.sound)
