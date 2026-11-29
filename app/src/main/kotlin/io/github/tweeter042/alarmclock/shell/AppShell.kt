@@ -191,10 +191,14 @@ private fun NavHostController.open(route: Any) {
     }
 }
 
-/** Pops every screen above the current bottom-bar tab, without saving their state. */
+/**
+ * Pops every screen above the current bottom-bar tab, without saving their state. The alarm list
+ * at the bottom of the back stack is a tab too, so this always stops at a tab.
+ */
 private fun NavHostController.closeScreensAboveTheTab() {
-    val tab = currentBackStack.value.lastOrNull { it.destination.isTopLevel() } ?: return
-    popBackStack(tab.destination.id, inclusive = false)
+    while (!currentDestination.isTopLevel()) {
+        if (!popBackStack()) return
+    }
 }
 
 /** True if [route], arguments included, is on the back stack. */

@@ -203,6 +203,23 @@ class MainActivityTest {
     }
 
     @Test
+    fun aTabDeepLinkClosesEveryScreenAboveTheCurrentTab() {
+        launch(onboarded)
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Appearance").performClick()
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
+
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+        tab("Timer").assertIsSelected()
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue("Settings and Appearance are gone", activity.isFinishing)
+    }
+
+    @Test
     fun aScreenThatIsOpenAlreadyIsBroughtBackNotOpenedTwice() {
         launch(TestAppGraph(FakeSettingsRepository(onboarded)), MainIntents.openRoute(app, MainIntents.ROUTE_SLEEP_SOUNDS))
         compose.onNodeWithTag(SleepTestTags.SOUNDS).assertIsDisplayed()
