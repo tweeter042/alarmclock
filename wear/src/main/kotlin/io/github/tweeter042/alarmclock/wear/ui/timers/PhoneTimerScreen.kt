@@ -8,7 +8,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,7 +44,10 @@ import io.github.tweeter042.alarmclock.wear.ui.theme.LocalWearLook
 import io.github.tweeter042.alarmclock.wear.ui.tickerFlow
 import io.github.tweeter042.alarmclock.wear.ui.wearViewModel
 
-/** Phone timer [timerId] with its buttons; closes when the phone no longer has it (stopped, deleted). */
+/**
+ * Phone timer [timerId] with its buttons; closes when the timer leaves the phone's active timers
+ * (stopped, deleted there or here, reset on the phone).
+ */
 @Composable
 fun PhoneTimerRoute(timerId: Long, onGone: () -> Unit) {
     val viewModel = wearViewModel { TimersViewModel(it.engine, it.store.state, tickerFlow(it.clock, periodMillis = 500L), it.commands, it.scope) }
@@ -59,10 +61,11 @@ fun PhoneTimerRoute(timerId: Long, onGone: () -> Unit) {
 }
 
 /**
- * One of the phone's timers on the watch: its countdown from the phone's end time and every button
- * of the phone's timer screen — Stop and +1 min while it is up; otherwise Pause / Resume / Start,
- * +1 min, Reset and Delete. Each is a request the phone applies like its own button (the result
- * comes back with its timers). While the phone is out of reach the buttons are off.
+ * One of the phone's timers on the watch: its countdown from the phone's end time and the buttons
+ * of the phone's timer screen that keep it on the watch ([phoneTimerActions]) — Stop and +1 min
+ * while it is up; otherwise Pause / Resume, +1 min and Delete. Each is a request the phone applies
+ * like its own button (the result comes back with its timers). While the phone is out of reach the
+ * buttons are off.
  */
 @Composable
 fun PhoneTimerScreen(timer: WearTimer, state: TimersUiState, onAction: (WearTimerAction) -> Unit, onMessageShown: () -> Unit) {
@@ -142,15 +145,27 @@ fun PhoneTimerScreen(timer: WearTimer, state: TimersUiState, onAction: (WearTime
 
 private class PhoneTimerButton(val action: WearTimerAction, val label: Int, val icon: ImageVector)
 
-/** The phone timer screen's buttons for [timer]'s state, the main one first. */
-private fun buttons(timer: WearTimer): List<PhoneTimerButton> {
-    val addMinute = PhoneTimerButton(WearTimerAction.ADD_MINUTE, R.string.wear_action_add_minute, Icons.Rounded.Add)
-    val reset = PhoneTimerButton(WearTimerAction.RESET, R.string.wear_timer_reset, Icons.Rounded.RestartAlt)
-    val delete = PhoneTimerButton(WearTimerAction.DELETE, R.string.wear_timer_delete, Icons.Rounded.Delete)
-    return when (timer.state) {
-        WearTimerState.RINGING -> listOf(PhoneTimerButton(WearTimerAction.STOP, R.string.wear_action_stop, Icons.Rounded.Stop), addMinute)
-        WearTimerState.RUNNING -> listOf(PhoneTimerButton(WearTimerAction.PAUSE, R.string.wear_timer_pause, Icons.Rounded.Pause), addMinute, reset, delete)
-        WearTimerState.PAUSED -> listOf(PhoneTimerButton(WearTimerAction.RESUME, R.string.wear_timer_resume, Icons.Rounded.PlayArrow), addMinute, reset, delete)
-        WearTimerState.IDLE -> listOf(PhoneTimerButton(WearTimerAction.RESUME, R.string.wear_timer_start, Icons.Rounded.PlayArrow), delete)
+/**
+ * The phone timer screen's buttons for [timer]'s state, the main one first. Every one keeps the
+ * timer on the watch or deletes it on purpose: no Reset, which leaves the timer idle on the phone,
+ * and idle phone timers are not listed on the watch (it would vanish like a Delete).
+ */
+internal fun phoneTimerActions(timer: WearTimer): List<WearTimerAction> = when (timer.state) {
+    WearTimerState.RINGING -> listOf(WearTimerAction.STOP, WearTimerAction.ADD_MINUTE)
+    WearTimerState.RUNNING -> listOf(WearTimerAction.PAUSE, WearTimerAction.ADD_MINUTE, WearTimerAction.DELETE)
+    WearTimerState.PAUSED -> listOf(WearTimerAction.RESUME, WearTimerAction.ADD_MINUTE, WearTimerAction.DELETE)
+    // Not shown under "On phone" (PhoneTimers.shown): it stays on the phone.
+    WearTimerState.IDLE -> listOf(WearTimerAction.DELETE)
+}
+
+private fun buttons(timer: WearTimer): List<PhoneTimerButton> = phoneTimerActions(timer).mapNotNull { action ->
+    when (action) {
+        WearTimerAction.STOP -> PhoneTimerButton(action, R.string.wear_action_stop, Icons.Rounded.Stop)
+        WearTimerAction.ADD_MINUTE -> PhoneTimerButton(action, R.string.wear_action_add_minute, Icons.Rounded.Add)
+        WearTimerAction.PAUSE -> PhoneTimerButton(action, R.string.wear_timer_pause, Icons.Rounded.Pause)
+        WearTimerAction.RESUME -> PhoneTimerButton(action, R.string.wear_timer_resume, Icons.Rounded.PlayArrow)
+        WearTimerAction.DELETE -> PhoneTimerButton(action, R.string.wear_timer_delete, Icons.Rounded.Delete)
+        // Not offered on the watch (see phoneTimerActions).
+        WearTimerAction.RESET -> null
     }
 }

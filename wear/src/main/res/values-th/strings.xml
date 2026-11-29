@@ -55,8 +55,6 @@
     <string name="wear_timer_paused_left">เหลือ %1$s · หยุดชั่วคราว</string>
     <string name="wear_timer_quick">เริ่มเร็ว</string>
     <string name="wear_timer_limit">ตั้งได้พร้อมกันสูงสุด 6 ตัว</string>
-    <string name="wear_timer_start">เริ่ม</string>
-    <string name="wear_timer_reset">รีเซ็ต</string>
     <string name="wear_timer_ready">พร้อม</string>
     <string name="wear_timers_on_phone">บนโทรศัพท์</string>
     <string name="wear_timer_not_connected">ไม่ได้เชื่อมต่อ</string>

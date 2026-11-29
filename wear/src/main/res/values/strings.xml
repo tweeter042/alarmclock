@@ -64,8 +64,6 @@
     <string name="wear_timer_paused_left">%1$s left · paused</string>
     <string name="wear_timer_quick">Quick start</string>
     <string name="wear_timer_limit">Up to 6 timers at a time</string>
-    <string name="wear_timer_start">Start</string>
-    <string name="wear_timer_reset">Reset</string>
     <!-- An idle timer on the phone (not started, or reset) -->
     <string name="wear_timer_ready">Ready</string>
     <!-- Section of the timer list with the timers running on the phone -->
