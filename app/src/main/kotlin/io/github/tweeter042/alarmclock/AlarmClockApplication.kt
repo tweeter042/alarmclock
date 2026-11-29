@@ -44,6 +44,9 @@ class AlarmClockApplication : Application(), AppGraphProvider, AlarmEngineHost, 
         super.onCreate()
         // Direct Boot safe and returns immediately: restores rings, reschedules, repairs.
         alarmEngine.start()
+        // Direct Boot safe and returns immediately (waits for the first unlock itself): geofences,
+        // the periodic weather refresh and the weekly holiday calendar import.
+        graph.integrations.start()
         if (isUserUnlocked()) {
             syncLanguage()
             // Keeps the automatic-backup job in line with the settings (also after a restore).

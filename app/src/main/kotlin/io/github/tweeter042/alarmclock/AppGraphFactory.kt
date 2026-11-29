@@ -39,18 +39,12 @@ import io.github.tweeter042.alarmclock.core.model.theme.AppIconController
 import io.github.tweeter042.alarmclock.engine.AppRingUiLauncher
 import io.github.tweeter042.alarmclock.engine.CompositeEngineHooks
 import io.github.tweeter042.alarmclock.engine.WidgetRefreshHooks
+import io.github.tweeter042.alarmclock.feature.integrations.IntegrationServices
 import io.github.tweeter042.alarmclock.icon.AppIconSwitcher
-import io.github.tweeter042.alarmclock.stub.NoOpBriefingComposer
-import io.github.tweeter042.alarmclock.stub.NoOpCalendarSource
 import io.github.tweeter042.alarmclock.stub.NoOpHealthSleepSource
-import io.github.tweeter042.alarmclock.stub.NoOpHolidayProvider
 import io.github.tweeter042.alarmclock.stub.NoOpMusicLauncher
-import io.github.tweeter042.alarmclock.stub.NoOpNewsProvider
-import io.github.tweeter042.alarmclock.stub.NoOpQuoteProvider
 import io.github.tweeter042.alarmclock.stub.NoOpSmartHomeController
-import io.github.tweeter042.alarmclock.stub.NoOpSpeaker
 import io.github.tweeter042.alarmclock.stub.NoOpWearBridge
-import io.github.tweeter042.alarmclock.stub.NoOpWeatherProvider
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,9 +54,10 @@ import kotlinx.coroutines.SupervisorJob
  * Builds the app's [AppGraph].
  *
  * Wired today: build info, the app scope, every core:data repository, backup and changelog, the
- * launcher icon switcher, the real alarm engine (core:alarm) and its reliability checker.
- * Integrations and connected devices are still the temporary `stub.NoOp*` stand-ins; the
- * integration wave passes the real ones here (and into [EngineDependencies]).
+ * launcher icon switcher, the real alarm engine (core:alarm) and its reliability checker, and the
+ * integrations (feature:integrations: weather, holidays, calendar, speech, briefing, quotes, news),
+ * which also go into [EngineDependencies]. Connected devices are still the temporary `stub.NoOp*`
+ * stand-ins; the integration wave passes the real ones here (and into [EngineDependencies]).
  */
 object AppGraphFactory {
     private const val TAG = "AlarmClock/App"
@@ -71,29 +66,31 @@ object AppGraphFactory {
         val app = context.applicationContext ?: context
         val buildInfo = buildInfo()
         val data = DataGraph(app, buildInfo.versionName)
+        val appScope = newAppScope()
+        // Direct Boot safe: its caches live in device-protected storage. Started by the Application.
+        val integrations = IntegrationServices(app, data.settings, data.holidays, data.locationAlarms, appScope)
         val engine = DefaultAlarmEngine(
             app,
             data,
             EngineDependencies(
-                hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app))),
+                hooks = CompositeEngineHooks(listOf(WidgetRefreshHooks(app), integrations.hooks)),
                 ringUi = AppRingUiLauncher,
                 buildInfo = buildInfo,
+                speaker = integrations.speaker,
+                briefing = integrations.briefing,
+                weather = integrations.weather,
+                holidays = integrations.holidayProvider,
+                calendar = integrations.calendar,
             ),
         )
         return DefaultAppGraph(
             buildInfo = buildInfo,
-            appScope = newAppScope(),
+            appScope = appScope,
             data = data,
             appIcons = AppIconSwitcher(app),
             alarmEngine = engine,
             reliability = DefaultReliabilityChecker(app, data, engine),
-            weather = NoOpWeatherProvider(),
-            holidayProvider = NoOpHolidayProvider(),
-            calendar = NoOpCalendarSource(),
-            speaker = NoOpSpeaker(),
-            briefing = NoOpBriefingComposer(),
-            quotes = NoOpQuoteProvider(),
-            news = NoOpNewsProvider(),
+            integrations = integrations,
             smartHome = NoOpSmartHomeController(),
             wear = NoOpWearBridge(),
             health = NoOpHealthSleepSource(),
@@ -119,7 +116,10 @@ object AppGraphFactory {
     )
 }
 
-/** The [AppGraph] implementation: core:data members are taken lazily from [data]. */
+/**
+ * The [AppGraph] implementation: core:data members are taken lazily from [data], the integration
+ * members from [integrations].
+ */
 internal class DefaultAppGraph(
     override val buildInfo: BuildInfo,
     override val appScope: CoroutineScope,
@@ -128,18 +128,20 @@ internal class DefaultAppGraph(
     /** The concrete engine (receivers and services reach it through AlarmEngineHost). */
     val alarmEngine: DefaultAlarmEngine,
     override val reliability: ReliabilityChecker,
-    override val weather: WeatherProvider,
-    override val holidayProvider: HolidayProvider,
-    override val calendar: CalendarSource,
-    override val speaker: Speaker,
-    override val briefing: BriefingComposer,
-    override val quotes: QuoteProvider,
-    override val news: NewsProvider,
+    /** feature:integrations; the Application calls [IntegrationServices.start]. */
+    val integrations: IntegrationServices,
     override val smartHome: SmartHomeController,
     override val wear: WearBridge,
     override val health: HealthSleepSource,
     override val music: MusicLauncher,
 ) : AppGraph {
+    override val weather: WeatherProvider get() = integrations.weather
+    override val holidayProvider: HolidayProvider get() = integrations.holidayProvider
+    override val calendar: CalendarSource get() = integrations.calendar
+    override val speaker: Speaker get() = integrations.speaker
+    override val briefing: BriefingComposer get() = integrations.briefing
+    override val quotes: QuoteProvider get() = integrations.quotes
+    override val news: NewsProvider get() = integrations.news
     override val engine: AlarmEngine get() = alarmEngine
     override val settings: SettingsRepository get() = data.settings
     override val secrets: SecretStore get() = data.secrets

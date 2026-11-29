@@ -45,7 +45,7 @@ class RealAppSmokeTest {
         val app = ApplicationProvider.getApplicationContext<AlarmClockApplication>()
         val graph = app.appGraph
 
-        // Wiring: build info from BuildConfig, core:data repositories, the real engine.
+        // Wiring: build info from BuildConfig, core:data repositories, the real engine, the integrations.
         assertEquals(BuildConfig.APPLICATION_ID, graph.buildInfo.applicationId)
         assertEquals(BuildConfig.VERSION_CODE, graph.buildInfo.versionCode)
         assertEquals(BuildConfig.VERSION_NAME, graph.buildInfo.versionName)
@@ -58,6 +58,9 @@ class RealAppSmokeTest {
         assertTrue(graph.engine is DefaultAlarmEngine)
         assertTrue("one engine per process", graph.engine === app.alarmEngine)
         assertTrue(graph.reliability is DefaultReliabilityChecker)
+        listOf(graph.weather, graph.holidayProvider, graph.calendar, graph.speaker, graph.briefing, graph.quotes, graph.news).forEach {
+            assertTrue(it.javaClass.name, it.javaClass.name.startsWith("io.github.tweeter042.alarmclock.feature.integrations."))
+        }
         assertNull(graph.engine.activeRing.value)
         runBlocking {
             val before = System.currentTimeMillis()
