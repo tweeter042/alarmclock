@@ -217,6 +217,44 @@ class RingLargeTextScreenshotTest {
     }
 }
 
+/**
+ * 200 % text in 12-hour mode: the hero clock keeps its dp size, and its AM/PM label stays whole in
+ * the faces that draw it differently (Brutal's plain digits, the split flaps, the dial, the LCD).
+ * No font-scale workaround: core:designsystem sizes the label from pixels.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", fontScale = 2.0f)
+class RingClockLargeTextScreenshotTest(private val themeId: ThemeId) {
+
+    companion object {
+        @JvmStatic
+        @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun themes(): List<Array<Any>> = listOf(ThemeId.BRUTAL, ThemeId.FLIP_CLOCK, ThemeId.ANALOG, ThemeId.RETRO_LCD).map { arrayOf(it) }
+    }
+
+    private val slug = themeId.name.lowercase(Locale.ROOT)
+    private val h12 = RegionSettings(timeFormat = TimeFormatPref.H12)
+    private val large = AccessibilitySettings(largeButtons = true, reduceMotion = true)
+
+    @Before
+    fun zone() = TimeZone.setDefault(TimeZone.getTimeZone(Samples.ZONE))
+
+    @Test
+    fun ringing() = captureRing("ring_large_text_12h_$slug", States.ringing(), themeId, region = h12, accessibility = large)
+
+    @Test
+    fun sunrise() {
+        val end = NOW + 15 * MINUTE
+        val state = SunriseUiState(alarmId = 7, endAt = end, startAt = SunriseMath.startAt(end, 30), loading = false, label = "Wake up")
+        captureRoboImage("$OUT/sunrise_large_text_12h_$slug.png") {
+            RingScreenshotHost(themeId, defaultDark(themeId), region = h12, accessibility = large) {
+                SunriseScreen(state, progress = 0.5f, now = NOW, onStop = {})
+            }
+        }
+    }
+}
+
 /** The sunrise at its start, half way and at the alarm time. */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

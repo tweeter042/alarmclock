@@ -64,7 +64,8 @@ The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen n
 - Accessibility: each state has a pane title ("Wake up. Alarm ringing."), headings, spoken forms
   of times and temperatures, a slide track that TalkBack confirms with a double tap, large
   buttons, reduce motion (no breathing bell, no animated background), 200 % text (information
-  scrolls, actions stay; big clocks keep their dp size).
+  scrolls, actions stay; big clocks keep their dp size, and core:designsystem sizes their AM/PM
+  label from pixels, so no font-scale wrapper is needed).
 
 ## SunriseActivity
 
@@ -92,4 +93,6 @@ SmartThings light ramp — and closes the screen once that is done (at most 2 s,
   the engine also when the display turns on, the obsolete channel, sunrise brightness, "Stop
   sunrise" in the engine).
 - Roborazzi screenshots in `build/screenshots-out/`: the ring screen in all 12 themes, every
-  state in Minimal (light) and Neon (dark), Thai, 200 % text, and the sunrise at 0/50/100 %.
+  state in Minimal (light) and Neon (dark), Thai, 200 % text (also the 12-hour hero clock of the
+  ring and sunrise screens in Brutal, Flip Clock, Analog and Retro LCD), and the sunrise at
+  0/50/100 %.

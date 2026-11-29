@@ -51,7 +51,6 @@ import io.github.tweeter042.alarmclock.core.ui.time.rememberZone
 import io.github.tweeter042.alarmclock.feature.ringing.R
 import io.github.tweeter042.alarmclock.feature.ringing.logic.SkyColors
 import io.github.tweeter042.alarmclock.feature.ringing.logic.SunriseMath
-import io.github.tweeter042.alarmclock.feature.ringing.ui.DpSizedClock
 import io.github.tweeter042.alarmclock.feature.ringing.ui.forScript
 import java.time.Instant
 import kotlin.math.roundToInt
@@ -120,15 +119,13 @@ internal fun SunriseScreen(
                         Spacer(Modifier.width(spacing.sm))
                         Text(title, style = AppTheme.typography.titleMedium.forScript(title), color = content)
                     }
-                    DpSizedClock {
-                        ClockDisplay(
-                            time = Instant.ofEpochMilli(now).atZone(zone).toLocalTime(),
-                            use24h = f.time.use24h,
-                            numerals = region.numerals,
-                            size = ClockSize.Hero,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
+                    ClockDisplay(
+                        time = Instant.ofEpochMilli(now).atZone(zone).toLocalTime(),
+                        use24h = f.time.use24h,
+                        numerals = region.numerals,
+                        size = ClockSize.Hero,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Text(alarmAt, style = AppTheme.typography.titleLarge.forScript(alarmAt), color = content, textAlign = TextAlign.Center)
                     if (state.label.isNotBlank()) {
                         Text(state.label, style = AppTheme.typography.bodyLarge.forScript(state.label), color = content.copy(alpha = 0.85f), textAlign = TextAlign.Center)

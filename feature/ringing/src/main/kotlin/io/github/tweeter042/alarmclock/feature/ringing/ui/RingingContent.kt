@@ -62,15 +62,14 @@ internal fun RingingContent(state: RingUiState.Ringing, actions: RingActions, mo
         top = {
             if (header.kind != RingKind.ALARM) IconLine(kindIcon(header.kind), kindTitle(header.kind), emphasis = true)
             RingingBell()
-            DpSizedClock {
-                ClockDisplay(
-                    time = local.toLocalTime(),
-                    use24h = f.time.use24h,
-                    numerals = region.numerals,
-                    size = ClockSize.Hero,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            // Hero clocks are sized in dp and keep their proportions at any font scale (AM/PM included).
+            ClockDisplay(
+                time = local.toLocalTime(),
+                use24h = f.time.use24h,
+                numerals = region.numerals,
+                size = ClockSize.Hero,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(AppTheme.spacing.xs))
             if (state.showDate) RingSubtitle(f.time.dateLong(local.toLocalDate(), withYear = false))
             Spacer(Modifier.height(AppTheme.spacing.sm))
