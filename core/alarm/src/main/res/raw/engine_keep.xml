@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The bundled tones (res/raw/tone_<id>) are also played through name-based URIs
+    (android.resource://<package>/raw/tone_<id>, see ToneUris), which the resource shrinker cannot
+    follow. Keep every tone even if no code references it by its R.raw id.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/tone_*" />
