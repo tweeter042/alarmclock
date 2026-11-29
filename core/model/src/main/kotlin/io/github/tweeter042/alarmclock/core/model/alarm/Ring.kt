@@ -66,6 +66,13 @@ data class ActiveRing(
     val awakeCheckDueAt: Long? = null,
     /** True while an awake-check prompt is waiting for the user's answer. */
     val awakePromptShowing: Boolean = false,
+    /**
+     * True once the engine itself switched off (or deleted, Alarm.deleteAfterDismiss) this ring's
+     * one-time alarm because the user dismissed this occurrence, while the ring goes on as its awake
+     * check (also when the unanswered check rings the alarm again and that is snoozed). The ring then
+     * no longer depends on the stored alarm being on, or existing.
+     */
+    val sourceFinished: Boolean = false,
 ) {
     val label: String get() = alarm.label
     val hasMissions: Boolean get() = alarm.missions.isNotEmpty()

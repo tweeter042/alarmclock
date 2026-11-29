@@ -31,6 +31,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.ButtonAction
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome
 import io.github.tweeter042.alarmclock.core.model.alarm.RingState
+import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmEvent
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
@@ -261,15 +262,18 @@ internal class RingCoordinator(
         if (payload.kind == TriggerKind.SNOOZE_END && event?.outcome != null) return TriggerResult.SKIPPED
         if (payload.kind == TriggerKind.AWAKE_CHECK && event?.awakeConfirmed == true) return TriggerResult.SKIPPED
         log.w("${payload.kind} for an unknown ring; ringing its ${payload.ringKind} source again")
+        val alarm = resolver.configFor(payload.ringKind, payload.sourceId, payload)
         val ring = ActiveRing(
             // Same id: the full-screen intent already posted for this trigger and the watch know it.
             ringId = ringId ?: newRingId(),
             kind = payload.ringKind,
             sourceId = payload.sourceId,
-            alarm = resolver.configFor(payload.ringKind, payload.sourceId, payload),
+            alarm = alarm,
             occurrenceAt = payload.occurrenceAt,
             startedAt = env.clock.now(),
             snoozeCount = event?.snoozeCount ?: 0,
+            // An awake check only follows the user's dismissal, which switched a one-time alarm off.
+            sourceFinished = payload.kind == TriggerKind.AWAKE_CHECK && payload.ringKind == RingKind.ALARM && !alarm.repeat.isRepeating,
         )
         return arrival(ring)
     }
@@ -311,11 +315,16 @@ internal class RingCoordinator(
         lastInteraction[ringId] = env.clock.now()
     }
 
-    /** Cancels rings whose source was deleted or switched off (never a sounding ring of an unreadable alarm). */
+    /**
+     * Cancels rings whose source was deleted or switched off (never a sounding ring of an unreadable
+     * alarm). Awake checks are kept, and so is every ring whose one-time alarm the engine itself
+     * switched off or deleted when the user dismissed it ([ActiveRing.sourceFinished]: the awake
+     * check ringing again, also once snoozed): that change is not the user's wish to stop it.
+     */
     suspend fun reconcile(input: PlanInput, rules: List<CalendarAlarmRule>?) {
         val alarms = input.alarms.associateBy { it.id }
         val orphans = _book.value.all.filter { ring ->
-            if (ring.state == RingState.AWAKE_CHECK) return@filter false
+            if (ring.state == RingState.AWAKE_CHECK || ring.sourceFinished) return@filter false
             val parked = ring.state == RingState.SNOOZED
             when (ring.kind) {
                 RingKind.ALARM -> {

@@ -141,6 +141,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
     occurrenceAt)` (the app stops the SmartThings ramp); the alarm still rings.
 - `WearBridge.confirmsRinging` / `watchRinging(): Flow<String>` (ring ids the watch reports
   ringing) — see §6 WATCH_ONLY.
+- `ActiveRing.sourceFinished = false` — the engine switched off (or deleted) the ring's one-time
+  alarm at the dismissal that started its awake check; such a ring is not cancelled because its
+  alarm is off or gone.
 - `Alarm.deleteAfterDismiss = false` — one-time alarm deleted by the engine after a terminal
   outcome (dismissed, also on the watch or in advance; auto-stopped; missed), never while
   snoozed, never if it repeats.

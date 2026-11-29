@@ -77,6 +77,10 @@ Keep the timer RUNNING with `endAt` in the repository and call `scheduleTimer(id
   snoozed, never when the user switched it off while it was snoozed (CANCELLED), never if it
   repeats. The stored alarm decides (an edit that turns the flag off or makes it repeat wins);
   the event history is kept.
+- A one-time alarm is switched off (or deleted) when it is dismissed, also when the dismissal
+  starts its awake check. That ring carries `ActiveRing.sourceFinished`: switching a source off
+  cancels its rings, but not this one — the unanswered check rings the alarm again, which can
+  be snoozed and rings once more.
 - `AlarmEngineHooks.onPreAlarm` receives every pre-alarm kind (upcoming notice, sunrise, smart
   wake, weather check, prefetch); `onRingUpdated` every state change; `onRingFinished` exactly
   once; `onSunriseStopped` after `stopSunrise`.

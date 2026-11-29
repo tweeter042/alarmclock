@@ -92,7 +92,8 @@ internal data class RingStep(
  * - TIMER rings: snooze = "+1 minute" (the timer is restarted; a custom length runs it that long),
  *   dismiss = reset the timer.
  * - Dismissing a one-time alarm disables it (or deletes it: Alarm.deleteAfterDismiss); a user
- *   dismissal starts the awake check if enabled. Snoozing never does either.
+ *   dismissal starts the awake check if enabled. Snoozing never does either. A ring whose alarm
+ *   the engine finished that way goes on as its awake check with [ActiveRing.sourceFinished].
  */
 internal object RingReducer {
 
@@ -238,10 +239,10 @@ internal object RingReducer {
             return Outcome(book.without(ringId), true)
         }
 
-        when (ring.kind) {
-            RingKind.TIMER -> fx += RingEffect.TimerReset(ring.sourceId)
-            RingKind.ALARM -> if (!ring.alarm.repeat.isRepeating) fx += RingEffect.FinishOneTimeAlarm(ring.sourceId)
-            else -> Unit
+        val finishesOneTime = ring.kind == RingKind.ALARM && !ring.alarm.repeat.isRepeating
+        when {
+            ring.kind == RingKind.TIMER -> fx += RingEffect.TimerReset(ring.sourceId)
+            finishesOneTime -> fx += RingEffect.FinishOneTimeAlarm(ring.sourceId)
         }
         val byUser = outcome == RingOutcome.DISMISSED || outcome == RingOutcome.DISMISSED_ON_WATCH
         val morningAlarm = ring.kind == RingKind.ALARM || ring.kind == RingKind.CALENDAR
@@ -262,6 +263,9 @@ internal object RingReducer {
                 awakePromptShowing = false,
                 snoozedUntil = null,
                 currentMissionIndex = 0,
+                // Its one-time alarm is switched off (or deleted) now, by the engine: that is no
+                // reason to cancel the awake check or the ring it may bring back.
+                sourceFinished = ring.sourceFinished || finishesOneTime,
             )
             fx += RingEffect.ScheduleAwakeCheck(checking)
             fx += RingEffect.HookUpdated(checking)

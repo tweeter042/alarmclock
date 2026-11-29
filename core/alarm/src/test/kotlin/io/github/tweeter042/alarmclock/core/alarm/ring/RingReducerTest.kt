@@ -524,6 +524,29 @@ class RingReducerTest {
         assertEquals(SoundMode.AWAKE_PING, afterB.book.sounding?.soundMode)
     }
 
+    @Test fun aOneTimeAlarmSwitchedOffAtItsDismissalGoesOnAsItsAwakeCheck() {
+        val config = alarm(repeat = RepeatRule.Once(), awake = AwakeCheckConfig(enabled = true, delayMinutes = 5))
+        val dismissed = reduce(arrive(RingBook.EMPTY, ring("a", alarm = config)).book, RingInput.Dismiss("a", RingOutcome.DISMISSED))
+        assertEquals("the engine switches the alarm off now", listOf(1L), dismissed.effects<RingEffect.FinishOneTimeAlarm>().map { it.alarmId })
+        val checking = dismissed.book.find("a")!!
+        assertEquals(RingState.AWAKE_CHECK, checking.state)
+        assertTrue(checking.sourceFinished)
+
+        // Unanswered: the alarm rings again, and may be snoozed; the ring keeps knowing its source is finished.
+        val prompt = reduce(dismissed.book, RingInput.AwakeCheckDue("a"), now = t0 + 6 * minute).book
+        val again = reduce(prompt, RingInput.AwakeTimeout("a"), now = t0 + 8 * minute).book.find("a")!!
+        assertEquals(RingState.RINGING, again.state)
+        assertTrue(again.sourceFinished)
+        val snoozed = reduce(RingBook(current = again), RingInput.Snooze("a"), now = t0 + 9 * minute).book.find("a")!!
+        assertEquals(RingState.SNOOZED, snoozed.state)
+        assertTrue(snoozed.sourceFinished)
+
+        // A repeating alarm stays on: its awake check still depends on it.
+        val weekly = alarm(awake = AwakeCheckConfig(enabled = true))
+        val repeating = reduce(arrive(RingBook.EMPTY, ring("b", alarm = weekly)).book, RingInput.Dismiss("b", RingOutcome.DISMISSED))
+        assertFalse(repeating.book.find("b")!!.sourceFinished)
+    }
+
     @Test fun confirmingAwakeEarlyIsAllowed() {
         val checking = ring("a", state = RingState.AWAKE_CHECK, awakeDue = t0 + 5 * minute)
         val step = reduce(RingBook(current = checking), RingInput.ConfirmAwake("a"))

@@ -122,6 +122,59 @@ class RingTimersTest {
         eventually { assertEquals(false, runBlocking { app.data.events.between(0, Long.MAX_VALUE) }.single().awakeConfirmed) }
     }
 
+    /** Runs a full reschedule and waits for what follows it (the ring reconciliation, then the schedule hook). */
+    private fun rescheduled(engine: DefaultAlarmEngine) {
+        val before = app.hooks.scheduleChanges
+        runBlocking { engine.rescheduleAll("test") }
+        eventually { assertTrue(app.hooks.scheduleChanges > before) }
+    }
+
+    /** Dismisses [ringId] and lets its awake check go unanswered: the alarm rings again. */
+    private fun ringingAgainAfterTheAwakeCheck(engine: DefaultAlarmEngine, ringId: String) {
+        runBlocking { engine.dismiss(ringId) }
+        val check = runBlocking { app.data.scheduleLedger.all() }.single { it.kind == TriggerKind.AWAKE_CHECK }
+        clock.now = check.triggerAt
+        runBlocking { engine.onRingTrigger(TriggerPayload.of(check), ringId) }
+        assertTrue(engine.activeRing.value!!.awakePromptShowing)
+        clock.now += 61_000
+        eventually { assertEquals(RingState.RINGING, engine.ring(ringId)?.state) }
+    }
+
+    private fun oneTime(deleteAfterDismiss: Boolean = false) = Alarm(
+        time = AlarmTime(9, 0),
+        repeat = RepeatRule.Once(),
+        deleteAfterDismiss = deleteAfterDismiss,
+        awakeCheck = AwakeCheckConfig(enabled = true, delayMinutes = 5, responseSeconds = 60),
+    )
+
+    @Test fun anUnansweredAwakeCheckOfAOneTimeAlarmKeepsRinging() {
+        val (engine, ringId) = ringing(oneTime())
+        val alarmId = engine.activeRing.value!!.sourceId
+        ringingAgainAfterTheAwakeCheck(engine, ringId)
+        assertEquals("switched off when it was dismissed", false, runBlocking { app.data.alarms.getAlarm(alarmId) }?.enabled)
+
+        rescheduled(engine)
+        assertEquals("the switched-off alarm does not cancel its own awake check", RingState.RINGING, engine.ring(ringId)?.state)
+        assertEquals(ringId, engine.activeRing.value?.ringId)
+        assertEquals(RingOutcome.DISMISSED, runBlocking { app.data.events.between(0, Long.MAX_VALUE) }.single().outcome)
+    }
+
+    @Test fun theAwakeCheckOfASelfDeletingAlarmCanBeSnoozedAndRingsAgain() {
+        val (engine, ringId) = ringing(oneTime(deleteAfterDismiss = true))
+        val alarmId = engine.activeRing.value!!.sourceId
+        ringingAgainAfterTheAwakeCheck(engine, ringId)
+        assertEquals("deleted when it was dismissed", null, runBlocking { app.data.alarms.getAlarm(alarmId) })
+
+        assertTrue(runBlocking { engine.snooze(ringId) })
+        rescheduled(engine)
+        assertEquals("the snooze is kept", RingState.SNOOZED, engine.ring(ringId)?.state)
+        val end = runBlocking { app.data.scheduleLedger.all() }.single { it.kind == TriggerKind.SNOOZE_END }
+        clock.now = end.triggerAt
+        runBlocking { engine.onRingTrigger(TriggerPayload.of(end), ringId) }
+        assertEquals(RingState.RINGING, engine.activeRing.value?.state)
+        assertEquals(ringId, engine.activeRing.value?.ringId)
+    }
+
     @Test fun confirmingTheAwakeCheckFinishesTheRing() {
         val (engine, ringId) = ringing(base().copy(awakeCheck = AwakeCheckConfig(enabled = true)))
         runBlocking { engine.dismiss(ringId) }
