@@ -56,6 +56,7 @@ import androidx.compose.material.icons.automirrored.sharp.VolumeUp
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.AlarmAdd
 import androidx.compose.material.icons.filled.AlarmOff
@@ -63,8 +64,10 @@ import androidx.compose.material.icons.filled.AlarmOn
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.AvTimer
 import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.BlurOn
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Celebration
@@ -88,9 +91,13 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Fireplace
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.Grain
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.HealthAndSafety
@@ -160,12 +167,14 @@ import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Watch
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.Waves
 import androidx.compose.material.icons.filled.WbCloudy
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material.icons.outlined.AcUnit
 import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Air
 import androidx.compose.material.icons.outlined.Alarm
 import androidx.compose.material.icons.outlined.AlarmAdd
 import androidx.compose.material.icons.outlined.AlarmOff
@@ -173,8 +182,10 @@ import androidx.compose.material.icons.outlined.AlarmOn
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AvTimer
 import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.BlurOn
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Celebration
@@ -198,9 +209,13 @@ import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Favorite
+import androidx.compose.material.icons.outlined.Fireplace
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Forest
 import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.Grain
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.HealthAndSafety
@@ -270,12 +285,14 @@ import androidx.compose.material.icons.outlined.Wallpaper
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Watch
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Waves
 import androidx.compose.material.icons.outlined.WbCloudy
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material.icons.rounded.AcUnit
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AlarmAdd
 import androidx.compose.material.icons.rounded.AlarmOff
@@ -283,8 +300,10 @@ import androidx.compose.material.icons.rounded.AlarmOn
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Celebration
@@ -308,9 +327,13 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Fireplace
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Forest
 import androidx.compose.material.icons.rounded.FormatQuote
+import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.HealthAndSafety
@@ -380,12 +403,14 @@ import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.sharp.AcUnit
 import androidx.compose.material.icons.sharp.Accessibility
 import androidx.compose.material.icons.sharp.Add
+import androidx.compose.material.icons.sharp.Air
 import androidx.compose.material.icons.sharp.Alarm
 import androidx.compose.material.icons.sharp.AlarmAdd
 import androidx.compose.material.icons.sharp.AlarmOff
@@ -393,8 +418,10 @@ import androidx.compose.material.icons.sharp.AlarmOn
 import androidx.compose.material.icons.sharp.AutoAwesome
 import androidx.compose.material.icons.sharp.AvTimer
 import androidx.compose.material.icons.sharp.Backup
+import androidx.compose.material.icons.sharp.BarChart
 import androidx.compose.material.icons.sharp.BatteryAlert
 import androidx.compose.material.icons.sharp.Bedtime
+import androidx.compose.material.icons.sharp.BlurOn
 import androidx.compose.material.icons.sharp.Calculate
 import androidx.compose.material.icons.sharp.CalendarMonth
 import androidx.compose.material.icons.sharp.Celebration
@@ -418,9 +445,13 @@ import androidx.compose.material.icons.sharp.ExpandLess
 import androidx.compose.material.icons.sharp.ExpandMore
 import androidx.compose.material.icons.sharp.Extension
 import androidx.compose.material.icons.sharp.Favorite
+import androidx.compose.material.icons.sharp.Fireplace
 import androidx.compose.material.icons.sharp.Flag
 import androidx.compose.material.icons.sharp.Folder
+import androidx.compose.material.icons.sharp.Forest
 import androidx.compose.material.icons.sharp.FormatQuote
+import androidx.compose.material.icons.sharp.Grain
+import androidx.compose.material.icons.sharp.GraphicEq
 import androidx.compose.material.icons.sharp.GridView
 import androidx.compose.material.icons.sharp.Headphones
 import androidx.compose.material.icons.sharp.HealthAndSafety
@@ -490,6 +521,7 @@ import androidx.compose.material.icons.sharp.Wallpaper
 import androidx.compose.material.icons.sharp.Warning
 import androidx.compose.material.icons.sharp.Watch
 import androidx.compose.material.icons.sharp.WaterDrop
+import androidx.compose.material.icons.sharp.Waves
 import androidx.compose.material.icons.sharp.WbCloudy
 import androidx.compose.material.icons.sharp.WbSunny
 import androidx.compose.material.icons.sharp.WbTwilight
@@ -1003,6 +1035,56 @@ object AppIcons {
     val Undo: ImageVector
         @Composable @ReadOnlyComposable get() = pick(
             { Icons.AutoMirrored.Filled.Undo }, { Icons.AutoMirrored.Rounded.Undo }, { Icons.AutoMirrored.Outlined.Undo }, { Icons.AutoMirrored.Sharp.Undo },
+        )
+
+    // Sleep: sound textures and statistics.
+
+    /** Statistics, charts (sleep stats). */
+    val BarChart: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.BarChart }, { Icons.Rounded.BarChart }, { Icons.Outlined.BarChart }, { Icons.Sharp.BarChart },
+        )
+
+    /** Fine grain (white noise). */
+    val Grain: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.Grain }, { Icons.Rounded.Grain }, { Icons.Outlined.Grain }, { Icons.Sharp.Grain },
+        )
+
+    /** Soft blur (pink noise). */
+    val BlurOn: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.BlurOn }, { Icons.Rounded.BlurOn }, { Icons.Outlined.BlurOn }, { Icons.Sharp.BlurOn },
+        )
+
+    /** Equalizer bars (brown noise, audio). */
+    val GraphicEq: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.GraphicEq }, { Icons.Rounded.GraphicEq }, { Icons.Outlined.GraphicEq }, { Icons.Sharp.GraphicEq },
+        )
+
+    /** Waves (ocean). */
+    val Waves: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.Waves }, { Icons.Rounded.Waves }, { Icons.Outlined.Waves }, { Icons.Sharp.Waves },
+        )
+
+    /** Moving air (fan, wind). */
+    val Air: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.Air }, { Icons.Rounded.Air }, { Icons.Outlined.Air }, { Icons.Sharp.Air },
+        )
+
+    /** Fireplace. */
+    val Fireplace: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.Fireplace }, { Icons.Rounded.Fireplace }, { Icons.Outlined.Fireplace }, { Icons.Sharp.Fireplace },
+        )
+
+    /** Forest (night in the forest). */
+    val Forest: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.Filled.Forest }, { Icons.Rounded.Forest }, { Icons.Outlined.Forest }, { Icons.Sharp.Forest },
         )
 
     @Composable

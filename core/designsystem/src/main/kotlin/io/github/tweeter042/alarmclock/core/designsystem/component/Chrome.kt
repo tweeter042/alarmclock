@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,11 +29,12 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -217,6 +219,13 @@ internal fun Color.dim(factor: Float): Color = copy(alpha = alpha * factor)
  * would not stand out on it (e.g. an inverse-video Terminal card).
  */
 val LocalContainerColor = androidx.compose.runtime.compositionLocalOf { Color.Unspecified }
+
+/**
+ * The UI locale (for upper-casing labels, week starts), read from the configuration so a
+ * language change recomposes; `Locale.getDefault()` would not.
+ */
+internal val currentLocale: java.util.Locale
+    @Composable @ReadOnlyComposable get() = LocalConfiguration.current.locales[0]
 
 /** True if [text] contains Thai characters. */
 internal fun hasThai(text: String): Boolean = text.any { it in '\u0E00'..'\u0E7F' }

@@ -144,7 +144,7 @@ fun AppSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         val label = data.visuals.actionLabel
         if (label != null) {
             Text(
-                text = label.let { if (tokens.traits.uppercaseLabels) it.uppercase(java.util.Locale.getDefault()) else it },
+                text = label.let { if (tokens.traits.uppercaseLabels) it.uppercase(currentLocale) else it },
                 style = tokens.typography.labelLarge,
                 color = action,
                 modifier = Modifier

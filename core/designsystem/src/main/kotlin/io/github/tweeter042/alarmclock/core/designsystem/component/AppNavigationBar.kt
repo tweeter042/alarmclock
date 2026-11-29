@@ -50,7 +50,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.NavIndicator
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
-import java.util.Locale
 
 /** Bottom navigation bar. Put [AppNavigationItem]s inside. Handles the navigation-bar inset. */
 @Composable
@@ -101,7 +100,7 @@ fun RowScope.AppNavigationItem(
     val haptics = rememberAppHaptics()
     val interaction = remember { MutableInteractionSource() }
     val shown by animateFloatAsState(if (selected) 1f else 0f, tokens.motion.spec(), label = "navIndicator")
-    val text = label.let { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it }
+    val text = label.let { if (traits.uppercaseLabels) it.uppercase(currentLocale) else it }
 
     val iconTint by animateColorAsState(
         when {

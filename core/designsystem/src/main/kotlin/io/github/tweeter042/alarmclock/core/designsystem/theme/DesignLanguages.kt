@@ -49,6 +49,14 @@ internal data class DesignLanguage(
     val traits: DesignTraits,
 )
 
+/** Card border width; high contrast never draws it thinner than 1.5 dp. */
+internal fun DesignLanguage.borderWidthFor(highContrast: Boolean): Dp =
+    if (highContrast) maxOf(borderWidth, 1.5.dp) else borderWidth
+
+/** The elevation language; frosted cards drop their soft shadow on dark glass. */
+internal fun DesignLanguage.shadowFor(isDark: Boolean): ShadowKind =
+    if (traits.cardFill == CardFill.Frosted && isDark) ShadowKind.None else shadow
+
 internal object DesignLanguages {
 
     fun of(id: ThemeId): DesignLanguage = when (id) {
@@ -389,7 +397,7 @@ internal fun buildThemeTokens(
     }
     if (hc) colors = colors.highContrast()
 
-    val borderWidth = if (hc) maxOf(lang.borderWidth, 1.5.dp) else lang.borderWidth
+    val borderWidth = lang.borderWidthFor(hc)
     val border = BorderSpec(
         width = borderWidth,
         color = colors.cardBorder,
@@ -397,8 +405,7 @@ internal fun buildThemeTokens(
         style = lang.borderStyle,
     )
 
-    val shadowKind = if (lang.traits.cardFill == CardFill.Frosted && isDark) ShadowKind.None else lang.shadow
-    val shadow: ShadowSpec = when (val s = shadowKind) {
+    val shadow: ShadowSpec = when (val s = lang.shadowFor(isDark)) {
         ShadowKind.None -> ShadowSpec.None
         is ShadowKind.Soft -> ShadowSpec.Soft(s.radius, s.offsetY, colors.shadow)
         is ShadowKind.Hard -> ShadowSpec.HardOffset(s.x, s.y, colors.shadow)

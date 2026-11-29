@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tweeter042.alarmclock.core.designsystem.R
@@ -133,7 +134,7 @@ private fun SwitchVisual(checked: Boolean, enabled: Boolean) {
                 Box(
                     Modifier
                         .padding(inset)
-                        .offset(x = x)
+                        .offset { IntOffset(x.roundToPx(), 0) }
                         .size(thumb)
                         .themedContainer(
                             shape = if (pixel) RectangleShape else tokens.shapes.thumb,
@@ -185,7 +186,7 @@ private fun SwitchVisual(checked: Boolean, enabled: Boolean) {
             ) {
                 Box(
                     Modifier
-                        .offset(x = center - thumbSize / 2)
+                        .offset { IntOffset((center - thumbSize / 2).roundToPx(), 0) }
                         .size(thumbSize)
                         .themedContainer(CircleShape, thumbColor, null, ShadowSpec.None),
                 )

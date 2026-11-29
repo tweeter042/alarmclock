@@ -210,7 +210,7 @@ private fun LargeTitle(title: String, subtitle: String?, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = false) { heading() }) {
         if (decor == HeaderDecor.Masthead && subtitle != null) {
             Text(
-                text = subtitle.uppercase(java.util.Locale.getDefault()),
+                text = subtitle.uppercase(currentLocale),
                 style = tokens.typography.sectionLabel.forText(subtitle),
                 color = c.onSurfaceVariant,
                 maxLines = 1,
@@ -254,7 +254,7 @@ private fun LargeTitle(title: String, subtitle: String?, modifier: Modifier) {
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     Text(
-                        subtitle.uppercase(java.util.Locale.getDefault()),
+                        subtitle.uppercase(currentLocale),
                         style = tokens.typography.labelLarge.forText(subtitle),
                         color = if (tokens.border.outlineFilledControls) c.onAccent else c.onSurfaceVariant,
                         maxLines = 1,

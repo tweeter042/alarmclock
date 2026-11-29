@@ -1,26 +1,19 @@
 package io.github.tweeter042.alarmclock.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
@@ -31,11 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -56,7 +45,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import java.time.DayOfWeek
 import java.time.temporal.WeekFields
-import java.util.Locale
 
 /** An assist chip: a compact action ("+5 min", "Weekdays"). */
 @Composable
@@ -114,7 +102,7 @@ private fun ChipImpl(
         traits.cardFill == CardFill.Frosted -> { fill = c.card; content = c.onSurface; border = ContainerBorder(1.dp, c.cardBorder) }
         else -> { fill = Color.Transparent; content = c.onSurface; border = ContainerBorder(1.dp, c.outline, dashed = traits.bracketedLabels) }
     }
-    val label = text.let { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it }
+    val label = text.let { if (traits.uppercaseLabels) it.uppercase(currentLocale) else it }
     val clickModifier = if (toggle) {
         Modifier.toggleable(
             value = selected,
@@ -187,7 +175,7 @@ fun DayOfWeekSelector(
     val tokens = AppTheme.tokens
     val c = tokens.colors
     val haptics = rememberAppHaptics()
-    val first = if (firstDayOfWeek in 1..7) firstDayOfWeek else WeekFields.of(Locale.getDefault()).firstDayOfWeek.value
+    val first = if (firstDayOfWeek in 1..7) firstDayOfWeek else WeekFields.of(currentLocale).firstDayOfWeek.value
     val days = (0 until 7).map { ((first - 1 + it) % 7) + 1 }
     val narrow = days.map { stringResource(dayNarrowRes(it)) }
     val full = days.map { stringResource(dayFullRes(it)) }
@@ -292,125 +280,3 @@ internal fun dayFullRes(isoDay: Int): Int = when (isoDay) {
 /** Localized full day name for an ISO day (1 = Monday). */
 @Composable
 fun dayOfWeekName(isoDay: Int): String = stringResource(dayFullRes(DayOfWeek.of(isoDay.coerceIn(1, 7)).value))
-
-/**
- * A single-choice segmented control ("12 h | 24 h", "Easy | Hard"). The selected segment slides
- * with the theme's motion.
- */
-@Composable
-fun AppSegmentedButtons(
-    options: List<String>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icons: List<ImageVector?>? = null,
-) {
-    if (options.isEmpty()) return
-    val tokens = AppTheme.tokens
-    val c = tokens.colors
-    val traits = tokens.traits
-    val haptics = rememberAppHaptics()
-    val outlinedControls = tokens.border.outlineFilledControls
-    val containerBorder = when {
-        outlinedControls -> filledControlBorder()
-        traits.bracketedLabels -> ContainerBorder(1.dp, c.outline, dashed = true)
-        traits.navIndicator == NavIndicator.Underline -> null
-        tokens.traits.cardFill == CardFill.Frosted -> ContainerBorder(1.dp, c.cardBorder)
-        else -> ContainerBorder(1.dp, c.outline)
-    }
-    val containerFill: Brush? = when {
-        outlinedControls -> SolidColor(c.surface)
-        tokens.traits.cardFill == CardFill.Frosted -> SolidColor(c.card)
-        else -> null
-    }
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .themedContainer(tokens.shapes.button, containerFill, containerBorder, if (outlinedControls) tokens.smallShadow else ShadowSpec.None)
-            .selectableGroup(),
-    ) {
-        val count = options.size
-        val segmentWidth = maxWidth / count
-        val index = selectedIndex.coerceIn(0, count - 1)
-        val indicatorX by animateDpAsState(segmentWidth * index, tokens.motion.spec(), label = "segment")
-        val underline = traits.navIndicator == NavIndicator.Underline
-        // Sliding selection indicator.
-        Box(
-            Modifier
-                .offset(x = indicatorX)
-                .width(segmentWidth)
-                .fillMaxHeight()
-                .padding(if (outlinedControls || underline || traits.bracketedLabels) 0.dp else 4.dp)
-                .then(
-                    if (underline) {
-                        Modifier.drawBehind {
-                            val h = 3.dp.toPx()
-                            drawRect(c.primary, topLeft = Offset(0f, size.height - h), size = androidx.compose.ui.geometry.Size(size.width, h))
-                        }
-                    } else {
-                        Modifier.themedContainer(
-                            if (outlinedControls || traits.bracketedLabels) RectangleShape else tokens.shapes.button,
-                            SolidColor(if (traits.outlinedPrimary) c.primary.copy(alpha = 0.18f) else c.primary),
-                            null,
-                            ShadowSpec.None,
-                        )
-                    },
-                ),
-        )
-        Row(Modifier.fillMaxWidth().fillMaxHeight()) {
-            options.forEachIndexed { i, option ->
-                val selected = i == index
-                val content = when {
-                    !enabled -> c.disabledContent
-                    selected && underline -> c.primary
-                    selected && traits.outlinedPrimary -> c.primary
-                    selected -> c.onPrimary
-                    else -> c.onSurface
-                }
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .selectable(
-                            selected = selected,
-                            enabled = enabled,
-                            role = Role.RadioButton,
-                            onClick = {
-                                if (!selected) {
-                                    haptics.tick()
-                                    onSelect(i)
-                                }
-                            },
-                        )
-                        .then(
-                            if (outlinedControls && i > 0) {
-                                Modifier.drawBehind {
-                                    drawRect(tokens.border.color, size = androidx.compose.ui.geometry.Size(tokens.border.width.toPx(), size.height))
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        icons?.getOrNull(i)?.let {
-                            Icon(it, null, tint = content, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                        }
-                        Text(
-                            text = option.let { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it },
-                            style = tokens.typography.labelLarge.forText(option).copy(fontWeight = if (selected) FontWeight.Bold else tokens.typography.labelLarge.fontWeight),
-                            color = content,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 6.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}

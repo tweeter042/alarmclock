@@ -47,7 +47,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.SelectionStyle
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.theme.mix
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
-import java.util.Locale
 
 /** Emphasis of an [AppButton]. */
 enum class AppButtonVariant {
@@ -109,7 +108,7 @@ fun AppButton(
     val label = when {
         traits.bracketedLabels && style.fill == null -> "[$text]"
         else -> text
-    }.let { if (traits.uppercaseLabels) it.uppercase(Locale.getDefault()) else it }
+    }.let { if (traits.uppercaseLabels) it.uppercase(currentLocale) else it }
 
     var m = modifier
         .minimumInteractiveComponentSize()
@@ -330,7 +329,7 @@ fun AppFab(
             if (showText) {
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = if (tokens.traits.uppercaseLabels) text!!.uppercase(Locale.getDefault()) else text!!,
+                    text = if (tokens.traits.uppercaseLabels) text!!.uppercase(currentLocale) else text!!,
                     style = tokens.typography.button,
                     color = content,
                     maxLines = 1,

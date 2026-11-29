@@ -62,6 +62,34 @@ data class AppColors(
     /** Container colour for disabled controls. */
     val disabledContainer: Color get() = onSurface.copy(alpha = 0.12f)
 
+    /**
+     * [count] clearly distinct colours for categories (alarm groups, tags, chart series), derived
+     * from this theme: its colour roles first (accent, success, warning, primary, glow, …), each
+     * only if it looks clearly different from those before it and stays visible on [surface] and
+     * [background]; palettes with few hues continue with graded shades and tints. Opaque, and
+     * prefix-stable: a category keeps its colour when [count] grows.
+     */
+    fun categorical(count: Int): List<Color> {
+        if (count <= 0) return emptyList()
+        return categoricalCache.getOrPut(count) {
+            CategoricalPalette.pick(
+                roles = listOf(accent, success, warning, primary, glow, secondary, error, clockDigit),
+                backgrounds = listOf(surface, background),
+                ink = onBackground,
+                count = count,
+            )
+        }
+    }
+
+    /** Computed lists by count (the colours never change for one AppColors). */
+    private val categoricalCache = java.util.concurrent.ConcurrentHashMap<Int, List<Color>>()
+
+    /** The colour of category [index] (wrapping around) among [count] categorical colours. */
+    fun categorical(index: Int, count: Int): Color {
+        require(count > 0) { "count must be positive" }
+        return categorical(count)[index.mod(count)]
+    }
+
     companion object {
         /**
          * Maps palette colours to [AppColors]. [cardAlpha] < 1 makes cards translucent (Glass);

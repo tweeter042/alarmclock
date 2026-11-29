@@ -37,6 +37,9 @@
     <string name="ds_progress_percent">%1$d%%</string>
     <string name="ds_badge_overflow">%1$d+</string>
     <string name="ds_drag_handle">แถบสำหรับลาก</string>
+    <string name="ds_sheet_dismiss">ปิดแผง</string>
+    <string name="ds_sheet_expand">ขยายแผง</string>
+    <string name="ds_sheet_collapse">ยุบแผง</string>
 
     <!-- แกลเลอรีธีม -->
     <string name="ds_theme_preview_description">ธีม%1$s ชุดสี%2$s แบบ%3$s</string>

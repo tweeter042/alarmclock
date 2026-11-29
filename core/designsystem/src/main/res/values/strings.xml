@@ -38,6 +38,9 @@
     <string name="ds_progress_percent">%1$d%%</string>
     <string name="ds_badge_overflow">%1$d+</string>
     <string name="ds_drag_handle">Drag handle</string>
+    <string name="ds_sheet_dismiss">Close sheet</string>
+    <string name="ds_sheet_expand">Expand sheet</string>
+    <string name="ds_sheet_collapse">Collapse sheet</string>
 
     <!-- Theme gallery -->
     <string name="ds_theme_preview_description">%1$s theme, %2$s palette, %3$s</string>

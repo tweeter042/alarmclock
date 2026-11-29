@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.R
 import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
@@ -99,11 +100,13 @@ private fun Annunciators(amPm: String?, heightDp: Dp, lit: Color, ghost: Color) 
     if (amPm == null) return
     val am = stringResource(R.string.ds_am)
     val pm = stringResource(R.string.ds_pm)
-    val style = AppTheme.typography.clockLabel
-    val fontSize = with(LocalDensity.current) { (heightDp * 0.2f).toSp() }
+    // Sized from dp (like the digits), never by multiplying sp: see clockLabelStyle.
+    val style = with(LocalDensity.current) {
+        AppTheme.typography.clockLabel.copy(fontSize = (heightDp * 0.2f).toSp(), lineHeight = (heightDp * 0.25f).toSp())
+    }
     Column(Modifier.padding(end = heightDp * 0.12f), horizontalAlignment = Alignment.End) {
-        Text(am, style = style.copy(fontSize = fontSize, lineHeight = fontSize * 1.25f), color = if (amPm == am) lit else ghost, maxLines = 1)
-        Text(pm, style = style.copy(fontSize = fontSize, lineHeight = fontSize * 1.25f), color = if (amPm == pm) lit else ghost, maxLines = 1)
+        Text(am, style = style.forText(am), color = if (amPm == am) lit else ghost, maxLines = 1, softWrap = false)
+        Text(pm, style = style.forText(pm), color = if (amPm == pm) lit else ghost, maxLines = 1, softWrap = false)
     }
 }
 

@@ -41,6 +41,26 @@ Never hard-code colours, shapes, elevations or font families. For a custom conta
 `Modifier.themedContainer(shape, fill, border, shadow)`; for animations use `AppTheme.motion`.
 Loops (pulsing, blinking) must check `AppTheme.motion.ambientEnabled`.
 
+### Category colours
+
+`AppTheme.colors.categorical(count)` returns `count` clearly distinct, opaque colours for
+categories (alarm groups, tags, chart series); `categorical(index, count)` picks one (the index
+wraps). They come from the theme: its roles first (accent, success, warning, primary, glow, …),
+each only if it looks clearly different (CIEDE2000 ≥ 20) from those before it and from the
+surface and page; one- or two-hue palettes (Terminal, Game Boy, LCD) continue with the shades,
+tints or blends that differ most. The list is prefix-stable, so a category keeps its colour when
+`count` grows. Keep `count` fixed per feature (alarm groups use 5) so colours stay put.
+
+### Tokens outside Compose (widgets)
+
+`SurfaceTokens.of(themeId, isDark, highContrast)` gives a design language as plain dp for Glance
+widgets, RemoteViews and notifications: `card` / `control` corners (`CornerKind` Square,
+Rounded, Pill, Cut, Stepped + `sizeDp`; `uniformRadiusDp` for surfaces that can only round
+evenly: pills → `CornerSpec.PILL_RADIUS_DP`, cut corners → a small angular radius, stepped → 0),
+`borderWidthDp`, `borderDashed`, `outlineFilledControls`, `shadow` (`SurfaceShadow.None`, `Soft`,
+`Hard(xDp, yDp)` — see `hasHardShadow` — or `Glow`) and `frosted`. They are read off the same
+definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these numbers in widgets.
+
 ## Components
 
 | Component | Notes |
@@ -55,17 +75,21 @@ Loops (pulsing, blinking) must check `AppTheme.motion.ambientEnabled`.
 | `AppSlider(value, onValueChange, valueRange, steps, label, valueLabel)` | Haptic tick per step. |
 | `AppChip`, `AppFilterChip` | |
 | `DayOfWeekSelector(selectedDays, onSelectedDaysChange, firstDayOfWeek)` | ISO days (1 = Monday); `firstDayOfWeek = 0` uses the locale. |
-| `AppSegmentedButtons(options, selectedIndex, onSelect)` | |
-| `AppListItem`, `LeadingIcon`, `SectionHeader`, `SettingsSwitchRow`, `SettingsValueRow`, `SettingsNavRow` | One UI rows: value in the accent colour under the title. |
+| `AppSegmentedButtons(options, selectedIndex, onSelect, enabled, icons)` | Adapts by itself when a label does not fit its equal segment (200 % text, Thai): labels wrap onto two lines between words, otherwise the options stack one per row. Never build your own fallback. |
+| `AppListItem`, `SettingsSwitchRow`, `SettingsValueRow`, `SettingsNavRow` | One UI rows: value in the accent colour under the title. Destructive rows: `AppListItem(…, leadingIcon = AppIcons.Delete, leadingIconTone = LeadingIconTone.Danger)`. |
+| `LeadingIcon(icon, enabled, tint, tone)` | Icon tile of list rows. `tone = LeadingIconTone.Danger` for destructive rows (delete, reset): a readable error tile/icon pair in every theme. Prefer it to an error `tint`, which can vanish on a theme's tile. |
+| `SectionHeader(text, modifier, action)` | The title has priority: it wraps (two lines beside a compact action such as an icon button, else up to three with the action moved below, at the end). |
 | `AppTextField(value, onValueChange, label, placeholder, supportingText, errorText, …)` | Label above the field. |
 | `AppDialog`, `AppConfirmDialog`, `AppAlertDialog`, `AppBottomSheet` | Pickers belong in bottom sheets. |
+| `AppSheetSurface(title, modifier) { }` | The body of `AppBottomSheet` exactly as the sheet draws it (shape, fill, border, drag handle, title, padding, bottom inset); `AppBottomSheet` renders it inside the modal window. Use it to show or screenshot a sheet body without the window (see Screenshots). |
 | `AppDivider`, `AppBadge`, `AppLinearProgress(progress or null)`, `ProgressRing(progress) { }` | |
 | `EmptyState(icon, title, body, actionLabel, onAction)` | |
 | `ThemedBackground(animated) { }` | Glass blobs, scanlines, paper grain, pixel grid, neon grid, … `animated = true` on the ring screen / bedside clock. |
 | `AppSnackbarHost(hostState)` | Themed snackbars (AppScaffold uses it). |
 
 Icons: `AppIcons.Alarm`, `AppIcons.Add`, … return the Filled/Rounded/Outlined/Sharp variant
-matching the theme. Haptics: `val haptics = rememberAppHaptics()` (`click()`, `toggle(on)`,
+matching the theme (sleep sounds and stats: `BarChart`, `Grain`, `BlurOn`, `GraphicEq`, `Waves`,
+`Air`, `Fireplace`, `Forest`). Add missing symbols here rather than picking styles in features. Haptics: `val haptics = rememberAppHaptics()` (`click()`, `toggle(on)`,
 `tick()`, `confirm()`, `reject()`) respects the user's haptics setting.
 
 ## Clocks
@@ -82,6 +106,11 @@ cursor), `NEON_GLOW` (layered glow + warm-up flicker), `SERIF` (editorial rules)
 Font-based faces render Thai numerals (๐–๙); seven-segment and dot-matrix faces always draw Arabic
 digits like the hardware they imitate. `ClockSize.Compact` is for list rows (analog shows a mini
 dial + digits). Big sizes shrink to fit the width. TalkBack reads "Time 7:30 AM".
+
+Clock sizes are in dp and do not follow the font scale. Every derived size (AM/PM, prompts, line
+heights) is computed in pixels and converted to sp once: multiplying an sp value would be
+distorted by Android's non-linear font scaling (at 200 % the label outgrew the room measured for
+it). Clocks need no font-scale wrapper; keep new face code in pixels too.
 
 ## Fonts
 
@@ -110,3 +139,16 @@ derive outlines, ghosts and shadows. `PaletteContrastTest` enforces ≥ 4.5:1 fo
 `ThemeScreenshotTest`, `ClockFaceScreenshotTest` and `GalleryScreenshotTest` write PNGs to
 `build/screenshots-out/` (Roborazzi, Robolectric native graphics). They render with reduce motion
 so infinite animations cannot stall the test clock; `AnimatedClockTest` covers the animated paths.
+`ClockLargeTextScreenshotTest`, `SegmentedScreenshotTest` and `ListsScreenshotTest` cover 200 %
+text (English and Thai), `CategoricalScreenshotTest` the category colours of every theme.
+
+Robolectric draws a `ModalBottomSheet`'s wrap-content window blank, so capture sheet bodies with
+`AppSheetSurface` over the dimmed page instead of copying the sheet's look:
+
+```kotlin
+ThemedBackground(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(AppTheme.colors.scrim), contentAlignment = Alignment.BottomCenter) {
+        AppSheetSurface(title = title) { SheetContent() }   // what the sheet's content lambda shows
+    }
+}
+```
