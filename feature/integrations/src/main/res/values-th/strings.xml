@@ -81,7 +81,7 @@
     <string name="integ_change">เปลี่ยน</string>
     <string name="integ_retry">ลองอีกครั้ง</string>
     <string name="integ_any_time">เวลาใดก็ได้</string>
-    <string name="integ_list_separator">, </string>
+    <string name="integ_list_separator">", "</string>
     <string name="integ_dot_join">%1$s · %2$s</string>
     <string name="integ_time_range">%1$s–%2$s</string>
     <string name="integ_place_admin_country">%1$s, %2$s</string>
@@ -122,9 +122,8 @@
     <string name="integ_weather_refreshing">กำลังอัปเดต…</string>
     <string name="integ_weather_your_location">ตำแหน่งของคุณ</string>
     <string name="integ_weather_next_hours">ชั่วโมงถัดไป</string>
-    <string name="integ_weather_section_general">สภาพอากาศ</string>
     <string name="integ_weather_enabled">ใช้ข้อมูลสภาพอากาศ</string>
-    <string name="integ_weather_enabled_summary">แสดงบนหน้าจอปลุก อ่านในสรุปยามเช้า และใช้กับการปลุกตามสภาพอากาศ</string>
+    <string name="integ_weather_enabled_summary">หน้าจอปลุก สรุปยามเช้า และการปลุกตามสภาพอากาศ</string>
     <string name="integ_weather_section_location">ตำแหน่ง</string>
     <string name="integ_weather_mode_device">ตรงที่ฉันอยู่</string>
     <string name="integ_weather_mode_manual">สถานที่ที่เลือก</string>
@@ -165,7 +164,6 @@
         <item quantity="other">นำเข้าวันหยุดแล้ว %d วัน</item>
     </plurals>
     <string name="integ_holidays_lunar_note">วันหยุดตามจันทรคติ (มาฆบูชา วิสาขบูชา อาสาฬหบูชา และวันเข้าพรรษา) รวมถึงวันหยุดชดเชยเปลี่ยนไปทุกปี จึงต้องนำเข้าจากปฏิทินวันหยุด เช่น “วันหยุดในประเทศไทย” ของ Google ให้เลือกปฏิทินด้านบนแล้วกดนำเข้า</string>
-    <string name="integ_holidays_section_list">วันหยุดปี %1$s</string>
     <string name="integ_holidays_count_on">เปิดอยู่ %1$s จาก %2$s วัน</string>
     <string name="integ_holiday_source_builtin">ในแอป</string>
     <string name="integ_holiday_source_calendar">ปฏิทิน</string>
@@ -198,9 +196,8 @@
     <string name="integ_calendar_rule_untitled">ปลุกตามปฏิทิน</string>
     <string name="integ_calendar_rule_before">ก่อนนัดแรก %1$s</string>
     <string name="integ_calendar_rule_at_start">ตอนที่นัดแรกเริ่ม</string>
-    <string name="integ_calendar_rule_window">ระหว่าง %1$s ถึง %2$s</string>
-    <string name="integ_calendar_rule_not_before">ไม่ก่อน %1$s</string>
-    <string name="integ_calendar_rule_not_after">ไม่หลัง %1$s</string>
+    <string name="integ_calendar_rule_from">ตั้งแต่ %1$s</string>
+    <string name="integ_calendar_rule_until">ไม่เกิน %1$s</string>
     <string name="integ_calendar_rule_keyword_summary">นัดที่มีคำว่า “%1$s”</string>
     <string name="integ_calendar_rule_next">ครั้งถัดไป: %1$s · %2$s</string>
     <string name="integ_calendar_rule_no_next">ไม่มีปลุกในสองวันข้างหน้า</string>

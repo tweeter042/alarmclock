@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
@@ -44,7 +45,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppListItem
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSwitch
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppTextField
 import io.github.tweeter042.alarmclock.core.designsystem.component.EmptyState
-import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
 import io.github.tweeter042.alarmclock.core.designsystem.component.SettingsSwitchRow
 import io.github.tweeter042.alarmclock.core.designsystem.component.SettingsValueRow
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
@@ -68,6 +68,7 @@ import io.github.tweeter042.alarmclock.feature.integrations.ui.GroupDivider
 import io.github.tweeter042.alarmclock.feature.integrations.ui.HelpText
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
 import io.github.tweeter042.alarmclock.feature.integrations.ui.groupContentPadding
+import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded
 import io.github.tweeter042.alarmclock.feature.integrations.ui.thaiSafe
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -177,13 +178,21 @@ internal fun HolidaysRoute(navController: NavHostController) {
 internal fun HolidaysScreen(state: HolidaysUiState, actions: HolidaysActions, snackbar: SnackbarHostState? = null) {
     val f = rememberUiFormatters()
     val thai = state.language == AppLanguage.THAI
+    val listState = rememberLazyListState()
     IntegScaffold(
         title = stringResource(R.string.integ_holidays_title),
         onBack = actions.onBack,
         snackbarHostState = snackbar,
         testTag = HolidaysTestTags.LIST,
+        listState = listState,
         floatingActionButton = {
-            AppFab(icon = AppIcons.Add, contentDescription = stringResource(R.string.integ_holidays_add), onClick = actions.onAdd, text = stringResource(R.string.integ_holidays_add))
+            AppFab(
+                icon = AppIcons.Add,
+                contentDescription = stringResource(R.string.integ_holidays_add),
+                onClick = actions.onAdd,
+                text = stringResource(R.string.integ_holidays_add),
+                expanded = rememberFabExpanded(listState),
+            )
         },
     ) {
         item(key = "sources") { Sources(state, f, actions) }
@@ -241,8 +250,7 @@ private fun Sources(state: HolidaysUiState, f: UiFormatters, actions: HolidaysAc
             val last = state.lastImportAt?.let { stringResource(R.string.integ_holidays_last_import, f.duration.since((now - it).coerceAtLeast(0L))) }
                 ?: stringResource(R.string.integ_holidays_never_imported)
             AppListItem(
-                headline = stringResource(if (state.importing) R.string.integ_holidays_importing else R.string.integ_holidays_import_now),
-                supporting = last,
+                headline = if (state.importing) stringResource(R.string.integ_holidays_importing) else last,
                 leadingIcon = AppIcons.Refresh,
                 trailing = {
                     AppButton(
@@ -262,39 +270,31 @@ private fun Sources(state: HolidaysUiState, f: UiFormatters, actions: HolidaysAc
 private fun YearSwitcher(state: HolidaysUiState, f: UiFormatters, actions: HolidaysActions) {
     val tokens = AppTheme.tokens
     val on = state.holidays.count { it.enabled }
-    Column(Modifier.fillMaxWidth()) {
-        SectionHeader(
-            text = stringResource(R.string.integ_holidays_section_list, f.time.year(state.year)),
-            action = if (state.holidays.isNotEmpty()) {
-                {
-                    val text = stringResource(R.string.integ_holidays_count_on, f.time.number(on), f.time.number(state.holidays.size))
-                    Text(text, style = tokens.typography.labelMedium.thaiSafe(text), color = tokens.colors.onSurfaceVariant)
-                }
-            } else {
-                null
-            },
+    Row(Modifier.fillMaxWidth().padding(top = tokens.spacing.md), verticalAlignment = Alignment.CenterVertically) {
+        AppIconButton(
+            icon = AppIcons.ChevronLeft,
+            contentDescription = stringResource(R.string.integ_holidays_year_previous),
+            onClick = actions.onPreviousYear,
+            enabled = state.canGoBack,
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            AppIconButton(
-                icon = AppIcons.ChevronLeft,
-                contentDescription = stringResource(R.string.integ_holidays_year_previous),
-                onClick = actions.onPreviousYear,
-                enabled = state.canGoBack,
-            )
+        Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = f.time.year(state.year),
                 style = tokens.typography.headlineSmall,
                 color = tokens.colors.onBackground,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f).semantics { heading() },
             )
-            AppIconButton(
-                icon = AppIcons.ChevronRight,
-                contentDescription = stringResource(R.string.integ_holidays_year_next),
-                onClick = actions.onNextYear,
-                enabled = state.canGoForward,
-            )
+            if (state.holidays.isNotEmpty()) {
+                val count = stringResource(R.string.integ_holidays_count_on, f.time.number(on), f.time.number(state.holidays.size))
+                Text(count, style = tokens.typography.labelMedium.thaiSafe(count), color = tokens.colors.onSurfaceVariant, textAlign = TextAlign.Center)
+            }
         }
+        AppIconButton(
+            icon = AppIcons.ChevronRight,
+            contentDescription = stringResource(R.string.integ_holidays_year_next),
+            onClick = actions.onNextYear,
+            enabled = state.canGoForward,
+        )
     }
 }
 

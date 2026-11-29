@@ -29,10 +29,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
+import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCardVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppConfirmDialog
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppIconButton
-import io.github.tweeter042.alarmclock.core.designsystem.component.AppIconButtonVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppLinearProgress
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSegmentedButtons
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSlider
@@ -213,18 +213,17 @@ internal fun LocationAlarmEditScreen(
                             Modifier.fillMaxSize(),
                         )
                     }
-                    AppIconButton(
-                        icon = AppIcons.Location,
-                        contentDescription = stringResource(R.string.integ_map_my_location),
-                        onClick = actions.onUseCurrentLocation,
-                        variant = AppIconButtonVariant.Filled,
-                        enabled = !state.locating,
-                        modifier = Modifier.align(Alignment.TopEnd).padding(tokens.spacing.sm),
-                    )
                 }
+                AppButton(
+                    text = stringResource(if (state.locating) R.string.integ_map_locating else R.string.integ_map_my_location),
+                    onClick = actions.onUseCurrentLocation,
+                    variant = AppButtonVariant.Tonal,
+                    leadingIcon = AppIcons.Location,
+                    enabled = !state.locating,
+                    modifier = Modifier.fillMaxWidth().padding(top = tokens.spacing.md),
+                )
                 if (state.locating) {
                     AppLinearProgress(progress = null, modifier = Modifier.fillMaxWidth().padding(top = tokens.spacing.xs))
-                    HelpText(stringResource(R.string.integ_map_locating))
                 } else if (state.locateFailed) {
                     HelpText(stringResource(R.string.integ_location_current_failed), color = tokens.colors.error)
                 }

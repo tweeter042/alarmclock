@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -69,6 +70,8 @@ import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusLine
 import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.integrations.ui.distanceText
 import io.github.tweeter042.alarmclock.feature.integrations.ui.thaiSafe
+import io.github.tweeter042.alarmclock.feature.integrations.ui.calendar.timeWindowText
+import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded
 import io.github.tweeter042.alarmclock.feature.integrations.ui.toneColor
 
 internal object LocationTestTags {
@@ -184,13 +187,21 @@ internal fun LocationAlarmsRoute(navController: NavHostController) {
 @Composable
 internal fun LocationAlarmsScreen(state: LocationAlarmsUiState, permissions: LocationPermissionState, actions: LocationAlarmsActions) {
     val f = rememberUiFormatters()
+    val listState = rememberLazyListState()
     IntegScaffold(
         title = stringResource(R.string.integ_location_title),
         onBack = actions.onBack,
         testTag = LocationTestTags.LIST,
+        listState = listState,
         floatingActionButton = {
             if (state.alarms.isNotEmpty()) {
-                AppFab(icon = AppIcons.Add, contentDescription = stringResource(R.string.integ_location_add), onClick = actions.onAdd, text = stringResource(R.string.integ_location_add))
+                AppFab(
+                    icon = AppIcons.Add,
+                    contentDescription = stringResource(R.string.integ_location_add),
+                    onClick = actions.onAdd,
+                    text = stringResource(R.string.integ_location_add),
+                    expanded = rememberFabExpanded(listState),
+                )
             }
         },
     ) {
@@ -355,13 +366,5 @@ internal fun locationSummaryLines(alarm: LocationAlarm, f: UiFormatters): List<S
     val trigger = stringResource(if (alarm.trigger == GeofenceTrigger.ENTER) R.string.integ_location_trigger_enter else R.string.integ_location_trigger_exit)
     var first = stringResource(R.string.integ_dot_join, trigger, distanceText(alarm.radiusMeters, f))
     if (alarm.oneShot) first = stringResource(R.string.integ_dot_join, first, stringResource(R.string.integ_location_once))
-    val from = alarm.activeFrom
-    val to = alarm.activeTo
-    val window = when {
-        from != null && to != null -> stringResource(R.string.integ_time_range, f.time.time(from), f.time.time(to))
-        from != null -> stringResource(R.string.integ_calendar_rule_not_before, f.time.time(from))
-        to != null -> stringResource(R.string.integ_calendar_rule_not_after, f.time.time(to))
-        else -> null
-    }
-    return listOfNotNull(first, window)
+    return listOfNotNull(first, timeWindowText(alarm.activeFrom, alarm.activeTo, f))
 }

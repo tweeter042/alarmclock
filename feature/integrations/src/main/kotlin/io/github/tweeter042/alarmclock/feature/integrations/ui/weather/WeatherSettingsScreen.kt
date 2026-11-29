@@ -144,7 +144,7 @@ internal fun WeatherSettingsScreen(state: WeatherUiState, locationGranted: Boole
             item(key = "hours") { NextHours(state.hourly, f) }
         }
         item(key = "general") {
-            Group(title = stringResource(R.string.integ_weather_section_general)) {
+            Group(title = null) {
                 SettingsSwitchRow(
                     title = stringResource(R.string.integ_weather_enabled),
                     summary = stringResource(R.string.integ_weather_enabled_summary),

@@ -193,7 +193,7 @@ internal class WeatherSettingsViewModel(
 
     private companion object {
         const val MIN_QUERY = 2
-        const val HOURS_SHOWN = 6
+        const val HOURS_SHOWN = 5
         const val HOUR = 60L * 60 * 1000
         const val AUTO_REFRESH_AGE_MILLIS = 30L * 60 * 1000
     }

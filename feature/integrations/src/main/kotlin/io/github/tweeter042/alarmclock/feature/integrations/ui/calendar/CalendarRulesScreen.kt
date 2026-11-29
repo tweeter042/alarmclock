@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccen
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
@@ -41,6 +43,7 @@ import io.github.tweeter042.alarmclock.feature.integrations.R
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarOccurrence
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
 import io.github.tweeter042.alarmclock.feature.integrations.ui.InfoCard
+import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded
 import io.github.tweeter042.alarmclock.feature.integrations.ui.thaiSafe
 
 internal object CalendarTestTags {
@@ -87,13 +90,21 @@ internal fun CalendarRulesRoute(navController: NavHostController) {
 @Composable
 internal fun CalendarRulesScreen(state: CalendarRulesUiState, actions: CalendarRulesActions) {
     val f = rememberUiFormatters()
+    val listState = rememberLazyListState()
     IntegScaffold(
         title = stringResource(R.string.integ_calendar_rules_title),
         onBack = actions.onBack,
         testTag = CalendarTestTags.RULES,
+        listState = listState,
         floatingActionButton = {
             if (state.rules.isNotEmpty()) {
-                AppFab(icon = AppIcons.Add, contentDescription = stringResource(R.string.integ_calendar_add), onClick = actions.onAdd, text = stringResource(R.string.integ_calendar_add))
+                AppFab(
+                    icon = AppIcons.Add,
+                    contentDescription = stringResource(R.string.integ_calendar_add),
+                    onClick = actions.onAdd,
+                    text = stringResource(R.string.integ_calendar_add),
+                    expanded = rememberFabExpanded(listState),
+                )
             }
         },
     ) {
@@ -151,7 +162,7 @@ private fun RuleCard(rule: CalendarAlarmRule, next: CalendarOccurrence?, f: UiFo
     }
 }
 
-/** "1 h before the first event · Weekdays", "Between 05:00 and 11:00 · Events with “Flight”". */
+/** "1 h before the first event", "Weekdays · 05:30–10:30", "Events with “Flight”". */
 @Composable
 internal fun ruleSummaryLines(rule: CalendarAlarmRule, f: UiFormatters): List<String> {
     val before = if (rule.minutesBefore <= 0) {
@@ -159,21 +170,23 @@ internal fun ruleSummaryLines(rule: CalendarAlarmRule, f: UiFormatters): List<St
     } else {
         stringResource(R.string.integ_calendar_rule_before, f.duration.duration(rule.minutesBefore * 60_000L))
     }
-    val first = stringResource(R.string.integ_dot_join, before, f.repeat.weekly(rule.days))
-    val earliest = rule.earliest
-    val latest = rule.latest
-    val window = when {
-        earliest != null && latest != null -> stringResource(R.string.integ_calendar_rule_window, f.time.time(earliest), f.time.time(latest))
-        earliest != null -> stringResource(R.string.integ_calendar_rule_not_before, f.time.time(earliest))
-        latest != null -> stringResource(R.string.integ_calendar_rule_not_after, f.time.time(latest))
-        else -> null
-    }
+    val days = f.repeat.weekly(rule.days)
+    val window = timeWindowText(rule.earliest, rule.latest, f)
     val keyword = rule.keyword.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.integ_calendar_rule_keyword_summary, it) }
-    val second = when {
-        window != null && keyword != null -> stringResource(R.string.integ_dot_join, window, keyword)
-        else -> window ?: keyword
-    }
-    return listOfNotNull(first, second)
+    return listOfNotNull(
+        before,
+        if (window != null) stringResource(R.string.integ_dot_join, days, window) else days,
+        keyword,
+    )
+}
+
+/** "05:30–10:30", "from 05:30", "until 10:30" or null. */
+@Composable
+internal fun timeWindowText(from: AlarmTime?, until: AlarmTime?, f: UiFormatters): String? = when {
+    from != null && until != null -> stringResource(R.string.integ_time_range, f.time.time(from), f.time.time(until))
+    from != null -> stringResource(R.string.integ_calendar_rule_from, f.time.time(from))
+    until != null -> stringResource(R.string.integ_calendar_rule_until, f.time.time(until))
+    else -> null
 }
 
 @Composable

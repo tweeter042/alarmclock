@@ -83,7 +83,7 @@
     <string name="integ_change">Change</string>
     <string name="integ_retry">Try again</string>
     <string name="integ_any_time">Any time</string>
-    <string name="integ_list_separator">, </string>
+    <string name="integ_list_separator">", "</string>
     <string name="integ_dot_join">%1$s · %2$s</string>
     <string name="integ_time_range">%1$s–%2$s</string>
     <string name="integ_place_admin_country">%1$s, %2$s</string>
@@ -124,9 +124,8 @@
     <string name="integ_weather_refreshing">Updating…</string>
     <string name="integ_weather_your_location">Your location</string>
     <string name="integ_weather_next_hours">Next hours</string>
-    <string name="integ_weather_section_general">Weather</string>
     <string name="integ_weather_enabled">Use weather</string>
-    <string name="integ_weather_enabled_summary">Shown on the ring screen, read in the morning briefing and used by weather-adjusted alarms</string>
+    <string name="integ_weather_enabled_summary">Ring screen, morning briefing and weather-adjusted alarms</string>
     <string name="integ_weather_section_location">Location</string>
     <string name="integ_weather_mode_device">Where I am</string>
     <string name="integ_weather_mode_manual">A chosen place</string>
@@ -169,7 +168,6 @@
         <item quantity="other">Imported %d holidays</item>
     </plurals>
     <string name="integ_holidays_lunar_note">Lunar holidays (Makha Bucha, Visakha Bucha, Asanha Bucha, the start of Buddhist Lent) and substitution days move every year. They come from a holiday calendar such as Google’s “Holidays in Thailand”: choose it above, then import.</string>
-    <string name="integ_holidays_section_list">Holidays in %1$s</string>
     <string name="integ_holidays_count_on">%1$s of %2$s on</string>
     <string name="integ_holiday_source_builtin">Built-in</string>
     <string name="integ_holiday_source_calendar">Calendar</string>
@@ -202,9 +200,8 @@
     <string name="integ_calendar_rule_untitled">Calendar alarm</string>
     <string name="integ_calendar_rule_before">%1$s before the first event</string>
     <string name="integ_calendar_rule_at_start">When the first event starts</string>
-    <string name="integ_calendar_rule_window">Between %1$s and %2$s</string>
-    <string name="integ_calendar_rule_not_before">Not before %1$s</string>
-    <string name="integ_calendar_rule_not_after">Not after %1$s</string>
+    <string name="integ_calendar_rule_from">from %1$s</string>
+    <string name="integ_calendar_rule_until">until %1$s</string>
     <string name="integ_calendar_rule_keyword_summary">Events with “%1$s”</string>
     <string name="integ_calendar_rule_next">Next: %1$s · %2$s</string>
     <string name="integ_calendar_rule_no_next">No alarm in the next two days</string>
