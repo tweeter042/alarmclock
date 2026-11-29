@@ -31,7 +31,11 @@
             android:theme="@style/Theme.AlarmClock.Splash"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- App icon variants (AppIconVariant.aliasSuffix). Only Default is enabled initially. -->
+        <!--
+            App icon variants (AppIconVariant.aliasSuffix). Only Default is enabled initially.
+            Every alias carries the static app shortcuts (feature:widgets res/xml/widget_shortcuts):
+            the launcher shows those of the enabled alias.
+        -->
         <activity-alias
             android:name=".launcher.Default"
             android:enabled="true"
@@ -43,6 +47,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/widget_shortcuts" />
         </activity-alias>
 
         <!-- Alternative icons (core:designsystem res/mipmap-anydpi/ic_launcher_alt_<id>). -->
@@ -57,6 +64,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/widget_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -70,6 +80,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/widget_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -83,6 +96,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/widget_shortcuts" />
         </activity-alias>
 
         <!--

@@ -14,6 +14,8 @@ import io.github.tweeter042.alarmclock.feature.clock.notification.ClockNotificat
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServicesHost
 import io.github.tweeter042.alarmclock.feature.settings.backup.AutoBackupScheduler
+import io.github.tweeter042.alarmclock.feature.widgets.WidgetsApi
+import io.github.tweeter042.alarmclock.widgets.WidgetSettingsSync
 import kotlinx.coroutines.launch
 
 /**
@@ -57,6 +59,9 @@ class AlarmClockApplication :
         // Direct Boot safe and returns immediately (waits for the first unlock itself): geofences,
         // the periodic weather refresh and the weekly holiday calendar import.
         graph.integrations.start()
+        // Direct Boot safe (device-protected settings; refreshAll waits for the first unlock): idle
+        // widgets, tiles, shortcut labels and picker previews follow theme, region and contrast.
+        WidgetSettingsSync.start(appGraph.appScope, appGraph.settings) { WidgetsApi.refreshAll(this@AlarmClockApplication) }
         if (isUserUnlocked()) {
             syncLanguage()
             // Keeps the automatic-backup job in line with the settings (also after a restore).

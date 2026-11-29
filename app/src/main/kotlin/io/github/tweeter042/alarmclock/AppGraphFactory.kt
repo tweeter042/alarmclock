@@ -42,11 +42,13 @@ import io.github.tweeter042.alarmclock.engine.WidgetRefreshHooks
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedDependencies
 import io.github.tweeter042.alarmclock.feature.connected.ConnectedServices
 import io.github.tweeter042.alarmclock.feature.integrations.IntegrationServices
+import io.github.tweeter042.alarmclock.feature.widgets.WidgetsApi
 import io.github.tweeter042.alarmclock.icon.AppIconSwitcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -106,7 +108,8 @@ object AppGraphFactory {
             buildInfo = buildInfo,
             appScope = appScope,
             data = data,
-            appIcons = AppIconSwitcher(app),
+            // Dynamic shortcuts belong to the enabled launcher alias: republish them after a switch.
+            appIcons = AppIconSwitcher(app) { appScope.launch { WidgetsApi.refreshAll(app) } },
             alarmEngine = engine,
             reliability = DefaultReliabilityChecker(app, data, engine, connected.wear),
             integrations = integrations,

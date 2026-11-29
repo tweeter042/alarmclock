@@ -77,4 +77,14 @@ class AppIconSwitcherTest {
         }
         assertEquals(AppIconVariant.DEFAULT, switcher.current())
     }
+
+    @Test
+    fun everySwitchIsReportedOnceTheNewAliasIsEnabled() {
+        val enabledWhenReported = mutableListOf<AppIconVariant>()
+        lateinit var switcher: AppIconSwitcher
+        switcher = AppIconSwitcher(context) { enabledWhenReported += switcher.current() }
+        switcher.set(AppIconVariant.NEON)
+        switcher.set(AppIconVariant.DEFAULT)
+        assertEquals(listOf(AppIconVariant.NEON, AppIconVariant.DEFAULT), enabledWhenReported)
+    }
 }

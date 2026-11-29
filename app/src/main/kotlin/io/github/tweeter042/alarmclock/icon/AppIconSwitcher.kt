@@ -14,8 +14,11 @@ import io.github.tweeter042.alarmclock.core.model.theme.AppIconVariant
  *
  * The chosen alias is enabled before the others are disabled, so the app never has zero launcher
  * entries. `DONT_KILL_APP` keeps the app running; the launcher refreshes after a few seconds.
+ *
+ * [onSwitched] runs after every switch: dynamic app shortcuts belong to the enabled alias and are
+ * republished there (the app passes `WidgetsApi.refreshAll` on the app scope).
  */
-class AppIconSwitcher(context: Context) : AppIconController {
+class AppIconSwitcher(context: Context, private val onSwitched: () -> Unit = {}) : AppIconController {
     private val packageName = context.packageName
     private val packageManager = context.applicationContext?.packageManager ?: context.packageManager
 
@@ -41,6 +44,8 @@ class AppIconSwitcher(context: Context) : AppIconController {
             // SecurityException / IllegalArgumentException: keep whatever icon is active.
             Log.w(TAG, "Could not switch the app icon (${e.javaClass.simpleName})")
         }
+        // Also after a partial failure: the refresh compares with what the launcher has.
+        onSwitched()
     }
 
     /** The alias component of [variant]. */
