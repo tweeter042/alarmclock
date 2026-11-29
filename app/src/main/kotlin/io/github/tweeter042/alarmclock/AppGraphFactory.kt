@@ -114,7 +114,9 @@ object AppGraphFactory {
                 briefing = integrations.briefing,
                 weather = integrations.weather,
                 holidays = integrations.holidayProvider,
-                calendar = integrations.calendar,
+                // Throws when the calendar cannot be read (e.g. before the first unlock), so the
+                // engine keeps the calendar alarms it planned instead of dropping them.
+                calendar = integrations.engineCalendar,
                 wear = connected.wear,
                 music = connected.music,
             ),
