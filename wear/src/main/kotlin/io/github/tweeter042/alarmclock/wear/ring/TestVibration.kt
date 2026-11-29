@@ -122,9 +122,9 @@ class TestVibrationActivity : ComponentActivity() {
         private const val EXTRA_TITLE = "title"
         private const val EXTRA_UNTIL_ELAPSED = "until_elapsed"
 
+        /** For the notification's PendingIntents (its own task: see taskAffinity in the manifest). */
         fun intent(context: Context, title: String, untilElapsed: Long): Intent = Intent(context, TestVibrationActivity::class.java)
             .putExtra(EXTRA_TITLE, title)
             .putExtra(EXTRA_UNTIL_ELAPSED, untilElapsed)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)
     }
 }
