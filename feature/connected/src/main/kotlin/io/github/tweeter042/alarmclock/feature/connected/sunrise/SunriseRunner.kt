@@ -26,7 +26,10 @@ internal sealed interface SunriseOutcome {
     /** Reached the maximum (at the alarm time, or early because the alarm started ringing). */
     data object Completed : SunriseOutcome
 
-    /** Stopped: the occurrence no longer rings (dismissed in advance, skipped, disabled, deleted). */
+    /**
+     * Stopped: the occurrence no longer rings (dismissed in advance, skipped, disabled, deleted) or
+     * the user stopped its sunrise. The lights stay as they are.
+     */
     data object NoLongerPending : SunriseOutcome
 
     /** SmartThings could not be used (credentials, or several steps in a row failed everywhere). */
