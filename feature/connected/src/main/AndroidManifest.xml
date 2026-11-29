@@ -1,3 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    SmartThings, the Galaxy Watch bridge (phone side), Health Connect and music apps. Nothing in
+    here is on the ring path: every component may be missing or fail and alarms still ring.
+    All components run in the default process (Room and DataStore notify per process).
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- SmartThings cloud API (api.smartthings.com) and OAuth (auth-global.api.smartthings.com). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Sunrise lights: a short foreground service keeps network access while the phone dozes. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- The sunrise notification and "lights / scene did not work" notices. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Health Connect: sleep sessions and stages, read only. -->
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+
+    <queries>
+        <!-- Health Connect (a separate app before Android 14) and Samsung Health (its sleep source). -->
+        <package android:name="com.google.android.apps.healthdata" />
+        <package android:name="com.sec.android.app.shealth" />
+        <!-- Music apps offered after dismissing (MusicApps.KNOWN). -->
+        <package android:name="com.spotify.music" />
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.sec.android.app.music" />
+        <package android:name="com.tencent.ibg.joox" />
+        <package android:name="com.apple.android.music" />
+        <package android:name="com.amazon.mp3" />
+        <package android:name="deezer.android.app" />
+        <package android:name="com.aspiro.tidal" />
+        <package android:name="com.soundcloud.android" />
+        <!-- Other music players. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_MUSIC" />
+        </intent>
+        <!-- Spotify's media browser service (experimental alarm playback). -->
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
+        </intent>
+        <!-- Health Connect's settings screens. -->
+        <intent>
+            <action android:name="androidx.health.ACTION_HEALTH_CONNECT_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.health.connect.action.HEALTH_HOME_SETTINGS" />
+        </intent>
+    </queries>
+
+    <application>
+
+        <!-- Sunrise lights (SmartThings) before an alarm; started from the SUNRISE_START pre-alarm. -->
+        <service
+            android:name=".sunrise.SunriseLightsService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="sunrise_lights" />
+        </service>
+
+        <!-- Galaxy Watch → phone messages (snooze, dismiss, smart wake, sync, alarm switch, nap). -->
+        <service
+            android:name=".wear.PhoneWearListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/alarmclock"
+                    android:scheme="wear" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
+                <data
+                    android:host="*"
+                    android:path="/alarmclock_watch"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
+
+        <!--
+            SmartThings OAuth redirect. Exported for the browser; the code is only used when the
+            redirect's state matches the sign-in this app started.
+        -->
+        <activity
+            android:name=".ui.smartthings.SmartThingsOAuthActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/conn_st_title"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="smartthings-oauth"
+                    android:scheme="io.github.tweeter042.alarmclock" />
+            </intent-filter>
+        </activity>
+
+        <!-- Health Connect's "why does this app need access" link (privacy rationale). -->
+        <activity
+            android:name=".ui.health.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:label="@string/conn_health_privacy_screen_title">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Android 14+: the same explanation from the system's permission usage screen. -->
+        <activity-alias
+            android:name=".ui.health.ViewPermissionUsageActivity"
+            android:exported="true"
+            android:label="@string/conn_health_privacy_screen_title"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE"
+            android:targetActivity=".ui.health.HealthPermissionsRationaleActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+    </application>
 </manifest>

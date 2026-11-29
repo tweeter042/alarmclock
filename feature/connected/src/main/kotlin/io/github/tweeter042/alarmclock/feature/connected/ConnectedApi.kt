@@ -1,13 +1,18 @@
 package io.github.tweeter042.alarmclock.feature.connected
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.tweeter042.alarmclock.core.model.alarm.OpenAppTarget
 import io.github.tweeter042.alarmclock.core.model.service.SmartScene
+import io.github.tweeter042.alarmclock.feature.connected.ui.pickers.DevicePickerImpl
+import io.github.tweeter042.alarmclock.feature.connected.ui.pickers.MusicPickerImpl
+import io.github.tweeter042.alarmclock.feature.connected.ui.pickers.ScenePickerImpl
 
 /*
  * PUBLIC API of :feature:connected used by other modules. Signatures are FROZEN.
+ *
+ * Each picker is a compact field (current choice + hint) that opens a bottom sheet. They read
+ * `LocalAppGraph` (smartHome / music), so they work anywhere inside `AlarmClockAppRoot`.
  */
 
 /** Pick a SmartThings scene (or none). Shows a "Set up SmartThings" link if not configured. */
@@ -18,7 +23,7 @@ fun SmartThingsScenePicker(
     onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Text("SmartThingsScenePicker", modifier)
+    ScenePickerImpl(selectedSceneId, onSelected, onOpenSetup, modifier)
 }
 
 /**
@@ -32,7 +37,7 @@ fun SmartThingsDevicePicker(
     onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Text("SmartThingsDevicePicker", modifier)
+    DevicePickerImpl(selectedDeviceIds, requiredCapability, onChange, onOpenSetup, modifier)
 }
 
 /** Pick an installed music app (+ optional playlist link) to open after dismissing. */
@@ -42,5 +47,5 @@ fun MusicAppPicker(
     onSelected: (OpenAppTarget?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Text("MusicAppPicker", modifier)
+    MusicPickerImpl(selected, onSelected, modifier)
 }
