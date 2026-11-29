@@ -113,6 +113,18 @@ class WearScreenshotTest {
     }
 
     @Test
+    @Config(fontScale = 2.0f)
+    fun homeLargeText() = compose.shoot("wear_home_large_text", ThemeId.MINIMAL) {
+        HomeScreen(home(), allowed, HomeActions())
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun ringLargeText() = compose.shoot("wear_ring_large_text", ThemeId.MINIMAL) {
+        RingScreen(ring(), DismissMode.Direct, use24h = true, now = { Fixtures.tomorrowAt(6, 30) }, onSnooze = {}, onDismiss = {})
+    }
+
+    @Test
     fun homeNotSynced() = compose.shoot("wear_home_not_synced", ThemeId.MINIMAL) {
         HomeScreen(HomeUiState(loaded = true, synced = false, now = now), allowed.copy(notifications = false), HomeActions())
     }

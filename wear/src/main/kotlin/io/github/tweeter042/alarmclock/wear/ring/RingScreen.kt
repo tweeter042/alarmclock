@@ -29,13 +29,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.FilledIconButton
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.FilledTonalIconButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButtonDefaults
@@ -133,6 +136,22 @@ fun RingScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
+                } else if (LocalDensity.current.fontScale > LARGE_TEXT_SCALE) {
+                    // Large text: full-width buttons whose labels can wrap (scroll for the second).
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = { Icon(Icons.Rounded.AlarmOff, contentDescription = null) },
+                        label = { Text(dismissLabel, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    )
+                    if (canSnooze) {
+                        FilledTonalButton(
+                            onClick = onSnooze,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            icon = { Icon(Icons.Rounded.Snooze, contentDescription = null) },
+                            label = { Text(snoozeDescription, maxLines = 3, overflow = TextOverflow.Ellipsis) },
+                        )
+                    }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
                         if (canSnooze) RoundAction(Icons.Rounded.Snooze, snoozeLabel, snoozeDescription, filled = false, onClick = onSnooze)
@@ -177,7 +196,7 @@ private fun RoundAction(icon: ImageVector, label: String, description: String, f
         }
         Text(
             text = label,
-            modifier = Modifier.padding(top = 2.dp).widthIn(max = IconButtonDefaults.LargeButtonSize + 16.dp),
+            modifier = Modifier.padding(top = 2.dp).widthIn(max = IconButtonDefaults.LargeButtonSize + 28.dp),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -186,3 +205,6 @@ private fun RoundAction(icon: ImageVector, label: String, description: String, f
         )
     }
 }
+
+/** Above this font scale the two round buttons become full-width buttons. */
+private const val LARGE_TEXT_SCALE = 1.3f

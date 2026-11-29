@@ -6,15 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
@@ -32,10 +35,21 @@ fun rememberWatchText(): WatchText {
 
 /**
  * A big clock time in the theme's clock colour and face; the 12-hour marker is set smaller next
- * to it.
+ * to it. Already display-sized, it grows at most [MAX_CLOCK_FONT_SCALE] with large text so it
+ * still fits the round screen.
  */
 @Composable
 fun BigTime(time: ClockTime, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.displayMedium) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_CLOCK_FONT_SCALE))) {
+        BigTimeText(time, modifier, style)
+    }
+}
+
+private const val MAX_CLOCK_FONT_SCALE = 1.15f
+
+@Composable
+private fun BigTimeText(time: ClockTime, modifier: Modifier, style: TextStyle) {
     val look = LocalWearLook.current
     Row(modifier = modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.Center) {
         Text(
