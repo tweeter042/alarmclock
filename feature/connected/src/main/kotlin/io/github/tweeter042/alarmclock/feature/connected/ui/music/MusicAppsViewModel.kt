@@ -7,6 +7,7 @@ import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.feature.connected.internal.catching
 import io.github.tweeter042.alarmclock.feature.connected.music.MusicApps
 import io.github.tweeter042.alarmclock.feature.connected.music.MusicSetup
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ internal data class MusicAppsUiState(
 internal class MusicAppsViewModel(
     private val launcher: MusicLauncher,
     private val setup: MusicSetup?,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(MusicAppsUiState())
@@ -43,10 +45,10 @@ internal class MusicAppsViewModel(
 
     fun refresh() {
         viewModelScope.launch {
-            val apps = withContext(Dispatchers.IO) { catching { launcher.installedTargets() }.getOrDefault(emptyList()) }
+            val apps = withContext(io) { catching { launcher.installedTargets() }.getOrDefault(emptyList()) }
             val installed = apps.map { it.packageName }.toSet()
             val spotify = MusicApps.SPOTIFY in installed || setup?.isInstalled(MusicApps.SPOTIFY) == true
-            val service = spotify && withContext(Dispatchers.IO) { catching { setup?.spotifyPlaybackPossible() == true }.getOrDefault(false) }
+            val service = spotify && withContext(io) { catching { setup?.spotifyPlaybackPossible() == true }.getOrDefault(false) }
             mutableState.update {
                 it.copy(
                     loaded = true,

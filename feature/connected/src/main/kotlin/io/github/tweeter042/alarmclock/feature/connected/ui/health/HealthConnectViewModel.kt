@@ -8,6 +8,7 @@ import io.github.tweeter042.alarmclock.core.model.service.SleepSessionInfo
 import io.github.tweeter042.alarmclock.core.model.service.SleepStageType
 import io.github.tweeter042.alarmclock.feature.connected.internal.catching
 import io.github.tweeter042.alarmclock.feature.connected.ui.common.Load
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +38,7 @@ internal class HealthConnectViewModel(
     private val source: HealthSleepSource,
     private val samsungHealthInstalled: () -> Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(HealthConnectUiState())
@@ -49,7 +51,7 @@ internal class HealthConnectViewModel(
     /** Re-checks availability and permission (after returning from Health Connect), then reads the latest sleep. */
     fun refresh() {
         viewModelScope.launch {
-            val availability = withContext(Dispatchers.IO) { catching { source.availability() }.getOrDefault(HealthAvailability.NOT_SUPPORTED) }
+            val availability = withContext(io) { catching { source.availability() }.getOrDefault(HealthAvailability.NOT_SUPPORTED) }
             val permitted = availability == HealthAvailability.AVAILABLE && catching { source.hasPermissions() }.getOrDefault(false)
             val samsung = catching { samsungHealthInstalled() }.getOrDefault(false)
             mutableState.update { it.copy(availability = availability, permitted = permitted, samsungHealthInstalled = samsung) }
