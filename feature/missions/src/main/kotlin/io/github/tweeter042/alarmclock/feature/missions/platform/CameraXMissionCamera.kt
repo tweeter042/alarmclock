@@ -10,6 +10,7 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
+import androidx.camera.core.TorchState
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -51,6 +53,7 @@ internal object CameraXMissionCamera : MissionCamera {
     override fun CodeScanner(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         onCodes: (List<ScannedCode>) -> Unit,
         onError: (Throwable) -> Unit,
         modifier: Modifier,
@@ -80,6 +83,7 @@ internal object CameraXMissionCamera : MissionCamera {
             useCase = CameraController.IMAGE_ANALYSIS,
             torchOn = torchOn,
             onTorchAvailable = onTorchAvailable,
+            onTorchChanged = onTorchChanged,
             analyzer = analyzer,
             captureState = null,
             onError = { currentOnError(it) },
@@ -91,6 +95,7 @@ internal object CameraXMissionCamera : MissionCamera {
     override fun PhotoCamera(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         captureState: PhotoCaptureState,
         onError: (Throwable) -> Unit,
         modifier: Modifier,
@@ -99,6 +104,7 @@ internal object CameraXMissionCamera : MissionCamera {
             useCase = CameraController.IMAGE_CAPTURE,
             torchOn = torchOn,
             onTorchAvailable = onTorchAvailable,
+            onTorchChanged = onTorchChanged,
             analyzer = null,
             captureState = captureState,
             onError = onError,
@@ -112,6 +118,7 @@ private fun CameraXPreview(
     useCase: Int,
     torchOn: Boolean,
     onTorchAvailable: (Boolean) -> Unit,
+    onTorchChanged: (Boolean) -> Unit,
     analyzer: ImageAnalysis.Analyzer?,
     captureState: PhotoCaptureState?,
     onError: (Throwable) -> Unit,
@@ -121,6 +128,7 @@ private fun CameraXPreview(
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnError by rememberUpdatedState(onError)
     val currentOnTorch by rememberUpdatedState(onTorchAvailable)
+    val currentOnTorchChanged by rememberUpdatedState(onTorchChanged)
     val controller = remember { LifecycleCameraController(context) }
     // A shared pool that is never shut down, so a late camera callback can never be rejected.
     val worker = remember { Dispatchers.Default.asExecutor() }
@@ -160,8 +168,23 @@ private fun CameraXPreview(
         }
     }
 
+    // The light's real state: it goes off whenever the camera closes (screen off, app hidden).
+    DisposableEffect(controller, lifecycleOwner) {
+        val observer = Observer<Int> { state -> currentOnTorchChanged(state == TorchState.ON) }
+        controller.torchState.observe(lifecycleOwner, observer)
+        onDispose { controller.torchState.removeObserver(observer) }
+    }
+
     LaunchedEffect(controller, torchOn) {
-        runCatching { controller.enableTorch(torchOn) }
+        val request = runCatching { controller.enableTorch(torchOn) }.getOrNull()
+        if (request == null) {
+            if (torchOn) currentOnTorchChanged(false)
+            return@LaunchedEffect
+        }
+        // The camera is not running (yet): the light stays off, and the button says so.
+        request.addListener({
+            if (torchOn && runCatching { request.get() }.isFailure) currentOnTorchChanged(false)
+        }, ContextCompat.getMainExecutor(context))
     }
 
     if (captureState != null) {

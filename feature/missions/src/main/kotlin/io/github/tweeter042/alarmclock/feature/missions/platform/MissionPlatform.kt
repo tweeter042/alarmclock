@@ -66,13 +66,20 @@ class CameraUnavailableException : IllegalStateException("The camera is not read
 /** Longest side of photos kept for labeling and as reference pictures. */
 const val MAX_PHOTO_DIMENSION: Int = 1280
 
-/** Camera previews. The Android implementation uses CameraX; tests draw a placeholder. */
+/**
+ * Camera previews. The Android implementation uses CameraX; tests draw a placeholder.
+ *
+ * [torchOn][CodeScanner] is the light the user asked for. [onTorchChanged] reports whether it
+ * is really on: the camera switches it off when it closes (screen off, app in the background),
+ * so the light button never shows the wrong state.
+ */
 interface MissionCamera {
     /** Live preview that reports every QR code / barcode it sees. */
     @Composable
     fun CodeScanner(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         onCodes: (List<ScannedCode>) -> Unit,
         onError: (Throwable) -> Unit,
         modifier: Modifier,
@@ -83,6 +90,7 @@ interface MissionCamera {
     fun PhotoCamera(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         captureState: PhotoCaptureState,
         onError: (Throwable) -> Unit,
         modifier: Modifier,

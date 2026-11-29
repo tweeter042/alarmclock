@@ -166,6 +166,7 @@ class FakeMissionCamera(private val photo: () -> Bitmap = { Bitmap.createBitmap(
     override fun CodeScanner(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         onCodes: (List<ScannedCode>) -> Unit,
         onError: (Throwable) -> Unit,
         modifier: Modifier,
@@ -182,6 +183,7 @@ class FakeMissionCamera(private val photo: () -> Bitmap = { Bitmap.createBitmap(
     override fun PhotoCamera(
         torchOn: Boolean,
         onTorchAvailable: (Boolean) -> Unit,
+        onTorchChanged: (Boolean) -> Unit,
         captureState: PhotoCaptureState,
         onError: (Throwable) -> Unit,
         modifier: Modifier,

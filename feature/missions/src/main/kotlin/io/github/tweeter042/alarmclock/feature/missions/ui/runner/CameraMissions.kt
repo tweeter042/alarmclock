@@ -144,6 +144,7 @@ private fun BarcodeScannerContent(
         platform.camera.CodeScanner(
             torchOn = torchOn,
             onTorchAvailable = { torchAvailable = it },
+            onTorchChanged = { torchOn = it },
             onCodes = { codes: List<ScannedCode> ->
                 if (done) return@CodeScanner
                 currentEvents.onInteraction()
@@ -285,6 +286,7 @@ private fun PhotoCaptureContent(
         platform.camera.PhotoCamera(
             torchOn = torchOn,
             onTorchAvailable = { torchAvailable = it },
+            onTorchChanged = { torchOn = it },
             captureState = captureState,
             onError = { onCameraError() },
             modifier = Modifier.fillMaxSize(),

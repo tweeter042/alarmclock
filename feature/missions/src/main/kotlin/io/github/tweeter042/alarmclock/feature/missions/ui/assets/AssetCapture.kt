@@ -79,6 +79,7 @@ internal fun CodeScanScreen(
         platform.camera.CodeScanner(
             torchOn = torchOn,
             onTorchAvailable = { torchAvailable = it },
+            onTorchChanged = { torchOn = it },
             onCodes = { codes -> codes.firstOrNull()?.let(onCode) },
             onError = { failed = true },
             modifier = Modifier.fillMaxSize(),
@@ -130,6 +131,7 @@ internal fun ObjectCaptureScreen(
         platform.camera.PhotoCamera(
             torchOn = torchOn,
             onTorchAvailable = { torchAvailable = it },
+            onTorchChanged = { torchOn = it },
             captureState = captureState,
             onError = { failed = true },
             modifier = Modifier.fillMaxSize(),
