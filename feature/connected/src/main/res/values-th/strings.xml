@@ -148,7 +148,7 @@
     <!-- Galaxy Watch screen -->
     <string name="conn_watch_title">Galaxy Watch</string>
     <string name="conn_watch_intro_title">การปลุกบนข้อมือ</string>
-    <string name="conn_watch_intro_body">นาฬิกาจะได้รับรายการปลุกและดังได้เอง แม้โทรศัพท์จะอยู่ไกล เลื่อนหรือปิดปลุกจากเครื่องไหนก็ได้</string>
+    <string name="conn_watch_intro_body">นาฬิกาจะได้รับรายการปลุกและดังได้เอง แม้โทรศัพท์จะอยู่ไกล เลื่อนหรือปิดปลุกจากเครื่องไหนก็ได้ และใช้ตัว&#x2060;จับ&#x2060;เวลากับนาฬิกา&#x2060;จับ&#x2060;เวลาได้ทั้งสองเครื่อง</string>
     <string name="conn_watch_section_status">การเชื่อมต่อ</string>
     <string name="conn_watch_status_title">แอปบนนาฬิกา</string>
     <string name="conn_watch_checking">กำลังตรวจสอบ…</string>
@@ -165,13 +165,13 @@
     <string name="conn_watch_node_no_app">ไม่มีแอป</string>
     <string name="conn_watch_last_sync">ส่งรายการปลุกไปที่นาฬิกาเมื่อ %1$s</string>
     <string name="conn_watch_sync_failed_detail">ซิงก์ครั้งล่าสุดไม่สำเร็จ แตะซิงก์ตอนนี้เพื่อลองใหม่</string>
-    <string name="conn_watch_sync_off_detail">ปิดการซิงก์อยู่ นาฬิกาจะไม่ได้รับรายการปลุก</string>
+    <string name="conn_watch_sync_off_detail">ปิดการซิงก์อยู่ นาฬิกาจะไม่ได้รับรายการปลุก ตัว&#x2060;จับ&#x2060;เวลา และนาฬิกา&#x2060;จับ&#x2060;เวลา</string>
     <string name="conn_watch_sync_now">ซิงก์ตอนนี้</string>
     <string name="conn_watch_syncing">กำลังซิงก์…</string>
     <string name="conn_watch_check_again">ตรวจสอบอีกครั้ง</string>
     <string name="conn_watch_section_settings">การตั้งค่านาฬิกา</string>
-    <string name="conn_watch_sync">ซิงก์การปลุกกับนาฬิกา</string>
-    <string name="conn_watch_sync_summary">นาฬิกาจะดัง สั่น และให้คุณเลื่อนหรือปิดปลุกได้</string>
+    <string name="conn_watch_sync">ซิงก์กับนาฬิกา</string>
+    <string name="conn_watch_sync_summary">การปลุกจะดังที่นาฬิกาด้วย และใช้ตัว&#x2060;จับ&#x2060;เวลากับนาฬิกา&#x2060;จับ&#x2060;เวลาร่วมกันทั้งสองเครื่อง</string>
     <string name="conn_watch_theme">นาฬิกาใช้ธีมเดียวกับโทรศัพท์</string>
     <string name="conn_watch_theme_summary">ใช้ธีมและสีเดียวกันในแบบโทนมืดสำหรับจอนาฬิกา</string>
     <string name="conn_watch_default_mode">ค่าเริ่มต้นของการปลุกใหม่</string>

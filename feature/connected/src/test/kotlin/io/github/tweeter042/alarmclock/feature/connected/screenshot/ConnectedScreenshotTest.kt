@@ -26,6 +26,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.OpenAppTarget
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
+import io.github.tweeter042.alarmclock.core.model.settings.WatchSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.ui.ProvideAppGraph
 import io.github.tweeter042.alarmclock.feature.connected.R
@@ -152,6 +153,12 @@ class ConnectedScreenshotTest {
     @Test
     fun watchConnected() = capture("watch_connected") {
         WatchScreen(Samples.watchConnected, WatchActions(), onBack = {})
+    }
+
+    @Test
+    fun watchSyncOffBrutal() = capture("watch_sync_off_brutal", ThemeId.BRUTAL) {
+        // Sync off: alarms, timers and the stopwatch all stay off the watch, and the screen says so.
+        WatchScreen(Samples.watchConnected.copy(settings = WatchSettings(syncEnabled = false)), WatchActions(), onBack = {})
     }
 
     @Test

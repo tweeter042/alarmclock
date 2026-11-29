@@ -150,7 +150,7 @@
     <!-- Galaxy Watch screen -->
     <string name="conn_watch_title">Galaxy Watch</string>
     <string name="conn_watch_intro_title">Your alarms on your wrist</string>
-    <string name="conn_watch_intro_body">The watch gets your alarms and rings by itself, even when the phone is far away. Snooze or turn off an alarm on either device.</string>
+    <string name="conn_watch_intro_body">The watch gets your alarms and rings by itself, even when the phone is far away. Snooze or turn off an alarm on either device; timers and the stopwatch show on both, too.</string>
     <string name="conn_watch_section_status">Connection</string>
     <string name="conn_watch_status_title">Watch app</string>
     <string name="conn_watch_checking">Checking…</string>
@@ -167,13 +167,13 @@
     <string name="conn_watch_node_no_app">no app</string>
     <string name="conn_watch_last_sync">Alarms sent to the watch %1$s</string>
     <string name="conn_watch_sync_failed_detail">The last sync didn\'t go through. Tap Sync now to try again.</string>
-    <string name="conn_watch_sync_off_detail">Sync is off: the watch doesn\'t get your alarms.</string>
+    <string name="conn_watch_sync_off_detail">Sync is off: the watch doesn\'t get your alarms, timers or stopwatch.</string>
     <string name="conn_watch_sync_now">Sync now</string>
     <string name="conn_watch_syncing">Syncing…</string>
     <string name="conn_watch_check_again">Check again</string>
     <string name="conn_watch_section_settings">Watch settings</string>
-    <string name="conn_watch_sync">Sync alarms with the watch</string>
-    <string name="conn_watch_sync_summary">The watch rings, vibrates and lets you snooze or turn off</string>
+    <string name="conn_watch_sync">Sync with the watch</string>
+    <string name="conn_watch_sync_summary">Alarms ring on the watch too, and timers and the stopwatch are shared</string>
     <string name="conn_watch_theme">Watch uses the phone\'s theme</string>
     <string name="conn_watch_theme_summary">Same theme and colours, in the dark version for the watch screen</string>
     <string name="conn_watch_default_mode">Default for new alarms</string>

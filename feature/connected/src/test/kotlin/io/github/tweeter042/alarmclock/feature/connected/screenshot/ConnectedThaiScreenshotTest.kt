@@ -14,6 +14,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
+import io.github.tweeter042.alarmclock.core.model.settings.WatchSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.feature.connected.R
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsCommands
@@ -94,6 +95,11 @@ class ConnectedThaiScreenshotTest {
 
     @Test
     fun watch() = capture("watch") { WatchScreen(Samples.watchConnected, WatchActions(), onBack = {}) }
+
+    @Test
+    fun watchSyncOff() = capture("watch_sync_off") {
+        WatchScreen(Samples.watchConnected.copy(settings = WatchSettings(syncEnabled = false)), WatchActions(), onBack = {})
+    }
 
     @Test
     fun watchInstall() = capture("watch_install", scroll = WatchTags.LIST to "install") {
