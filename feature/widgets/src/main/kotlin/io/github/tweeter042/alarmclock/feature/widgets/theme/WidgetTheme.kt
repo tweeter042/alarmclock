@@ -8,7 +8,6 @@ import io.github.tweeter042.alarmclock.core.model.theme.DYNAMIC_PALETTE_ID
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
-import io.github.tweeter042.alarmclock.feature.widgets.R
 
 /** Light, dark, or whatever the launcher (system) uses at the moment. */
 enum class WidgetDarkMode { SYSTEM, LIGHT, DARK }
@@ -55,11 +54,39 @@ data class WidgetThemeSpec(
     }
 }
 
-/** A colour as RemoteViews can carry it: fixed, a light/dark pair the launcher picks from, or a resource. */
+/** A colour as a widget can carry it. */
 sealed interface WidgetColor {
+    /** The same colour in light and dark. */
     data class Fixed(val argb: Int) : WidgetColor
+
+    /** A light/dark pair: the launcher shows the one that matches its own dark mode. */
     data class DayNight(val day: Int, val night: Int) : WidgetColor
-    data class Resource(@ColorRes val resId: Int) : WidgetColor
+
+    /**
+     * A Material You (wallpaper) colour [role]. With [mode] SYSTEM the launcher looks the colour up
+     * whenever it draws the widget, so a new wallpaper palette shows at once; LIGHT and DARK pin
+     * that variant, looked up when the widget is updated.
+     */
+    data class Dynamic(val role: DynamicRole, val mode: WidgetDarkMode) : WidgetColor
+}
+
+/**
+ * The Material You roles widgets use, as entries of the system's wallpaper tonal palette for light
+ * and dark. They are the entries Glance's default (dynamic) theme uses, so pinned colours and the
+ * ones the launcher looks up look the same.
+ */
+enum class DynamicRole(@ColorRes val light: Int, @ColorRes val dark: Int) {
+    WIDGET_BACKGROUND(android.R.color.system_accent2_50, android.R.color.system_accent2_800),
+    SURFACE_VARIANT(android.R.color.system_neutral2_100, android.R.color.system_neutral2_700),
+    ON_SURFACE(android.R.color.system_neutral1_900, android.R.color.system_neutral1_100),
+    ON_SURFACE_VARIANT(android.R.color.system_neutral2_700, android.R.color.system_neutral2_200),
+    PRIMARY(android.R.color.system_accent1_600, android.R.color.system_accent1_200),
+    ON_PRIMARY(android.R.color.system_accent1_0, android.R.color.system_accent1_800),
+    SECONDARY_CONTAINER(android.R.color.system_accent2_100, android.R.color.system_accent2_700),
+    ON_SECONDARY_CONTAINER(android.R.color.system_accent2_900, android.R.color.system_accent2_100),
+    TERTIARY(android.R.color.system_accent3_600, android.R.color.system_accent3_200),
+    ON_TERTIARY(android.R.color.system_accent3_0, android.R.color.system_accent3_800),
+    OUTLINE(android.R.color.system_neutral2_500, android.R.color.system_neutral2_400),
 }
 
 /** The colour roles of a widget, resolved for one [WidgetThemeSpec]. */
@@ -119,31 +146,26 @@ data class WidgetColors(
             )
         }
 
-        /** Material You (wallpaper): Android 14+ dynamic colour resources, so wallpaper changes apply at once. */
+        /** Material You (wallpaper): the system's dynamic colours, see [WidgetColor.Dynamic]. */
         private fun dynamic(spec: WidgetThemeSpec): WidgetColors {
-            fun role(system: Int, light: Int, dark: Int): WidgetColor = WidgetColor.Resource(
-                when (spec.mode) {
-                    WidgetDarkMode.SYSTEM -> system
-                    WidgetDarkMode.LIGHT -> light
-                    WidgetDarkMode.DARK -> dark
-                },
-            )
-            val onBackground = role(R.color.widget_dyn_on_surface, android.R.color.system_on_surface_light, android.R.color.system_on_surface_dark)
+            fun role(role: DynamicRole): WidgetColor = WidgetColor.Dynamic(role, spec.mode)
+            val onBackground = role(DynamicRole.ON_SURFACE)
             return WidgetColors(
-                background = role(R.color.widget_dyn_background, android.R.color.system_surface_container_light, android.R.color.system_surface_container_dark),
+                background = role(DynamicRole.WIDGET_BACKGROUND),
                 onBackground = onBackground,
-                muted = if (spec.highContrast) onBackground else role(R.color.widget_dyn_on_surface_variant, android.R.color.system_on_surface_variant_light, android.R.color.system_on_surface_variant_dark),
-                surface = role(R.color.widget_dyn_surface, android.R.color.system_surface_container_highest_light, android.R.color.system_surface_container_highest_dark),
+                muted = if (spec.highContrast) onBackground else role(DynamicRole.ON_SURFACE_VARIANT),
+                surface = role(DynamicRole.SURFACE_VARIANT),
                 onSurface = onBackground,
-                primary = role(R.color.widget_dyn_primary, android.R.color.system_primary_light, android.R.color.system_primary_dark),
-                onPrimary = role(R.color.widget_dyn_on_primary, android.R.color.system_on_primary_light, android.R.color.system_on_primary_dark),
-                tonal = role(R.color.widget_dyn_secondary_container, android.R.color.system_secondary_container_light, android.R.color.system_secondary_container_dark),
-                onTonal = role(R.color.widget_dyn_on_secondary_container, android.R.color.system_on_secondary_container_light, android.R.color.system_on_secondary_container_dark),
-                accent = role(R.color.widget_dyn_tertiary, android.R.color.system_tertiary_light, android.R.color.system_tertiary_dark),
-                onAccent = role(R.color.widget_dyn_on_tertiary, android.R.color.system_on_tertiary_light, android.R.color.system_on_tertiary_dark),
-                outline = if (spec.highContrast) onBackground else role(R.color.widget_dyn_outline, android.R.color.system_outline_variant_light, android.R.color.system_outline_variant_dark),
-                shadow = role(R.color.widget_dyn_shadow, android.R.color.system_shadow_light, android.R.color.system_shadow_dark),
-                clock = role(R.color.widget_dyn_primary, android.R.color.system_primary_light, android.R.color.system_primary_dark),
+                primary = role(DynamicRole.PRIMARY),
+                onPrimary = role(DynamicRole.ON_PRIMARY),
+                tonal = role(DynamicRole.SECONDARY_CONTAINER),
+                onTonal = role(DynamicRole.ON_SECONDARY_CONTAINER),
+                accent = role(DynamicRole.TERTIARY),
+                onAccent = role(DynamicRole.ON_TERTIARY),
+                outline = if (spec.highContrast) onBackground else role(DynamicRole.OUTLINE),
+                // Material You widgets draw no hard shadow.
+                shadow = WidgetColor.Fixed(BLACK),
+                clock = role(DynamicRole.PRIMARY),
             )
         }
 
@@ -162,6 +184,7 @@ data class WidgetColors(
         private const val GLASS_EDGE_LIGHT = 0.70f
         private const val GLASS_EDGE_DARK = 0.22f
         private const val WHITE = 0xFFFFFFFFL
+        private const val BLACK = 0xFF000000.toInt()
     }
 }
 

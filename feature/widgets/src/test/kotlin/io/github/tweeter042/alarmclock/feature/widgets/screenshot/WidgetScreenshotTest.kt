@@ -18,6 +18,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
 import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.model.settings.TimeFormatPref
+import io.github.tweeter042.alarmclock.core.model.theme.DYNAMIC_PALETTE_ID
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -162,6 +163,50 @@ class WidgetThaiScreenshotTest {
     fun thaiNumerals() {
         val settings = Board.settings(ThemeId.PAPER, dark = false, use24h = true, numerals = NumeralStyle.THAI)
         board("widget_alarms_paper_th_numerals", settings, Board::alarmShots)
+    }
+}
+
+/**
+ * Material You with the wallpaper palette: colours the launcher looks up (light and night
+ * launcher) and pinned dark. Switch colours in particular must not be resource-backed.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi", application = TestWidgetsApplication::class)
+class WidgetMaterialYouScreenshotTest {
+
+    @Before
+    fun zone() {
+        TimeZone.setDefault(TimeZone.getTimeZone(Board.clock.zone))
+    }
+
+    private fun wallpaper(dark: Boolean?): AppSettings {
+        val settings = Board.settings(ThemeId.MATERIAL_YOU, dark = dark)
+        return settings.copy(appearance = settings.appearance.copy(paletteByTheme = mapOf(ThemeId.MATERIAL_YOU to DYNAMIC_PALETTE_ID)))
+    }
+
+    private fun board(name: String, settings: AppSettings, dark: Boolean, shots: (AppSettings) -> List<WidgetShot>) {
+        ActivityScenario.launch(ComponentActivity::class.java).use { scenario ->
+            scenario.onActivity { activity -> WidgetShots.board(activity, settings, name, shots(settings), dark) }
+        }
+    }
+
+    @Test
+    fun followsTheLauncher() {
+        val settings = wallpaper(dark = null)
+        board("widget_alarms_material_you", settings, dark = false, Board::alarmShots)
+        board("widget_quick_material_you", settings, dark = false, Board::quickShots)
+    }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun followsTheLauncherAtNight() {
+        board("widget_quick_material_you_night", wallpaper(dark = null), dark = true, Board::quickShots)
+    }
+
+    @Test
+    fun pinnedDark() {
+        board("widget_quick_material_you_dark", wallpaper(dark = true), dark = true, Board::quickShots)
     }
 }
 

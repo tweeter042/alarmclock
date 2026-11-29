@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A list row in the static widget previews. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/widget_dyn_surface" />
+    <solid android:color="@color/widget_dyn_surface_variant" />
     <corners android:radius="16dp" />
 </shape>

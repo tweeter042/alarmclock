@@ -1,7 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.widgets.glance
 
+import android.content.Context
 import android.util.TypedValue
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
 import androidx.compose.runtime.Composable
@@ -13,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
@@ -22,6 +25,7 @@ import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
+import androidx.glance.color.ColorProviders
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Row
@@ -46,6 +50,8 @@ import io.github.tweeter042.alarmclock.feature.widgets.R
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetClockFont
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetColor
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetColors
+import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetDarkMode
+import io.github.tweeter042.alarmclock.feature.widgets.theme.DynamicRole
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetFont
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetStyle
 import io.github.tweeter042.alarmclock.feature.widgets.theme.WidgetTheme
@@ -64,20 +70,74 @@ internal val widgetTheme: WidgetTheme @Composable get() = LocalWidgetTheme.curre
 internal val widgetColors: WidgetColors @Composable get() = LocalWidgetTheme.current.colors
 internal val widgetStyle: WidgetStyle @Composable get() = LocalWidgetTheme.current.style
 
-/** The colour as a Glance [ColorProvider] (light/dark pairs are resolved by the launcher). */
+/**
+ * The colour as a Glance [ColorProvider]. The launcher picks from light/dark pairs; Material You
+ * roles that follow the system come from Glance's default theme, which the launcher looks up.
+ */
 internal val WidgetColor.provider: ColorProvider
-    get() = when (this) {
+    @Composable get() = when (this) {
         is WidgetColor.Fixed -> ColorProvider(Color(argb))
         is WidgetColor.DayNight -> dayNight(day = Color(day), night = Color(night))
-        is WidgetColor.Resource -> ColorProvider(resId)
+        is WidgetColor.Dynamic ->
+            if (mode == WidgetDarkMode.SYSTEM) role.of(GlanceTheme.colors) else resolved(LocalContext.current).provider
     }
 
+/**
+ * The colour with any Material You role looked up now, in this process. Glance's Switch needs
+ * colours like these (it rejects resource-backed ones).
+ */
+internal fun WidgetColor.resolved(context: Context): WidgetColor = when (this) {
+    is WidgetColor.Fixed, is WidgetColor.DayNight -> this
+    is WidgetColor.Dynamic -> when (mode) {
+        WidgetDarkMode.SYSTEM -> WidgetColor.DayNight(context.getColor(role.light), context.getColor(role.dark))
+        WidgetDarkMode.LIGHT -> WidgetColor.Fixed(context.getColor(role.light))
+        WidgetDarkMode.DARK -> WidgetColor.Fixed(context.getColor(role.dark))
+    }
+}
+
+/** Glance's default theme is the dynamic Material 3 one (this module never overrides it). */
+private fun DynamicRole.of(colors: ColorProviders): ColorProvider = when (this) {
+    DynamicRole.WIDGET_BACKGROUND -> colors.widgetBackground
+    DynamicRole.SURFACE_VARIANT -> colors.surfaceVariant
+    DynamicRole.ON_SURFACE -> colors.onSurface
+    DynamicRole.ON_SURFACE_VARIANT -> colors.onSurfaceVariant
+    DynamicRole.PRIMARY -> colors.primary
+    DynamicRole.ON_PRIMARY -> colors.onPrimary
+    DynamicRole.SECONDARY_CONTAINER -> colors.secondaryContainer
+    DynamicRole.ON_SECONDARY_CONTAINER -> colors.onSecondaryContainer
+    DynamicRole.TERTIARY -> colors.tertiary
+    DynamicRole.ON_TERTIARY -> colors.onTertiary
+    DynamicRole.OUTLINE -> colors.outline
+}
+
+/** The module's light/dark colour resource of the role (values / values-night). */
+@ColorRes
+internal fun DynamicRole.dayNightRes(): Int = when (this) {
+    DynamicRole.WIDGET_BACKGROUND -> R.color.widget_dyn_widget_background
+    DynamicRole.SURFACE_VARIANT -> R.color.widget_dyn_surface_variant
+    DynamicRole.ON_SURFACE -> R.color.widget_dyn_on_surface
+    DynamicRole.ON_SURFACE_VARIANT -> R.color.widget_dyn_on_surface_variant
+    DynamicRole.PRIMARY -> R.color.widget_dyn_primary
+    DynamicRole.ON_PRIMARY -> R.color.widget_dyn_on_primary
+    DynamicRole.SECONDARY_CONTAINER -> R.color.widget_dyn_secondary_container
+    DynamicRole.ON_SECONDARY_CONTAINER -> R.color.widget_dyn_on_secondary_container
+    DynamicRole.TERTIARY -> R.color.widget_dyn_tertiary
+    DynamicRole.ON_TERTIARY -> R.color.widget_dyn_on_tertiary
+    DynamicRole.OUTLINE -> R.color.widget_dyn_outline
+}
+
 /** Sets a text colour on a view inside hand-made [RemoteViews] (TextClock, Chronometer, time text). */
-internal fun RemoteViews.setTextColor(viewId: Int, color: WidgetColor) {
+internal fun RemoteViews.setTextColor(viewId: Int, color: WidgetColor, context: Context) {
     when (color) {
         is WidgetColor.Fixed -> setTextColor(viewId, color.argb)
         is WidgetColor.DayNight -> setColorInt(viewId, "setTextColor", color.day, color.night)
-        is WidgetColor.Resource -> setColorStateList(viewId, "setTextColor", color.resId)
+        is WidgetColor.Dynamic ->
+            if (color.mode == WidgetDarkMode.SYSTEM) {
+                // Looked up by the launcher, like Glance's own dynamic colours.
+                setColorStateList(viewId, "setTextColor", color.role.dayNightRes())
+            } else {
+                setTextColor(viewId, color.resolved(context), context)
+            }
     }
 }
 
@@ -273,7 +333,7 @@ internal fun TimeText(
     val context = LocalContext.current
     val views = RemoteViews(context.packageName, font.timeLayout()).apply {
         setTextViewText(R.id.widget_time, digits)
-        setTextColor(R.id.widget_time, color)
+        setTextColor(R.id.widget_time, color, context)
         setTextViewTextSize(R.id.widget_time, TypedValue.COMPLEX_UNIT_DIP, fit.sizeDp)
     }
     // An explicit height: an AndroidRemoteViews frame otherwise takes its row's height.
@@ -291,7 +351,7 @@ internal fun LiveClock(
 ) {
     val context = LocalContext.current
     val views = RemoteViews(context.packageName, font.textClockLayout()).apply {
-        setTextColor(R.id.widget_textclock, color)
+        setTextColor(R.id.widget_textclock, color, context)
         setTextViewTextSize(R.id.widget_textclock, TypedValue.COMPLEX_UNIT_DIP, fit.sizeDp)
         when (use24h) {
             true -> {
@@ -369,7 +429,7 @@ internal object TimeFit {
 internal fun LiveAmPm(color: WidgetColor, use24h: Boolean?, sizeSp: Float, modifier: GlanceModifier = GlanceModifier) {
     val context = LocalContext.current
     val views = RemoteViews(context.packageName, R.layout.widget_textclock_ampm).apply {
-        setTextColor(R.id.widget_textclock_ampm, color)
+        setTextColor(R.id.widget_textclock_ampm, color, context)
         setTextViewTextSize(R.id.widget_textclock_ampm, TypedValue.COMPLEX_UNIT_SP, sizeSp)
         when (use24h) {
             true -> {
@@ -393,7 +453,7 @@ internal fun CountdownChronometer(base: Long, running: Boolean, color: WidgetCol
     val views = RemoteViews(context.packageName, R.layout.widget_chronometer).apply {
         setChronometer(R.id.widget_chronometer, base, null, running)
         setChronometerCountDown(R.id.widget_chronometer, true)
-        setTextColor(R.id.widget_chronometer, color)
+        setTextColor(R.id.widget_chronometer, color, context)
         setTextViewTextSize(R.id.widget_chronometer, TypedValue.COMPLEX_UNIT_SP, sizeSp)
     }
     AndroidRemoteViews(views, modifier.wrapContentSize())

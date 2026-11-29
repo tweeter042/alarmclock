@@ -44,15 +44,33 @@ class WidgetThemeTest {
     }
 
     @Test
-    fun `material you with the wallpaper palette uses dynamic colour resources`() {
+    fun `material you with the wallpaper palette uses the system's dynamic colours`() {
         val spec = WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU, paletteByTheme = mapOf(ThemeId.MATERIAL_YOU to DYNAMIC_PALETTE_ID)))
         assertTrue(spec.dynamic)
         val colors = WidgetColors.from(spec)
-        assertTrue(colors.primary is WidgetColor.Resource)
-        assertTrue(colors.background is WidgetColor.Resource)
-        assertNotEquals(colors.primary, colors.background)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.PRIMARY, WidgetDarkMode.SYSTEM), colors.primary)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.WIDGET_BACKGROUND, WidgetDarkMode.SYSTEM), colors.background)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.ON_SURFACE, WidgetDarkMode.SYSTEM), colors.onBackground)
         val forcedDark = WidgetColors.from(spec.copy(mode = WidgetDarkMode.DARK))
-        assertEquals(WidgetColor.Resource(android.R.color.system_primary_dark), forcedDark.primary)
+        assertEquals(WidgetColor.Dynamic(DynamicRole.PRIMARY, WidgetDarkMode.DARK), forcedDark.primary)
+    }
+
+    @Test
+    fun `a fixed material you palette uses its own colours`() {
+        val palette = ThemeCatalog.theme(ThemeId.MATERIAL_YOU).palettes.first { it.id != DYNAMIC_PALETTE_ID }
+        val spec = WidgetThemeSpec.from(AppearanceSettings(themeId = ThemeId.MATERIAL_YOU, paletteByTheme = mapOf(ThemeId.MATERIAL_YOU to palette.id)))
+        assertFalse(spec.dynamic)
+        val colors = WidgetColors.from(spec)
+        assertFalse(colors.primary is WidgetColor.Dynamic)
+    }
+
+    @Test
+    fun `dynamic roles use one tonal palette entry per variant`() {
+        for (role in DynamicRole.entries) {
+            assertNotEquals(role.name, role.light, role.dark)
+        }
+        assertEquals(android.R.color.system_accent1_600, DynamicRole.PRIMARY.light)
+        assertEquals(android.R.color.system_accent1_200, DynamicRole.PRIMARY.dark)
     }
 
     @Test

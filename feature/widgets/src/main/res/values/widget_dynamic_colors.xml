@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material You (wallpaper) widget colours, light variant: Android 14+ dynamic colour roles. -->
+<!-- Material You (wallpaper) widget colours, light variant: the wallpaper tonal palette
+     entries Glance's default theme uses. Hand-made RemoteViews (clock, timer, time texts) use
+     these so the launcher looks them up and follows its own dark mode. -->
 <resources>
-    <color name="widget_dyn_background">@android:color/system_surface_container_light</color>
-    <color name="widget_dyn_on_surface">@android:color/system_on_surface_light</color>
-    <color name="widget_dyn_on_surface_variant">@android:color/system_on_surface_variant_light</color>
-    <color name="widget_dyn_surface">@android:color/system_surface_container_highest_light</color>
-    <color name="widget_dyn_primary">@android:color/system_primary_light</color>
-    <color name="widget_dyn_on_primary">@android:color/system_on_primary_light</color>
-    <color name="widget_dyn_secondary_container">@android:color/system_secondary_container_light</color>
-    <color name="widget_dyn_on_secondary_container">@android:color/system_on_secondary_container_light</color>
-    <color name="widget_dyn_tertiary">@android:color/system_tertiary_light</color>
-    <color name="widget_dyn_on_tertiary">@android:color/system_on_tertiary_light</color>
-    <color name="widget_dyn_outline">@android:color/system_outline_variant_light</color>
-    <color name="widget_dyn_shadow">@android:color/system_shadow_light</color>
+    <color name="widget_dyn_widget_background">@android:color/system_accent2_50</color>
+    <color name="widget_dyn_surface_variant">@android:color/system_neutral2_100</color>
+    <color name="widget_dyn_on_surface">@android:color/system_neutral1_900</color>
+    <color name="widget_dyn_on_surface_variant">@android:color/system_neutral2_700</color>
+    <color name="widget_dyn_primary">@android:color/system_accent1_600</color>
+    <color name="widget_dyn_on_primary">@android:color/system_accent1_0</color>
+    <color name="widget_dyn_secondary_container">@android:color/system_accent2_100</color>
+    <color name="widget_dyn_on_secondary_container">@android:color/system_accent2_900</color>
+    <color name="widget_dyn_tertiary">@android:color/system_accent3_600</color>
+    <color name="widget_dyn_on_tertiary">@android:color/system_accent3_0</color>
+    <color name="widget_dyn_outline">@android:color/system_neutral2_500</color>
 </resources>

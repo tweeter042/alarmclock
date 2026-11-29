@@ -211,11 +211,12 @@ private fun AlarmRow(item: AlarmToggleItem, digits: String, amPm: String?, summa
                 checked = item.enabled,
                 onCheckedChange = actionRunCallback<ToggleAlarmCallback>(actionParametersOf(WidgetActionKeys.AlarmId to item.id)),
                 modifier = GlanceModifier.semantics { contentDescription = context.getString(R.string.widget_toggle_cd, description) },
+                // Switch colours must not be resource-backed: Material You roles are looked up now.
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = colors.onPrimary.provider,
-                    uncheckedThumbColor = colors.muted.provider,
-                    checkedTrackColor = colors.primary.provider,
-                    uncheckedTrackColor = colors.outline.provider,
+                    checkedThumbColor = colors.onPrimary.resolved(context).provider,
+                    uncheckedThumbColor = colors.muted.resolved(context).provider,
+                    checkedTrackColor = colors.primary.resolved(context).provider,
+                    uncheckedTrackColor = colors.outline.resolved(context).provider,
                 ),
             )
         }
