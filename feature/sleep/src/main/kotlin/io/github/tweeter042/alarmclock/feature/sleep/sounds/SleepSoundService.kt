@@ -19,6 +19,7 @@ import android.os.Binder
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
@@ -82,6 +83,13 @@ class SleepSoundService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var timerJob: Job? = null
+
+    /**
+     * End of the sleep timer on the monotonic clock (SystemClock.elapsedRealtime). The timer runs
+     * on this clock only, so changing the wall clock never stretches or cuts it; the wall-clock
+     * [SoundPlaybackState.endsAt] is just for display.
+     */
+    private var deadline: Long? = null
     private var pauseJob: Job? = null
     private var stopJob: Job? = null
     private var noisyRegistered = false
@@ -172,14 +180,14 @@ class SleepSoundService : Service() {
             finish()
             return
         }
-        val now = System.currentTimeMillis()
+        deadline = SleepTimerMath.endAt(monotonicNow(), request.timerMinutes)
         state.value = SoundPlaybackState(
             status = SoundStatus.PLAYING,
             sound = request.sound,
             volumePercent = request.volumePercent.coerceIn(0, 100),
             timerMinutes = request.timerMinutes.coerceAtLeast(0),
             fadeOutSeconds = request.fadeOutSeconds.coerceAtLeast(0),
-            endsAt = SleepTimerMath.endAt(now, request.timerMinutes),
+            endsAt = wallClockEnd(),
         )
         onPlaying()
         armTimer()
@@ -201,10 +209,10 @@ class SleepSoundService : Service() {
 
     private fun changeTimer(minutes: Int) {
         val current = state.value
-        val now = System.currentTimeMillis()
         when (current.status) {
             SoundStatus.PLAYING -> {
-                state.value = current.copy(timerMinutes = minutes.coerceAtLeast(0), endsAt = SleepTimerMath.endAt(now, minutes), fadingOut = false)
+                deadline = SleepTimerMath.endAt(monotonicNow(), minutes)
+                state.value = current.copy(timerMinutes = minutes.coerceAtLeast(0), endsAt = wallClockEnd(), fadingOut = false)
                 engine.fadeTo(1f, RECOVER_FADE_MILLIS)
                 armTimer()
             }
@@ -225,11 +233,11 @@ class SleepSoundService : Service() {
     private fun extendTimer() {
         val current = state.value
         if (!current.isActive) return
-        val now = System.currentTimeMillis()
         when (current.status) {
             SoundStatus.PLAYING -> {
-                if (current.endsAt == null) return
-                state.value = current.copy(endsAt = SleepTimerMath.extended(current.endsAt, now), fadingOut = false)
+                val end = deadline ?: return
+                deadline = SleepTimerMath.extended(end, monotonicNow())
+                state.value = current.copy(endsAt = wallClockEnd(), fadingOut = false)
                 engine.fadeTo(1f, RECOVER_FADE_MILLIS)
                 armTimer()
             }
@@ -246,10 +254,11 @@ class SleepSoundService : Service() {
         val current = state.value
         if (current.status != SoundStatus.PLAYING) return
         timerJob?.cancel()
-        val now = System.currentTimeMillis()
+        val left = deadline?.let { SleepTimerMath.remaining(it, monotonicNow()) }
+        deadline = null
         state.value = current.copy(
             status = SoundStatus.PAUSED,
-            remainingMillis = current.endsAt?.let { SleepTimerMath.remaining(it, now) },
+            remainingMillis = left,
             endsAt = null,
             fadingOut = false,
         )
@@ -275,8 +284,8 @@ class SleepSoundService : Service() {
             finish()
             return
         }
-        val now = System.currentTimeMillis()
-        state.value = current.copy(status = SoundStatus.PLAYING, endsAt = current.remainingMillis?.let { now + it }, remainingMillis = null)
+        deadline = current.remainingMillis?.let { monotonicNow() + it }
+        state.value = current.copy(status = SoundStatus.PLAYING, endsAt = wallClockEnd(), remainingMillis = null)
         onPlaying()
         armTimer()
         publish()
@@ -301,12 +310,12 @@ class SleepSoundService : Service() {
     /** Timer: fade so the sound is silent exactly at the end, then stop. */
     private fun armTimer() {
         timerJob?.cancel()
-        val endsAt = state.value.endsAt ?: return
+        val end = deadline ?: return
         timerJob = scope.launch {
-            val now = System.currentTimeMillis()
-            val fadeStart = SleepTimerMath.fadeStartAt(endsAt, state.value.fadeOutSeconds, now)
+            val now = monotonicNow()
+            val fadeStart = SleepTimerMath.fadeStartAt(end, state.value.fadeOutSeconds, now)
             delay((fadeStart - now).coerceAtLeast(0))
-            val fadeMillis = (endsAt - System.currentTimeMillis()).coerceAtLeast(0).toInt()
+            val fadeMillis = (end - monotonicNow()).coerceAtLeast(0).toInt()
             state.update { it.copy(fadingOut = true) }
             publish()
             engine.fadeTo(0f, fadeMillis)
@@ -316,7 +325,13 @@ class SleepSoundService : Service() {
         }
     }
 
+    private fun monotonicNow(): Long = SystemClock.elapsedRealtime()
+
+    /** Wall-clock time the timer ends (for display), or null without a timer. */
+    private fun wallClockEnd(): Long? = deadline?.let { System.currentTimeMillis() + (it - monotonicNow()) }
+
     private fun finish() {
+        deadline = null
         timerJob?.cancel()
         pauseJob?.cancel()
         engine.stop()
@@ -383,7 +398,7 @@ class SleepSoundService : Service() {
 
     /** The audio thread must keep running with the screen off; bounded by the timer (or 12 h). */
     private fun acquireWakeLock() {
-        val timeout = state.value.endsAt?.let { it - System.currentTimeMillis() + WAKE_LOCK_MARGIN_MILLIS } ?: MAX_WAKE_LOCK_MILLIS
+        val timeout = deadline?.let { it - monotonicNow() + WAKE_LOCK_MARGIN_MILLIS } ?: MAX_WAKE_LOCK_MILLIS
         runCatching {
             val lock = wakeLock ?: getSystemService(PowerManager::class.java)
                 ?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG)

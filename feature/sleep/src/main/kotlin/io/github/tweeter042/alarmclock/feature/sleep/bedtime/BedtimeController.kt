@@ -36,7 +36,8 @@ import kotlin.math.abs
 class BedtimeController(
     private val settings: SettingsRepository,
     private val events: EventLogRepository,
-    private val smartHome: SmartHomeController?,
+    /** Read only when the lights are dimmed (SmartThings is not needed to register triggers). */
+    private val smartHome: () -> SmartHomeController?,
     private val nextAlarm: suspend () -> NextAlarm?,
     private val scheduler: BedtimeAlarmScheduler,
     private val notifier: BedtimeNotifier,
@@ -183,8 +184,8 @@ class BedtimeController(
     }
 
     private suspend fun dimLights(bedtime: BedtimeSettings) {
-        val home = smartHome ?: return
         if (!bedtime.dimLights || bedtime.dimDeviceIds.isEmpty()) return
+        val home = runCatching(smartHome).getOrNull() ?: return
         val result = withTimeoutOrNull(LIGHTS_TIMEOUT_MILLIS) { home.setLevel(bedtime.dimDeviceIds, DIM_LEVEL_PERCENT) }
         when {
             result == null -> SleepTrace.w("Dimming the lights timed out")
@@ -230,7 +231,7 @@ class BedtimeController(
             return BedtimeController(
                 settings = graph.settings,
                 events = graph.events,
-                smartHome = runCatching { graph.smartHome }.getOrNull(),
+                smartHome = { graph.smartHome },
                 nextAlarm = { engine()?.nextAlarm?.let { flow -> flow.value ?: withTimeoutOrNull(NEXT_ALARM_WAIT_MILLIS) { flow.filterNotNull().first() } } },
                 scheduler = AndroidBedtimeAlarmScheduler(app),
                 notifier = SystemBedtimeNotifier(app),

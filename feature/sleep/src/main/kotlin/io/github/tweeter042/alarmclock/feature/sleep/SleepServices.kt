@@ -30,7 +30,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * What :feature:sleep needs from the rest of the app.
  *
- * @property smartHome SmartThings (feature:connected) for dimming the lights at bedtime; null = no lights.
+ * @property smartHome SmartThings (feature:connected) for dimming the lights at bedtime, as a provider
+ *   so it is only touched at bedtime (never while the graph is built, or before the first unlock
+ *   just to register triggers); null = no lights.
  * @property engine the alarm engine (next alarm for the reminder text and the sleep log). It is
  *   created after these services (it takes their [SleepServices.hooks]), so it is a provider that
  *   may return null while not ready.
@@ -38,7 +40,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class SleepDependencies(
     val settings: SettingsRepository,
     val events: EventLogRepository,
-    val smartHome: SmartHomeController?,
+    val smartHome: () -> SmartHomeController?,
     val engine: () -> AlarmEngine?,
 )
 
@@ -47,7 +49,7 @@ class SleepDependencies(
  * built once by the app:
  *
  * ```
- * val sleep = SleepServices(app, SleepDependencies(data.settings, data.events, connected.smartHome) { engineRef.get() }, appScope)
+ * val sleep = SleepServices(app, SleepDependencies(data.settings, data.events, { connected.smartHome }) { engineRef.get() }, appScope)
  * // Engine:      hooks += sleep.hooks   (turns our Do Not Disturb off when the morning alarm is dismissed)
  * // onCreate():  sleep.start()          (Direct Boot safe; keeps the bedtime triggers in line with the settings)
  * ```

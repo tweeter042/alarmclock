@@ -59,7 +59,7 @@ class BedtimeControllerTest {
     private val controller = BedtimeController(
         settings = settings,
         events = events,
-        smartHome = home,
+        smartHome = { home },
         nextAlarm = { next },
         scheduler = scheduler,
         notifier = notifier,

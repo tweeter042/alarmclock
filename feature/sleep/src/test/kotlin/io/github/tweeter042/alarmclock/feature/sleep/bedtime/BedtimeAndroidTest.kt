@@ -19,6 +19,7 @@ import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeAppGraph
 import io.github.tweeter042.alarmclock.feature.sleep.testing.FakeSettingsRepository
 import io.github.tweeter042.alarmclock.feature.sleep.testing.TestSleepApplication
+import kotlinx.coroutines.cancel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -129,6 +130,35 @@ class BedtimeAndroidTest {
         assertEquals(2, shadowOf(alarmManager).scheduledAlarms.size)
         // Unrelated broadcasts are ignored.
         SleepBootReceiver().onReceive(app, Intent("io.github.tweeter042.alarmclock.UNRELATED"))
+    }
+
+    @Test
+    fun `sleep services keep the triggers in line with the settings and their hooks never throw`() {
+        val settings = FakeSettingsRepository(
+            AppSettings(bedtime = BedtimeSettings(enabled = true, time = AlarmTime(22, 30), days = IsoDays.ALL, reminderMinutesBefore = 30)),
+        )
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Unconfined)
+        val services = io.github.tweeter042.alarmclock.feature.sleep.SleepServices(
+            app,
+            io.github.tweeter042.alarmclock.feature.sleep.SleepDependencies(settings, FakeAppGraph().events, smartHome = { null }, engine = { null }),
+            scope,
+        )
+        services.start()
+        services.start() // idempotent
+        waitFor { shadowOf(alarmManager).scheduledAlarms.size == 2 }
+        assertEquals(2, shadowOf(alarmManager).scheduledAlarms.size)
+
+        settings.state.value = settings.state.value.copy(bedtime = settings.state.value.bedtime.copy(reminderMinutesBefore = 0))
+        waitFor { shadowOf(alarmManager).scheduledAlarms.size == 1 }
+        assertEquals(1, shadowOf(alarmManager).scheduledAlarms.size)
+
+        settings.state.value = settings.state.value.copy(bedtime = settings.state.value.bedtime.copy(enabled = false))
+        waitFor { shadowOf(alarmManager).scheduledAlarms.isEmpty() }
+        assertTrue(shadowOf(alarmManager).scheduledAlarms.isEmpty())
+
+        val ring = io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing("r", RingKind.ALARM, 1, io.github.tweeter042.alarmclock.core.model.alarm.Alarm(), 0L, 0L)
+        kotlinx.coroutines.runBlocking { services.hooks.onRingFinished(ring, io.github.tweeter042.alarmclock.core.model.alarm.RingOutcome.DISMISSED) }
+        scope.cancel()
     }
 
     private fun waitFor(condition: () -> Boolean) {

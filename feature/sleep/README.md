@@ -21,7 +21,7 @@ ViewModels (constructor-injected from `appViewModel { graph -> … }`) and navig
 
 ```kotlin
 // AppGraphFactory.create(), before the engine (the engine takes the hooks):
-val sleep = SleepServices(app, SleepDependencies(data.settings, data.events, connected.smartHome) { engineRef.get() }, appScope)
+val sleep = SleepServices(app, SleepDependencies(data.settings, data.events, { connected.smartHome }) { engineRef.get() }, appScope)
 // EngineDependencies(hooks = CompositeEngineHooks(listOf(…, sleep.hooks)), …)
 // AlarmClockApplication.onCreate() (works before the first unlock too):
 sleep.start()
