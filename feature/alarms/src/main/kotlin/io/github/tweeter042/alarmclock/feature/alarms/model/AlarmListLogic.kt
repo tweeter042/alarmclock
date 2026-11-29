@@ -1,8 +1,11 @@
 package io.github.tweeter042.alarmclock.feature.alarms.model
 
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.AlarmScheduleCalculator
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.alarm.isRepeating
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
@@ -30,6 +33,12 @@ sealed interface AlarmSection {
         override val key: String get() = "ungrouped"
     }
 }
+
+/**
+ * An alarm's snoozed ring, from the engine's rings: it rings again at [until]; [occurrenceAt] is
+ * the occurrence it belongs to (the engine does not ring that occurrence a second time).
+ */
+data class AlarmSnooze(val until: Long, val occurrenceAt: Long)
 
 /** Small indicators on an alarm card. */
 enum class AlarmFeature { MISSIONS, SMART_WAKE, SUNRISE, WATCH_ONLY, PHONE_ONLY, HOLIDAYS, BRIEFING, WEATHER, AWAKE_CHECK }
@@ -107,15 +116,42 @@ object AlarmListLogic {
     /**
      * When [alarm] rings next after [now] (epoch millis), as the engine schedules it: a skipped
      * occurrence is passed over, [holidays] count when the alarm skips them, and an alarm whose
-     * group is off does not ring. Null when it will not ring.
+     * group is off does not ring. A [snooze] of the alarm (see [snoozes]) rings at its end when
+     * that comes first; the occurrence the snoozed ring belongs to does not ring again (it may
+     * still be ahead when the ring came early: smart wake, weather). Null when it will not ring.
      */
-    fun nextRing(alarm: Alarm, groups: List<AlarmGroup>, holidays: Set<LocalDate>, now: ZonedDateTime): Long? =
-        AlarmScheduleCalculator.nextOccurrence(
+    fun nextRing(
+        alarm: Alarm,
+        groups: List<AlarmGroup>,
+        holidays: Set<LocalDate>,
+        now: ZonedDateTime,
+        snooze: AlarmSnooze? = null,
+    ): Long? {
+        val groupEnabled = !silencedByGroup(alarm, groups)
+        val nowMillis = now.toInstant().toEpochMilli()
+        // The engine cancels the snooze of an alarm that is switched off or whose group is off.
+        val snoozeEnd = snooze?.until?.takeIf { alarm.enabled && groupEnabled && it > nowMillis }
+        val after = snooze?.occurrenceAt?.takeIf { snoozeEnd != null && it > nowMillis }
+            ?.let { Instant.ofEpochMilli(it).atZone(now.zone) }
+            ?: now
+        val occurrence = AlarmScheduleCalculator.nextOccurrence(
             alarm = alarm,
-            after = now,
+            after = after,
             isHoliday = { it in holidays },
-            groupEnabled = !silencedByGroup(alarm, groups),
+            groupEnabled = groupEnabled,
         )?.toInstant()?.toEpochMilli()
+        return listOfNotNull(occurrence, snoozeEnd).minOrNull()
+    }
+
+    /**
+     * The snoozed rings of the alarms (alarm id → [AlarmSnooze]) among the engine's [rings]. Like
+     * the engine's next alarm, only snoozes count: an awake check rings only if left unanswered.
+     */
+    fun snoozes(rings: List<ActiveRing>): Map<Long, AlarmSnooze> = rings
+        .filter { it.kind == RingKind.ALARM && it.state == RingState.SNOOZED && it.sourceId > 0L }
+        .mapNotNull { ring -> ring.snoozedUntil?.let { ring.sourceId to AlarmSnooze(it, ring.occurrenceAt) } }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, snoozes) -> snoozes.minBy { it.until } }
 
     /**
      * The longest night: a ring later than this after a bedtime does not end that bedtime's

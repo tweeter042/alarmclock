@@ -14,6 +14,7 @@ import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmListLogic
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSection
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSnooze
 import io.github.tweeter042.alarmclock.feature.alarms.model.GroupOrdering
 import io.github.tweeter042.alarmclock.feature.alarms.model.NapOptions
 import kotlinx.coroutines.CancellationException
@@ -24,7 +25,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,6 +46,8 @@ data class AlarmListUiState(
     val holidays: Set<LocalDate> = emptySet(),
     /** Calendar rules, for the hover card of a [nextAlarm] that one of them set. */
     val calendarRules: List<CalendarAlarmRule> = emptyList(),
+    /** Alarm id → its snoozed ring (the engine's rings): a snoozed alarm rings next at its end. */
+    val snoozes: Map<Long, AlarmSnooze> = emptyMap(),
     /** Multi-select mode (entered by a long press); stays on with nothing selected until closed. */
     val selectionMode: Boolean = false,
     val selection: Set<Long> = emptySet(),
@@ -69,9 +74,9 @@ sealed interface AlarmListEvent {
 }
 
 /**
- * The alarm list: alarms grouped by [AlarmGroup], the next alarm, multi-select and every quick
- * action (toggle, skip, duplicate, delete with undo, test ring, naps). Collapsed groups and the
- * selection survive process death ([savedState]).
+ * The alarm list: alarms grouped by [AlarmGroup], the next alarm, the snoozed alarms (from the
+ * engine's rings), multi-select and every quick action (toggle, skip, duplicate, delete with
+ * undo, test ring, naps). Collapsed groups and the selection survive process death ([savedState]).
  *
  * @param calendarRules `graph.calendarRules.observe()`: lets the header's hover card describe a
  *   next alarm that a calendar rule set. A failing flow only leaves that card shorter.
@@ -101,13 +106,20 @@ class AlarmListViewModel(
                 Log.w(TAG, "Calendar rules unavailable", e)
                 emit(emptyList())
             },
-        ) { next, dates, rules -> Triple(next, dates, rules) },
+            engine.observeRings()
+                .catch { e ->
+                    Log.w(TAG, "Rings unavailable", e)
+                    emit(emptyList())
+                }
+                .map(AlarmListLogic::snoozes)
+                .distinctUntilChanged(),
+        ) { next, dates, rules, snoozes -> EngineView(next, dates, rules, snoozes) },
         combine(
             savedState.getStateFlow(KEY_COLLAPSED, LongArray(0)),
             savedState.getStateFlow(KEY_SELECTION, LongArray(0)),
             savedState.getStateFlow(KEY_SELECTION_MODE, false),
         ) { c, s, m -> Triple(c.toSet(), s.toSet(), m) },
-    ) { alarms, groups, (next, holidayDates, rules), (collapsedIds, selectedIds, mode) ->
+    ) { alarms, groups, (next, holidayDates, rules, snoozes), (collapsedIds, selectedIds, mode) ->
         val ids = alarms.mapTo(HashSet()) { it.id }
         AlarmListUiState(
             loaded = true,
@@ -117,6 +129,7 @@ class AlarmListViewModel(
             nextAlarm = next,
             holidays = holidayDates,
             calendarRules = rules,
+            snoozes = snoozes,
             selectionMode = mode && alarms.isNotEmpty(),
             // Alarms deleted elsewhere drop out of the selection.
             selection = if (mode) selectedIds.filterTo(HashSet()) { it in ids } else emptySet(),
@@ -278,6 +291,14 @@ class AlarmListViewModel(
     }
 
     private fun ids(key: String): Set<Long> = savedState.get<LongArray>(key)?.toSet().orEmpty()
+
+    /** What the list takes from the engine and the other sources besides the alarms. */
+    private data class EngineView(
+        val next: NextAlarm?,
+        val holidays: Set<LocalDate>,
+        val rules: List<CalendarAlarmRule>,
+        val snoozes: Map<Long, AlarmSnooze>,
+    )
 
     companion object {
         private const val TAG = "AlarmClock/Alarms"

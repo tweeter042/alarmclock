@@ -36,7 +36,7 @@ import io.github.tweeter042.alarmclock.core.ui.R as UiR
 
 /** What a line of an alarm's hover card is about; the card shows a matching icon. */
 internal enum class DetailKind {
-    NEXT_RING, SKIPPED, NOT_RINGING, REPEAT, CALENDAR, NAP,
+    NEXT_RING, SNOOZED, SKIPPED, NOT_RINGING, REPEAT, CALENDAR, NAP,
     SOUND, VIBRATION, SNOOZE, MISSION,
     DELETES_ITSELF, SMART_WAKE, SUNRISE, WATCH, WEATHER, BEDTIME, AWAKE_CHECK, BRIEFING, SCENE, AFTER_DISMISS, ANTI_CHEAT,
     MORE,
@@ -70,7 +70,8 @@ internal data class AlarmListContext(
  * strings come from [FormatStrings]); no scheduling happens here: the next ring is given.
  *
  * Lines, in order: when it rings next (date and countdown) or why it doesn't (off, its group
- * is off) and a skipped ring, the repeat rule in words (with the holiday rule, or the calendar rule),
+ * is off), that this is the end of a snooze, a skipped ring, the repeat rule in words (with the
+ * holiday rule, or the calendar rule),
  * sound, vibration, snooze, missions (at most [MAX_MISSIONS] lines), then only the extras that
  * are on (at most [MAX_EXTRAS] lines). Longer lists end with "+N more".
  */
@@ -81,10 +82,11 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
     /**
      * An alarm of the list.
      *
-     * @param nextRingAt its next ring (skips, holidays and its group honoured), null when it
-     *   won't ring: [AlarmListLogic.nextRing].
+     * @param nextRingAt its next ring (skips, holidays, its group and a snooze honoured), null
+     *   when it won't ring: [AlarmListLogic.nextRing].
      * @param settings the app settings (the bedtime reminder of the night before the ring).
      * @param list its group and the other alarms.
+     * @param snoozedUntil the end of its snooze when that is [nextRingAt] ("Snoozed until 06:40").
      */
     fun alarm(
         alarm: Alarm,
@@ -93,6 +95,7 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
         nowMillis: Long,
         zone: ZoneId,
         list: AlarmListContext = AlarmListContext(),
+        snoozedUntil: Long? = null,
     ): AlarmDetails {
         val groupOffName = AlarmListLogic.groupOffName(alarm, list.groups)
         val ringAt = nextRingAt?.takeIf { alarm.enabled && groupOffName == null }
@@ -102,16 +105,17 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
         return AlarmDetails(
             title = formatters.time.time(alarm.time),
             subtitle = alarm.label.trim().ifEmpty { null },
-            lines = status(alarm, nextRingAt, groupOffName, nowMillis, zone) +
+            lines = status(alarm, nextRingAt, snoozedUntil, groupOffName, nowMillis, zone) +
                 DetailLine(DetailKind.REPEAT, repeat(alarm, nowMillis, zone)) +
                 setup(alarm, bedtimeReminder, nowMillis, zone),
         )
     }
 
     /**
-     * The next ring the list's header names, of any kind: an alarm of [list], an alarm one of
-     * [calendarRules] set (with its template's settings), or a nap. Without the alarm or rule
-     * the card tells what it knows: time, label and when it rings.
+     * The next ring the list's header names, of any kind: an alarm of [list] ([snoozedUntil]: the
+     * end of its snooze when that is the ring), an alarm one of [calendarRules] set (with its
+     * template's settings), or a nap. Without the alarm or rule the card tells what it knows:
+     * time, label and when it rings.
      */
     fun next(
         next: NextAlarm,
@@ -120,6 +124,7 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
         zone: ZoneId,
         list: AlarmListContext = AlarmListContext(),
         calendarRules: List<CalendarAlarmRule> = emptyList(),
+        snoozedUntil: Long? = null,
     ): AlarmDetails {
         val alarm = list.alarms.firstOrNull { it.id == next.sourceId }?.takeIf { next.kind == RingKind.ALARM }
         val rule = calendarRules.firstOrNull { it.id == next.sourceId }?.takeIf { next.kind == RingKind.CALENDAR }
@@ -127,7 +132,7 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
         val alone = AlarmListContext(holidays = list.holidays)
         return when {
             // The engine rings it next (also a snoozed ring): it is on, whatever the list showed a moment ago.
-            alarm != null -> alarm(alarm.copy(enabled = true), next.triggerAt, settings, nowMillis, zone, alone)
+            alarm != null -> alarm(alarm.copy(enabled = true), next.triggerAt, settings, nowMillis, zone, alone, snoozedUntil)
             rule != null -> calendar(next, rule, settings, nowMillis, zone, alone)
             else -> basic(next, nowMillis, zone)
         }
@@ -180,13 +185,17 @@ internal class AlarmDetailsFormatter(private val formatters: UiFormatters) {
         return DetailLine(DetailKind.NEXT_RING, text, emphasized = true)
     }
 
-    private fun status(alarm: Alarm, nextRingAt: Long?, groupOffName: String?, now: Long, zone: ZoneId): List<DetailLine> = when {
+    private fun status(alarm: Alarm, nextRingAt: Long?, snoozedUntil: Long?, groupOffName: String?, now: Long, zone: ZoneId): List<DetailLine> = when {
         !alarm.enabled -> listOf(DetailLine(DetailKind.NOT_RINGING, strings.string(R.string.alarms_hover_off)))
         groupOffName != null -> listOf(DetailLine(DetailKind.NOT_RINGING, strings.string(R.string.alarms_card_group_off, groupOffName)))
         // The next ring first: it is what the card is for, and it survives when the card is short of room.
         else -> listOfNotNull(
             nextRingAt?.let { nextRing(it, now, zone) }
                 ?: DetailLine(DetailKind.NOT_RINGING, strings.string(R.string.alarms_hover_no_ring)),
+            // Why it is not the alarm's own time. A snooze ends within the hour: its time is enough.
+            snoozedUntil?.takeIf { it == nextRingAt && it > now }?.let {
+                DetailLine(DetailKind.SNOOZED, strings.string(R.string.alarms_hover_snoozed, formatters.time.time(it, zone)))
+            },
             AlarmListLogic.pendingSkip(alarm, now)?.let {
                 DetailLine(DetailKind.SKIPPED, strings.string(R.string.alarms_card_skips_next, formatters.time.dayAndTime(it, zone, now)))
             },

@@ -40,6 +40,7 @@
     <string name="alarms_swipe_delete">Delete</string>
     <!-- What TalkBack hears as the state of an alarm row -->
     <string name="alarms_card_state_next">On, next ring %1$s</string>
+    <string name="alarms_card_state_snoozed">On, snoozed until %1$s</string>
     <string name="alarms_card_state_no_ring">On, no ring coming up</string>
     <string name="alarms_card_state_group_off">On, but its group is off</string>
     <!-- In multi-select: whether the row is selected, then one of the states above -->
@@ -50,6 +51,7 @@
     <string name="alarms_hover_next">%1$s · %2$s</string>
     <string name="alarms_hover_off">Off, it won\'t ring</string>
     <string name="alarms_hover_no_ring">No ring coming up</string>
+    <string name="alarms_hover_snoozed">Snoozed until %1$s</string>
     <string name="alarms_hover_once_on">Once, on %1$s</string>
     <string name="alarms_hover_repeat_holidays">%1$s · skips public holidays</string>
     <string name="alarms_hover_calendar">From your calendar, %1$s before the first event</string>

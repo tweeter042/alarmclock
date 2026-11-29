@@ -36,6 +36,7 @@ import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.model.time.IsoDays
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmListLogic
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmRules
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSnooze
 import io.github.tweeter042.alarmclock.feature.alarms.testing.SampleData
 import io.github.tweeter042.alarmclock.feature.alarms.testing.TestTime
 import io.github.tweeter042.alarmclock.feature.alarms.testing.formattersFor
@@ -308,6 +309,31 @@ class AlarmDetailsFormatterTest {
         assertEquals("From your calendar, when the first event starts", atStart.lines[1].text)
         // Without the rule (not loaded yet) the card tells what the header knows.
         assertEquals(listOf("Monday at 07:00 · in 1 day 7 h", "Set by a calendar rule"), en.next(next, settings, now, zone, list).texts())
+    }
+
+    @Test
+    fun `a snoozed alarm's row rings at the end of the snooze, not at its next time`() {
+        // 23:30 rang and was snoozed until 23:45; now is 23:36.
+        val snooze = AlarmSnooze(until = at(28, 23, 45), occurrenceAt = at(28, 23, 30))
+        fun card(alarm: Alarm, language: AlarmDetailsFormatter = en): AlarmDetails {
+            val next = AlarmListLogic.nextRing(alarm, SampleData.groups, emptySet(), java.time.Instant.ofEpochMilli(now).atZone(zone), snooze)
+            return language.alarm(alarm, next, settings, now, zone, list, snoozedUntil = snooze.until.takeIf { it == next })
+        }
+        val daily = Alarm(id = 20, time = AlarmTime(23, 30), label = "Late shift", repeat = RepeatRule.Weekly(IsoDays.ALL))
+        assertEquals(listOf("Today at 23:45 · in 9 min", "Snoozed until 23:45", "Every day"), card(daily).texts().take(3))
+        assertEquals(listOf(DetailKind.NEXT_RING, DetailKind.SNOOZED, DetailKind.REPEAT), card(daily).lines.take(3).map { it.kind })
+        // A one-time alarm rings once more, at the end of the snooze (not tomorrow at 23:30).
+        val once = daily.copy(repeat = RepeatRule.Once())
+        assertEquals(listOf("Today at 23:45 · in 9 min", "Snoozed until 23:45", "Once"), card(once).texts().take(3))
+        val th = AlarmDetailsFormatter(formattersFor("th", numerals = NumeralStyle.THAI))
+        assertEquals(listOf("วันนี้ เวลา ๒๓:๔๕ · อีก ๙ นาที", "เลื่อนปลุกไปถึง ๒๓:๔๕"), card(daily, th).texts().take(2))
+        // Without the snooze the row says when the alarm itself rings next.
+        assertEquals("Tomorrow at 23:30 · in 23 h 54 min", en.of(daily).lines.first().text)
+        assertTrue(en.of(daily).lines.none { it.kind == DetailKind.SNOOZED })
+
+        // The header's card of the same ring says so too.
+        val header = en.next(NextAlarm(RingKind.ALARM, daily.id, snooze.until, "Late shift"), settings, now, zone, AlarmListContext(listOf(daily)), snoozedUntil = snooze.until)
+        assertEquals(listOf("Today at 23:45 · in 9 min", "Snoozed until 23:45", "Every day"), header.texts().take(3))
     }
 
     @Test

@@ -23,6 +23,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.AwakeCheckConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
+import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SoundSource
@@ -34,12 +35,15 @@ import io.github.tweeter042.alarmclock.core.model.alarm.WeatherAdjustConfig
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
+import io.github.tweeter042.alarmclock.core.model.time.IsoDays
 import io.github.tweeter042.alarmclock.feature.alarms.details.AlarmListContext
 import io.github.tweeter042.alarmclock.feature.alarms.details.AlarmRowHoverCard
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListActions
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListScreen
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsTestTags
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmListLogic
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSnooze
 import io.github.tweeter042.alarmclock.feature.alarms.testing.SampleData
 import io.github.tweeter042.alarmclock.feature.alarms.testing.ScreenshotHost
 import io.github.tweeter042.alarmclock.feature.alarms.testing.TestTime
@@ -74,7 +78,20 @@ internal fun RichCard() {
     ThemedBackground(Modifier.fillMaxWidth()) {
         // Room around the card for the theme's shadow or glow.
         Box(Modifier.padding(start = 20.dp, top = 20.dp, end = 32.dp, bottom = 32.dp)) {
-            AlarmRowHoverCard(richAlarm, next, AlarmListContext(SampleData.alarms, SampleData.groups), TestTime.NOW_MILLIS)
+            AlarmRowHoverCard(richAlarm, next, snoozedUntil = null, AlarmListContext(SampleData.alarms, SampleData.groups), TestTime.NOW_MILLIS)
+        }
+    }
+}
+
+/** A daily 23:30 alarm that rang and was snoozed until 23:45 (now is 23:36). */
+@Composable
+internal fun SnoozedCard() {
+    val late = Alarm(id = 20, time = AlarmTime(23, 30), label = "Late shift", repeat = RepeatRule.Weekly(IsoDays.ALL))
+    val snooze = AlarmSnooze(until = TestTime.NOW_MILLIS + 9 * 60_000L, occurrenceAt = TestTime.NOW_MILLIS - 6 * 60_000L)
+    val next = AlarmListLogic.nextRing(late, SampleData.groups, emptySet(), TestTime.NOW, snooze)
+    ThemedBackground(Modifier.fillMaxWidth()) {
+        Box(Modifier.padding(start = 20.dp, top = 20.dp, end = 32.dp, bottom = 32.dp)) {
+            AlarmRowHoverCard(late, next, snooze.until, AlarmListContext(SampleData.alarms + late, SampleData.groups), TestTime.NOW_MILLIS)
         }
     }
 }
@@ -149,6 +166,11 @@ class AlarmsHoverScreenshotTest(private val themeId: ThemeId, private val dark: 
     @Config(qualifiers = "w411dp-h1000dp-xxhdpi")
     fun cardAlone() {
         captureRoboImage("$OUT/alarms_hover_card_$slug.png") { ScreenshotHost(settings, dark) { RichCard() } }
+    }
+
+    @Test
+    fun snoozedCard() {
+        captureRoboImage("$OUT/alarms_hover_card_snoozed_$slug.png") { ScreenshotHost(settings, dark) { SnoozedCard() } }
     }
 }
 

@@ -39,6 +39,7 @@
     <string name="alarms_swipe_delete">ลบ</string>
     <!-- สถานะของแถวการปลุกที่ TalkBack อ่าน -->
     <string name="alarms_card_state_next">เปิดอยู่ ดังครั้งถัดไป %1$s</string>
+    <string name="alarms_card_state_snoozed">เปิดอยู่ เลื่อนปลุกไปถึง %1$s</string>
     <string name="alarms_card_state_no_ring">เปิดอยู่ แต่ยังไม่มีรอบที่จะดัง</string>
     <string name="alarms_card_state_group_off">เปิดอยู่ แต่กลุ่มของการปลุกนี้ปิดอยู่</string>
     <!-- ตอนเลือกหลายรายการ: บอกก่อนว่าเลือกแถวนี้อยู่หรือไม่ ตามด้วยสถานะข้างบน -->
@@ -49,6 +50,7 @@
     <string name="alarms_hover_next">%1$s · %2$s</string>
     <string name="alarms_hover_off">ปิดอยู่ จะไม่ดัง</string>
     <string name="alarms_hover_no_ring">ยังไม่มีรอบที่จะดัง</string>
+    <string name="alarms_hover_snoozed">เลื่อนปลุกไปถึง %1$s</string>
     <string name="alarms_hover_once_on">ครั้งเดียว %1$s</string>
     <string name="alarms_hover_repeat_holidays">%1$s · ข้ามวันหยุดนักขัตฤกษ์</string>
     <string name="alarms_hover_calendar">ตามปฏิทิน ก่อนนัดแรกของวัน %1$s</string>

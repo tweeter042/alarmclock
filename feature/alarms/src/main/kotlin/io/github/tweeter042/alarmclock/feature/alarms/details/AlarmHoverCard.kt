@@ -39,27 +39,34 @@ internal fun rememberAlarmDetailsFormatter(): AlarmDetailsFormatter {
 
 /** The hover card of a row of the alarm list (see [AlarmDetailsFormatter.alarm]). */
 @Composable
-internal fun AlarmRowHoverCard(alarm: Alarm, nextRingAt: Long?, list: AlarmListContext, nowMillis: Long) {
+internal fun AlarmRowHoverCard(alarm: Alarm, nextRingAt: Long?, snoozedUntil: Long?, list: AlarmListContext, nowMillis: Long) {
     val formatter = rememberAlarmDetailsFormatter()
     val zone = rememberZone()
     val settings = LocalAppSettings.current
-    val details = remember(formatter, alarm, nextRingAt, list, nowMillis, zone, settings) {
-        formatter.alarm(alarm, nextRingAt, settings, nowMillis, zone, list)
+    val details = remember(formatter, alarm, nextRingAt, snoozedUntil, list, nowMillis, zone, settings) {
+        formatter.alarm(alarm, nextRingAt, settings, nowMillis, zone, list, snoozedUntil)
     }
     AlarmHoverCard(details)
 }
 
 /**
- * The hover card of the next ring the list's header names: an alarm of [list] or one that a
- * rule of [calendarRules] set (see [AlarmDetailsFormatter.next]).
+ * The hover card of the next ring the list's header names: an alarm of [list] (also the end of
+ * its snooze, [snoozedUntil]) or one that a rule of [calendarRules] set (see
+ * [AlarmDetailsFormatter.next]).
  */
 @Composable
-internal fun NextAlarmHoverCard(next: NextAlarm, list: AlarmListContext, calendarRules: List<CalendarAlarmRule>, nowMillis: Long) {
+internal fun NextAlarmHoverCard(
+    next: NextAlarm,
+    list: AlarmListContext,
+    calendarRules: List<CalendarAlarmRule>,
+    snoozedUntil: Long?,
+    nowMillis: Long,
+) {
     val formatter = rememberAlarmDetailsFormatter()
     val zone = rememberZone()
     val settings = LocalAppSettings.current
-    val details = remember(formatter, next, list, calendarRules, nowMillis, zone, settings) {
-        formatter.next(next, settings, nowMillis, zone, list, calendarRules)
+    val details = remember(formatter, next, list, calendarRules, snoozedUntil, nowMillis, zone, settings) {
+        formatter.next(next, settings, nowMillis, zone, list, calendarRules, snoozedUntil)
     }
     AlarmHoverCard(details)
 }
@@ -67,6 +74,7 @@ internal fun NextAlarmHoverCard(next: NextAlarm, list: AlarmListContext, calenda
 @Composable
 private fun DetailLine.icon(): ImageVector = when (kind) {
     DetailKind.NEXT_RING -> AppIcons.AlarmOn
+    DetailKind.SNOOZED -> AppIcons.Snooze
     DetailKind.SKIPPED, DetailKind.NOT_RINGING -> AppIcons.AlarmOff
     DetailKind.REPEAT -> AppIcons.Repeat
     DetailKind.CALENDAR -> AppIcons.Calendar

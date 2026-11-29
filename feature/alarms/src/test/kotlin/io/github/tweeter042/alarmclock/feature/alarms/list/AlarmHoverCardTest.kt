@@ -32,7 +32,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import io.github.tweeter042.alarmclock.core.designsystem.component.HoverCardDefaults
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
+import io.github.tweeter042.alarmclock.core.model.time.IsoDays
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSnooze
 import io.github.tweeter042.alarmclock.feature.alarms.testing.SampleData
 import io.github.tweeter042.alarmclock.feature.alarms.testing.ScreenshotHost
 import io.github.tweeter042.alarmclock.feature.alarms.testing.TestTime
@@ -244,6 +248,30 @@ class AlarmHoverCardTest {
             assertEquals("Not selected, Off", stateDescription?.toString())
             assertEquals("Select", clickLabel())
         }
+    }
+
+    @Test
+    fun `a snoozed row tells TalkBack and its card when it rings again`() {
+        // 23:30 rang and was snoozed until 23:45; now is 23:36.
+        val late = Alarm(id = 20, time = AlarmTime(23, 30), label = "Late shift", repeat = RepeatRule.Weekly(IsoDays.ALL), groupId = SampleData.work.id)
+        val snooze = AlarmSnooze(until = TestTime.NOW_MILLIS + 9 * 60_000L, occurrenceAt = TestTime.NOW_MILLIS - 6 * 60_000L)
+        compose.mainClock.autoAdvance = true
+        compose.runOnIdle {
+            listState = SampleData.listState(alarms = SampleData.alarms + late).copy(snoozes = mapOf(late.id to snooze))
+        }
+        compose.waitForIdle()
+        compose.onNode(hasText("Late shift") and hasClickAction())
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "On, snoozed until 23:45"))
+
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithTag(AlarmsTestTags.alarm(late.id)).performMouseInput {
+            enter(center)
+            moveBy(Offset(16f, 0f))
+        }
+        advance(HoverCardDefaults.DelayMillis + 100)
+        card.assertIsDisplayed()
+        card.assert(hasText("Today at 23:45 · in 9 min"))
+        card.assert(hasText("Snoozed until 23:45"))
     }
 
     private var hoverDownTime = 0L

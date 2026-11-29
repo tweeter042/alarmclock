@@ -1,15 +1,18 @@
 package io.github.tweeter042.alarmclock.feature.alarms.list
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
 import io.github.tweeter042.alarmclock.core.model.time.IsoDays
 import io.github.tweeter042.alarmclock.core.ui.time.FixedUiClock
 import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSection
+import io.github.tweeter042.alarmclock.feature.alarms.model.AlarmSnooze
 import io.github.tweeter042.alarmclock.feature.alarms.testing.FakeAlarmEngine
 import io.github.tweeter042.alarmclock.feature.alarms.testing.FakeAlarmRepository
 import io.github.tweeter042.alarmclock.feature.alarms.testing.FakeHolidayProvider
@@ -47,8 +50,9 @@ class AlarmListViewModelTest {
         saved: SavedStateHandle = SavedStateHandle(),
         holidays: Set<LocalDate> = emptySet(),
         repo: FakeAlarmRepository = FakeAlarmRepository(alarms, groups),
+        failRings: Boolean = false,
     ): Harness {
-        val engine = FakeAlarmEngine(repo, nowMillis = { TestTime.NOW_MILLIS })
+        val engine = FakeAlarmEngine(repo, nowMillis = { TestTime.NOW_MILLIS }).also { it.failRings = failRings }
         val vm = AlarmListViewModel(saved, repo, engine, FakeHolidayProvider(holidays), FixedUiClock(TestTime.NOW_MILLIS, TestTime.ZONE))
         val events = mutableListOf<AlarmListEvent>()
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -71,6 +75,26 @@ class AlarmListViewModelTest {
         assertEquals(3L, state.nextAlarm?.sourceId)
         assertEquals(setOf(holiday), state.holidays)
         assertFalse(state.isEmpty)
+    }
+
+    @Test
+    fun `the snoozed alarms come from the engine's rings, a failing ring flow only leaves them out`() = runTest {
+        val h = harness()
+        assertEquals(emptyMap<Long, AlarmSnooze>(), h.vm.state.value.snoozes)
+        val occurrence = TestTime.NOW_MILLIS - 6 * 60_000L
+        val until = TestTime.NOW_MILLIS + 9 * 60_000L
+        h.engine.rings.value = listOf(
+            ActiveRing("snoozed", RingKind.ALARM, once.id, once, occurrence, occurrence, state = RingState.SNOOZED, snoozedUntil = until),
+            ActiveRing("awake", RingKind.ALARM, weekday.id, weekday, occurrence, occurrence, state = RingState.AWAKE_CHECK, awakeCheckDueAt = until),
+        )
+        assertEquals(mapOf(once.id to AlarmSnooze(until, occurrence)), h.vm.state.value.snoozes)
+        h.engine.rings.value = emptyList()
+        assertEquals(emptyMap<Long, AlarmSnooze>(), h.vm.state.value.snoozes)
+
+        val failing = harness(failRings = true)
+        assertTrue(failing.vm.state.value.loaded)
+        assertEquals(3, failing.vm.state.value.alarms.size)
+        assertEquals(emptyMap<Long, AlarmSnooze>(), failing.vm.state.value.snoozes)
     }
 
     @Test

@@ -57,6 +57,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.SectionHeader
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.ui.component.LoadingState
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
@@ -229,16 +230,19 @@ private fun LazyListScope.alarmItems(
         val groupOff = AlarmListLogic.groupOffName(alarm, state.groups)
         val selected = alarm.id in state.selection
         val zone = rememberZone()
-        val nextRingAt = remember(alarm, state.groups, state.holidays, nowMillis, zone) {
-            AlarmListLogic.nextRing(alarm, state.groups, state.holidays, Instant.ofEpochMilli(nowMillis).atZone(zone))
+        val snooze = state.snoozes[alarm.id]
+        val nextRingAt = remember(alarm, state.groups, state.holidays, snooze, nowMillis, zone) {
+            AlarmListLogic.nextRing(alarm, state.groups, state.holidays, Instant.ofEpochMilli(nowMillis).atZone(zone), snooze)
         }
+        // Its snoozed ring, when that is what rings next.
+        val snoozedUntil = snooze?.until?.takeIf { it == nextRingAt }
         SwipeToDelete(
             enabled = !state.selectionMode,
             onDelete = { actions.onDelete(alarm) },
             modifier = Modifier.animateItem().testTag(AlarmsTestTags.alarm(alarm.id)),
         ) {
             // The S Pen / mouse hover card: watches the pointer only, the row keeps every gesture.
-            HoverCardBox(card = { AlarmRowHoverCard(alarm, nextRingAt, context, nowMillis) }) {
+            HoverCardBox(card = { AlarmRowHoverCard(alarm, nextRingAt, snoozedUntil, context, nowMillis) }) {
                 AlarmCard(
                     alarm = alarm,
                     groupOffName = groupOff,
@@ -246,6 +250,7 @@ private fun LazyListScope.alarmItems(
                     selected = selected,
                     nowMillis = nowMillis,
                     nextRingAt = nextRingAt,
+                    snoozed = snoozedUntil != null,
                     onClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onOpen(alarm) },
                     onLongClick = { if (state.selectionMode) actions.onToggleSelected(alarm) else actions.onStartSelection(alarm) },
                     onToggle = { actions.onToggle(alarm, it) },
@@ -264,7 +269,9 @@ private fun LazyListScope.alarmItems(
  */
 private fun nextAlarmHoverCard(state: AlarmListUiState, nowMillis: Long): (@Composable () -> Unit)? {
     val next = state.nextAlarm?.takeIf { it.triggerAt > nowMillis } ?: return null
-    return { NextAlarmHoverCard(next, state.hoverContext(), state.calendarRules, nowMillis) }
+    // The end of a snooze: the engine's next alarm is then that alarm's snoozed ring.
+    val snoozedUntil = state.snoozes[next.sourceId]?.until?.takeIf { next.kind == RingKind.ALARM && it == next.triggerAt }
+    return { NextAlarmHoverCard(next, state.hoverContext(), state.calendarRules, snoozedUntil, nowMillis) }
 }
 
 /** What the hover cards need to know about the whole list. */

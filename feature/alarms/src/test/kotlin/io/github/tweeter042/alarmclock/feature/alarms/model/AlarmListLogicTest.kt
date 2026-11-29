@@ -1,10 +1,13 @@
 package io.github.tweeter042.alarmclock.feature.alarms.model
 
+import io.github.tweeter042.alarmclock.core.model.alarm.ActiveRing
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.BriefingConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.RepeatRule
+import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.alarm.SmartWakeConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.SunriseConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchConfig
@@ -166,6 +169,55 @@ class AlarmListLogicTest {
         assertEquals(millis(friday(6, 30).plusDays(4)), AlarmListLogic.nextRing(holiday, listOf(work), setOf(LocalDate.of(2026, 11, 30)), now))
         assertNull(AlarmListLogic.nextRing(weekdays.copy(groupId = 2), listOf(work, gym), emptySet(), now))
         assertNull(AlarmListLogic.nextRing(weekdays.copy(enabled = false), listOf(work), emptySet(), now))
+    }
+
+    @Test
+    fun `a snoozed alarm rings next at the end of its snooze, as the engine rings it`() {
+        val daily = alarm(1, 6, 30, group = 1).copy(repeat = RepeatRule.Weekly(IsoDays.ALL))
+        val now = friday(6, 31)
+        val snooze = AlarmSnooze(until = millis(friday(6, 40)), occurrenceAt = millis(friday(6, 30)))
+        // Without the engine's ring: tomorrow's 06:30. Snoozed: 06:40 today.
+        assertEquals(millis(friday(6, 30).plusDays(1)), AlarmListLogic.nextRing(daily, listOf(work), emptySet(), now))
+        assertEquals(millis(friday(6, 40)), AlarmListLogic.nextRing(daily, listOf(work), emptySet(), now, snooze))
+        // A one-time alarm: the snooze, not a ring tomorrow (or none for a date that has passed).
+        val once = alarm(2, 6, 30)
+        assertEquals(millis(friday(6, 40)), AlarmListLogic.nextRing(once, emptyList(), emptySet(), now, snooze))
+        val onDate = once.copy(repeat = RepeatRule.Once(LocalDate.of(2026, 11, 27)))
+        assertNull(AlarmListLogic.nextRing(onDate, emptyList(), emptySet(), now))
+        assertEquals(millis(friday(6, 40)), AlarmListLogic.nextRing(onDate, emptyList(), emptySet(), now, snooze))
+        // A smart-wake ring at 06:12 snoozed until 06:35: the 06:30 occurrence is that ring's, it
+        // does not ring again.
+        val early = AlarmSnooze(until = millis(friday(6, 35)), occurrenceAt = millis(friday(6, 30)))
+        assertEquals(millis(friday(6, 35)), AlarmListLogic.nextRing(daily, listOf(work), emptySet(), friday(6, 25), early))
+        // The engine cancels the snooze of an alarm switched off or whose group is off; an
+        // ended snooze is about to ring as the current ring.
+        assertNull(AlarmListLogic.nextRing(daily.copy(enabled = false), listOf(work), emptySet(), now, snooze))
+        assertNull(AlarmListLogic.nextRing(daily.copy(groupId = 2), listOf(work, gym), emptySet(), now, snooze))
+        assertEquals(millis(friday(6, 30).plusDays(1)), AlarmListLogic.nextRing(daily, listOf(work), emptySet(), friday(6, 41), snooze))
+    }
+
+    @Test
+    fun `snoozes come from the engine's snoozed alarm rings only`() {
+        val alarm = alarm(1, 6, 30)
+        fun ring(id: String, kind: RingKind, sourceId: Long, state: RingState, until: Long? = null, check: Long? = null) = ActiveRing(
+            ringId = id, kind = kind, sourceId = sourceId, alarm = alarm, occurrenceAt = millis(friday(6, 30)), startedAt = 0L,
+            state = state, snoozedUntil = until, awakeCheckDueAt = check,
+        )
+        val rings = listOf(
+            ring("ringing", RingKind.ALARM, 1, RingState.RINGING),
+            ring("snoozed", RingKind.ALARM, 2, RingState.SNOOZED, until = millis(friday(6, 40))),
+            ring("snoozed-earlier", RingKind.ALARM, 2, RingState.SNOOZED, until = millis(friday(6, 35))),
+            // An awake check rings again only if left unanswered (the engine's next alarm skips it too).
+            ring("awake", RingKind.ALARM, 3, RingState.AWAKE_CHECK, check = millis(friday(6, 45))),
+            ring("timer", RingKind.TIMER, 4, RingState.SNOOZED, until = millis(friday(6, 41))),
+            ring("nap", RingKind.NAP, 0, RingState.SNOOZED, until = millis(friday(6, 42))),
+            ring("calendar", RingKind.CALENDAR, 5, RingState.SNOOZED, until = millis(friday(6, 43))),
+        )
+        assertEquals(
+            mapOf(2L to AlarmSnooze(millis(friday(6, 35)), millis(friday(6, 30)))),
+            AlarmListLogic.snoozes(rings),
+        )
+        assertEquals(emptyMap<Long, AlarmSnooze>(), AlarmListLogic.snoozes(emptyList()))
     }
 
     @Test

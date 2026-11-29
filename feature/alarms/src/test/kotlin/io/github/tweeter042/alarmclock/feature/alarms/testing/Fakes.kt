@@ -80,6 +80,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -155,6 +156,11 @@ class FakeAlarmEngine(
     override val activeRing: StateFlow<ActiveRing?> = MutableStateFlow(null)
     val next = MutableStateFlow<NextAlarm?>(null)
     override val nextAlarm: StateFlow<NextAlarm?> get() = next
+
+    /** Every ring the engine holds ([observeRings]); [failRings]: the flow fails instead. */
+    val rings = MutableStateFlow<List<ActiveRing>>(emptyList())
+    var failRings = false
+    override fun observeRings(): Flow<List<ActiveRing>> = if (failRings) flow { error("ring state unavailable") } else rings
 
     val naps = mutableListOf<Int>()
     val testRings = mutableListOf<Pair<Alarm, Int>>()

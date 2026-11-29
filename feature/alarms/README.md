@@ -33,20 +33,26 @@ subtitle. Compose receives S Pen hover as ordinary hover events (`ACTION_HOVER_*
   work exactly as without it.
 - Text: `details/AlarmDetailsFormatter` (pure; `UiFormatters` for the language, 12/24 h, Thai
   numerals and era): when it rings next (date and countdown) or why it won't (off, its group is
-  off), a skipped ring, the repeat rule in words (holiday rule, one date, calendar rule), sound
+  off), "Snoozed until 06:40" when that ring is the end of a snooze, a skipped ring, the repeat
+  rule in words (holiday rule, one date, calendar rule), sound
   with volume and fade-in, vibration, snooze (length, count, style), missions with difficulty
   and count (at most 3 lines), then only the extras that are on (at most 4 lines: deletes itself,
   smart wake, sunrise, watch mode, weather, the bedtime reminder of the night that ends with this
   ring, awake check, briefing, SmartThings scenes, after dismiss, anti-cheat). Longer lists end
   with "+N more"; when the screen has less room than the card needs, `AppHoverCard` folds the
   last lines into "+N more" too (the next ring comes first, so it always shows).
+- A row's next ring is the engine's: `AlarmListViewModel` observes `engine.observeRings()` and
+  keeps each alarm's snoozed ring (`AlarmListUiState.snoozes`; only snoozes, like the engine's
+  next alarm: an awake check rings only if left unanswered). `AlarmListLogic.nextRing` takes the
+  earlier of the snooze's end and the alarm's next occurrence (not the occurrence the snoozed
+  ring belongs to), so a snoozed daily or one-time alarm shows the same ring as the header.
 - The header's card covers any kind of next ring: a list alarm (at the engine's ring time, also a
   snooze), an alarm a calendar rule set (`AlarmListViewModel` observes
   `graph.calendarRules.observe()`; the rule's lead time and days, then its template's settings),
   or a nap.
 - The card is an extra for pointer users. TalkBack hears the essentials from the row itself:
   label, time, repeat, indicators and badges as content, and as its state "On, next ring Tuesday
-  at 06:30", "Off", "On, but its group is off". In multi-select the state starts with the
+  at 06:30", "On, snoozed until 06:40", "Off", "On, but its group is off". In multi-select the state starts with the
   selection ("Selected, On, next ring …", "Not selected, Off": a custom state description
   replaces TalkBack's own "selected"), and a double tap is announced as "Select" or "Deselect".
 
