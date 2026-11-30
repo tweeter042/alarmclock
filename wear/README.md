@@ -138,12 +138,14 @@ BODY_SENSORS (Wear OS 4–5) or `health.READ_HEART_RATE` (Wear OS 6+), then the 
 ## Phone requests
 
 `PhoneCommands`: switches are shown flipped at once and snap back if no phone got the message (or
-it never confirmed within 30 s); a nap goes to the phone, or becomes a watch nap when it is away.
+it never confirmed within 30 s); a nap goes to the phone, or becomes a watch nap when it is away —
+or when the phone does not sync with the watch (no ALARMS item: watch sync off, or never synced;
+the phone would set the nap but send none of its ring messages, so nothing is sent then).
 A nap the phone set rings on the watch, too: the request says so (`WearNapRequest.ringOnWatch`:
 the phone's nap is never phone-only, so its RING_STARTED comes here), and the watch keeps a backup
 (`LocalNap.phoneNap`, `WatchEngine.backUpPhoneNap`) that rings by itself 90 s after the nap's end
 (`LocalNap.ringsAt`) unless the phone's ring of it reached the watch first — out of Bluetooth
-range, phone flat, watch sync off. A phone RING_STARTED of a nap, or a RING_SNOOZED / STOPPED
+range, phone flat. A phone RING_STARTED of a nap, or a RING_SNOOZED / STOPPED
 whose source id is its time (how the phone names a nap), within 2 minutes of the backup's end
 releases it; a backup already ringing gives way to the phone's ring, so the nap rings once. The
 backup has no notification or Cancel of its own (the phone's nap is the phone's).

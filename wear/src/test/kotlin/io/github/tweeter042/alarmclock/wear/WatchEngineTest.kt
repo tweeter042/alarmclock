@@ -61,6 +61,9 @@ class WatchEngineTest {
     private inline fun <reified T> lastSent(path: String, serializer: kotlinx.serialization.KSerializer<T>): T =
         WearCodec.decode(serializer, phone.sent.last { it.first == path }.second)
 
+    /** The phone syncs with the watch (its ALARMS item is there; it removes it when watch sync is off). */
+    private suspend fun syncedWithPhone() = sync.onItems(listOf(alarmsItem(Fixtures.payload())))
+
     @Test
     fun `synced alarms are registered and re-registered when they change`() = runTest {
         sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L), Fixtures.alarm(2L, 7, 0, mode = WatchRingMode.PHONE_ONLY)))))
@@ -206,6 +209,7 @@ class WatchEngineTest {
 
     @Test
     fun `a nap goes to the phone, or rings on the watch when the phone is away`() = runTest {
+        syncedWithPhone()
         assertEquals(NapResult.OnPhone(20), commands.nap(20))
         // The watch rings it too: the phone must not make it phone-only.
         assertEquals(WearNapRequest(20, ringOnWatch = true), lastSent(WearPaths.MSG_NAP, WearNapRequest.serializer()))
@@ -232,6 +236,7 @@ class WatchEngineTest {
 
     @Test
     fun `a nap set on the phone rings on the watch when the phone's ring never comes`() = runTest {
+        syncedWithPhone()
         // "Nap 20 min" on the tile next to the phone, then out of Bluetooth range (or the phone dies).
         commands.nap(20)
         val backup = store.value.nap!!
@@ -250,6 +255,7 @@ class WatchEngineTest {
 
     @Test
     fun `the phone's ring of the nap replaces the backup, so the nap rings once`() = runTest {
+        syncedWithPhone()
         commands.nap(20)
         val backup = store.value.nap!!
         // The phone timed it from its own clock, a moment apart.
@@ -269,6 +275,7 @@ class WatchEngineTest {
 
     @Test
     fun `a phone nap stopped on the phone before its ring reached the watch is not rung by the backup`() = runTest {
+        syncedWithPhone()
         commands.nap(20)
         val backup = store.value.nap!!
         val phoneEnd = backup.until + 2_000L
@@ -286,6 +293,7 @@ class WatchEngineTest {
 
     @Test
     fun `a late phone ring of the nap takes over the backup's ring`() = runTest {
+        syncedWithPhone()
         commands.nap(20)
         val backup = store.value.nap!!
         clock.nowMillis = backup.ringsAt
@@ -301,6 +309,7 @@ class WatchEngineTest {
 
     @Test
     fun `the watch's own nap is not taken for a phone nap`() = runTest {
+        syncedWithPhone()
         phone.reachable = false
         val own = commands.nap(20) as NapResult.OnWatch
         phone.reachable = true
@@ -308,6 +317,23 @@ class WatchEngineTest {
         sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(own.until, own.until, ringId = "nap-9", kind = RingKind.NAP)))
         assertEquals(own.until, store.value.nap!!.until)
         assertFalse(store.value.nap!!.phoneNap)
+    }
+
+    @Test
+    fun `with watch sync off a nap is the watch's alone, so it rings once`() = runTest {
+        // Sync was on, then switched off on the phone (Settings › Galaxy Watch): it removes its ALARMS item.
+        syncedWithPhone()
+        sync.onItems(listOf(ItemChange(WearPaths.ALARMS, null)))
+        val result = commands.nap(20) as NapResult.OnWatch
+        assertEquals(Fixtures.NOW + 20 * MINUTE, result.until)
+        // The phone would set the nap but never tell the watch it rings: nothing is sent, no backup.
+        assertFalse(phone.paths.contains(WearPaths.MSG_NAP))
+        assertFalse(store.value.nap!!.phoneNap)
+        assertEquals(result.until, registrar.registered.single { it.type == TriggerType.NAP }.at)
+
+        clock.nowMillis = result.until
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, result.until)
+        assertEquals(RingOrigin.LOCAL_NAP, store.value.rings.sounding!!.origin)
     }
 
     @Test

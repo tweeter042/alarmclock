@@ -29,7 +29,9 @@ The table of paths, who sends them and what they carry is in `docs/ARCHITECTURE.
   it shows it ringing with one vibration.
 - **Naps** the watch asks for are set on the phone (`WearNapRequest`; with `ringOnWatch` the
   phone's nap is never phone-only, so the watch gets its RING_STARTED); the watch keeps a backup
-  that rings a moment after the nap's end if the phone's ring never reached it.
+  that rings a moment after the nap's end if the phone's ring never reached it. While the phone
+  does not sync with the watch (no `ALARMS` item) the watch sends no request: the phone would
+  send none of the nap's ring messages, so the nap is the watch's alone.
 - **Stopwatch**: one for both devices; each publishes its copy after every change
   (`PHONE_STOPWATCH` / `WATCH_STOPWATCH`) and takes over the other's when it is newer.
 

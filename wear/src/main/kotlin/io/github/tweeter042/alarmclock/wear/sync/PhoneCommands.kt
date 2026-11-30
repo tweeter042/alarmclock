@@ -13,7 +13,7 @@ sealed interface NapResult {
     /** The phone set the nap: it rings on both (the watch also keeps a backup of it). */
     data class OnPhone(val minutes: Int) : NapResult
 
-    /** The phone was out of reach: the watch rings by itself at [until]. */
+    /** The phone was out of reach (or does not sync with the watch): the watch rings by itself at [until]. */
     data class OnWatch(val minutes: Int, val until: Long) : NapResult
 }
 
@@ -38,9 +38,15 @@ class PhoneCommands(private val engine: WatchEngine, private val phone: PhoneLin
      * A nap of [minutes]: set on the phone, which rings it on both (never phone-only for a nap the
      * watch asked for) — and the watch keeps a backup that rings if the phone's ring does not reach
      * it ([WatchEngine.backUpPhoneNap]); with the phone away, a watch nap.
+     *
+     * With watch sync off on the phone (it removes its ALARMS item then; also a watch that never
+     * synced) the phone would set the nap but never tell the watch that it rings or stops it, so
+     * the backup would ring after the phone's ring every time: the nap is the watch's alone then,
+     * and nothing is sent.
      */
     suspend fun nap(minutes: Int): NapResult {
         val length = minutes.coerceIn(1, WatchEngine.MAX_NAP_MINUTES)
+        if (engine.current().alarms == null) return NapResult.OnWatch(length, engine.startLocalNap(length))
         val request = WearNapRequest(length, ringOnWatch = true)
         val delivered = phone.send(WearPaths.MSG_NAP, WearCodec.encode(WearNapRequest.serializer(), request))
         engine.recordPhone(reachable = delivered, name = null)
