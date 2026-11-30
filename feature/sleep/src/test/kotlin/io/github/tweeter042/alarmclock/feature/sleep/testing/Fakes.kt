@@ -216,6 +216,9 @@ class FakeWearBridge(nodes: List<WearNode> = emptyList()) : WearBridge {
 /** Records dimming calls; [failWith] makes them fail, [configured] drives the device picker. */
 class FakeSmartHome(configured: Boolean = false) : SmartHomeController {
     val levelCalls = mutableListOf<Pair<List<String>, Int>>()
+
+    /** Slow dims asked for: lights, level, minutes. */
+    val dimCalls = mutableListOf<Triple<List<String>, Int, Int>>()
     var failWith: Throwable? = null
     val configuredState = MutableStateFlow(configured)
     override val isConfigured: Flow<Boolean> get() = configuredState
@@ -230,6 +233,11 @@ class FakeSmartHome(configured: Boolean = false) : SmartHomeController {
     }
 
     override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> = Result.success(Unit)
+
+    override suspend fun dimSlowly(deviceIds: List<String>, percent: Int, minutes: Int): Result<Unit> {
+        dimCalls += Triple(deviceIds, percent, minutes)
+        return failWith?.let { Result.failure(it) } ?: Result.success(Unit)
+    }
 }
 
 class FakeScheduler : BedtimeAlarmScheduler {

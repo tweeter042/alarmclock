@@ -196,7 +196,8 @@
     <string name="sleep_bedtime_battery">ตรวจแบตเตอรี่</string>
     <string name="sleep_bedtime_battery_summary">เตือนให้ชาร์จเมื่อแบตเตอรี่ต่ำกว่า %1$s</string>
     <string name="sleep_bedtime_lights">หรี่ไฟ SmartThings</string>
-    <string name="sleep_bedtime_lights_summary">หรี่ไฟที่เลือกลงเหลือ %1$s เมื่อถึงเวลาเข้านอน</string>
+    <!-- %1$s = "10%", %2$s = "5 นาที" -->
+    <string name="sleep_bedtime_lights_summary">เมื่อถึงเวลาเข้านอน ไฟที่เลือกซึ่งเปิดอยู่จะค่อย ๆ หรี่ลงเหลือ %1$s ภายใน %2$s</string>
     <string name="sleep_bedtime_time_supporting">นอนได้ %1$s ก่อนนาฬิกาปลุกตอน %2$s</string>
     <string name="sleep_bedtime_footer">เวลาเข้านอนไม่เปลี่ยนการปลุกของคุณ นาฬิกาปลุกยังดังตามปกติแม้เปิดโหมดห้ามรบกวนอยู่</string>
     <string name="sleep_done">เสร็จ</string>

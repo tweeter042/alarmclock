@@ -50,7 +50,10 @@ DST gaps move forward, overlaps use the earlier offset. `BedtimeController` runs
   leaves; actions **Sleep sounds** (starts the last sound) and **Bedside clock**.
 - Bedtime: Do Not Disturb (`DndDecisions`: only if requested, allowed and currently off; priority
   mode when the user's policy lets alarms through, "alarms only" otherwise, so alarms always
-  ring), SmartThings lights to 10 % (8 s limit), battery check (`BatteryDecisions`: below
+  ring), SmartThings lights dimmed slowly to 10 % over 5 minutes
+  (`SmartHomeController.dimSlowly`, started within 8 s: feature:connected reads the lights, dims
+  only those that are on, a step every 30 s, leaves alone a light switched off or set by hand
+  meanwhile and reports a failure with its SmartThings notice), battery check (`BatteryDecisions`: below
   `settings.reliability.lowBatteryPercent` and not charging → "Charge your phone", channel
   `sleep_battery`) and a `SleepLog(bedtimeAt, wakeAt = expected wake)`. Runs once per bedtime.
 - Exact while-idle alarms (`setExactAndAllowWhileIdle`, inexact fallback without the permission).

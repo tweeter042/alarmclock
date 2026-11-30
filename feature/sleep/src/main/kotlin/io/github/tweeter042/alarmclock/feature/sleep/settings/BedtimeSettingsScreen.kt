@@ -172,7 +172,11 @@ internal fun BedtimeSettingsScreen(
                     title = stringResource(R.string.sleep_bedtime_lights),
                     checked = bedtime.dimLights,
                     onCheckedChange = { on -> update { it.copy(dimLights = on) } },
-                    summary = stringResource(R.string.sleep_bedtime_lights_summary, percent(BedtimeController.DIM_LEVEL_PERCENT, f)),
+                    summary = stringResource(
+                        R.string.sleep_bedtime_lights_summary,
+                        percent(BedtimeController.DIM_LEVEL_PERCENT, f),
+                        f.duration.duration(BedtimeController.DIM_MINUTES * 60_000L),
+                    ),
                     icon = AppIcons.Lightbulb,
                 )
                 if (bedtime.dimLights) {

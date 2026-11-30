@@ -115,7 +115,9 @@ class BedtimeControllerTest {
         assertEquals(listOf(InterruptionMode.PRIORITY), dnd.sets)
         assertEquals(InterruptionMode.PRIORITY, store.ownedDndMode)
         assertEquals(alarm.triggerAt + NightPlan.DND_SAFETY_MARGIN_MILLIS, scheduler.scheduled[BedtimeTriggerKind.DND_RESTORE]!!.triggerAt)
-        assertEquals(listOf(listOf("lamp-1", "lamp-2") to BedtimeController.DIM_LEVEL_PERCENT), home.levelCalls)
+        // The lights dim slowly (SmartThings ramps them down); nothing jumps straight to 10 %.
+        assertEquals(listOf(Triple(listOf("lamp-1", "lamp-2"), BedtimeController.DIM_LEVEL_PERCENT, BedtimeController.DIM_MINUTES)), home.dimCalls)
+        assertTrue(home.levelCalls.isEmpty())
         assertEquals(listOf(14 to alarm.triggerAt), notifier.batteryWarnings)
         val log = events.logsState.value.single()
         assertEquals(tonight, log.bedtimeAt)
@@ -134,7 +136,7 @@ class BedtimeControllerTest {
         dnd.mode = InterruptionMode.ALL
         controller.onBedtime(tonight)
         assertEquals(1, dnd.sets.size)
-        assertEquals(1, home.levelCalls.size)
+        assertEquals(1, home.dimCalls.size)
         assertEquals(1, events.logsState.value.size)
     }
 
@@ -173,7 +175,7 @@ class BedtimeControllerTest {
         home.failWith = IllegalStateException("offline")
         now = tonight
         controller.onBedtime(tonight)
-        assertEquals(1, home.levelCalls.size)
+        assertEquals(1, home.dimCalls.size)
         assertEquals(1, events.logsState.value.size)
         assertEquals(InterruptionMode.PRIORITY, store.ownedDndMode)
     }

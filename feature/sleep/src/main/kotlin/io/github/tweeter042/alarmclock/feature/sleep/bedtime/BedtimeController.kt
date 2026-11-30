@@ -27,8 +27,9 @@ import kotlin.math.abs
 
 /**
  * Everything bedtime does, independent of how it is triggered: keeps the reminder and bedtime
- * registered, shows the reminder, and at bedtime turns on Do Not Disturb, dims the lights,
- * checks the battery and records a [SleepLog]. In the morning it undoes our Do Not Disturb.
+ * registered, shows the reminder, and at bedtime turns on Do Not Disturb, starts dimming the
+ * lights slowly, checks the battery and records a [SleepLog]. In the morning it undoes our Do Not
+ * Disturb.
  *
  * Every step is guarded: a failing step (SmartThings offline, no Do Not Disturb access, …) is
  * logged and never stops the others.
@@ -183,14 +184,19 @@ class BedtimeController(
         events.insertSleepLog(SleepLog(bedtimeAt = bedtimeAt, wakeAt = expectedWake, source = SleepSource.APP))
     }
 
+    /**
+     * The chosen lights that are on dim slowly to [DIM_LEVEL_PERCENT] over [DIM_MINUTES] minutes
+     * ([SmartHomeController.dimSlowly]: lights that are off stay off, a light set by hand meanwhile
+     * is left alone). This only starts it; SmartThings reports a failure later with its own notice.
+     */
     private suspend fun dimLights(bedtime: BedtimeSettings) {
         if (!bedtime.dimLights || bedtime.dimDeviceIds.isEmpty()) return
         val home = runCatching(smartHome).getOrNull() ?: return
-        val result = withTimeoutOrNull(LIGHTS_TIMEOUT_MILLIS) { home.setLevel(bedtime.dimDeviceIds, DIM_LEVEL_PERCENT) }
+        val result = withTimeoutOrNull(LIGHTS_TIMEOUT_MILLIS) { home.dimSlowly(bedtime.dimDeviceIds, DIM_LEVEL_PERCENT, DIM_MINUTES) }
         when {
-            result == null -> SleepTrace.w("Dimming the lights timed out")
+            result == null -> SleepTrace.w("Starting to dim the lights timed out")
             result.isFailure -> SleepTrace.w("Dimming the lights failed", result.exceptionOrNull())
-            else -> SleepTrace.i("Lights dimmed for bedtime")
+            else -> SleepTrace.i("Lights dimming slowly for bedtime")
         }
     }
 
@@ -217,8 +223,11 @@ class BedtimeController(
     }
 
     companion object {
-        /** SmartThings lights go to this level at bedtime. */
+        /** SmartThings lights that are on go down to this level at bedtime… */
         const val DIM_LEVEL_PERCENT = 10
+
+        /** …slowly, over this many minutes. */
+        const val DIM_MINUTES = 5
 
         private const val NEXT_ALARM_WAIT_MILLIS = 2_000L
         private const val READ_TIMEOUT_MILLIS = 4_000L

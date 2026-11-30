@@ -199,7 +199,8 @@
     <string name="sleep_bedtime_battery">Battery check</string>
     <string name="sleep_bedtime_battery_summary">Reminds you to charge if the battery is below %1$s</string>
     <string name="sleep_bedtime_lights">Dim SmartThings lights</string>
-    <string name="sleep_bedtime_lights_summary">Turns the chosen lights down to %1$s at bedtime</string>
+    <!-- %1$s = "10%", %2$s = "5 min" -->
+    <string name="sleep_bedtime_lights_summary">At bedtime, slowly dims the chosen lights that are on to %1$s over %2$s</string>
     <string name="sleep_bedtime_time_supporting">%1$s of sleep before a %2$s alarm</string>
     <string name="sleep_bedtime_footer">Bedtime never changes your alarms: they ring as usual, even with Do Not Disturb on.</string>
     <string name="sleep_done">Done</string>
