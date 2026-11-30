@@ -34,6 +34,8 @@ server of its own.
 - **Snooze and dismiss**: snooze length and limit, shorter snoozes each time, snooze only after a
   mission, automatic snooze or dismiss after ringing too long, flip to snooze, volume / power /
   S Pen buttons.
+- **S Pen hover**: hover the S Pen (or a mouse in DeX) over an alarm or the "Next alarm" line to see
+  its details — repeat, sound, missions, snooze — without touching the screen.
 - **Wake-up missions**: math (four levels), shake, scan a registered QR code or barcode, photograph
   a registered object (recognised on the phone), walk a number of steps, type a sentence, memory
   game and S Pen handwriting (Thai or English). An "Are you awake?" check after dismissing and an
@@ -62,7 +64,9 @@ server of its own.
   dismissed, dimming at bedtime. Your alarm always rings, even when SmartThings cannot be reached.
 - **Look and language**: 12 themes (Minimal, Brutal, Retro LCD, Flip Clock, Glass, Material You,
   Terminal, Neon, Paper, Pixel, Analog, AMOLED Black), each with several light and dark palettes
-  and a live preview; separate fonts for the clock and for text (or your own .ttf / .otf); four
+  and a live preview, plus palettes you make yourself (a few colours, the theme works out the rest,
+  checked for readability); separate fonts for the clock and for text (or your own .ttf / .otf,
+  with Thai text in the theme's Thai font); four
   app icons; English and Thai, Thai numerals and Buddhist-era years; large buttons, high contrast,
   reduced motion and text up to 200 %.
 - **Reliability**: exact alarms that survive restarts, updates and time-zone changes, ringing even

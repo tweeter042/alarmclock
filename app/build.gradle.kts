@@ -29,8 +29,8 @@ android {
 
     defaultConfig {
         applicationId = "io.github.tweeter042.alarmclock"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         // Shown on the About screen. The AI model name is read from the untracked
         // local.properties file (key: aiModelName) so it is never committed.
         buildConfigField("String", "BUILD_DATE", buildDate.asBuildConfigString())
