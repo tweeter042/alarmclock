@@ -35,8 +35,11 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.BorderStyle
@@ -231,11 +234,19 @@ internal val currentLocale: java.util.Locale
 internal fun hasThai(text: String): Boolean = text.any { it in '\u0E00'..'\u0E7F' }
 
 /**
- * Thai is never letter-spaced or slanted: tracking pulls tone marks away from their consonants
- * and Thai fonts have no italics.
+ * This style made fit for [text]: Thai is never letter-spaced or slanted. Tracking pulls Thai
+ * tone marks and vowels away from their consonants, and Thai fonts have no italics. So when [text]
+ * contains a Thai character (U+0E00..U+0E7F, also mixed with Latin, e.g. an English label around
+ * a Thai alarm name) the style loses its letter spacing and is upright; any other text gets this
+ * style back unchanged.
+ *
+ * Use it for text you draw yourself with a theme style, as the scaffold titles, buttons,
+ * navigation bar and section headers here do, since several styles are tracked (labels widely
+ * in some themes: Paper 0.12 em, Analog 0.1 em), e.g.
+ * `Text(label, style = AppTheme.typography.labelLarge.forText(label))`.
  */
-internal fun androidx.compose.ui.text.TextStyle.forText(text: String): androidx.compose.ui.text.TextStyle =
-    if (hasThai(text)) copy(letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified, fontStyle = androidx.compose.ui.text.font.FontStyle.Normal) else this
+fun TextStyle.forText(text: String): TextStyle =
+    if (hasThai(text)) copy(letterSpacing = TextUnit.Unspecified, fontStyle = FontStyle.Normal) else this
 
 /** An accent that stays visible on the current container (falls back to the content colour). */
 @Composable

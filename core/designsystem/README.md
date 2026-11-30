@@ -41,6 +41,11 @@ Never hard-code colours, shapes, elevations or font families. For a custom conta
 `Modifier.themedContainer(shape, fill, border, shadow)`; for animations use `AppTheme.motion`.
 Loops (pulsing, blinking) must check `AppTheme.motion.ambientEnabled`.
 
+Thai is never letter-spaced or slanted, yet labels are tracked (Paper 0.12 em, Analog 0.1 em).
+Text you draw yourself with a theme style goes through `TextStyle.forText(text)` (package
+`component`), which drops the tracking and slant when the text has Thai:
+`Text(label, style = AppTheme.typography.labelLarge.forText(label))`.
+
 ### Category colours
 
 `AppTheme.colors.categorical(count)` returns `count` clearly distinct, opaque colours for
