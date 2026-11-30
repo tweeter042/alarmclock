@@ -122,6 +122,13 @@ class ThaiScreenshotTest {
         captureSheet("th_mission_add_sheet_brutal_light", ThemeId.BRUTAL, false, { stringResource(R.string.mission_add_title) }, region = thai) {
             AddMissionSheetContent(onPick = {})
         }
+        captureSheet("th_mission_settings_handwriting_ready_brutal_light", ThemeId.BRUTAL, false, { stringResource(MissionType.HANDWRITING.nameRes) }, region = thai) {
+            MissionSettingsContent(
+                mission = MissionConfig(MissionType.HANDWRITING, MissionDifficulty.HARD, count = 3),
+                codes = emptyList(), photos = emptyList(), environment = EditorEnvironment(inkStatus = InkModelStatus.DOWNLOADED), fixes = EditorFixes(),
+                onUpdate = {}, onRemove = {}, onTry = {}, onManageAssets = {}, onDone = {}, onManageInk = {},
+            )
+        }
         captureSheet("th_mission_settings_photo_neon_dark", ThemeId.NEON, true, { stringResource(MissionType.PHOTO.nameRes) }, region = thai) {
             MissionSettingsContent(
                 mission = MissionConfig(MissionType.PHOTO, MissionDifficulty.HARD, targetIds = listOf(11)),

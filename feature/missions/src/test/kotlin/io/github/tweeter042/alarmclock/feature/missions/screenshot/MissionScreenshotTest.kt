@@ -241,6 +241,14 @@ class MissionScreenshotTest(private val themeId: ThemeId, private val dark: Bool
                 onUpdate = {}, onRemove = {}, onTry = {}, onManageAssets = {}, onDone = {},
             )
         }
+        // The model is there: Manage opens the handwriting models screen.
+        sheet("mission_settings_handwriting_ready", { stringResource(MissionType.HANDWRITING.nameRes) }) {
+            MissionSettingsContent(
+                mission = MissionConfig(MissionType.HANDWRITING, MissionDifficulty.EXPERT, count = 3, stylusOnly = true),
+                codes = emptyList(), photos = emptyList(), environment = EditorEnvironment(inkStatus = InkModelStatus.DOWNLOADED), fixes = EditorFixes(),
+                onUpdate = {}, onRemove = {}, onTry = {}, onManageAssets = {}, onDone = {}, onManageInk = {},
+            )
+        }
     }
 
     @Test
