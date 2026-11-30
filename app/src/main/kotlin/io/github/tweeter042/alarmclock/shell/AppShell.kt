@@ -26,9 +26,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -92,13 +92,17 @@ internal fun AppShell(
     val motion = AppTheme.motion
     val handled by rememberUpdatedState(onPendingHandled)
     val pending by rememberUpdatedState(pendingDestination)
+    // The screens shown so far, in order (the back stack itself is not public API): which of them a
+    // MainIntents link would close, and whether one has unsaved work.
+    val shown = remember(navController) { ShownEntries() }
+    LaunchedEffect(navController) { navController.currentBackStackEntryFlow.collect(shown::add) }
     // A screen with unsaved work answers a leave request (UnsavedWork) through these.
     val leaveRequests = remember(navController) {
         object : LeaveRequests {
             override fun discardAndLeave(entry: NavBackStackEntry): Boolean {
                 UnsavedWork.settle(entry, discarded = true)
                 val target = pending ?: return false
-                navController.openOrAsk(target, handled)
+                navController.openOrAsk(target, shown, handled)
                 return true
             }
 
@@ -135,7 +139,7 @@ internal fun AppShell(
     LaunchedEffect(pendingDestination, onboarded) {
         val target = pendingDestination ?: return@LaunchedEffect
         if (!onboarded) return@LaunchedEffect
-        navController.openOrAsk(target, handled)
+        navController.openOrAsk(target, shown, handled)
     }
 
     WhatsNewHost(onSeeAllChanges = { navController.navigate(ChangelogRoute) { launchSingleTop = true } })
@@ -195,12 +199,37 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boo
 private const val SLIDE_FRACTION = 10
 
 /**
+ * The back stack entries shown so far, in the order they were shown (a later one lies above an
+ * earlier one while both are on the back stack). Entries restored below a restored tab were never
+ * shown and count as older than all of them.
+ */
+internal class ShownEntries {
+    private var next = 0L
+    private val order = LinkedHashMap<String, Pair<Long, NavBackStackEntry>>()
+
+    fun add(entry: NavBackStackEntry) {
+        order.values.removeAll { (_, e) -> e.lifecycle.currentState == Lifecycle.State.DESTROYED }
+        val known = order[entry.id]
+        order[entry.id] = (known?.first ?: next++) to entry
+    }
+
+    /** When [entry] was first shown; -1 if never. */
+    fun orderOf(entry: NavBackStackEntry): Long = order[entry.id]?.first ?: -1L
+
+    /** Entries still on the back stack, most recently shown first. */
+    fun live(): List<NavBackStackEntry> = order.values
+        .filter { (_, e) -> e.lifecycle.currentState != Lifecycle.State.DESTROYED }
+        .sortedByDescending { (seq, _) -> seq }
+        .map { (_, e) -> e }
+}
+
+/**
  * Opens [route] ([open]) and reports it [handled] — unless that would close a screen with unsaved
  * work (`UnsavedWork`): then the topmost such screen is brought back (the screens above it close)
  * and asked to confirm; the request stays pending until it answers (`LeaveRequests`).
  */
-private fun NavHostController.openOrAsk(route: Any, handled: (Any) -> Unit) {
-    val unsaved = entriesClosedBy(route).firstOrNull(UnsavedWork::has)
+private fun NavHostController.openOrAsk(route: Any, shown: ShownEntries, handled: (Any) -> Unit) {
+    val unsaved = unsavedWorkClosedBy(route, shown)
     if (unsaved == null) {
         open(route)
         handled(route)
@@ -213,23 +242,23 @@ private fun NavHostController.openOrAsk(route: Any, handled: (Any) -> Unit) {
 }
 
 /**
- * The screens [open] would close for [route], topmost first: everything above the alarm list for
- * the list, the screens above the current tab for another tab, those above an open screen that is
- * brought back. Opening any other screen closes nothing (it opens on top).
+ * The topmost screen with unsaved work that [open] would close for [route]: for the alarm list
+ * every screen above it, for another tab the screens above the current tab (screens other than tabs
+ * always lie above the last tab), for a screen that is brought back the ones shown after it.
+ * Opening any other screen closes nothing (it opens on top).
  */
-internal fun NavHostController.entriesClosedBy(route: Any): List<NavBackStackEntry> {
-    val stack = currentBackStack.value.filter { it.destination !is NavGraph }
+private fun NavHostController.unsavedWorkClosedBy(route: Any, shown: ShownEntries): NavBackStackEntry? {
     val start = graph.findStartDestination()
-    val closing = when {
-        start.hasRoute(route::class) -> stack.dropWhile { it.destination.id != start.id }.drop(1)
-        route in TopLevelRoutes.all -> stack.takeLastWhile { !it.destination.isTopLevel() }
+    val candidates = shown.live().filter(UnsavedWork::has)
+    return when {
+        start.hasRoute(route::class) -> candidates.firstOrNull { it.destination.id != start.id }
+        route in TopLevelRoutes.all -> candidates.firstOrNull { !it.destination.isTopLevel() }
         isOpen(route) -> {
-            val open = getBackStackEntry(route)
-            stack.takeLastWhile { it !== open }
+            val target = getBackStackEntry(route)
+            candidates.firstOrNull { it !== target && shown.orderOf(it) > shown.orderOf(target) }
         }
-        else -> emptyList()
+        else -> null
     }
-    return closing.asReversed()
 }
 
 /**
