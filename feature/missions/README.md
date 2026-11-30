@@ -40,7 +40,7 @@ missionPreviewRoute(mission)   // MissionPreviewRoute with the ModelJson-encoded
 - Progress survives configuration changes. If the host keeps showing the runner after a
   completion (same settings, no `key`), the mission starts over after 2.5 s.
 - Routes registered by `missionsGraph`: `MissionAssetsRoute`, `MissionPreviewRoute`,
-  `HandwritingModelsRoute` (link to the last one from Settings if wanted).
+  `HandwritingModelsRoute` (opened from Settings › Handwriting recognition, feature:settings).
 
 ## Never locked out
 

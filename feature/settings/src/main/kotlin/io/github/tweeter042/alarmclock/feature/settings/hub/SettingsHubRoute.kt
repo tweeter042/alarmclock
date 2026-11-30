@@ -12,6 +12,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmDefaultsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AppearanceRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.BackupRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.BedtimeSettingsRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.HandwritingModelsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.IntegrationsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.LanguageRegionRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MorningRoutineSettingsRoute
@@ -25,6 +26,7 @@ internal fun HubDestination.route(): Any = when (this) {
     HubDestination.ALARM_DEFAULTS -> AlarmDefaultsRoute
     HubDestination.RELIABILITY -> ReliabilityRoute
     HubDestination.SAMSUNG_SETUP -> SamsungSetupRoute
+    HubDestination.HANDWRITING -> HandwritingModelsRoute
     HubDestination.INTEGRATIONS -> IntegrationsRoute
     HubDestination.SLEEP -> BedtimeSettingsRoute
     HubDestination.MORNING_ROUTINE -> MorningRoutineSettingsRoute

@@ -422,6 +422,8 @@
         <item quantity="other">ควรตรวจสอบ %1$s รายการ</item>
     </plurals>
     <string name="settings_hub_samsung_summary">กันการปลุกไม่ให้โดนระบบประหยัดแบตปิด ทีละขั้นตอน</string>
+    <string name="settings_hub_handwriting">ระบบอ่านลายมือ</string>
+    <string name="settings_hub_handwriting_summary">สำหรับภารกิจ S Pen ดาวน์โหลดหรือลบได้ทั้งภาษาอังกฤษและภาษาไทย</string>
     <string name="settings_hub_integrations_summary">สภาพอากาศ วันหยุด ปฏิทิน SmartThings Galaxy Watch และอื่น ๆ</string>
     <string name="settings_hub_sleep">การนอนและเวลาเข้านอน</string>
     <string name="settings_hub_sleep_off">ปิดการเตือนเวลาเข้านอนอยู่</string>

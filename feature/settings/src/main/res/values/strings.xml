@@ -427,6 +427,8 @@
         <item quantity="other">%1$s items need attention</item>
     </plurals>
     <string name="settings_hub_samsung_summary">Protect alarms from battery optimisation, step by step</string>
+    <string name="settings_hub_handwriting">Handwriting recognition</string>
+    <string name="settings_hub_handwriting_summary">For the S Pen mission: download or delete English and Thai</string>
     <string name="settings_hub_integrations_summary">Weather, holidays, calendar, SmartThings, Galaxy Watch and more</string>
     <string name="settings_hub_sleep">Sleep &amp; bedtime</string>
     <string name="settings_hub_sleep_off">Bedtime reminder off</string>

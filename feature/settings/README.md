@@ -51,7 +51,9 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 | `OnboardingRoute` | Language, theme, permissions, Samsung, watch, done | settings, reliability |
 
 Links out of the module: Reliability and the Samsung wizard open `WatchRoute`; Reliability's
-SmartThings item opens `SmartThingsRoute`; the hub's Sleep entry opens `BedtimeSettingsRoute`.
+SmartThings item opens `SmartThingsRoute`; the hub's Sleep entry opens `BedtimeSettingsRoute`; its
+Handwriting recognition entry (Alarms group) opens feature:missions' `HandwritingModelsRoute`, where
+the S Pen mission's English and Thai models are downloaded or deleted.
 
 ## Health check
 

@@ -40,7 +40,7 @@ import io.github.tweeter042.alarmclock.feature.settings.ui.soundName
 
 /** Where the hub's rows lead. */
 enum class HubDestination {
-    APPEARANCE, LANGUAGE_REGION, ALARM_DEFAULTS, RELIABILITY, SAMSUNG_SETUP, INTEGRATIONS,
+    APPEARANCE, LANGUAGE_REGION, ALARM_DEFAULTS, RELIABILITY, SAMSUNG_SETUP, HANDWRITING, INTEGRATIONS,
     SLEEP, MORNING_ROUTINE, BACKUP, ACCESSIBILITY, ABOUT,
 }
 
@@ -115,6 +115,15 @@ internal fun SettingsHubScreen(
                         onClick = { onOpen(HubDestination.SAMSUNG_SETUP) },
                     )
                 }
+                GroupDivider()
+                // feature:missions' screen: the only place to delete the models or fetch the other
+                // language's (the missions editor offers the app language's download only).
+                SettingsNavRow(
+                    title = stringResource(R.string.settings_hub_handwriting),
+                    summary = stringResource(R.string.settings_hub_handwriting_summary),
+                    icon = AppIcons.Handwriting,
+                    onClick = { onOpen(HubDestination.HANDWRITING) },
+                )
             }
         }
         item(key = "features") {

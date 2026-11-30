@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
 import io.github.tweeter042.alarmclock.core.model.engine.HealthStatus
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
+import io.github.tweeter042.alarmclock.core.ui.navigation.HandwritingModelsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SettingsRoute
@@ -95,6 +96,20 @@ class SettingsFlowTest {
         compose.onNodeWithText("SmartThings screen").assertIsDisplayed()
         // Fixed in the app, not in an Android settings screen.
         assertFalse(HealthItemId.SMARTTHINGS in checker.fixRequests)
+    }
+
+    @Test
+    fun hubOpensTheHandwritingModels() {
+        val graph = FakeAppGraph(settings = FakeSettingsRepository(sampleSettings()))
+        // feature:missions' screen (this module only knows its route).
+        launch(SettingsRoute, graph) { composable<HandwritingModelsRoute> { Text("Handwriting models screen") } }
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).performScrollToNode(hasText("Handwriting recognition"))
+        compose.onNodeWithText("For the S Pen mission: download or delete English and Thai").assertIsDisplayed()
+        compose.onNodeWithText("Handwriting recognition").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Handwriting models screen").assertIsDisplayed()
     }
 
     @Test
