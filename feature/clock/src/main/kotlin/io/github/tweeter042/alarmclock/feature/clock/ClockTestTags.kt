@@ -8,6 +8,9 @@ object ClockTestTags {
     const val TIMER_LIST = "clock:timer:list"
     const val STOPWATCH = "clock:stopwatch"
     const val STOPWATCH_LIST = "clock:stopwatch:list"
+
+    /** The column titles above the stopwatch's laps. */
+    const val LAP_HEADER = "clock:stopwatch:lap-header"
     const val BEDSIDE = "clock:bedside"
     const val BEDSIDE_CONTROLS = "clock:bedside:controls"
     const val CITY_SEARCH = "clock:world:search"

@@ -80,7 +80,9 @@ Both receivers are `directBootAware`, not exported, and run their work in `appGr
 segment, accumulated time, lap totals), so the stopwatch survives process death and reboots.
 `StopwatchMath` holds the pure rules (laps, fastest/slowest, "mm:ss.cc" / "h:mm:ss.cc" readings,
 share text). The hero redraws every frame only while running; the flip-clock face shows the
-hundredths on their own small card and changes without the flap animation while running.
+hundredths on their own small card and changes without the flap animation while running. Above
+150 % text each lap's time and total stack in one end-aligned column, and the table header stacks
+"Lap time" over "Total" by the same rule (`lapsStacked()`), so it always names the columns shown.
 
 ## World clock
 
@@ -116,4 +118,5 @@ Thai, receivers, the sync) and the Roborazzi screenshots in `build/screenshots-o
 light, Neon dark, Thai, flip stopwatch, analog world clock, Retro LCD timers, 200 % text, timers
 "On watch" connected and not connected, timer names that wrap onto two lines in English and, on the
 watch's cards at 200 %, in Thai); sheets are drawn with `AppSheetSurface`, exactly as
-`AppBottomSheet` draws them.
+`AppBottomSheet` draws them. `StopwatchLapHeaderTest` checks the lap header's columns at 100 % and
+200 % text.

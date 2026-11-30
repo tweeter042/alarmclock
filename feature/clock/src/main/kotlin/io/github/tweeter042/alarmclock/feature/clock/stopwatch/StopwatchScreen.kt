@@ -160,16 +160,33 @@ private fun StopwatchHero(stopwatch: StopwatchState) {
     }
 }
 
+/**
+ * Very large text: each lap's time and total go on two lines instead of being cut off, and the
+ * header stacks its two titles the same way. One rule for both, so they never disagree.
+ */
+@Composable
+private fun lapsStacked(): Boolean = LocalDensity.current.fontScale > STACK_FONT_SCALE
+
 @Composable
 private fun LapHeader() {
     val spacing = AppTheme.spacing
     val style = AppTheme.typography.labelMedium
     val color = AppTheme.colors.onSurfaceVariant
-    Column(Modifier.padding(horizontal = spacing.screen)) {
+    val lapTime = stringResource(R.string.clock_stopwatch_col_lap_time)
+    val total = stringResource(R.string.clock_stopwatch_col_total)
+    Column(Modifier.padding(horizontal = spacing.screen).testTag(ClockTestTags.LAP_HEADER)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = spacing.sm, vertical = spacing.sm)) {
             Text(stringResource(R.string.clock_stopwatch_col_lap), style = style, color = color, modifier = Modifier.weight(LAP_WEIGHT))
-            Text(stringResource(R.string.clock_stopwatch_col_lap_time), style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.weight(TIME_WEIGHT))
-            Text(stringResource(R.string.clock_stopwatch_col_total), style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.weight(TIME_WEIGHT))
+            if (lapsStacked()) {
+                // Lap time above total, as each row below shows them.
+                Column(Modifier.weight(TIME_WEIGHT * 2), horizontalAlignment = Alignment.End) {
+                    Text(lapTime, style = style, color = color, textAlign = TextAlign.End)
+                    Text(total, style = style, color = color, textAlign = TextAlign.End)
+                }
+            } else {
+                Text(lapTime, style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.weight(TIME_WEIGHT))
+                Text(total, style = style, color = color, textAlign = TextAlign.End, modifier = Modifier.weight(TIME_WEIGHT))
+            }
         }
         AppDivider()
     }
@@ -193,8 +210,7 @@ private fun LapRow(lap: Lap, fastest: Boolean, slowest: Boolean) {
         else -> null
     }
     val spoken = listOfNotNull(stringResource(R.string.clock_stopwatch_lap_cd, formatters.time.number(lap.number), lapTime, total), tag).joinToString(", ")
-    // Very large text: lap time and total go on two lines instead of being cut off.
-    val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
+    val stacked = lapsStacked()
     val digits = digitStyle(AppTheme.typography.bodyLarge)
     Column(Modifier.padding(horizontal = spacing.screen).clearAndSetSemantics { contentDescription = spoken }) {
         Row(
