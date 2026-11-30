@@ -73,7 +73,7 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 |---|---|
 | `AppScaffold(title, subtitle, navigationIcon, actions, largeTitle, bottomBar, floatingActionButton, snackbarHostState, animatedBackground, subtitleHoverCard) { padding -> }` | One UI large collapsing title (≈30 % of the screen) over `ThemedBackground`. Content must scroll; apply `padding`. `subtitleHoverCard` floats next to the subtitle while an S Pen or mouse hovers over it; any touch on the screen hides the hover cards in it. |
 | `AppTopBar`, `AppBackButton` | Compact bar for sub-screens / full-screen pickers. |
-| `AppNavigationBar { AppNavigationItem(selected, onClick, icon, label, selectedIcon, badgeCount) }` | Handles the navigation-bar inset. |
+| `AppNavigationBar { AppNavigationItem(selected, onClick, icon, label, selectedIcon, badgeCount) }` | Handles the navigation-bar inset. Labels are always whole and apart: one line at 100 % text (shrinking a little when too long); with larger text they grow only up to 130 % and wrap onto two tight lines between words, the bar growing to fit. TalkBack reads the full label. |
 | `AppCard(modifier, variant) { }`, `AppCard(onClick, …) { }` | Variants: `Default`, `Emphasis`, `Outlined`. Sets `LocalContentColor` and `LocalContainerColor`. |
 | `AppButton(text, onClick, variant, size, enabled, leadingIcon, trailingIcon)` | `Primary`, `Secondary`, `Tonal`, `Danger`, `Text`; sizes `Small`…`ExtraLarge` (ring screen). Large-buttons setting bumps one size. Buttons (and `AppIconButton`s) adapt to the card they sit on (`LocalContainerColor`): on a primary-filled card (Terminal's Emphasis) the primary button becomes the inverse block, the tonal one an outline and unfilled labels take the card's ink, so nothing melts into the card. |
 | `AppIconButton(icon, contentDescription, onClick, variant)`, `AppFab(icon, contentDescription, onClick, text, expanded)` | |
@@ -203,6 +203,9 @@ text (English and Thai), `CategoricalScreenshotTest` the category colours of eve
 `ThaiLabelsScreenshotTest` shows Thai in the tracked label styles (field label, overline, slider
 value, day letters, FAB, snackbar action, Terminal's text switch) in Paper, Analog and Terminal at
 100 and 200 %.
+`NavigationBarScreenshotTest` shows the bottom bar on a 384 dp wide phone at 100, 130 and 200 %
+text in English and Thai (six themes); `NavigationBarLabelsTest` checks the same in all 12
+themes (whole labels, gaps, aligned tabs, the 130 % cap).
 `HoverCardScreenshotTest` shows `AppHoverCard` in all 12 themes (light and dark), folded to
 "+N more", in Thai at 200 %, and as a real popup over a list: popups are separate windows, so it
 uses `captureScreenRoboImage` (every window) instead of capturing the compose root.
