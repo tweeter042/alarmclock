@@ -5,9 +5,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +26,7 @@ import io.github.tweeter042.alarmclock.feature.missions.support.MissionTestHost
 import io.github.tweeter042.alarmclock.feature.missions.ui.editor.EditorEnvironment
 import io.github.tweeter042.alarmclock.feature.missions.ui.editor.EditorFixes
 import io.github.tweeter042.alarmclock.feature.missions.ui.editor.MissionsEditorContent
+import io.github.tweeter042.alarmclock.feature.missions.ui.handwriting.InkModelStatus
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -37,7 +43,12 @@ class MissionsEditorTest {
     val compose = createComposeRule()
 
     /** Shows the editor; [onChange] results reach it [hostDelayMillis] later, as through a StateFlow. */
-    private fun showEditor(initial: List<MissionConfig>, hostDelayMillis: Long = 100L): () -> List<MissionConfig> {
+    private fun showEditor(
+        initial: List<MissionConfig>,
+        hostDelayMillis: Long = 100L,
+        environment: EditorEnvironment = EditorEnvironment(),
+        fixes: EditorFixes = EditorFixes(),
+    ): () -> List<MissionConfig> {
         var stored by mutableStateOf(initial)
         compose.setContent {
             MissionTestHost(FakePlatform().platform) {
@@ -51,8 +62,8 @@ class MissionsEditorTest {
                     missions = stored,
                     codes = emptyList(),
                     photos = emptyList(),
-                    environment = EditorEnvironment(),
-                    fixes = EditorFixes(),
+                    environment = environment,
+                    fixes = fixes,
                     onChange = { pending = it },
                     onManageAssets = {},
                     onTryMission = {},
@@ -107,6 +118,53 @@ class MissionsEditorTest {
         showEditor(List(5) { MissionConfig(MissionType.MATH) })
         compose.onNodeWithText("Add mission").assertIsNotEnabled()
         compose.onNodeWithText("That is the maximum number of missions. Remove one to add another.").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDownloadedHandwritingModelCanBeManaged() {
+        var managed = 0
+        showEditor(
+            listOf(MissionConfig(MissionType.HANDWRITING)),
+            environment = EditorEnvironment(inkStatus = InkModelStatus.DOWNLOADED),
+            fixes = EditorFixes(manageInk = { managed++ }),
+        )
+        compose.onNodeWithText("S Pen handwriting").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Downloaded and ready").assertExists()
+        compose.onNodeWithText("Download").assertDoesNotExist()
+
+        // One button, named for what it opens (it reads "Manage").
+        compose.onNodeWithContentDescription("Manage handwriting recognition")
+            .assert(hasClickAction())
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+
+        assertEquals(1, managed)
+        // The sheet closed first, as for the QR codes and photos screen.
+        compose.onNodeWithText("Remove mission").assertDoesNotExist()
+    }
+
+    @Test
+    fun aMissingModelOffersDownloadNotManage() {
+        showEditor(
+            listOf(MissionConfig(MissionType.HANDWRITING)),
+            environment = EditorEnvironment(inkStatus = InkModelStatus.NOT_DOWNLOADED),
+            fixes = EditorFixes(manageInk = {}),
+        )
+        compose.onNodeWithText("S Pen handwriting").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Not downloaded yet. Typing is used until it is.").assertExists()
+        compose.onNodeWithContentDescription("Manage handwriting recognition").assertDoesNotExist()
+    }
+
+    @Test
+    fun withoutAWayToTheModelsScreenThereIsNoManage() {
+        showEditor(listOf(MissionConfig(MissionType.HANDWRITING)), environment = EditorEnvironment(inkStatus = InkModelStatus.DOWNLOADED))
+        compose.onNodeWithText("S Pen handwriting").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Downloaded and ready").assertExists()
+        compose.onNodeWithContentDescription("Manage handwriting recognition").assertDoesNotExist()
     }
 
     private companion object {

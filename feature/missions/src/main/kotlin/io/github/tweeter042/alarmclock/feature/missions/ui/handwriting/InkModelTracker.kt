@@ -25,9 +25,12 @@ internal class InkModelTracker(
     private val state = MutableStateFlow(InkLanguage.entries.associateWith { InkModelStatus.CHECKING })
     val statuses: StateFlow<Map<InkLanguage, InkModelStatus>> = state.asStateFlow()
 
-    fun refresh(language: InkLanguage) {
-        if (status(language) == InkModelStatus.DOWNLOADING || status(language) == InkModelStatus.DELETING) return
-        run(language, InkModelStatus.CHECKING) { if (handwriting.isDownloaded(language)) InkModelStatus.DOWNLOADED else InkModelStatus.NOT_DOWNLOADED }
+    /** Looks again; [quietly] keeps the known status on show meanwhile (no "Checking" flash). */
+    fun refresh(language: InkLanguage, quietly: Boolean = false) {
+        val now = status(language)
+        if (now == InkModelStatus.DOWNLOADING || now == InkModelStatus.DELETING) return
+        val during = if (quietly) now else InkModelStatus.CHECKING
+        run(language, during) { if (handwriting.isDownloaded(language)) InkModelStatus.DOWNLOADED else InkModelStatus.NOT_DOWNLOADED }
     }
 
     fun refreshAll() = InkLanguage.entries.forEach(::refresh)

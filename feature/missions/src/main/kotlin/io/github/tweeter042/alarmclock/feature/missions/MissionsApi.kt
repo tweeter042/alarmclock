@@ -1,9 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.missions
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionDifficulty
@@ -35,6 +35,9 @@ import io.github.tweeter042.alarmclock.feature.missions.ui.runner.MissionRunnerH
  *
  * @param onManageAssets open the screen to register QR codes / photo objects (MissionAssetsRoute).
  * @param onTryMission open MissionPreviewRoute for one mission (see [missionPreviewRoute]).
+ * @param onManageHandwriting open the handwriting models screen (HandwritingModelsRoute), offered as
+ *   "Manage" on the S Pen mission's model row once the model is downloaded; null: not offered
+ *   (added after the first release, optional so existing callers keep compiling).
  */
 @Composable
 fun MissionsEditor(
@@ -43,6 +46,7 @@ fun MissionsEditor(
     onManageAssets: () -> Unit,
     onTryMission: (MissionConfig) -> Unit,
     modifier: Modifier = Modifier,
+    onManageHandwriting: (() -> Unit)? = null,
 ) {
     val platform = rememberMissionPlatform()
     val viewModel = appViewModel(key = EDITOR_VIEW_MODEL_KEY) { graph -> MissionsEditorViewModel(graph.missionAssets, platform.handwriting) }
@@ -51,8 +55,11 @@ fun MissionsEditor(
     val inkStatuses by viewModel.ink.statuses.collectAsStateWithLifecycle()
     val inkLanguage = InkLanguage.of(currentMissionLanguage())
     val usesHandwriting = missions.any { it.type == MissionType.HANDWRITING }
-    LaunchedEffect(usesHandwriting, inkLanguage) {
-        if (usesHandwriting) viewModel.ink.refresh(inkLanguage)
+    // Also when the editor comes back, e.g. from the handwriting models screen, where the model may
+    // have been deleted (the row keeps what it showed while it looks again).
+    LifecycleResumeEffect(usesHandwriting, inkLanguage) {
+        if (usesHandwriting) viewModel.ink.refresh(inkLanguage, quietly = true)
+        onPauseOrDispose {}
     }
     MissionsEditorScreenContent(
         missions = missions,
@@ -63,6 +70,7 @@ fun MissionsEditor(
         onManageAssets = onManageAssets,
         onTryMission = onTryMission,
         onDownloadInk = { viewModel.ink.download(inkLanguage) },
+        onManageInk = onManageHandwriting,
         modifier = modifier,
     )
 }

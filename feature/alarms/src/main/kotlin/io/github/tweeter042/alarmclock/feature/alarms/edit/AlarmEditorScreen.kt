@@ -73,6 +73,8 @@ internal class EditorCallbacks(
     val onOpenSmartThingsSetup: () -> Unit = {},
     val onManageMissionAssets: () -> Unit = {},
     val onTryMission: (MissionConfig) -> Unit = {},
+    /** Opens the handwriting models screen (the S Pen mission's "Manage"); null: not offered. */
+    val onManageHandwriting: (() -> Unit)? = null,
 )
 
 /**
@@ -159,7 +161,12 @@ internal fun AlarmEditorScreen(
             item(key = "snooze") { SnoozeSection(state, now, onAction) }
             item(key = "dismiss") { DismissSection(state, now, onAction) }
             item(key = "missions") {
-                MissionsSection(state, now, onAction, onManageAssets = callbacks.onManageMissionAssets, onTryMission = callbacks.onTryMission)
+                MissionsSection(
+                    state, now, onAction,
+                    onManageAssets = callbacks.onManageMissionAssets,
+                    onTryMission = callbacks.onTryMission,
+                    onManageHandwriting = callbacks.onManageHandwriting,
+                )
             }
             item(key = "helpers") {
                 HelpersSection(state, now, onAction, HelperLinks(callbacks.onOpenWatchSetup, callbacks.onOpenSmartThingsSetup))

@@ -120,6 +120,7 @@
     <string name="mission_action_allow">Allow</string>
     <string name="mission_action_download">Download</string>
     <string name="mission_action_register">Register</string>
+    <string name="mission_action_manage">Manage</string>
     <string name="mission_permission_camera_title">Allow the camera</string>
     <string name="mission_permission_camera_message">QR code and photo missions use the camera to check that you are up. Pictures are checked on your phone and never leave it.</string>
     <string name="mission_permission_activity_title">Allow physical activity</string>
@@ -145,6 +146,7 @@
     <string name="mission_settings_ink_downloading">Downloading…</string>
     <string name="mission_settings_ink_checking">Checking…</string>
     <string name="mission_settings_ink_failed">The download failed. Check your connection and try again.</string>
+    <string name="mission_settings_ink_manage_label">Manage handwriting recognition</string>
     <string name="mission_settings_camera_off">Camera access is off</string>
     <string name="mission_settings_activity_off">Physical activity access is off</string>
     <string name="mission_settings_try">Try it</string>

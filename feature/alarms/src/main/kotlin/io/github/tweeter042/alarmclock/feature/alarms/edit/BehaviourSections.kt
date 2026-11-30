@@ -194,6 +194,7 @@ internal fun MissionsSection(
     onManageAssets: () -> Unit,
     onTryMission: (MissionConfig) -> Unit,
     modifier: Modifier = Modifier,
+    onManageHandwriting: (() -> Unit)? = null,
 ) {
     val editor = state.editor
     val alarm = editor.alarm
@@ -211,6 +212,7 @@ internal fun MissionsSection(
             onManageAssets = onManageAssets,
             onTryMission = onTryMission,
             modifier = Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
+            onManageHandwriting = onManageHandwriting,
         )
         if (alarm.missions.isNotEmpty()) {
             SettingsSwitchRow(

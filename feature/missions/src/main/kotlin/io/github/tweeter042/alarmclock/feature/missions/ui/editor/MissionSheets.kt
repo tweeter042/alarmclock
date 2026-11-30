@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBottomSheet
@@ -121,9 +123,10 @@ internal fun MissionSettingsSheet(
     onTry: () -> Unit,
     onManageAssets: () -> Unit,
     onDismiss: () -> Unit,
+    onManageInk: (() -> Unit)? = null,
 ) {
     AppBottomSheet(onDismissRequest = onDismiss, title = stringResource(mission.type.nameRes)) {
-        MissionSettingsContent(mission, codes, photos, environment, fixes, onUpdate, onRemove, onTry, onManageAssets, onDone = onDismiss)
+        MissionSettingsContent(mission, codes, photos, environment, fixes, onUpdate, onRemove, onTry, onManageAssets, onDone = onDismiss, onManageInk = onManageInk)
     }
 }
 
@@ -140,6 +143,8 @@ internal fun MissionSettingsContent(
     onManageAssets: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the handwriting models screen ("Manage" once the model is downloaded); null: not offered. */
+    onManageInk: (() -> Unit)? = null,
 ) {
     val tokens = AppTheme.tokens
     val type = mission.type
@@ -211,7 +216,7 @@ internal fun MissionSettingsContent(
                     onCheckedChange = { onUpdate(mission.copy(stylusOnly = it)) },
                     icon = AppIcons.Handwriting,
                 )
-                InkModelRow(environment.inkStatus, fixes.downloadInk)
+                InkModelRow(environment.inkStatus, fixes.downloadInk, onManageInk)
             }
             else -> Unit
         }
@@ -342,9 +347,13 @@ private fun TargetsPicker(
     )
 }
 
+/**
+ * The handwriting model for the app language: Download while it is missing; once it is there,
+ * Manage opens the handwriting models screen (both languages, delete, download) when [onManage]
+ * is given.
+ */
 @Composable
-private fun InkModelRow(status: InkModelStatus, onDownload: () -> Unit) {
-    val tokens = AppTheme.tokens
+private fun InkModelRow(status: InkModelStatus, onDownload: () -> Unit, onManage: (() -> Unit)?) {
     val text = when (status) {
         InkModelStatus.DOWNLOADED -> R.string.mission_settings_ink_ready
         InkModelStatus.DOWNLOADING -> R.string.mission_settings_ink_downloading
@@ -352,14 +361,28 @@ private fun InkModelRow(status: InkModelStatus, onDownload: () -> Unit) {
         InkModelStatus.FAILED -> R.string.mission_settings_ink_failed
         InkModelStatus.NOT_DOWNLOADED -> R.string.mission_settings_ink_missing
     }
+    val manageLabel = stringResource(R.string.mission_settings_ink_manage_label)
     AppListItem(
         headline = stringResource(R.string.mission_settings_ink_model),
         supporting = stringResource(text),
         leadingIcon = AppIcons.Translate,
-        trailing = if (status == InkModelStatus.NOT_DOWNLOADED || status == InkModelStatus.FAILED) {
-            { AppButton(text = stringResource(R.string.mission_action_download), onClick = onDownload, variant = AppButtonVariant.Tonal, size = AppButtonSize.Small) }
-        } else {
-            null
+        trailing = when {
+            status == InkModelStatus.NOT_DOWNLOADED || status == InkModelStatus.FAILED -> {
+                { AppButton(text = stringResource(R.string.mission_action_download), onClick = onDownload, variant = AppButtonVariant.Tonal, size = AppButtonSize.Small) }
+            }
+            status == InkModelStatus.DOWNLOADED && onManage != null -> {
+                {
+                    AppButton(
+                        text = stringResource(R.string.mission_action_manage),
+                        onClick = onManage,
+                        variant = AppButtonVariant.Tonal,
+                        size = AppButtonSize.Small,
+                        // "Manage" alone does not say what: TalkBack hears "Manage handwriting models".
+                        modifier = Modifier.semantics { contentDescription = manageLabel },
+                    )
+                }
+            }
+            else -> null
         },
     )
 }

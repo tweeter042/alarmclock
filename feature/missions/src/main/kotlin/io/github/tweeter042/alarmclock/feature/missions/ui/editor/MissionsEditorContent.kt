@@ -63,11 +63,15 @@ internal data class EditorEnvironment(
     val inkStatus: InkModelStatus = InkModelStatus.DOWNLOADED,
 )
 
-/** Callbacks of the editor's warnings (allow a permission, download the model). */
+/**
+ * Callbacks of the editor's warnings (allow a permission, download the model) and of the model
+ * row's "Manage" ([manageInk]: opens the handwriting models screen; null = not offered).
+ */
 internal class EditorFixes(
     val requestCamera: () -> Unit = {},
     val requestActivity: () -> Unit = {},
     val downloadInk: () -> Unit = {},
+    val manageInk: (() -> Unit)? = null,
 )
 
 /**
@@ -85,6 +89,7 @@ internal fun MissionsEditorScreenContent(
     onTryMission: (MissionConfig) -> Unit,
     onDownloadInk: () -> Unit,
     modifier: Modifier = Modifier,
+    onManageInk: (() -> Unit)? = null,
 ) {
     val camera = rememberPermissionRequester(listOf(Manifest.permission.CAMERA))
     val activity = rememberPermissionRequester(listOf(Manifest.permission.ACTIVITY_RECOGNITION))
@@ -105,7 +110,7 @@ internal fun MissionsEditorScreenContent(
         codes = codes,
         photos = photos,
         environment = EditorEnvironment(camera.isGranted, activity.isGranted, inkStatus),
-        fixes = EditorFixes(requestCamera = camera::request, requestActivity = activity::request, downloadInk = onDownloadInk),
+        fixes = EditorFixes(requestCamera = camera::request, requestActivity = activity::request, downloadInk = onDownloadInk, manageInk = onManageInk),
         onChange = onChange,
         onManageAssets = onManageAssets,
         onTryMission = onTryMission,
@@ -237,6 +242,12 @@ internal fun MissionsEditorContent(
                     onManageAssets = {
                         sheet = null
                         onManageAssets()
+                    },
+                    onManageInk = fixes.manageInk?.let { manage ->
+                        {
+                            sheet = null
+                            manage()
+                        }
                     },
                     onDismiss = { sheet = null },
                 )

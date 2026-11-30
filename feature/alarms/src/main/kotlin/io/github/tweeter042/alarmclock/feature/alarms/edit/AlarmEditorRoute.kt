@@ -19,6 +19,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.util.ModelJson
 import io.github.tweeter042.alarmclock.core.ui.LocalAppGraph
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmEditRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.HandwritingModelsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.HolidaysRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MissionAssetsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MissionPreviewRoute
@@ -102,6 +103,7 @@ internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostContr
                     onTryMission = { mission ->
                         navController.navigate(MissionPreviewRoute(ModelJson.encodeToString(MissionConfig.serializer(), mission)))
                     },
+                    onManageHandwriting = { navController.navigate(HandwritingModelsRoute) },
                 )
             },
             snackbarHostState = snackbar,

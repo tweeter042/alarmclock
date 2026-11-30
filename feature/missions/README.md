@@ -13,6 +13,7 @@ MissionsEditor(
     onChange = { alarm = alarm.copy(missions = it) },
     onManageAssets = { navController.navigate(MissionAssetsRoute) },
     onTryMission = { navController.navigate(missionPreviewRoute(it)) },
+    onManageHandwriting = { navController.navigate(HandwritingModelsRoute) },   // optional
 )
 
 // Ring screen (feature:ringing): one mission at a time, keyed by its position.
@@ -40,7 +41,13 @@ missionPreviewRoute(mission)   // MissionPreviewRoute with the ModelJson-encoded
 - Progress survives configuration changes. If the host keeps showing the runner after a
   completion (same settings, no `key`), the mission starts over after 2.5 s.
 - Routes registered by `missionsGraph`: `MissionAssetsRoute`, `MissionPreviewRoute`,
-  `HandwritingModelsRoute` (opened from Settings › Handwriting recognition, feature:settings).
+  `HandwritingModelsRoute` (opened from Settings › Handwriting recognition, feature:settings,
+  and from the S Pen mission's settings in the editor).
+- The S Pen mission's settings show the model for the app language: Download while it is missing,
+  Manage once it is there (when `onManageHandwriting` is given, an optional parameter added after
+  the first release: without it no Manage is offered). Manage closes the sheet and opens the
+  handwriting models screen (both languages, delete, download); the editor looks at the model
+  again whenever it comes back.
 
 ## Never locked out
 

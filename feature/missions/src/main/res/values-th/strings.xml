@@ -108,6 +108,7 @@
     <string name="mission_action_allow">อนุญาต</string>
     <string name="mission_action_download">ดาวน์โหลด</string>
     <string name="mission_action_register">ลงทะเบียน</string>
+    <string name="mission_action_manage">จัดการ</string>
     <string name="mission_permission_camera_title">อนุญาตให้ใช้กล้อง</string>
     <string name="mission_permission_camera_message">ภารกิจสแกนโค้ดและถ่ายรูปใช้กล้องเพื่อเช็กว่าคุณลุกจากเตียงแล้ว รูปจะถูกตรวจในเครื่องเท่านั้น ไม่ถูกส่งออกไปไหน</string>
     <string name="mission_permission_activity_title">อนุญาตสิทธิ์การเคลื่อนไหวร่างกาย</string>
@@ -133,6 +134,7 @@
     <string name="mission_settings_ink_downloading">กำลังดาวน์โหลด…</string>
     <string name="mission_settings_ink_checking">กำลังตรวจสอบ…</string>
     <string name="mission_settings_ink_failed">ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</string>
+    <string name="mission_settings_ink_manage_label">จัดการระบบอ่านลายมือ</string>
     <string name="mission_settings_camera_off">ไม่ได้อนุญาตให้ใช้กล้อง</string>
     <string name="mission_settings_activity_off">ไม่ได้อนุญาตสิทธิ์การเคลื่อนไหวร่างกาย</string>
     <string name="mission_settings_try">ลองเล่น</string>
