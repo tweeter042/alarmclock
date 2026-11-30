@@ -89,6 +89,13 @@ class ClockThaiScreenshotTest {
         TimerScreen(Samples.withWatch, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })
     }
 
+    /** The watch's fixed names wrap at 200 %: both lines keep their first letter. */
+    @Test
+    @Config(qualifiers = "+h1500dp", fontScale = 2.0f)
+    fun timerOnWatchLargeText() = capture("timer_on_watch_large_text", thaiDigits) {
+        TimerScreen(Samples.withWatch, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })
+    }
+
     @Test
     fun timersThaiNumerals() = capture("timer_several_numerals", thaiDigits) {
         TimerScreen(Samples.threeTimers, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })

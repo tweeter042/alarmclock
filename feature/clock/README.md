@@ -114,5 +114,6 @@ the watch's requests (`ClockRemoteControlTest`) and stopwatch take-over, bedside
 models incl. the "On watch" section), the Robolectric tests (notification builders in English and
 Thai, receivers, the sync) and the Roborazzi screenshots in `build/screenshots-out/` (Minimal
 light, Neon dark, Thai, flip stopwatch, analog world clock, Retro LCD timers, 200 % text, timers
-"On watch" connected and not connected); sheets are drawn with `AppSheetSurface`, exactly as
+"On watch" connected and not connected, timer names that wrap onto two lines in English and, on the
+watch's cards at 200 %, in Thai); sheets are drawn with `AppSheetSurface`, exactly as
 `AppBottomSheet` draws them.

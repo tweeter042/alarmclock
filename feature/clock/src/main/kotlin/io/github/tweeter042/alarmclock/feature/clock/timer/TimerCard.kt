@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -193,10 +192,11 @@ private fun rememberStale(timer: TimerModel, watch: Boolean): Boolean {
 private fun TimerTitle(timer: TimerModel, actions: TimerActions, renamable: Boolean) {
     val title = timerTitle(timer)
     val renameLabel = stringResource(R.string.clock_timer_rename)
+    // No clip: a wrapped title (two lines) is tall enough for a pill shape's rounded ends to cut
+    // into the first letters of both lines. The press ripple is bounded to the row as it is.
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clip(AppTheme.shapes.chip)
             .then(if (renamable) Modifier.clickable(onClickLabel = renameLabel) { actions.onRename(timer) } else Modifier)
             .padding(vertical = AppTheme.spacing.xs)
             .semantics { heading() },

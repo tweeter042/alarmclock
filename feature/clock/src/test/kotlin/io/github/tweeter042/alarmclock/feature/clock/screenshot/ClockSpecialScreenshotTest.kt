@@ -73,6 +73,12 @@ class ClockSpecialScreenshotTest {
         StopwatchScreen(Samples.stopwatchRunning, StopwatchActions(), topActions = { SampleTopActions() })
     }
 
+    /** Titles that wrap keep the first letter of each line (no pill-shaped clip cuts into them). */
+    @Test
+    fun longTimerTitles() = capture("timer_long_titles", Samples.settings(ThemeId.MINIMAL)) {
+        TimerScreen(Samples.longTitles, TimerActions(), DurationDigits(), {}, remember { SnackbarHostState() }, topActions = { SampleTopActions() })
+    }
+
     @Test
     @Config(fontScale = 2.0f)
     fun largeTextWorldClock() = capture("world_large_text", Samples.settings(ThemeId.MINIMAL)) {

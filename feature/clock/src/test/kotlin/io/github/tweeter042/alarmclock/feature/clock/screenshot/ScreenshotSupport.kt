@@ -101,6 +101,13 @@ internal object Samples {
     val withWatch = TimerUiState(loaded = true, timers = listOf(pasta, laundry), presets = presets, watch = watchTimers)
     val watchOnly = TimerUiState(loaded = true, timers = emptyList(), presets = presets, watch = watchTimers.copy(connected = false))
     val threeTimers = TimerUiState(loaded = true, timers = ringingFirst(listOf(pasta, laundry, oven)), presets = presets)
+
+    /** Names long enough to wrap onto a second line in the compact cards. */
+    val longTitles = TimerUiState(
+        loaded = true,
+        timers = ringingFirst(listOf(pasta.copy(label = "Washing machine downstairs"), laundry.copy(label = "Sourdough proofing in the kitchen"), oven)),
+        presets = presets,
+    )
     val noTimers = TimerUiState(loaded = true, timers = emptyList(), presets = presets)
 
     val stopwatchRunning = StopwatchUiState.of(
