@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -32,6 +33,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -88,26 +90,22 @@ private fun SwitchVisual(checked: Boolean, enabled: Boolean) {
     val alpha = if (enabled) 1f else 0.4f
     when (tokens.traits.selectionStyle) {
         SelectionStyle.Text -> {
-            val label = stringResource(if (checked) R.string.ds_switch_on else R.string.ds_switch_off)
+            // At least 64 dp, else as wide as the wider of both labels: large text never cuts a label
+            // (at 200 % "[OFF]" needs about 90 dp), and the switch keeps its width when toggled.
             Box(
                 modifier = Modifier
-                    .width(64.dp)
+                    .widthIn(min = 64.dp)
                     .themedContainer(
                         shape = RectangleShape,
                         fill = if (checked) c.primary.dim(alpha) else Color.Transparent,
                         border = if (checked) null else ContainerBorder(1.dp, c.outline, dashed = true),
                         shadow = ShadowSpec.None,
                     )
-                    .padding(vertical = 4.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    text = if (checked) label else "[$label]",
-                    style = tokens.typography.labelLarge.forText(label).copy(fontWeight = FontWeight.Bold),
-                    color = (if (checked) c.onPrimary else c.onSurfaceVariant).dim(alpha),
-                    textAlign = TextAlign.Center,
-                    maxLines = 1,
-                )
+                TextSwitchLabel(stringResource(R.string.ds_switch_on), shown = checked, color = c.onPrimary.dim(alpha))
+                TextSwitchLabel("[${stringResource(R.string.ds_switch_off)}]", shown = !checked, color = c.onSurfaceVariant.dim(alpha))
             }
         }
         SelectionStyle.Square, SelectionStyle.Pixel -> {
@@ -193,6 +191,23 @@ private fun SwitchVisual(checked: Boolean, enabled: Boolean) {
             }
         }
     }
+}
+
+/**
+ * One state's label of the text switch (Terminal), always on one whole line. The label of the other
+ * state is laid out too, invisible and silent, so that the switch is as wide as the wider label.
+ */
+@Composable
+private fun TextSwitchLabel(text: String, shown: Boolean, color: Color) {
+    Text(
+        text = text,
+        style = AppTheme.typography.labelLarge.forText(text).copy(fontWeight = FontWeight.Bold),
+        color = color,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        modifier = if (shown) Modifier else Modifier.alpha(0f).clearAndSetSemantics {},
+    )
 }
 
 /** A checkbox. Use [onCheckedChange] = null when the surrounding row is toggleable. */

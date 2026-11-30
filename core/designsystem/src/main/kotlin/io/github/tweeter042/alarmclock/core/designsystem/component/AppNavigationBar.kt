@@ -78,11 +78,12 @@ fun AppNavigationBar(modifier: Modifier = Modifier, content: @Composable RowScop
     val c = tokens.colors
     val density = LocalDensity.current
     val labels = remember(tokens.typography.labelMedium, density) { navLabelLayout(tokens.typography.labelMedium, density) }
+    val labelArea = rememberNavLabelAreaHeight(labels, tokens.typography.labelMedium)
     val barHeight = if (labels.lines == 1) {
         NavBarHeight
     } else {
         val dot = if (tokens.traits.navIndicator == NavIndicator.Dot) NavDotSpace else 0.dp
-        maxOf(NavBarHeight, NavIconBoxHeight + NavIconLabelGap + labels.areaHeight(density) + dot + NavBarVerticalPadding * 2)
+        maxOf(NavBarHeight, NavIconBoxHeight + NavIconLabelGap + labelArea + dot + NavBarVerticalPadding * 2)
     }
     val fill = when {
         tokens.traits.cardFill == CardFill.Frosted -> c.surface.copy(alpha = 0.86f)
@@ -135,6 +136,7 @@ fun RowScope.AppNavigationItem(
     val labelStyle = tokens.typography.labelMedium
     val density = LocalDensity.current
     val labels = remember(labelStyle, density) { navLabelLayout(labelStyle, density) }
+    val labelAreaHeight = rememberNavLabelAreaHeight(labels, labelStyle)
     val fit = remember(labels) { NavLabelFit(min = labels.min, max = labels.max) }
 
     val iconTint by animateColorAsState(
@@ -222,7 +224,7 @@ fun RowScope.AppNavigationItem(
         // With large text every tab keeps room for two lines (and the dot), so the icons stay in line;
         // the label and its underline or dot sit at the top of that room.
         val labelArea = if (labels.lines > 1) {
-            Modifier.height(labels.areaHeight(density) + if (traits.navIndicator == NavIndicator.Dot) NavDotSpace else 0.dp)
+            Modifier.height(labelAreaHeight + if (traits.navIndicator == NavIndicator.Dot) NavDotSpace else 0.dp)
         } else {
             Modifier
         }
@@ -302,7 +304,10 @@ internal const val NavLabelMaxScale = 1.3f
  */
 internal const val NavLabelMinScale = 0.5f
 
-/** Line height of two-line labels, relative to their font size: tight, yet room for Thai marks. */
+/**
+ * Line height of two-line labels, relative to their font size: tight, yet room for Thai marks.
+ * Tall fonts still lay out more (see [rememberNavLabelAreaHeight]).
+ */
 internal const val NavLabelTwoLineHeight = 1.3f
 
 /** Room a label keeps on each side inside its tab, so neighbouring labels never run together. */
@@ -318,8 +323,46 @@ internal class NavLabelLayout(
     /** Lines every label may use and every tab keeps room for: 1 at 100 % text, else 2. */
     val lines: Int,
 ) {
-    /** Height of [lines] label lines, with room for Thai marks above the first and below the last. */
+    /**
+     * Height of [lines] label lines of [lineHeight], with room for Thai marks above the first and
+     * below the last: the least a tab keeps ([rememberNavLabelAreaHeight] measures the real lines).
+     */
     fun areaHeight(density: Density): Dp = with(density) { (lineHeight.toPx() * lines).toDp() } + NavLabelMarkRoom
+}
+
+/** A label line in both the theme's Latin and its Thai font, with marks stacked over a consonant. */
+private const val NavLabelSampleLine = "Ag กิ่"
+
+/**
+ * Height every tab keeps for its label with large text: [NavLabelLayout.lines] lines at the
+ * largest size, measured in the theme's label font, plus [NavLabelMarkRoom]; never less than
+ * [NavLabelLayout.areaHeight]. The first line keeps its fonts' whole ascent and the last their
+ * whole descent, so in tall fonts two lines take more than [NavLabelTwoLineHeight] × the size each
+ * (Minimal's IBM Plex Sans Thai is 1.65 × its size from ascent to descent; Paper, Neon, Terminal's
+ * Thai and others are tall too). Were the room only the nominal one, the second line would not fit
+ * and [NavLabelFit] would shrink a label whose every word fits its tab. At 100 % text labels have
+ * one line and no fixed area.
+ */
+@Composable
+internal fun rememberNavLabelAreaHeight(labels: NavLabelLayout, labelStyle: TextStyle): Dp {
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    return remember(labels, labelStyle, measurer, density) {
+        val least = labels.areaHeight(density)
+        if (labels.lines == 1) return@remember least
+        val sample = List(labels.lines) { NavLabelSampleLine }.joinToString("\n")
+        // Selected labels are bold, and a weight can come from a font file with metrics of its own.
+        val tallest = listOf(labelStyle.fontWeight, FontWeight.Bold).maxOf { weight ->
+            val style = labelStyle.copy(
+                fontSize = labels.max,
+                lineHeight = labels.lineHeight,
+                fontWeight = weight,
+                letterSpacing = TextUnit.Unspecified,
+            )
+            measurer.measure(sample, style).size.height
+        }
+        maxOf(with(density) { tallest.toDp() } + NavLabelMarkRoom, least)
+    }
 }
 
 /**

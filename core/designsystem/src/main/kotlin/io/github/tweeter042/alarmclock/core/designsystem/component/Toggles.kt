@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -181,6 +182,12 @@ fun DayOfWeekSelector(
     val full = days.map { stringResource(dayFullRes(it)) }
     val selectedText = stringResource(R.string.ds_selected)
     val notSelectedText = stringResource(R.string.ds_not_selected)
+    // The letters grow with the text size only up to DayLetterMaxScale, as the bottom bar's labels do:
+    // each toggle clips to its shape, and at 200 % the two-letter Thai days ("พฤ", "อา") would reach
+    // past a circle of some 40-45 dp on a phone, cutting off ฤ's tail.
+    val letterSize = with(LocalDensity.current) {
+        minOf(DayLetterSize.toPx(), DayLetterSize.value.dp.toPx() * DayLetterMaxScale).toSp()
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -246,7 +253,7 @@ fun DayOfWeekSelector(
                     text = narrow[index],
                     style = tokens.typography.labelLarge.forText(narrow[index]).copy(
                         fontWeight = if (selected) FontWeight.Bold else tokens.typography.labelLarge.fontWeight,
-                        fontSize = 15.sp,
+                        fontSize = letterSize,
                     ),
                     color = if (enabled) content else c.disabledContent,
                     textAlign = TextAlign.Center,
@@ -256,6 +263,12 @@ fun DayOfWeekSelector(
         }
     }
 }
+
+/** Size of [DayOfWeekSelector]'s day letters at 100 % text. */
+private val DayLetterSize = 15.sp
+
+/** The day letters grow with the text size up to this factor of their 100 % size and no further. */
+private const val DayLetterMaxScale = 1.3f
 
 internal fun dayNarrowRes(isoDay: Int): Int = when (isoDay) {
     1 -> R.string.ds_day_narrow_1

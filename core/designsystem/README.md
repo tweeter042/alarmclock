@@ -77,10 +77,10 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 | `AppCard(modifier, variant) { }`, `AppCard(onClick, …) { }` | Variants: `Default`, `Emphasis`, `Outlined`. Sets `LocalContentColor` and `LocalContainerColor`. |
 | `AppButton(text, onClick, variant, size, enabled, leadingIcon, trailingIcon)` | `Primary`, `Secondary`, `Tonal`, `Danger`, `Text`; sizes `Small`…`ExtraLarge` (ring screen). Large-buttons setting bumps one size. Buttons (and `AppIconButton`s) adapt to the card they sit on (`LocalContainerColor`): on a primary-filled card (Terminal's Emphasis) the primary button becomes the inverse block, the tonal one an outline and unfilled labels take the card's ink, so nothing melts into the card. |
 | `AppIconButton(icon, contentDescription, onClick, variant)`, `AppFab(icon, contentDescription, onClick, text, expanded)` | |
-| `AppSwitch`, `AppCheckbox`, `AppRadioButton` | Pass `null` callbacks when the whole row toggles. |
+| `AppSwitch`, `AppCheckbox`, `AppRadioButton` | Pass `null` callbacks when the whole row toggles. Terminal's text switch is as wide as the wider of its labels (at least 64 dp), so large text never cuts "[OFF]" and toggling never changes its width. |
 | `AppSlider(value, onValueChange, valueRange, steps, label, valueLabel)` | Haptic tick per step. |
 | `AppChip`, `AppFilterChip` | |
-| `DayOfWeekSelector(selectedDays, onSelectedDaysChange, firstDayOfWeek)` | ISO days (1 = Monday); `firstDayOfWeek = 0` uses the locale. |
+| `DayOfWeekSelector(selectedDays, onSelectedDaysChange, firstDayOfWeek)` | ISO days (1 = Monday); `firstDayOfWeek = 0` uses the locale. The letters grow with the text only up to 130 %, so two-letter Thai days stay inside their circles. |
 | `AppSegmentedButtons(options, selectedIndex, onSelect, enabled, icons)` | Adapts by itself when a label does not fit its equal segment (200 % text, Thai): labels wrap onto two lines between words, otherwise the options stack one per row. Never build your own fallback. |
 | `AppListItem`, `SettingsSwitchRow`, `SettingsValueRow`, `SettingsNavRow` | One UI rows: value in the accent colour under the title. Destructive rows: `AppListItem(…, leadingIcon = AppIcons.Delete, leadingIconTone = LeadingIconTone.Danger)`. |
 | `LeadingIcon(icon, enabled, tint, tone)` | Icon tile of list rows. `tone = LeadingIconTone.Danger` for destructive rows (delete, reset): a readable error tile/icon pair in every theme. Prefer it to an error `tint`, which can vanish on a theme's tile. |
@@ -202,10 +202,12 @@ so infinite animations cannot stall the test clock; `AnimatedClockTest` covers t
 text (English and Thai), `CategoricalScreenshotTest` the category colours of every theme.
 `ThaiLabelsScreenshotTest` shows Thai in the tracked label styles (field label, overline, slider
 value, day letters, FAB, snackbar action, Terminal's text switch) in Paper, Analog and Terminal at
-100 and 200 %.
+100 and 200 %. `TextSwitchTest` checks Terminal's text switch in English and Thai at 100 and 200 %
+(whole labels, one width on and off) and writes `text_switch_*.png`.
 `NavigationBarScreenshotTest` shows the bottom bar on a 384 dp wide phone at 100, 130 and 200 %
 text in English and Thai (six themes); `NavigationBarLabelsTest` checks the same in all 12
-themes (whole labels, gaps, aligned tabs, the 130 % cap).
+themes (whole labels, gaps, aligned tabs, the 130 % cap, the full size unless a word is wider
+than its tab).
 `HoverCardScreenshotTest` shows `AppHoverCard` in all 12 themes (light and dark), folded to
 "+N more", in Thai at 200 %, and as a real popup over a list: popups are separate windows, so it
 uses `captureScreenRoboImage` (every window) instead of capturing the compose root.

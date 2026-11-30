@@ -15,7 +15,11 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,7 +50,8 @@ import java.util.Locale
  * icons stay in line (each tab has a badge, which sits on its icon), the label style grows no
  * further than [NavLabelMaxScale] and every tab stays a ≥ 48 dp touch target. At 100 % labels keep
  * to one line; with larger text they wrap between words, so "นาฬิกาจับเวลา" takes two lines
- * instead of shrinking.
+ * instead of shrinking. A label is drawn at its full size whenever every word fits its tab at that
+ * size; only a word too wide for it (such as "STOPWATCH") makes it shrink, never the tab's height.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text measurement
@@ -116,9 +121,11 @@ class NavigationBarLabelsTest {
     private fun check(labels: List<String>, maxLines: Int, longestWraps: Boolean = false) {
         val bars = ThemeId.entries.flatMap { themeId -> listOf(1, 3).map { selected -> Bar(themeId, selected) } }
         lateinit var density: Density
-        val nominal = mutableMapOf<ThemeId, Float>()
+        lateinit var measurer: TextMeasurer
+        val styles = mutableMapOf<ThemeId, TextStyle>()
         compose.setContent {
             density = LocalDensity.current
+            measurer = rememberTextMeasurer()
             Column(Modifier.fillMaxWidth()) {
                 bars.forEach { (themeId, selected) ->
                     AlarmClockTheme(
@@ -126,7 +133,7 @@ class NavigationBarLabelsTest {
                         accessibility = AccessibilitySettings(reduceMotion = true),
                         forceDark = !ThemeCatalog.theme(themeId).supportsLight,
                     ) {
-                        nominal[themeId] = AppTheme.typography.labelMedium.fontSize.value
+                        styles[themeId] = AppTheme.typography.labelMedium
                         val icons = listOf(AppIcons.Alarm, AppIcons.WorldClock, AppIcons.Hourglass, AppIcons.Stopwatch, AppIcons.Bedtime)
                         AppNavigationBar {
                             labels.forEachIndexed { i, label ->
@@ -149,7 +156,9 @@ class NavigationBarLabelsTest {
         val targetPx = with(density) { 48.dp.toPx() }
         bars.forEach { bar ->
             val themeId = bar.themeId
-            val capPx = nominal.getValue(themeId) * NavLabelMaxScale * density.density
+            val style = styles.getValue(themeId)
+            val capPx = style.fontSize.value * NavLabelMaxScale * density.density
+            val sizes = navLabelLayout(style, density)
             val shown = labels.indices.map { i ->
                 val where = "$bar \"${labels[i]}\""
                 val tab = compose.onNode(hasTestTag("$bar/$i"), useUnmergedTree = true).fetchSemanticsNode()
@@ -166,9 +175,32 @@ class NavigationBarLabelsTest {
                 if (!hasThai(labels[i])) {
                     assertTrue("$where: split at ${lineEnds(layout)}", lineEnds(layout).all { breaks(layout).isBoundary(it) })
                 }
+                // The style handed to the label (its size before auto-sizing) stays within the cap.
                 val fontPx = with(density) { layout.layoutInput.style.fontSize.toPx() }
                 assertTrue("$where: the label style's ${fontPx}px exceeds the cap ${capPx}px", fontPx <= capPx + 1f)
                 if (longestWraps && i == 3) assertEquals("$where: lines", 2, layout.lineCount)
+                // The size it is drawn at, read from the drawn text's width: the full size whenever every
+                // word fits the tab at that size in the lines the tab has (measured here without the
+                // tab's height, which must not be what shrinks a label), and never more.
+                val full = measurer.measure(
+                    layout.layoutInput.text,
+                    layout.layoutInput.style.copy(fontSize = sizes.max),
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = sizes.lines,
+                    constraints = Constraints(maxWidth = layout.layoutInput.constraints.maxWidth),
+                )
+                val fitsAtFullSize = !full.hasVisualOverflow &&
+                    (0 until full.lineCount).none { full.isLineEllipsized(it) } &&
+                    full.multiParagraph.intrinsics.minIntrinsicWidth <= layout.layoutInput.constraints.maxWidth
+                if (maxLines > 1 && keepsFullSize(themeId, labels[i])) {
+                    assertTrue("$where: a word is wider than the tab at the full size", fitsAtFullSize)
+                }
+                val drawnWidth = layout.multiParagraph.intrinsics.maxIntrinsicWidth
+                val fullWidth = full.multiParagraph.intrinsics.maxIntrinsicWidth
+                assertTrue("$where: drawn larger than its full size", drawnWidth <= fullWidth + 1f)
+                if (fitsAtFullSize) {
+                    assertEquals("$where: shrunk to ${drawnWidth / fullWidth} though every word fits", fullWidth, drawnWidth, 1f)
+                }
                 Shown(text, layout, tab, badge = badgeNode("$bar/$i", "${i + 1}"))
             }
             // Every icon (its badge) sits at one height, to the pixel (a bold or bracketed label's line
@@ -185,6 +217,18 @@ class NavigationBarLabelsTest {
 
     private data class Bar(val themeId: ThemeId, val selected: Int) {
         override fun toString() = "$themeId-$selected"
+    }
+
+    /**
+     * Labels drawn at their full size with large text, wrapping onto two lines where they need to
+     * rather than shrinking, as each of their words fits its tab: in every theme but for Paper's
+     * "WORLD CLOCK", whose capitals are tracked so widely that "WORLD" alone is wider than the tab
+     * (like "STOPWATCH" in most themes).
+     */
+    private fun keepsFullSize(themeId: ThemeId, label: String): Boolean = when (label) {
+        "World clock" -> themeId != ThemeId.PAPER
+        "นาฬิกาโลก", "ตัวจับเวลา", "นาฬิกาจับเวลา" -> true
+        else -> false
     }
 
     /** The label of the tab tagged [tab], whole as the theme shows it. */
