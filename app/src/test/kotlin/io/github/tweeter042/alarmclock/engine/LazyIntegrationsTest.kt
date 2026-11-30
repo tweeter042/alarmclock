@@ -17,6 +17,7 @@ import io.github.tweeter042.alarmclock.core.model.service.BriefingComposer
 import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
@@ -144,12 +145,15 @@ class LazyIntegrationsTest {
         }
         val real = object : SmartHomeController by NoOpSmartHomeController() {
             override val isConfigured: Flow<Boolean> = flowOf(true)
+            override val connection: Flow<SmartHomeConnection> = flowOf(SmartHomeConnection.SIGN_IN_AGAIN)
             override suspend fun testConnection(): Result<Unit> = Result.failure(rejected)
         }
         val smartHome = LazySmartHomeController { real }
 
         assertTrue(smartHome.isConfigured.first())
         assertSame(rejected, smartHome.testConnection().exceptionOrNull())
+        // Not the default, which knows only "configured".
+        assertEquals(SmartHomeConnection.SIGN_IN_AGAIN, smartHome.connection.first())
     }
 
     @Test

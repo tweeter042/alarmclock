@@ -1,6 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.connected.smartthings
 
 import io.github.tweeter042.alarmclock.core.model.repository.SecretStore
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsSettings
@@ -284,12 +285,32 @@ class SmartThingsControllerTest {
         }
         assertTrue(s.controller.check().isSuccess)
         assertFalse(s.controller.status.first().credentialsRejected)
+        assertEquals(SmartHomeConnection.CONNECTED, s.controller.connection.first())
         reject = true
         now += 60_000L
         assertTrue(s.controller.check().isFailure)
         val status = s.controller.status.first()
         assertTrue(status.credentialsRejected)
         assertEquals(SmartThingsException.Kind.UNAUTHORIZED, status.lastFailureKind)
+        // What other screens show (Settings › Integrations): not "Connected" any more.
+        assertTrue(s.controller.isConfigured.first())
+        assertEquals(SmartHomeConnection.SIGN_IN_AGAIN, s.controller.connection.first())
+    }
+
+    @Test
+    fun `the connection reads like the setup screen's status`() {
+        val signedIn = SmartThingsStatus(enabled = true, hasToken = true, lastSuccessAt = 100L)
+        assertEquals(SmartHomeConnection.CONNECTED, signedIn.connection)
+        assertEquals(SmartHomeConnection.PAUSED, signedIn.copy(enabled = false).connection)
+        assertEquals(SmartHomeConnection.NOT_SET_UP, SmartThingsStatus().connection)
+        assertEquals(SmartHomeConnection.NOT_SET_UP, SmartThingsStatus(enabled = true).connection)
+        val expired = signedIn.copy(lastFailureKind = SmartThingsException.Kind.AUTH_EXPIRED, lastFailureAt = 200L)
+        assertEquals(SmartHomeConnection.SIGN_IN_AGAIN, expired.connection)
+        assertEquals(SmartHomeConnection.SIGN_IN_AGAIN, expired.copy(lastFailureKind = SmartThingsException.Kind.FORBIDDEN).connection)
+        // A network failure is no reason to sign in again; a success after the refusal clears it.
+        assertEquals(SmartHomeConnection.CONNECTED, expired.copy(lastFailureKind = SmartThingsException.Kind.SERVER).connection)
+        assertEquals(SmartHomeConnection.CONNECTED, expired.copy(lastSuccessAt = 300L).connection)
+        assertEquals("paused wins over a refusal", SmartHomeConnection.PAUSED, expired.copy(enabled = false).connection)
     }
 
     @Test

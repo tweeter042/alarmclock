@@ -720,6 +720,8 @@
     <string name="settings_integrations_smartthings">SmartThings</string>
     <string name="settings_integrations_connected">เชื่อมต่อแล้ว</string>
     <string name="settings_integrations_not_connected">ยังไม่ได้เชื่อมต่อ</string>
+    <string name="settings_integrations_paused">หยุดไว้ชั่วคราว</string>
+    <string name="settings_integrations_sign_in_again">ต้องลงชื่อเข้าใช้ใหม่</string>
     <string name="settings_integrations_watch">Galaxy Watch</string>
     <string name="settings_integrations_watch_sync_off">ปิดการซิงก์อยู่</string>
     <string name="settings_integrations_watch_none">ไม่พบนาฬิกา</string>

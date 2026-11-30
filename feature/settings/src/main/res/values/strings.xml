@@ -739,6 +739,8 @@
     <string name="settings_integrations_smartthings">SmartThings</string>
     <string name="settings_integrations_connected">Connected</string>
     <string name="settings_integrations_not_connected">Not connected</string>
+    <string name="settings_integrations_paused">Paused</string>
+    <string name="settings_integrations_sign_in_again">New sign-in needed</string>
     <string name="settings_integrations_watch">Galaxy Watch</string>
     <string name="settings_integrations_watch_sync_off">Sync off</string>
     <string name="settings_integrations_watch_none">No watch found</string>

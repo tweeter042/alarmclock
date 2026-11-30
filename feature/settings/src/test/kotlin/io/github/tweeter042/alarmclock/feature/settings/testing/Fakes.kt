@@ -63,6 +63,7 @@ import io.github.tweeter042.alarmclock.core.model.service.Quote
 import io.github.tweeter042.alarmclock.core.model.service.QuoteProvider
 import io.github.tweeter042.alarmclock.core.model.service.SleepSessionInfo
 import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.SmartScene
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
@@ -279,6 +280,19 @@ class FakeNewsProvider(var result: Result<List<NewsHeadline>> = Result.success(e
     }
 }
 
+/** SmartThings whose [connection] the test sets (not set up by default). */
+class FakeSmartHome(initial: SmartHomeConnection = SmartHomeConnection.NOT_SET_UP) : SmartHomeController {
+    override val connection = MutableStateFlow(initial)
+    override val isConfigured: Flow<Boolean> = connection.map { it == SmartHomeConnection.CONNECTED || it == SmartHomeConnection.SIGN_IN_AGAIN }
+    override suspend fun testConnection(): Result<Unit> = Result.failure(UnsupportedOperationException())
+    override suspend fun devices(): Result<List<SmartDevice>> = Result.success(emptyList())
+    override suspend fun scenes(): Result<List<SmartScene>> = Result.success(emptyList())
+    override suspend fun runScene(sceneId: String): Result<Unit> = Result.failure(UnsupportedOperationException())
+    override suspend fun setSwitch(deviceIds: List<String>, on: Boolean): Result<Unit> = Result.failure(UnsupportedOperationException())
+    override suspend fun setLevel(deviceIds: List<String>, percent: Int): Result<Unit> = Result.failure(UnsupportedOperationException())
+    override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> = Result.failure(UnsupportedOperationException())
+}
+
 /** A complete [AppGraph] for Compose tests and screenshots. */
 class FakeAppGraph(
     override val settings: FakeSettingsRepository = FakeSettingsRepository(),
@@ -289,6 +303,7 @@ class FakeAppGraph(
     override val appIcons: FakeAppIcons = FakeAppIcons(),
     override val changelog: ChangelogRepository = FakeChangelog(),
     override val news: NewsProvider = FakeNewsProvider(),
+    override val smartHome: FakeSmartHome = FakeSmartHome(),
 ) : AppGraph {
     override val buildInfo = SampleBuild.info
     override val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -399,16 +414,6 @@ class FakeAppGraph(
     }
     override val quotes: QuoteProvider = object : QuoteProvider {
         override fun quoteOfTheDay(date: LocalDate, languageTag: String): Quote = Quote("")
-    }
-    override val smartHome: SmartHomeController = object : SmartHomeController {
-        override val isConfigured: Flow<Boolean> = flowOf(false)
-        override suspend fun testConnection(): Result<Unit> = Result.failure(UnsupportedOperationException())
-        override suspend fun devices(): Result<List<SmartDevice>> = Result.success(emptyList())
-        override suspend fun scenes(): Result<List<SmartScene>> = Result.success(emptyList())
-        override suspend fun runScene(sceneId: String): Result<Unit> = Result.failure(UnsupportedOperationException())
-        override suspend fun setSwitch(deviceIds: List<String>, on: Boolean): Result<Unit> = Result.failure(UnsupportedOperationException())
-        override suspend fun setLevel(deviceIds: List<String>, percent: Int): Result<Unit> = Result.failure(UnsupportedOperationException())
-        override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> = Result.failure(UnsupportedOperationException())
     }
     override val wear: WearBridge = object : WearBridge {
         override val nodes: Flow<List<WearNode>> = flowOf(emptyList())

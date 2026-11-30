@@ -10,6 +10,7 @@ import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.service.HealthSleepSource
 import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
@@ -39,7 +40,8 @@ data class IntegrationsUiState(
     val calendarRulesOn: Int = 0,
     val locationAlarms: Int = 0,
     val locationAlarmsOn: Int = 0,
-    val smartThingsConnected: Boolean = false,
+    /** As the SmartThings screen shows it: also paused, or refused at the last call (sign in again). */
+    val smartThings: SmartHomeConnection = SmartHomeConnection.NOT_SET_UP,
     val watches: List<WearNode> = emptyList(),
     val health: HealthAvailability? = null,
     val healthPermission: Boolean = false,
@@ -73,7 +75,7 @@ class IntegrationsViewModel(
         observe(weather.latest) { s, v -> s.copy(weather = v) }
         observe(calendarRules.observe()) { s, v -> s.copy(calendarRules = v.size, calendarRulesOn = v.count { it.enabled }) }
         observe(locationAlarms.observe()) { s, v -> s.copy(locationAlarms = v.size, locationAlarmsOn = v.count { it.enabled }) }
-        observe(smartHome.isConfigured) { s, v -> s.copy(smartThingsConnected = v) }
+        observe(smartHome.connection) { s, v -> s.copy(smartThings = v) }
         observe(wear.nodes) { s, v -> s.copy(watches = v) }
         refresh()
     }

@@ -20,6 +20,7 @@ import io.github.tweeter042.alarmclock.core.model.service.MusicLauncher
 import io.github.tweeter042.alarmclock.core.model.service.PlaceResult
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.SmartScene
 import io.github.tweeter042.alarmclock.core.model.service.Speaker
@@ -133,6 +134,7 @@ internal class LazyWearBridge(create: () -> WearBridge) : LazyStandIn<WearBridge
 internal class LazySmartHomeController(create: () -> SmartHomeController) :
     LazyStandIn<SmartHomeController>("SmartHomeController", create), SmartHomeController {
     override val isConfigured: Flow<Boolean> get() = delegate.isConfigured
+    override val connection: Flow<SmartHomeConnection> get() = delegate.connection
     override suspend fun testConnection(): Result<Unit> = delegate.testConnection()
     override suspend fun devices(): Result<List<SmartDevice>> = delegate.devices()
     override suspend fun scenes(): Result<List<SmartScene>> = delegate.scenes()

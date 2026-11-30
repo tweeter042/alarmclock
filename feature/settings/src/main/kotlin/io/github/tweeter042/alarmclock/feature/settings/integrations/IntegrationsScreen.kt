@@ -11,6 +11,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.SettingsNavRo
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.service.HealthAvailability
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.settings.TemperatureUnit
 import io.github.tweeter042.alarmclock.core.ui.appViewModel
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
@@ -160,9 +161,15 @@ private fun locationStatus(state: IntegrationsUiState): String {
     }
 }
 
+/** The SmartThings connection in a word, as its own screen and the health check see it. */
 @Composable
 private fun smartThingsStatus(state: IntegrationsUiState): String = stringResource(
-    if (state.smartThingsConnected) R.string.settings_integrations_connected else R.string.settings_integrations_not_connected,
+    when (state.smartThings) {
+        SmartHomeConnection.NOT_SET_UP -> R.string.settings_integrations_not_connected
+        SmartHomeConnection.PAUSED -> R.string.settings_integrations_paused
+        SmartHomeConnection.CONNECTED -> R.string.settings_integrations_connected
+        SmartHomeConnection.SIGN_IN_AGAIN -> R.string.settings_integrations_sign_in_again
+    },
 )
 
 @Composable

@@ -15,6 +15,7 @@ import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import java.io.InputStream
 import java.io.OutputStream
@@ -131,8 +132,33 @@ data class SmartDevice(
 @Serializable
 data class SmartScene(val id: String, val name: String, val icon: String? = null)
 
+/** Where the smart-home connection stands, as its setup screen shows it. */
+enum class SmartHomeConnection {
+    /** Not set up on this phone (no sign-in or token). */
+    NOT_SET_UP,
+
+    /** Set up, but switched off for alarms. */
+    PAUSED,
+
+    /** Set up and on; the service has not refused the sign-in since it last worked. */
+    CONNECTED,
+
+    /** The service refused the token or sign-in (expired, revoked): only signing in again helps. */
+    SIGN_IN_AGAIN,
+}
+
 interface SmartHomeController {
     val isConfigured: Flow<Boolean>
+
+    /**
+     * The connection as the user should see it (e.g. a settings summary): set up or not, paused,
+     * and whether the service refused the sign-in at its last call. Read from what is stored, it
+     * never calls the service. Default: from [isConfigured] only ([SmartHomeConnection.CONNECTED]
+     * or [SmartHomeConnection.NOT_SET_UP]).
+     */
+    val connection: Flow<SmartHomeConnection>
+        get() = isConfigured.map { if (it) SmartHomeConnection.CONNECTED else SmartHomeConnection.NOT_SET_UP }
+
     suspend fun testConnection(): Result<Unit>
     suspend fun devices(): Result<List<SmartDevice>>
     suspend fun scenes(): Result<List<SmartScene>>

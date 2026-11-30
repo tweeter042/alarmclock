@@ -20,6 +20,10 @@ import io.github.tweeter042.alarmclock.core.model.service.Briefing
 import io.github.tweeter042.alarmclock.core.model.service.CalendarInfo
 import io.github.tweeter042.alarmclock.core.model.service.PhoneClockControl
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
+import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
+import io.github.tweeter042.alarmclock.core.model.service.SmartScene
 import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
 import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
@@ -209,6 +213,21 @@ class ContractAdditionsTest {
         RemoteTimerAction.entries.forEach { assertFalse(PhoneClockControl.None.applyTimerAction(1, it)) }
         assertFalse(PhoneClockControl.None.adoptStopwatch(StopwatchState(running = true, startedAt = 1, updatedAt = 2)))
         assertFalse(object : PhoneClockControl {}.adoptStopwatch(StopwatchState()))
+    }
+
+    @Test fun olderSmartHomeControllersReportTheirConnectionFromTheSetupAlone() = runTest {
+        fun controller(configured: Boolean) = object : SmartHomeController {
+            override val isConfigured: Flow<Boolean> = flowOf(configured)
+            override suspend fun testConnection(): Result<Unit> = Result.success(Unit)
+            override suspend fun devices(): Result<List<SmartDevice>> = Result.success(emptyList())
+            override suspend fun scenes(): Result<List<SmartScene>> = Result.success(emptyList())
+            override suspend fun runScene(sceneId: String): Result<Unit> = Result.success(Unit)
+            override suspend fun setSwitch(deviceIds: List<String>, on: Boolean): Result<Unit> = Result.success(Unit)
+            override suspend fun setLevel(deviceIds: List<String>, percent: Int): Result<Unit> = Result.success(Unit)
+            override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> = Result.success(Unit)
+        }
+        assertEquals(SmartHomeConnection.CONNECTED, controller(configured = true).connection.first())
+        assertEquals(SmartHomeConnection.NOT_SET_UP, controller(configured = false).connection.first())
     }
 
     @Test fun errorsWrittenBeforeMayPassByThemselves() {

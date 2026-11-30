@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.feature.connected.smartthings
 import io.github.tweeter042.alarmclock.core.model.repository.SecretStore
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
 import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
+import io.github.tweeter042.alarmclock.core.model.service.SmartHomeConnection
 import io.github.tweeter042.alarmclock.core.model.service.SmartHomeController
 import io.github.tweeter042.alarmclock.core.model.service.SmartScene
 import io.github.tweeter042.alarmclock.core.model.settings.SmartThingsAuthMode
@@ -57,6 +58,15 @@ data class SmartThingsStatus(
         get() = lastFailureKind != null && lastFailureKind.let {
             it == Kind.UNAUTHORIZED || it == Kind.AUTH_EXPIRED || it == Kind.FORBIDDEN
         } && (lastSuccessAt == null || (lastFailureAt ?: 0L) >= lastSuccessAt)
+
+    /** The state the setup screen's status shows, in a word (`SmartHomeController.connection`). */
+    val connection: SmartHomeConnection
+        get() = when {
+            connected && credentialsRejected -> SmartHomeConnection.SIGN_IN_AGAIN
+            connected -> SmartHomeConnection.CONNECTED
+            hasToken && !enabled -> SmartHomeConnection.PAUSED
+            else -> SmartHomeConnection.NOT_SET_UP
+        }
 }
 
 /**
@@ -174,6 +184,8 @@ class SmartThingsController internal constructor(
     }
 
     override val isConfigured: Flow<Boolean> by lazy { status.map { it.connected }.distinctUntilChanged() }
+
+    override val connection: Flow<SmartHomeConnection> by lazy { status.map { it.connection }.distinctUntilChanged() }
 
     override val tokensPageUrl: String get() = endpoints.tokensPage
 
