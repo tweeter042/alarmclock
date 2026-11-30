@@ -101,4 +101,26 @@ object Fixtures {
 """
 
     const val INVALID_GRANT = """{"error":"invalid_grant","error_description":"Invalid refresh token"}"""
+
+    /** `GET /devices/{id}/status` of a dimmable bulb that is on at 70 %. */
+    const val STATUS_ON_70 = """
+{
+  "components": {
+    "main": {
+      "switch": {"switch": {"value": "on", "timestamp": "2026-11-29T15:29:58.120Z"}},
+      "switchLevel": {
+        "levelRange": {"value": {"minimum": 1, "maximum": 100}, "unit": "%"},
+        "level": {"value": 70, "unit": "%", "timestamp": "2026-11-29T15:29:58.120Z"}
+      },
+      "colorTemperature": {"colorTemperature": {"value": 2700, "unit": "K"}},
+      "healthCheck": {"DeviceWatch-DeviceStatus": {"value": "online"}}
+    }
+  }
+}
+"""
+
+    /** A device whose light is its "light" component (switched off at 55.4 %), not "main". */
+    const val STATUS_LIGHT_COMPONENT_OFF = """
+{"components":{"main":{"healthCheck":{"DeviceWatch-DeviceStatus":{"value":"online"}}},"light":{"switch":{"switch":{"value":"off"}},"switchLevel":{"level":{"value":55.4,"unit":"%"}}}}}
+"""
 }

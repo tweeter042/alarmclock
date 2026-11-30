@@ -58,4 +58,31 @@ class ConnectedNotifierTest {
         assertNull(sunrise.contentIntent.route())
         assertEquals(MainIntents.ROUTE_SMARTTHINGS, shadowOf(manager).allNotifications.single().contentIntent.route())
     }
+
+    @Test
+    fun `a bedtime lights notice does not talk about an alarm that rang`() {
+        notifier.showFailure(ConnectedNotifier.Failure.BEDTIME_LIGHTS, SmartThingsException(SmartThingsException.Kind.NETWORK))
+        val notice = shadowOf(manager).getNotification(ConnectedNotifier.failureId(ConnectedNotifier.Failure.BEDTIME_LIGHTS))
+        assertEquals("Lights didn't dim for bedtime", shadowOf(notice).contentTitle.toString())
+        assertEquals(
+            "Couldn't reach SmartThings. Check your internet connection. Your alarms are not affected.",
+            shadowOf(notice).contentText.toString(),
+        )
+        assertEquals(MainIntents.ROUTE_SMARTTHINGS, notice.contentIntent.route())
+        // Its own id: it never replaces a sunrise or scene notice.
+        assertEquals(
+            3,
+            ConnectedNotifier.Failure.entries.map(ConnectedNotifier::failureId).toSet().size,
+        )
+    }
+
+    @Test
+    fun `the dimming notification can stop it and opens the app`() {
+        val stop = PendingIntent.getBroadcast(context, 1, android.content.Intent("stop"), PendingIntent.FLAG_IMMUTABLE)
+        val dimming = notifier.dimming(stop)
+        assertEquals(ConnectedNotifier.CHANNEL_SUNRISE, dimming.channelId)
+        assertEquals("Bedtime lights", shadowOf(dimming).contentTitle.toString())
+        assertEquals(stop, dimming.actions.single().actionIntent)
+        assertNull(dimming.contentIntent.route())
+    }
 }

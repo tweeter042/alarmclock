@@ -136,6 +136,17 @@ interface SmartHomeController {
     suspend fun setSwitch(deviceIds: List<String>, on: Boolean): Result<Unit>
     suspend fun setLevel(deviceIds: List<String>, percent: Int): Result<Unit>
     suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit>
+
+    /**
+     * Dims the lights among [deviceIds] slowly down to [percent] (bedtime): from each light's own
+     * brightness, a little every 30 seconds for about [minutes] minutes. Only lights that are on
+     * and brighter than [percent] are dimmed; none is switched on or made brighter, and a light
+     * someone switches off or sets by hand meanwhile is left alone from then on. Returns once the
+     * dimming has started: it goes on in the background, and the implementation tells the user if
+     * it fails there. The default sets [percent] at once ([setLevel]), for implementations
+     * without a background ramp.
+     */
+    suspend fun dimSlowly(deviceIds: List<String>, percent: Int, minutes: Int): Result<Unit> = setLevel(deviceIds, percent)
 }
 
 // ---------------------------------------------------------------------------------------------

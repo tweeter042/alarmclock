@@ -9,7 +9,7 @@
     <!-- SmartThings cloud API (api.smartthings.com) and OAuth (auth-global.api.smartthings.com). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Sunrise lights: a short foreground service keeps network access while the phone dozes. -->
+    <!-- Sunrise and bedtime lights: short foreground services keep network access while the phone dozes. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- The sunrise notification and "lights / scene did not work" notices. -->
@@ -59,6 +59,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="sunrise_lights" />
+        </service>
+
+        <!-- Bedtime lights (SmartThings) dim slowly for a few minutes; started by feature:sleep at bedtime. -->
+        <service
+            android:name=".sunrise.DimLightsService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="bedtime_lights" />
         </service>
 
         <!--

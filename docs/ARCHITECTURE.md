@@ -151,6 +151,11 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   outcome (dismissed, also on the watch or in advance; auto-stopped; missed), never while
   snoozed, never if it repeats.
 - `Briefing.eventsAvailable = true` (false: the calendar could not be read).
+- `SmartHomeController.dimSlowly(deviceIds, percent, minutes)` — bedtime lights: the lights that
+  are on dim slowly to `percent` (a step every 30 s; never switched on or brightened; a light
+  changed by hand is left alone); returns once started, the implementation reports failures.
+  Default: `setLevel` at once. feature:connected implements it with a foreground service;
+  feature:sleep calls it at bedtime.
 - `BedtimeSettings.fallAsleepMinutes = 15` (0–60, `validFallAsleepMinutes`), backed up with the
   settings.
 - Health check: `HealthItemId.SMARTTHINGS` (the SmartThings connection, optional; code with an

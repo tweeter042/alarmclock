@@ -16,6 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
  * The SmartThings REST calls the app makes (https://api.smartthings.com/v1):
  *
  * - `GET /devices` (paged), `GET /locations`, `GET /locations/{id}/rooms`, `GET /scenes` (paged)
+ * - `GET /devices/{id}/status` (whether a light is on, and how bright)
  * - `POST /scenes/{id}/execute`
  * - `POST /devices/{id}/commands` with `{"commands":[{"component":"main","capability":"switch","command":"on"}]}`
  *
@@ -39,6 +40,9 @@ internal class SmartThingsApi(
     suspend fun executeScene(sceneId: String) {
         send(url("scenes/${segment(sceneId)}/execute"), post = EMPTY_JSON)
     }
+
+    /** The device's current attributes, every component (`GET /devices/{id}/status`); see [SmartThingsJson.lightReading]. */
+    suspend fun deviceStatus(deviceId: String): String = send(url("devices/${segment(deviceId)}/status"), post = null)
 
     suspend fun sendCommands(deviceId: String, commands: List<JsonObject>) {
         send(url("devices/${segment(deviceId)}/commands"), post = SmartThingsCommands.body(commands))

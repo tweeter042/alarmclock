@@ -132,9 +132,9 @@
     <string name="conn_st_oauth_done_body">Your alarms can now control lights and scenes.</string>
     <string name="conn_st_oauth_failed_title">The sign-in didn\'t finish</string>
 
-    <!-- Sunrise lights and SmartThings notifications -->
-    <string name="conn_channel_sunrise">Sunrise lights</string>
-    <string name="conn_channel_sunrise_description">Shown while SmartThings lights brighten before an alarm</string>
+    <!-- Sunrise lights, bedtime lights and SmartThings notifications -->
+    <string name="conn_channel_sunrise">SmartThings lights</string>
+    <string name="conn_channel_sunrise_description">Shown while SmartThings lights brighten before an alarm or dim at bedtime</string>
     <string name="conn_channel_smart_home">SmartThings problems</string>
     <string name="conn_channel_smart_home_description">When lights or scenes couldn\'t be controlled (your alarms still ring)</string>
     <string name="conn_sunrise_notification_title">Sunrise lights</string>
@@ -146,6 +146,11 @@
     <string name="conn_failure_sunrise_title">Sunrise lights didn\'t work</string>
     <string name="conn_failure_scene_title">SmartThings scene didn\'t run</string>
     <string name="conn_failure_body">%1$s Your alarm rang as usual.</string>
+    <string name="conn_dim_notification_title">Bedtime lights</string>
+    <string name="conn_dim_notification_text">Dimming your lights slowly for bedtime</string>
+    <string name="conn_failure_bedtime_title">Lights didn\'t dim for bedtime</string>
+    <!-- %1$s = what went wrong, e.g. "Couldn't reach SmartThings. Check your internet connection." -->
+    <string name="conn_failure_bedtime_body">%1$s Your alarms are not affected.</string>
 
     <!-- Galaxy Watch screen -->
     <string name="conn_watch_title">Galaxy Watch</string>

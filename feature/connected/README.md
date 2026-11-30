@@ -46,7 +46,9 @@ SmartThings token keep-alive (WorkManager, every 3 days with network). This modu
 
 - REST (`smartthings/api`): `GET /devices` (paged, `_links.next` on the same host only),
   `GET /locations`, `GET /locations/{id}/rooms` (room names, optional), `GET /scenes`,
-  `POST /scenes/{id}/execute`, `POST /devices/{id}/commands` with
+  `GET /devices/{id}/status` (a light's `switch` and `switchLevel` level, read from the components
+  that offer them: `SmartThingsJson.lightReading`), `POST /scenes/{id}/execute`,
+  `POST /devices/{id}/commands` with
   `{"commands":[{"component":"main","capability":"switch","command":"on"}]}`,
   `switchLevel/setLevel [percent]`, `colorTemperature/setColorTemperature [kelvin]` (sent to the
   component that has the capability).
@@ -85,6 +87,23 @@ that is still starting (reading the lights) — and never starts it again; the l
 current level (nothing is switched off). The foreground service (or the in-process fallback) ends
 with its last ramp. SmartThings is reached through `SunriseLightsBackend` (the controller in the
 app, a fake in tests).
+
+## Bedtime lights
+
+`SmartHomeController.dimSlowly(deviceIds, percent, minutes)` (feature:sleep calls it at bedtime:
+10 % over 5 minutes) → `LightDimmer.begin` starts `DimLightsService` (foreground, type
+`specialUse`, subtype `bedtime_lights`; the app process runs it if the service cannot start) and
+returns. The dim reads every light first (`GET /devices/{id}/status`): only lights that are on
+and brighter than the target take part, on/off-only lights never. `DimRamp` (pure) steps down
+from the brightest of them to the target every 30 s; a step's level is a ceiling, so a dimmer
+light waits until the ramp reaches it and none is ever made brighter or switched on (only
+`setLevel`, never `on`). Before each step the lights are read again (`DimDecisions`): a light
+someone switched off or set by hand (more than 3 % from what the dim set, allowing for a status
+that still shows the level before) is left alone from then on, and the dim ends when no light
+is left. It is played by `SunriseRunner`, so credential problems stop it at once and three failed
+steps in a row too; then a `conn_smart_home` notice ("Lights didn't dim for bedtime … your alarms
+are not affected") opens the SmartThings screen. Stop in its notification leaves the lights where
+they are.
 
 ## Galaxy Watch (phone side)
 
@@ -164,15 +183,17 @@ dismissing.
 
 ## Notifications
 
-Small icon `@drawable/ds_ic_notification`; channels `conn_sunrise` (silent, foreground service) and
-`conn_smart_home` (lights or scene did not work; tapping it opens the SmartThings screen,
-`MainIntents.ROUTE_SMARTTHINGS`).
+Small icon `@drawable/ds_ic_notification`; channels `conn_sunrise` ("SmartThings lights": silent,
+the sunrise and bedtime-dim foreground services) and `conn_smart_home` (lights or scene did not
+work; tapping it opens the SmartThings screen, `MainIntents.ROUTE_SMARTTHINGS`).
 
 ## Tests
 
 `./gradlew :feature:connected:testDebugUnitTest` — SmartThings JSON fixtures, command JSON, token
-refresh against a fake OkHttp interceptor, controller, sunrise ramp, runner and "stop sunrise"
-(virtual time), wear payloads and the occurrence lists (repeating, one-time, rotation, holidays,
+refresh against a fake OkHttp interceptor, controller and light readings, sunrise ramp, runner and
+"stop sunrise" (virtual time), the bedtime dim (`DimRampTest`: plan, per-light decisions,
+commander; `LightDimmerTest`: lights off or changed by hand, failures and the notice, Stop), wear
+payloads and the occurrence lists (repeating, one-time, rotation, holidays,
 skip next, handled), the bridge (Robolectric for the EN/TH summaries), watch message decisions and
 handler (confirmations, timer requests), the timer and stopwatch sync (`PhoneClockSyncTest`:
 publishing, sync off, the watch's timers and connection, requests both ways, last writer wins,

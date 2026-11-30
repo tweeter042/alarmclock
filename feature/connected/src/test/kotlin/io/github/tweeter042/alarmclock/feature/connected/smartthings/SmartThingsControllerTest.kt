@@ -217,6 +217,41 @@ class SmartThingsControllerTest {
     }
 
     @Test
+    fun `light readings come from each device's status, one failure stays with its light`() = runBlocking {
+        val settings = FakeSettingsRepository(AppSettings(smartThings = SmartThingsSettings(enabled = true)))
+        val s = setup(settings, FakeSecretStore(mapOf(SecretStore.SMARTTHINGS_ACCESS_TOKEN to "pat-123456"))) { r ->
+            when (r.path) {
+                "/v1/devices/dev-1/status" -> ok(Fixtures.STATUS_ON_70)
+                else -> FakeResponse(404)
+            }
+        }
+        val readings = s.controller.lightReadings(listOf("dev-1", "dev-gone", "dev-1"))
+        assertEquals(LightReading(on = true, levelPercent = 70), readings.getValue("dev-1").getOrThrow())
+        assertEquals(SmartThingsException.Kind.NOT_FOUND, (readings.getValue("dev-gone").exceptionOrNull() as SmartThingsException).kind)
+        assertEquals(listOf("GET", "GET"), s.server.requests.map { it.method })
+    }
+
+    @Test
+    fun `a slow dim never falls back to setting the level at once`() = runBlocking {
+        val settings = FakeSettingsRepository(AppSettings(smartThings = SmartThingsSettings(enabled = true)))
+        val s = setup(settings, FakeSecretStore(mapOf(SecretStore.SMARTTHINGS_ACCESS_TOKEN to "pat-123456"))) { ok() }
+        assertTrue(s.controller.dimSlowly(listOf(" "), 10, 5).isSuccess)
+        // Built without its ConnectedServices (no dimmer to run it): refused, not a jump to 10 %.
+        val refused = s.controller.dimSlowly(listOf("dev-1"), 10, 5).exceptionOrNull() as SmartThingsException
+        assertEquals(SmartThingsException.Kind.NOT_CONFIGURED, refused.kind)
+        assertTrue(s.server.requests.isEmpty())
+    }
+
+    @Test
+    fun `paused SmartThings reads no lights`() = runBlocking {
+        val settings = FakeSettingsRepository(AppSettings(smartThings = SmartThingsSettings(enabled = false)))
+        val s = setup(settings, FakeSecretStore(mapOf(SecretStore.SMARTTHINGS_ACCESS_TOKEN to "pat-123456"))) { ok(Fixtures.STATUS_ON_70) }
+        val reading = s.controller.lightReadings(listOf("dev-1")).getValue("dev-1")
+        assertEquals(SmartThingsException.Kind.NOT_CONFIGURED, (reading.exceptionOrNull() as SmartThingsException).kind)
+        assertTrue(s.server.requests.isEmpty())
+    }
+
+    @Test
     fun `disconnect forgets tokens, secret and caches`() = runBlocking {
         val settings = FakeSettingsRepository(AppSettings(smartThings = SmartThingsSettings(enabled = true, oauthClientId = "client-1")))
         val secrets = FakeSecretStore(

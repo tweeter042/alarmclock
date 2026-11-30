@@ -16,6 +16,7 @@ import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartTh
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsJson
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsOAuth
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.StDevice
+import io.github.tweeter042.alarmclock.feature.connected.sunrise.DimRequest
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -109,6 +110,12 @@ internal data class DeviceCommandResult(val deviceId: String, val error: Throwab
     val ok: Boolean get() = error == null
 }
 
+/** A light as SmartThings reports it now: switched on or not, and how bright (null: not reported). */
+internal data class LightReading(val on: Boolean?, val levelPercent: Int?) {
+    /** The switch says on; a light that reports no switch counts as on while it has some brightness. */
+    val isOn: Boolean get() = on ?: ((levelPercent ?: 0) > 0)
+}
+
 /**
  * SmartThings for the app: [SmartHomeController] (scenes and lights for alarms) plus
  * [SmartThingsAccount] (setup). Never throws: failures are [Result]s carrying a
@@ -190,6 +197,14 @@ class SmartThingsController internal constructor(
         commandAll(deviceIds) { device ->
             listOf(SmartThingsCommands.setColorTemperature(kelvin, device.component(SmartThingsCommands.COLOR_TEMPERATURE)))
         }
+
+    /** The bedtime dim of this module's [io.github.tweeter042.alarmclock.feature.connected.sunrise.LightDimmer] (a foreground service). */
+    override suspend fun dimSlowly(deviceIds: List<String>, percent: Int, minutes: Int): Result<Unit> {
+        val ids = deviceIds.filter { it.isNotBlank() }.distinct()
+        if (ids.isEmpty()) return Result.success(Unit)
+        val dimmer = owner?.dimmer ?: return Result.failure(SmartThingsException(Kind.NOT_CONFIGURED))
+        return catching { dimmer.begin(DimRequest(ids, percent.coerceIn(1, 100), minutes.coerceIn(1, DimRequest.MAX_MINUTES))).getOrThrow() }
+    }
 
     // --- SmartThingsAccount ----------------------------------------------------------------------
 
@@ -349,6 +364,31 @@ class SmartThingsController internal constructor(
         // Unknown ids: load the list (again, if a cached list does not have them).
         if (deviceIds.any { it !in deviceIndex }) devices(forceRefresh = devicesMemory != null)
         return deviceIds.mapNotNull { id -> deviceIndex[id]?.let { id to it.capabilityIds } }.toMap()
+    }
+
+    /**
+     * Whether each light is on and how bright, now (`GET /devices/{id}/status`, in parallel), read
+     * from the components that offer the switch and the level. A light that could not be read
+     * maps to its failure.
+     */
+    internal suspend fun lightReadings(deviceIds: List<String>): Map<String, Result<LightReading>> {
+        val ids = deviceIds.distinct()
+        if (ids.isEmpty()) return emptyMap()
+        if (!isReady()) return ids.associateWith { Result.failure(SmartThingsException(Kind.NOT_CONFIGURED)) }
+        return coroutineScope {
+            ids.map { id ->
+                async {
+                    val target = DeviceTarget(id, deviceIndex[id])
+                    id to call {
+                        SmartThingsJson.lightReading(
+                            api.deviceStatus(id),
+                            switchComponent = target.component(SmartThingsCommands.SWITCH),
+                            levelComponent = target.component(SmartThingsCommands.SWITCH_LEVEL),
+                        )
+                    }
+                }
+            }.awaitAll().toMap()
+        }
     }
 
     /** Sends commands built per device (in parallel). */

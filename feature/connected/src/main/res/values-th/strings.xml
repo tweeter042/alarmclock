@@ -131,9 +131,9 @@
     <string name="conn_st_oauth_done_body">ตอนนี้การปลุกควบคุมไฟและฉากได้แล้ว</string>
     <string name="conn_st_oauth_failed_title">ลงชื่อเข้าใช้ไม่สำเร็จ</string>
 
-    <!-- Sunrise lights and SmartThings notifications -->
-    <string name="conn_channel_sunrise">ไฟแสงรุ่งอรุณ</string>
-    <string name="conn_channel_sunrise_description">แสดงระหว่างที่ไฟ SmartThings ค่อย ๆ สว่างขึ้นก่อนการปลุก</string>
+    <!-- Sunrise lights, bedtime lights and SmartThings notifications -->
+    <string name="conn_channel_sunrise">ไฟ SmartThings</string>
+    <string name="conn_channel_sunrise_description">แสดงระหว่างที่ไฟ SmartThings ค่อย ๆ สว่างขึ้นก่อนการปลุก หรือค่อย ๆ หรี่ลงเมื่อถึงเวลาเข้านอน</string>
     <string name="conn_channel_smart_home">ปัญหา SmartThings</string>
     <string name="conn_channel_smart_home_description">เมื่อสั่งไฟหรือฉากไม่สำเร็จ (การปลุกยังดังตามปกติ)</string>
     <string name="conn_sunrise_notification_title">ไฟแสงรุ่งอรุณ</string>
@@ -144,6 +144,11 @@
     <string name="conn_failure_sunrise_title">ไฟแสงรุ่งอรุณไม่ทำงาน</string>
     <string name="conn_failure_scene_title">สั่งฉาก SmartThings ไม่สำเร็จ</string>
     <string name="conn_failure_body">%1$s การปลุกยังดังตามปกติ</string>
+    <string name="conn_dim_notification_title">ไฟก่อนนอน</string>
+    <string name="conn_dim_notification_text">กำลังค่อย ๆ หรี่ไฟเพื่อเตรียมเข้านอน</string>
+    <string name="conn_failure_bedtime_title">หรี่ไฟก่อนนอนไม่สำเร็จ</string>
+    <!-- %1$s = สาเหตุ เช่น "ติดต่อ SmartThings ไม่ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต" -->
+    <string name="conn_failure_bedtime_body">%1$s การปลุกไม่ได้รับผลกระทบ</string>
 
     <!-- Galaxy Watch screen -->
     <string name="conn_watch_title">Galaxy Watch</string>

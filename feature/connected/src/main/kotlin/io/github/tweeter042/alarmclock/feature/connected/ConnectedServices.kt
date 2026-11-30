@@ -45,6 +45,8 @@ import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartTh
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsAuth
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.SmartThingsEndpoints
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.api.smartThingsHttpClient
+import io.github.tweeter042.alarmclock.feature.connected.sunrise.LightDimmer
+import io.github.tweeter042.alarmclock.feature.connected.sunrise.SmartThingsDimBackend
 import io.github.tweeter042.alarmclock.feature.connected.sunrise.SmartThingsSunriseBackend
 import io.github.tweeter042.alarmclock.feature.connected.sunrise.SunriseLights
 import io.github.tweeter042.alarmclock.feature.connected.wear.GmsWearDataLayer
@@ -183,6 +185,11 @@ class ConnectedServices(
 
     internal val sunrise: SunriseLights by lazy {
         SunriseLights(appContext, SmartThingsSunriseBackend(smartThings), deps.alarms, deps.engine, notifier, appScope)
+    }
+
+    /** Bedtime lights (`SmartHomeController.dimSlowly`, called by feature:sleep). */
+    internal val dimmer: LightDimmer by lazy {
+        LightDimmer(appContext, SmartThingsDimBackend(smartThings), notifier, appScope)
     }
 
     /** SmartThings scenes and lights (`AppGraph.smartHome`). */

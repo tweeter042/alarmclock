@@ -2,6 +2,7 @@ package io.github.tweeter042.alarmclock.feature.connected.smartthings.api
 
 import io.github.tweeter042.alarmclock.core.model.service.SmartDevice
 import io.github.tweeter042.alarmclock.core.model.service.SmartScene
+import io.github.tweeter042.alarmclock.feature.connected.smartthings.LightReading
 import io.github.tweeter042.alarmclock.feature.connected.smartthings.SmartThingsException
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
@@ -13,8 +14,11 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import kotlin.math.roundToInt
 
 /*
  * Wire format of the SmartThings REST API (https://api.smartthings.com/v1), only the fields the
@@ -123,6 +127,39 @@ internal object SmartThingsJson {
     }
 
     fun oauthError(body: String): String? = runCatching { json.decodeFromString(StOAuthError.serializer(), body).error }.getOrNull()
+
+    /**
+     * Whether a light is on and how bright, from its `GET /devices/{id}/status`:
+     * `{"components":{"main":{"switch":{"switch":{"value":"on"}},"switchLevel":{"level":{"value":70,"unit":"%"}}}}}`,
+     * read from the components that offer `switch` and `switchLevel`. What the device does not
+     * report is null.
+     */
+    fun lightReading(body: String, switchComponent: String = StDevice.MAIN, levelComponent: String = StDevice.MAIN): LightReading {
+        val root = try {
+            json.parseToJsonElement(body) as? JsonObject
+        } catch (e: SerializationException) {
+            throw SmartThingsException(SmartThingsException.Kind.INVALID_RESPONSE, cause = e)
+        } catch (e: IllegalArgumentException) {
+            throw SmartThingsException(SmartThingsException.Kind.INVALID_RESPONSE, cause = e)
+        } ?: throw SmartThingsException(SmartThingsException.Kind.INVALID_RESPONSE)
+        fun value(component: String, capability: String, attribute: String): JsonPrimitive? {
+            val components = root["components"] as? JsonObject ?: return null
+            val capabilities = components[component] as? JsonObject ?: return null
+            val attributes = capabilities[capability] as? JsonObject ?: return null
+            return (attributes[attribute] as? JsonObject)?.get("value") as? JsonPrimitive
+        }
+        val on = when (value(switchComponent, SmartThingsCommands.SWITCH, "switch")?.contentOrNull?.lowercase()) {
+            "on" -> true
+            "off" -> false
+            else -> null
+        }
+        val level = value(levelComponent, SmartThingsCommands.SWITCH_LEVEL, "level")
+            ?.let { it.doubleOrNull ?: it.contentOrNull?.toDoubleOrNull() }
+            ?.takeIf { it.isFinite() }
+            ?.roundToInt()
+            ?.coerceIn(0, 100)
+        return LightReading(on = on, levelPercent = level)
+    }
 
     private fun <T> decode(serializer: KSerializer<T>, body: String): T = try {
         json.decodeFromString(serializer, body)

@@ -159,6 +159,24 @@ class SmartThingsJsonTest {
         assertEquals(listOf("main", "light"), commands.map { it["component"]!!.jsonPrimitive.content })
     }
 
+    @Test
+    fun `a light's status gives whether it is on and how bright`() {
+        assertEquals(LightReading(on = true, levelPercent = 70), SmartThingsJson.lightReading(Fixtures.STATUS_ON_70))
+        // Read from the components that offer the switch and the level.
+        assertEquals(LightReading(on = false, levelPercent = 55), SmartThingsJson.lightReading(Fixtures.STATUS_LIGHT_COMPONENT_OFF, "light", "light"))
+        assertEquals(LightReading(on = null, levelPercent = null), SmartThingsJson.lightReading(Fixtures.STATUS_LIGHT_COMPONENT_OFF))
+        // Values SmartThings left empty or sent as text.
+        assertEquals(
+            LightReading(on = null, levelPercent = 40),
+            SmartThingsJson.lightReading("""{"components":{"main":{"switch":{"switch":{"value":null}},"switchLevel":{"level":{"value":"40"}}}}}"""),
+        )
+        assertEquals(LightReading(on = null, levelPercent = null), SmartThingsJson.lightReading("""{"components":{}}"""))
+        for (body in listOf("not json", "[]", "")) {
+            val error = assertThrows(SmartThingsException::class.java) { SmartThingsJson.lightReading(body) }
+            assertEquals(body, SmartThingsException.Kind.INVALID_RESPONSE, error.kind)
+        }
+    }
+
     private fun command(json: JsonObject): String = json["command"]!!.jsonPrimitive.content
 
     private fun argument(json: JsonObject): Int = json["arguments"]!!.jsonArray[0].jsonPrimitive.content.toInt()

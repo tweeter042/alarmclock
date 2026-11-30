@@ -142,6 +142,9 @@ internal class LazySmartHomeController(create: () -> SmartHomeController) :
 
     override suspend fun setColorTemperature(deviceIds: List<String>, kelvin: Int): Result<Unit> =
         delegate.setColorTemperature(deviceIds, kelvin)
+
+    override suspend fun dimSlowly(deviceIds: List<String>, percent: Int, minutes: Int): Result<Unit> =
+        delegate.dimSlowly(deviceIds, percent, minutes)
 }
 
 internal class LazyMusicLauncher(create: () -> MusicLauncher) : LazyStandIn<MusicLauncher>("MusicLauncher", create), MusicLauncher {
