@@ -78,6 +78,13 @@ refreshed.
   ToneGenerator fallback), wake lock, full-screen ring screen, ongoing activity. A phone message
   that must start it while Android refuses a background foreground start schedules a 0.5 s exact
   alarm ("kick") that starts it instead.
+- A way back to a ring: Wear OS 5 and 6 let the user swipe the ring notification away while the
+  watch keeps vibrating (and the ring screen is not in Recents). Its delete intent
+  (`RingActionReceiver.ACTION_RING_REMOVED` → `WatchEngine.ringNotificationRemoved`) posts it
+  again, with its full-screen intent and the ring screen where Android allows it, but only while
+  that ring still sounds (`RingRules.repostsRemovedNotification`): never after it ended, snoozed or
+  gave way to another ring, so the service's own removal never brings it back. While something
+  rings, Home starts with "Ringing – open", which opens the ring screen.
 
 ## Timers and stopwatch synced with the phone
 
@@ -157,7 +164,8 @@ backup has no notification or Cancel of its own (the phone's nap is the phone's)
 
 ## Screens, tile, complication
 
-Home (next alarm, switches, shortcuts, Nap edge button), Nap (5/10/20/30), Timers (swipe to delete,
+Home (while something rings "Ringing – open" first, then the next alarm, switches, shortcuts,
+Nap edge button), Nap (5/10/20/30), Timers (swipe to delete,
 tap to pause; the phone's under "On phone"), a phone timer, new timer (hours/minutes/seconds
 picker), Stopwatch (laps), Watch & sync, the ring screen with the math and shake missions, the test
 vibration screen. The next alarm (home, tile,

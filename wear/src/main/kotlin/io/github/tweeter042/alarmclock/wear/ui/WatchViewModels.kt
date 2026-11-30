@@ -15,6 +15,7 @@ import io.github.tweeter042.alarmclock.wear.data.PhoneContact
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeResult
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeSession
 import io.github.tweeter042.alarmclock.wear.data.WatchState
+import io.github.tweeter042.alarmclock.wear.ring.WatchRing
 import io.github.tweeter042.alarmclock.wear.schedule.SchedulePlanner
 import io.github.tweeter042.alarmclock.wear.sync.NapResult
 import io.github.tweeter042.alarmclock.wear.sync.PayloadReducer
@@ -56,6 +57,8 @@ data class HomeUiState(
     val now: Long = 0L,
     val smartWakeUsed: Boolean = false,
     val message: HomeMessage? = null,
+    /** What rings on the watch right now (the way back to its ring screen), if anything. */
+    val ringing: WatchRing? = null,
 )
 
 /** Home: next alarm, the synced alarms with their switches (optimistic), shortcuts. */
@@ -79,6 +82,7 @@ class HomeViewModel(
             now = now,
             smartWakeUsed = s.alarms?.alarms.orEmpty().any { it.smartWake && it.enabled },
             message = msg,
+            ringing = s.rings.sounding,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000L), HomeUiState())
 

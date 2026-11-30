@@ -25,7 +25,9 @@ import io.github.tweeter042.alarmclock.wear.ui.format.WatchText
 import io.github.tweeter042.alarmclock.wear.ui.theme.WatchLocale
 import io.github.tweeter042.alarmclock.wear.watchGraph
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 
@@ -34,6 +36,7 @@ import kotlinx.coroutines.launch
  * (USAGE_ALARM), the optional tone, a wake lock, the full-screen ring screen and an ongoing
  * activity. It shows the ring book's sounding ring and stops by itself when nothing rings any more.
  * Unanswered rings snooze or go quiet after their ring duration (see [RingDecisions.autoTimeout]).
+ * Its notification, swiped away while the ring sounds, is posted again (delete intent).
  */
 class WatchRingService : LifecycleService() {
 
@@ -54,6 +57,7 @@ class WatchRingService : LifecycleService() {
                 .distinctUntilChangedBy { Triple(it.rings.active, it.language, it.use24h) }
                 .collect { render(it) }
         }
+        lifecycleScope.launch { reposts.collect { seq -> repostNotification(seq) } }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -87,6 +91,18 @@ class WatchRingService : LifecycleService() {
         }
         goForeground(WatchNotifications.ringId(ring.seq), notification(state, ring))
         if (fresh) showScreen()
+    }
+
+    /**
+     * The user swiped ring [seq]'s notification away while it rings ([WatchEngine.ringNotificationRemoved]
+     * checked that): posted again, with its full-screen intent, and the ring screen is brought back
+     * where Android allows it. Only for the ring that still sounds.
+     */
+    private fun repostNotification(seq: Long) {
+        val state = graph.latest() ?: return
+        val ring = state.rings.sounding?.takeIf { it.seq == seq } ?: return
+        goForeground(WatchNotifications.ringId(ring.seq), notification(state, ring))
+        showScreen()
     }
 
     // --- sound and vibration --------------------------------------------------------------------------
@@ -186,6 +202,8 @@ class WatchRingService : LifecycleService() {
             .setSilent(true)
             .setContentIntent(screen)
             .setFullScreenIntent(screen, true)
+            // Wear OS 5 / 6 let the user swipe it away while the ring keeps vibrating: it comes back.
+            .setDeleteIntent(RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_RING_REMOVED, ring.seq))
         if (RingRules.canSnooze(ring)) {
             val label = if (timer) context.getString(R.string.wear_action_add_minute) else context.getString(R.string.wear_action_snooze)
             builder.addAction(R.drawable.wear_ic_snooze, label, RingActionReceiver.pendingIntent(this, RingActionReceiver.ACTION_SNOOZE, ring.seq))
@@ -261,5 +279,12 @@ class WatchRingService : LifecycleService() {
         private const val STOP_DELAY_MILLIS = 1_500L
 
         fun startIntent(context: Context): Intent = Intent(context, WatchRingService::class.java)
+
+        private val reposts = MutableSharedFlow<Long>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        /** The running service posts ring [seq]'s notification again (see [repostNotification]). */
+        fun repost(seq: Long) {
+            reposts.tryEmit(seq)
+        }
     }
 }

@@ -114,6 +114,7 @@
     <string name="wear_action_stop">หยุด</string>
     <string name="wear_action_add_minute">+1 นาที</string>
     <string name="wear_action_open">เปิด</string>
+    <string name="wear_ringing_open">กำลังดัง – เปิด</string>
     <string name="wear_ring_finish_on_phone">ทำภารกิจให้เสร็จบนโทรศัพท์</string>
     <string name="wear_ring_finish_on_phone_detail">นาฬิกาจะหยุดสั่นเมื่อโทรศัพท์หยุดปลุก</string>
     <string name="wear_ring_snoozed_until">เลื่อนปลุกถึง %1$s</string>

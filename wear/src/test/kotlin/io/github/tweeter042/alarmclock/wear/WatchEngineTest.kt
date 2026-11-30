@@ -384,6 +384,35 @@ class WatchEngineTest {
     }
 
     @Test
+    fun `a ring notification swiped away comes back only while its ring sounds`() = runTest {
+        sync.onItems(listOf(alarmsItem(Fixtures.payload(Fixtures.alarm(1L)))))
+        clock.nowMillis = six
+        engine.triggerFired(TriggerType.ALARM, 1L, six)
+        val first = store.value.rings.sounding!!
+        // Wear OS 5 / 6 let the user swipe it away while the watch vibrates: it is posted again.
+        assertTrue(engine.ringNotificationRemoved(first.seq))
+        assertEquals(listOf(first.seq), hosts.reposts)
+
+        // A second ring waits behind the first, which is dismissed: the ring service shows the
+        // second and removes the first one's notification itself, which never brings it back.
+        clock.advance(1_000L)
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(2L, six, ringId = "r2")))
+        val second = store.value.rings.active.single { it.ringId == "r2" }
+        assertFalse("not shown while it waits", engine.ringNotificationRemoved(second.seq))
+        engine.dismiss(first.seq)
+        assertEquals(second.seq, store.value.rings.sounding!!.seq)
+        assertFalse(engine.ringNotificationRemoved(first.seq))
+        assertTrue(engine.ringNotificationRemoved(second.seq))
+
+        // Snoozed, then over: the ring service took it away; nothing comes back.
+        engine.snooze(second.seq)
+        assertFalse(engine.ringNotificationRemoved(second.seq))
+        engine.dismiss(second.seq)
+        assertFalse(engine.ringNotificationRemoved(second.seq))
+        assertEquals(listOf(first.seq, second.seq), hosts.reposts)
+    }
+
+    @Test
     fun `timers ring on the watch, add a minute and go away when stopped`() = runTest {
         engine.startTimer(3 * MINUTE)
         val timer = store.value.timers.single()

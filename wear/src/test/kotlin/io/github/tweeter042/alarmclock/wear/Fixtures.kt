@@ -170,8 +170,15 @@ class FakeHosts : EngineHosts {
     val languages = mutableListOf<String>()
     val tests = mutableListOf<Pair<WearTestVibration, String>>()
 
+    /** Ring notifications posted again after being swiped away (ring seqs). */
+    val reposts = mutableListOf<Long>()
+
     override fun testVibration(test: WearTestVibration, language: String) {
         tests += test to language
+    }
+
+    override fun repostRing(book: RingBook, seq: Long) {
+        reposts += seq
     }
 
     override fun ringsChanged(book: RingBook) {

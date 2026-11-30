@@ -37,6 +37,7 @@ import io.github.tweeter042.alarmclock.wear.ring.RingKey
 import io.github.tweeter042.alarmclock.wear.ring.RingOrigin
 import io.github.tweeter042.alarmclock.wear.ring.RingPolicy
 import io.github.tweeter042.alarmclock.wear.ring.RingResult
+import io.github.tweeter042.alarmclock.wear.ring.RingRules
 import io.github.tweeter042.alarmclock.wear.ring.RingSpec
 import io.github.tweeter042.alarmclock.wear.ring.WatchRing
 import io.github.tweeter042.alarmclock.wear.schedule.AlarmRegistrar
@@ -68,6 +69,12 @@ interface EngineHosts {
 
     /** "Test vibration on watch": vibrate for a moment and say so on the screen (in [language]); no ring. */
     fun testVibration(test: WearTestVibration, language: String)
+
+    /**
+     * Post the notification of ring [seq] (the sounding ring of [book]) again, and bring the ring
+     * screen back where Android allows it: the user swiped it away while it rings.
+     */
+    fun repostRing(book: RingBook, seq: Long) {}
 }
 
 /**
@@ -283,6 +290,22 @@ class WatchEngine(
 
     suspend fun autoTimeout(seq: Long) {
         change("nobody answered") { state, now -> ringChange(state, RingDecisions.autoTimeout(state.rings, seq, now)) }
+    }
+
+    /**
+     * Ring [seq]'s notification was removed (its delete intent: Wear OS 5 and 6 let the user swipe
+     * an ongoing notification away, while the ring keeps vibrating). While that ring still sounds,
+     * its notification is posted again with the ring screen ([EngineHosts.repostRing]), so Snooze
+     * and Dismiss stay in reach. Once it has ended, snoozed or given way to another ring the removal
+     * stands: the app's own removal of the notification never brings it back. Returns whether it
+     * was posted again.
+     */
+    suspend fun ringNotificationRemoved(seq: Long): Boolean {
+        val book = store.current().rings
+        if (!RingRules.repostsRemovedNotification(book, seq)) return false
+        WatchLog.ring.i("Ring notification swiped away while it rings: posting it again")
+        runCatching { hosts.repostRing(book, seq) }.onFailure { WatchLog.ring.w("Ring notification not posted again", it) }
+        return true
     }
 
     suspend fun setPendingToggle(alarmId: Long, enabled: Boolean, fromTile: Boolean = false) {

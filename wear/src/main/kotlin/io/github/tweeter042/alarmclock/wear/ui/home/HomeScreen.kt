@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +54,8 @@ import androidx.wear.compose.material3.openOnPhoneDialogCurvedText
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.wear.R
 import io.github.tweeter042.alarmclock.wear.data.WatchState
+import io.github.tweeter042.alarmclock.wear.ring.WatchRing
+import io.github.tweeter042.alarmclock.wear.ring.WatchRingActivity
 import io.github.tweeter042.alarmclock.wear.sync.ShownAlarm
 import io.github.tweeter042.alarmclock.wear.ui.HomeMessage
 import io.github.tweeter042.alarmclock.wear.ui.HomeUiState
@@ -67,6 +70,8 @@ import io.github.tweeter042.alarmclock.wear.ui.wearViewModel
 
 class HomeActions(
     val toggle: (alarmId: Long, enabled: Boolean) -> Unit = { _, _ -> },
+    /** Back to the ring screen of what rings now. */
+    val openRing: () -> Unit = {},
     val nap: () -> Unit = {},
     val timers: () -> Unit = {},
     val stopwatch: () -> Unit = {},
@@ -85,6 +90,7 @@ fun HomeRoute(onNap: () -> Unit, onTimers: () -> Unit, onStopwatch: () -> Unit, 
     val viewModel = wearViewModel { HomeViewModel(it.commands, it.store.state, tickerFlow(it.clock), it.scope) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = rememberPermissionRequests()
+    val context = LocalContext.current
     var askedNotifications by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(permissions.state.notifications) {
         // The ring screen needs notifications (full-screen intent): ask once at the first start.
@@ -98,6 +104,7 @@ fun HomeRoute(onNap: () -> Unit, onTimers: () -> Unit, onStopwatch: () -> Unit, 
         permissions = permissions.state,
         actions = HomeActions(
             toggle = viewModel::toggle,
+            openRing = { runCatching { context.startActivity(WatchRingActivity.intent(context)) } },
             nap = onNap,
             timers = onTimers,
             stopwatch = onStopwatch,
@@ -128,6 +135,12 @@ fun HomeScreen(state: HomeUiState, permissions: WatchPermissions, actions: HomeA
         },
     ) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+            // Its notification may have been swiped away: the way back to the ring screen.
+            state.ringing?.let { ring ->
+                item(key = "ringing") {
+                    RingingButton(ring, actions.openRing, Modifier.fillMaxWidth().transformedHeight(this, spec), SurfaceTransformation(spec))
+                }
+            }
             item(key = "next") {
                 NextAlarmHeader(state, Modifier.fillMaxWidth().transformedHeight(this, spec))
             }
@@ -316,6 +329,20 @@ private fun AlarmSwitch(
         },
         secondaryLabel = if (detail.isBlank()) null else ({ Text(detail, maxLines = 2, overflow = TextOverflow.Ellipsis) }),
         label = { Text(time, style = MaterialTheme.typography.titleMedium, maxLines = 1) },
+    )
+}
+
+/** "Ringing – open" and what rings: opens the ring screen (Snooze, Dismiss, missions). */
+@Composable
+private fun RingingButton(ring: WatchRing, onClick: () -> Unit, modifier: Modifier, transformation: SurfaceTransformation) {
+    val text = rememberWatchText()
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        transformation = transformation,
+        icon = { Icon(Icons.Rounded.Alarm, contentDescription = null) },
+        secondaryLabel = { Text(text.ringTitle(ring), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(stringResource(R.string.wear_ringing_open), maxLines = 2, overflow = TextOverflow.Ellipsis) },
     )
 }
 

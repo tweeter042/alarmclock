@@ -39,6 +39,11 @@ class AndroidEngineHosts(
         if (!startForeground(WatchRingService.startIntent(appContext))) kick()
     }
 
+    override fun repostRing(book: RingBook, seq: Long) {
+        // A running service posts it again; a service that is not running posts it when it starts.
+        if (WatchRingService.isRunning) WatchRingService.repost(seq) else ringsChanged(book)
+    }
+
     override fun startSmartWake(target: SmartWakeTarget) {
         if (!startForeground(SmartWakeService.startIntent(appContext, target))) kick()
     }

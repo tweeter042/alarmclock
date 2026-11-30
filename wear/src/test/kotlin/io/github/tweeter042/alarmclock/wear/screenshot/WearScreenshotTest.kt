@@ -131,6 +131,28 @@ class WearScreenshotTest {
     }
 
     @Test
+    fun homeRinging() = compose.shoot("wear_home_ringing", ThemeId.MINIMAL) {
+        HomeScreen(home().copy(ringing = ring()), allowed, HomeActions())
+    }
+
+    @Test
+    fun homeRingingNeon() = compose.shoot("wear_home_ringing_neon", ThemeId.NEON) {
+        HomeScreen(home().copy(ringing = ring(origin = RingOrigin.LOCAL_NAP, label = "").copy(key = RingKey.localNap(Fixtures.tomorrowAt(6, 30)))), allowed, HomeActions())
+    }
+
+    @Test
+    @Config(qualifiers = ROUND_THAI)
+    fun homeRingingThai() = compose.shoot("wear_home_ringing_thai", ThemeId.MINIMAL, language = "th") {
+        HomeScreen(home(thai = true).copy(ringing = ring(label = "ไปทำงาน")), allowed, HomeActions())
+    }
+
+    @Test
+    @Config(fontScale = 2.0f)
+    fun homeRingingLargeText() = compose.shoot("wear_home_ringing_large_text", ThemeId.MINIMAL) {
+        HomeScreen(home().copy(ringing = ring()), allowed, HomeActions())
+    }
+
+    @Test
     fun homeNotSynced() = compose.shoot("wear_home_not_synced", ThemeId.MINIMAL) {
         HomeScreen(HomeUiState(loaded = true, synced = false, now = now), allowed.copy(notifications = false), HomeActions())
     }

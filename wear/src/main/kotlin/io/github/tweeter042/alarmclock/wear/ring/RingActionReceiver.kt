@@ -15,7 +15,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Notification buttons: snooze / dismiss a ring, cancel the watch's own nap, Stop / +1 min on a
- * phone timer that is up (sent to the phone, which owns it). Not exported.
+ * phone timer that is up (sent to the phone, which owns it); and the ring notification's delete
+ * intent (swiped away while the ring sounds: posted again). Not exported.
  */
 class RingActionReceiver : BroadcastReceiver() {
 
@@ -31,6 +32,7 @@ class RingActionReceiver : BroadcastReceiver() {
                     when (action) {
                         ACTION_SNOOZE -> engine.snooze(seq)
                         ACTION_DISMISS -> engine.dismiss(seq)
+                        ACTION_RING_REMOVED -> engine.ringNotificationRemoved(seq)
                         ACTION_CANCEL_NAP -> engine.cancelLocalNap()
                         ACTION_PHONE_TIMER_STOP -> graph.commands.phoneTimer(seq, WearTimerAction.STOP)
                         ACTION_PHONE_TIMER_ADD_MINUTE -> graph.commands.phoneTimer(seq, WearTimerAction.ADD_MINUTE)
@@ -48,6 +50,9 @@ class RingActionReceiver : BroadcastReceiver() {
         const val ACTION_SNOOZE = "io.github.tweeter042.alarmclock.wear.action.SNOOZE"
         const val ACTION_DISMISS = "io.github.tweeter042.alarmclock.wear.action.DISMISS"
         const val ACTION_CANCEL_NAP = "io.github.tweeter042.alarmclock.wear.action.CANCEL_NAP"
+
+        /** The ring notification's delete intent: swiped away, it comes back while the ring sounds. */
+        const val ACTION_RING_REMOVED = "io.github.tweeter042.alarmclock.wear.action.RING_REMOVED"
 
         /** Stop / +1 min on a phone timer that is up (the extra is the phone's timer id). */
         const val ACTION_PHONE_TIMER_STOP = "io.github.tweeter042.alarmclock.wear.action.PHONE_TIMER_STOP"

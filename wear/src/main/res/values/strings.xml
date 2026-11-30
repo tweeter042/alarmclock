@@ -138,6 +138,7 @@
     <string name="wear_action_stop">Stop</string>
     <string name="wear_action_add_minute">+1 min</string>
     <string name="wear_action_open">Open</string>
+    <string name="wear_ringing_open">Ringing – open</string>
     <string name="wear_ring_finish_on_phone">Finish the mission on your phone</string>
     <string name="wear_ring_finish_on_phone_detail">The watch stops when your phone does.</string>
     <!-- %1$s = time ("07:05") -->

@@ -54,4 +54,12 @@ object RingRules {
 
     /** Length of the next snooze (DECREASING makes each one shorter, like on the phone). */
     fun snoozeMinutes(ring: WatchRing): Int = (ring.policy?.snoozeMinutes(ring.snoozeCount) ?: ring.snoozeMinutes).coerceAtLeast(1)
+
+    /**
+     * A removed ring notification of ring [seq] is posted again only while that ring is the one
+     * the watch shows and feels (the [RingBook.sounding] ring): swiped away by the user while it
+     * rings. After the ring ended, snoozed or gave way to another, the ring service removed it
+     * itself, which must never bring it back.
+     */
+    fun repostsRemovedNotification(book: RingBook, seq: Long): Boolean = book.sounding?.seq == seq
 }
