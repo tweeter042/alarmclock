@@ -69,7 +69,7 @@ class PaletteEditorScreenshotTest {
     }
 
     @Composable
-    private fun editor(state: PaletteEditorState) {
+    private fun Editor(state: PaletteEditorState) {
         PaletteEditorScreen(state, onBack = {}, onName = {}, onColor = { _, _, _ -> }, onSave = {}, onDelete = {})
     }
 
@@ -81,7 +81,7 @@ class PaletteEditorScreenshotTest {
 
     @Test
     fun brutalNewPalette() {
-        show(ThemeId.BRUTAL, dark = false) { editor(state(orange)) }
+        show(ThemeId.BRUTAL, dark = false) { Editor(state(orange)) }
         capture("brutal_new")
         compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performTouchInput { swipeUp() }
         compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performScrollToIndex(4)
@@ -91,7 +91,7 @@ class PaletteEditorScreenshotTest {
     @Test
     fun unreadableColoursAreExplained() {
         val grey = orange.copy(light = orange.light.copy(text = 0xFFF0E0CC), dark = orange.dark.with(PaletteKey.PRIMARY, orange.dark.background))
-        show(ThemeId.MINIMAL, dark = false) { editor(state(grey, original = orange)) }
+        show(ThemeId.MINIMAL, dark = false) { Editor(state(grey, original = orange)) }
         // A real swipe collapses the large title first (scrolling alone would leave it expanded).
         compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performTouchInput { swipeUp() }
         compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performScrollToIndex(4)
@@ -101,7 +101,7 @@ class PaletteEditorScreenshotTest {
     @Test
     fun terminalHasOneSetOfColours() {
         val amber = CustomPalettes.startFrom(ThemeId.TERMINAL, "amber", "Amber night")
-        show(ThemeId.TERMINAL, dark = true) { editor(state(amber, original = amber)) }
+        show(ThemeId.TERMINAL, dark = true) { Editor(state(amber, original = amber)) }
         capture("terminal_edit")
     }
 
@@ -109,7 +109,7 @@ class PaletteEditorScreenshotTest {
     fun thai() {
         RuntimeEnvironment.setQualifiers("+th")
         val sakura = CustomPalettes.startFrom(ThemeId.PAPER, null, "ซากุระ")
-        show(ThemeId.PAPER, dark = false, language = AppLanguage.THAI) { editor(state(sakura)) }
+        show(ThemeId.PAPER, dark = false, language = AppLanguage.THAI) { Editor(state(sakura)) }
         capture("th")
     }
 

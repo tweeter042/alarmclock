@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.vector.VectorGroup
 import androidx.compose.ui.graphics.vector.VectorNode
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.graphics.vector.toPath
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withTranslation
 import java.nio.ByteBuffer
 import java.util.Collections
 import java.util.IdentityHashMap
@@ -53,7 +55,7 @@ internal object PixelArtIcons {
     /** The cells of [icon] on the [GRID] (row by row, top first); pure apart from the raster. */
     fun cells(icon: ImageVector): Array<BooleanArray> {
         val size = GRID * SAMPLES
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ALPHA_8)
+        val bitmap = createBitmap(size, size, Bitmap.Config.ALPHA_8)
         try {
             val canvas = Canvas(bitmap)
             canvas.scale(size / icon.viewportWidth, size / icon.viewportHeight)
@@ -106,15 +108,14 @@ internal object PixelArtIcons {
     }
 
     private fun draw(canvas: Canvas, group: VectorGroup) {
-        canvas.save()
         // The same order as Compose's vector renderer.
-        canvas.translate(group.translationX + group.pivotX, group.translationY + group.pivotY)
-        canvas.rotate(group.rotation)
-        canvas.scale(group.scaleX, group.scaleY)
-        canvas.translate(-group.pivotX, -group.pivotY)
-        if (group.clipPathData.isNotEmpty()) canvas.clipPath(group.clipPathData.toPath().asAndroidPath())
-        for (i in 0 until group.size) draw(canvas, group[i])
-        canvas.restore()
+        canvas.withTranslation(group.translationX + group.pivotX, group.translationY + group.pivotY) {
+            rotate(group.rotation)
+            scale(group.scaleX, group.scaleY)
+            translate(-group.pivotX, -group.pivotY)
+            if (group.clipPathData.isNotEmpty()) clipPath(group.clipPathData.toPath().asAndroidPath())
+            for (i in 0 until group.size) draw(this, group[i])
+        }
     }
 
     private fun draw(canvas: Canvas, node: VectorNode) {
