@@ -35,8 +35,9 @@ server of its own.
 - **Snooze and dismiss**: snooze length and limit, shorter snoozes each time, snooze only after a
   mission, automatic snooze or dismiss after ringing too long, flip to snooze, volume / power /
   S Pen buttons.
-- **S Pen hover**: hover the S Pen (or a mouse in DeX) over an alarm or the "Next alarm" line to see
-  its details — repeat, sound, missions, snooze — without touching the screen.
+- **S Pen hover**: hover the S Pen (or a mouse in DeX) over an alarm in the list or the "Next
+  alarm" line above it to see its details — when it rings next, repeat, sound and vibration,
+  snooze, missions and the extras that are on — without touching the screen.
 - **Wake-up missions**: math (four levels), shake, scan a registered QR code or barcode, photograph
   a registered object (recognised on the phone), walk a number of steps, type a sentence, memory
   game and S Pen handwriting (Thai or English). An "Are you awake?" check after dismissing and an
