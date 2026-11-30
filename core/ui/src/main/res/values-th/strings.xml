@@ -108,6 +108,9 @@
     <string name="ui_keypad_display">ระยะเวลา %1$s</string>
     <string name="ui_date_picker_title">เลือกวันที่</string>
     <string name="ui_date_picker_no_selection">ยังไม่ได้เลือกวันที่</string>
+    <string name="ui_date_picker_choose_year">เลือกปี</string>
+    <string name="ui_date_picker_previous_month">เดือนก่อนหน้า</string>
+    <string name="ui_date_picker_next_month">เดือนถัดไป</string>
 
     <!-- สิทธิ์ -->
     <string name="ui_permission_allow">อนุญาต</string>

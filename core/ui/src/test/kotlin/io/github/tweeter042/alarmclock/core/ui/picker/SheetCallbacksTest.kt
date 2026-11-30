@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -91,7 +93,8 @@ class SheetCallbacksTest {
             DatePickerSheet(initialDate = LocalDate.of(2026, 12, 2), onConfirm = { confirmed = it }, onDismiss = {})
         }
         // The headline and the selected day's description both use the app's date format.
-        compose.onAllNodesWithText("Wednesday, 2 December 2026").assertCountEquals(2)
+        compose.onAllNodesWithText("Wednesday, 2 December 2026").assertCountEquals(1)
+        compose.onNodeWithContentDescription("Wednesday, 2 December 2026").assertIsSelected()
         compose.onNodeWithText("Done").performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         assertEquals(LocalDate.of(2026, 12, 2), confirmed)

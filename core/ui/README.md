@@ -64,9 +64,11 @@ f.days.short(1) / narrow(1) / long(1)   // "Mon" / "M" / "Monday"; f.days.week =
   wheels or typed digits; `TimeWheelPicker` and `TimeKeyboardInput` can be used inline.
 - `DurationPicker(durationMillis, onDurationChange)` — h/m/s wheels;
   `DurationKeypad(digits, onDigitsChange)` with `DurationDigits` — Samsung-style typed timer.
-- `DatePickerSheet(initialDate, onConfirm, onDismiss, minDate, maxDate)` — Material 3 calendar in
-  the theme, with Thai numerals, first day of week and the Buddhist year in the headline and month
-  title.
+- `DatePickerSheet(initialDate, onConfirm, onDismiss, minDate, maxDate)` — a calendar built from
+  the design system (`picker/AppCalendar`) on Material's `DatePickerState`: the headline, the
+  month title and the year list (tap the month title) in the user's year style (Buddhist years),
+  Thai numerals and first day of the week. Material's own calendar was dropped because its year
+  list can only show Gregorian years.
 
 Sheets call exactly one of `onConfirm` / `onDismiss`, after they have closed.
 

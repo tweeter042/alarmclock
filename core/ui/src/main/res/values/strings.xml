@@ -123,6 +123,9 @@
     <string name="ui_keypad_display">Duration %1$s</string>
     <string name="ui_date_picker_title">Choose a date</string>
     <string name="ui_date_picker_no_selection">No date chosen</string>
+    <string name="ui_date_picker_choose_year">Choose a year</string>
+    <string name="ui_date_picker_previous_month">Previous month</string>
+    <string name="ui_date_picker_next_month">Next month</string>
 
     <!-- Permissions -->
     <string name="ui_permission_allow">Allow</string>
