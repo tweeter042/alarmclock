@@ -129,7 +129,7 @@
       },
       {
         "en": "Settings › Handwriting recognition: download or delete the English and Thai models of the S Pen mission.",
-        "th": "การตั้งค่า › ระบบอ่านลายมือ: ดาวน์โหลดหรือลบโมเดลภาษาอังกฤษและภาษาไทยของภารกิจ S Pen"
+        "th": "การตั้งค่า › ระบบอ่านลายมือ: ดาวน์โหลดหรือลบระบบอ่านลายมือภาษาอังกฤษและภาษาไทยของภารกิจ S Pen"
       },
       {
         "en": "The health check includes your SmartThings connection.",
@@ -358,7 +358,7 @@
       },
       {
         "en": "An \"Are you awake?\" check after you dismiss, and an anti-cheat mode that keeps ringing until the missions are done.",
-        "th": "ถามซ้ำว่า \"ตื่นหรือยัง\" หลังปิดปลุก และโหมดกันโกงที่ปลุกต่อจนกว่าจะทำภารกิจเสร็จ"
+        "th": "ถามซ้ำว่า \"ตื่นแล้วหรือยัง\" หลังปิดปลุก และโหมดกันโกงที่ปลุกต่อจนกว่าจะทำภารกิจเสร็จ"
       },
       {
         "en": "Full-screen ring screen over the lock screen, with big, easy buttons and the time, date, label and weather.",
@@ -474,7 +474,7 @@
       },
       {
         "en": "Smart wake with the watch's motion and heart-rate sensors, missions on the watch, a tile and a complication.",
-        "th": "ปลุกอัจฉริยะด้วยเซนเซอร์ตรวจจับการเคลื่อนไหวและอัตราการเต้นของหัวใจบนนาฬิกา ทำภารกิจบนนาฬิกาได้ พร้อมไทล์และคอมพลิเคชัน"
+        "th": "ปลุกอัจฉริยะด้วยเซ็นเซอร์ตรวจจับการเคลื่อนไหวและอัตราการเต้นของหัวใจบนนาฬิกา ทำภารกิจบนนาฬิกาได้ พร้อมไทล์และคอมพลิเคชัน"
       },
       {
         "en": "Naps, timers and a stopwatch on the watch itself; naps and timers ring on your wrist even without the phone.",
@@ -482,7 +482,7 @@
       },
       {
         "en": "SmartThings: lights that slowly brighten from warm to daylight before your alarm, scenes when an alarm rings or is dismissed, and dimming at bedtime.",
-        "th": "SmartThings: ไฟค่อย ๆ สว่างขึ้นจากโทนอุ่นเป็นแสงกลางวันก่อนเวลาปลุก สั่งงานฉากเมื่อปลุกดังหรือปิดปลุก และหรี่ไฟเมื่อถึงเวลานอน"
+        "th": "SmartThings: ไฟค่อย ๆ สว่างขึ้นจากโทนอุ่นเป็นแสงกลางวันก่อนเวลาปลุก สั่งงานฉากเมื่อปลุกดังหรือปิดปลุก และหรี่ไฟเมื่อถึงเวลาเข้านอน"
       },
       {
         "en": "Your alarm always rings, even if SmartThings can't be reached; you'll get a notice instead.",
