@@ -87,6 +87,10 @@ unit tested) keeps that from happening:
   does): the editor offers no sensor choice, and `AlarmRules.normalize` turns the retired
   `SmartWakeSource.PHONE` of an older alarm into `WATCH` (feature:connected and feature:sleep
   treat any enabled smart wake as the watch's, so such an alarm works before it is saved again).
+- Unsaved editor changes are reported to the app shell (core:ui `rememberUnsavedWork`, in the
+  editor's back stack entry): a notification, widget or shortcut that would close the editor
+  brings it back and shows its "Discard changes?" dialog first — Discard opens the requested
+  screen, Keep editing drops it.
 - The editor reports back to the list through the list's `SavedStateHandle`
   (`AlarmsResults.SAVED_NEXT_AT`, `DELETED_ALARM`) for the "Alarm set for …" and Undo snackbars.
 - Tone and vibration previews play on the alarm stream at the alarm's own volume

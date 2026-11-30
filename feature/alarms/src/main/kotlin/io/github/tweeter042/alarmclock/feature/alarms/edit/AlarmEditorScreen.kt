@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -78,7 +79,9 @@ internal class EditorCallbacks(
  * The alarm editor: twelve themed, collapsible sections (time, repeat, name and group, sound,
  * vibration, snooze, ringing and dismissing, missions, wake-up helpers, after dismiss, Galaxy
  * Watch, ring screen look), with Preview and a large Save in the reachable bottom bar. Back with
- * unsaved changes asks before discarding them.
+ * unsaved changes asks before discarding them, and so does the app opening another screen from a
+ * notification, widget or shortcut ([leaveRequested]; the choice goes to [onLeaveAnswer]: true =
+ * discard and open it, false = keep editing).
  */
 @Composable
 internal fun AlarmEditorScreen(
@@ -88,6 +91,8 @@ internal fun AlarmEditorScreen(
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    leaveRequested: Boolean = false,
+    onLeaveAnswer: (discard: Boolean) -> Unit = {},
 ) {
     val editor = state.editor
     val alarm = editor.alarm
@@ -176,13 +181,25 @@ internal fun AlarmEditorScreen(
             icon = AppIcons.Delete,
         )
     }
-    if (confirmDiscard) {
+    if (confirmDiscard || leaveRequested) {
+        // ConfirmDialog calls onDismiss right after onConfirm: answer a leave request only once.
+        var answered by remember(leaveRequested) { mutableStateOf(false) }
         ConfirmDialog(
             title = stringResource(R.string.alarms_editor_discard_title),
             message = stringResource(R.string.alarms_editor_discard_message),
             confirmLabel = stringResource(R.string.alarms_editor_discard),
-            onConfirm = callbacks.onExit,
-            onDismiss = { confirmDiscard = false },
+            onConfirm = {
+                answered = true
+                vibration.stop()
+                if (leaveRequested) onLeaveAnswer(true) else callbacks.onExit()
+            },
+            onDismiss = {
+                confirmDiscard = false
+                if (leaveRequested && !answered) {
+                    answered = true
+                    onLeaveAnswer(false)
+                }
+            },
             dismissLabel = stringResource(R.string.alarms_editor_keep),
             destructive = true,
         )

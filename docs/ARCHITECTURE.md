@@ -205,7 +205,9 @@ Opening the main activity from anywhere: `core.ui.navigation.MainIntents` —
 `main(ctx)`, `openAlarm(ctx, id)`, `openRoute(ctx, MainIntents.ROUTE_*)` (`alarms`, `new_alarm`,
 `timer`, `stopwatch`, `bedside`, `sleep`, `sleep_sounds`, `world_clock`, `smartthings`,
 `settings`, `reliability`), `newAlarm(ctx, h, m)`. Bottom-bar routes switch tabs (never stacked
-twice); the values are persisted in PendingIntents and shortcuts, so never rename one.
+twice); the values are persisted in PendingIntents and shortcuts, so never rename one. A link that
+would close a screen with unsaved work (the alarm editor, `core.ui.navigation.UnsavedWork`) brings
+that screen back and lets it ask "Discard changes?" first.
 Onboarding ends by setting `settings.onboardingCompleted = true` (the shell switches to the alarm
 list). Top-level screens put `TopLevelActions(navController)` in `AppScaffold(actions = …)`; the
 bottom bar belongs to the shell. Launcher entries are `<activity-alias>`es (one per

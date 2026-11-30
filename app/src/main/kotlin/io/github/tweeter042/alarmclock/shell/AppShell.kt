@@ -18,14 +18,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -39,8 +42,11 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.MotionSpec
 import io.github.tweeter042.alarmclock.core.ui.LocalAppSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ChangelogRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.LeaveRequests
+import io.github.tweeter042.alarmclock.core.ui.navigation.LocalLeaveRequests
 import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.TopLevelRoutes
+import io.github.tweeter042.alarmclock.core.ui.navigation.UnsavedWork
 import io.github.tweeter042.alarmclock.core.ui.navigation.isRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.isTopLevel
 import io.github.tweeter042.alarmclock.core.ui.navigation.navigateToTopLevel
@@ -62,7 +68,10 @@ import io.github.tweeter042.alarmclock.whatsnew.WhatsNewHost
  * [AlarmsRoute], which also resets the back stack (the onboarding screens are gone).
  *
  * @param pendingDestination a screen requested through `MainIntents`, opened once onboarding is
- *   done; [onPendingHandled] is called when it has been opened.
+ *   done; [onPendingHandled] is called when it has been opened (or dropped). Opening it would close
+ *   a screen with unsaved work (the alarm editor, see `UnsavedWork`)? That screen is brought back
+ *   and asked first: the request stays pending until the user discards the work (then it opens) or
+ *   keeps it (then it is dropped).
  */
 @Composable
 internal fun AppShell(
@@ -81,34 +90,52 @@ internal fun AppShell(
     val selectedTab = TopLevelDestination.entries.firstOrNull { destination.isRoute(it.route) }
         ?: TopLevelDestination.ALARMS.takeIf { destination == null }
     val motion = AppTheme.motion
-
-    ThemedBackground(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Box(
-                Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    // The bar below handles the navigation-bar inset; screens must not add it again.
-                    .then(if (showBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
-            ) {
-                AppNavHost(navController, startDestination, motion)
+    val handled by rememberUpdatedState(onPendingHandled)
+    val pending by rememberUpdatedState(pendingDestination)
+    // A screen with unsaved work answers a leave request (UnsavedWork) through these.
+    val leaveRequests = remember(navController) {
+        object : LeaveRequests {
+            override fun discardAndLeave(entry: NavBackStackEntry): Boolean {
+                UnsavedWork.settle(entry, discarded = true)
+                val target = pending ?: return false
+                navController.openOrAsk(target, handled)
+                return true
             }
-            AnimatedVisibility(
-                visible = showBottomBar,
-                enter = expandVertically(motion.spec(), expandFrom = Alignment.Top) + fadeIn(motion.fade()),
-                exit = shrinkVertically(motion.spec(), shrinkTowards = Alignment.Top) + fadeOut(motion.fade()),
-            ) {
-                ShellNavigationBar(selectedTab, onSelect = { navController.navigateToTopLevel(it.route) })
+
+            override fun stay(entry: NavBackStackEntry) {
+                UnsavedWork.settle(entry, discarded = false)
+                pending?.let(handled)
             }
         }
     }
 
-    val handled by rememberUpdatedState(onPendingHandled)
+    CompositionLocalProvider(LocalLeaveRequests provides leaveRequests) {
+        ThemedBackground(modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        // The bar below handles the navigation-bar inset; screens must not add it again.
+                        .then(if (showBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+                ) {
+                    AppNavHost(navController, startDestination, motion)
+                }
+                AnimatedVisibility(
+                    visible = showBottomBar,
+                    enter = expandVertically(motion.spec(), expandFrom = Alignment.Top) + fadeIn(motion.fade()),
+                    exit = shrinkVertically(motion.spec(), shrinkTowards = Alignment.Top) + fadeOut(motion.fade()),
+                ) {
+                    ShellNavigationBar(selectedTab, onSelect = { navController.navigateToTopLevel(it.route) })
+                }
+            }
+        }
+    }
+
     LaunchedEffect(pendingDestination, onboarded) {
         val target = pendingDestination ?: return@LaunchedEffect
         if (!onboarded) return@LaunchedEffect
-        navController.open(target)
-        handled(target)
+        navController.openOrAsk(target, handled)
     }
 
     WhatsNewHost(onSeeAllChanges = { navController.navigate(ChangelogRoute) { launchSingleTop = true } })
@@ -166,6 +193,44 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boo
     initialState.destination.isTopLevel() && targetState.destination.isTopLevel()
 
 private const val SLIDE_FRACTION = 10
+
+/**
+ * Opens [route] ([open]) and reports it [handled] — unless that would close a screen with unsaved
+ * work (`UnsavedWork`): then the topmost such screen is brought back (the screens above it close)
+ * and asked to confirm; the request stays pending until it answers (`LeaveRequests`).
+ */
+private fun NavHostController.openOrAsk(route: Any, handled: (Any) -> Unit) {
+    val unsaved = entriesClosedBy(route).firstOrNull(UnsavedWork::has)
+    if (unsaved == null) {
+        open(route)
+        handled(route)
+        return
+    }
+    while (currentBackStackEntry !== unsaved) {
+        if (!popBackStack()) break
+    }
+    UnsavedWork.requestLeave(unsaved)
+}
+
+/**
+ * The screens [open] would close for [route], topmost first: everything above the alarm list for
+ * the list, the screens above the current tab for another tab, those above an open screen that is
+ * brought back. Opening any other screen closes nothing (it opens on top).
+ */
+internal fun NavHostController.entriesClosedBy(route: Any): List<NavBackStackEntry> {
+    val stack = currentBackStack.value.filter { it.destination !is NavGraph }
+    val start = graph.findStartDestination()
+    val closing = when {
+        start.hasRoute(route::class) -> stack.dropWhile { it.destination.id != start.id }.drop(1)
+        route in TopLevelRoutes.all -> stack.takeLastWhile { !it.destination.isTopLevel() }
+        isOpen(route) -> {
+            val open = getBackStackEntry(route)
+            stack.takeLastWhile { it !== open }
+        }
+        else -> emptyList()
+    }
+    return closing.asReversed()
+}
 
 /**
  * Opens a screen requested through `MainIntents` (notifications, widgets, tiles, shortcuts):

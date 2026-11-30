@@ -17,6 +17,6 @@ import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmListRoute
  */
 fun NavGraphBuilder.alarmsGraph(navController: NavHostController) {
     composable<AlarmsRoute> { entry -> AlarmListRoute(navController, entry) }
-    composable<AlarmEditRoute> { entry -> AlarmEditorRoute(entry.toRoute<AlarmEditRoute>(), navController) }
+    composable<AlarmEditRoute> { entry -> AlarmEditorRoute(entry.toRoute<AlarmEditRoute>(), navController, entry) }
     composable<AlarmGroupsRoute> { AlarmGroupsDestination(navController) }
 }

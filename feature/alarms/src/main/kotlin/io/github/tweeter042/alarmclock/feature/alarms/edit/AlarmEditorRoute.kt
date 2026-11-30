@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
@@ -23,15 +24,20 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.MissionAssetsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MissionPreviewRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SmartThingsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.WatchRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.rememberUnsavedWork
 import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.feature.alarms.R
 import io.github.tweeter042.alarmclock.feature.alarms.list.AlarmsResults
 import io.github.tweeter042.alarmclock.feature.alarms.sound.AlarmSoundAccess
 import kotlinx.coroutines.launch
 
-/** The editor destination: ViewModel, results for the list, snackbars and navigation. */
+/**
+ * The editor destination: ViewModel, results for the list, snackbars and navigation. Its unsaved
+ * changes are reported to the app shell ([rememberUnsavedWork], [entry] is its back stack entry):
+ * a notification, widget or shortcut that would close the editor asks first.
+ */
 @Composable
-internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostController) {
+internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostController, entry: NavBackStackEntry) {
     val graph = LocalAppGraph.current
     val clock = LocalUiClock.current
     val context = LocalContext.current
@@ -46,6 +52,7 @@ internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostContr
     val snackbar = remember { SnackbarHostState() }
     val resources by rememberUpdatedState(LocalResources.current)
     val exit = dropUnlessResumed { navController.popBackStack() }
+    val unsaved = rememberUnsavedWork(entry, unsaved = (state as? EditorUiState.Ready)?.editor?.isDirty == true)
 
     LaunchedEffect(vm) {
         vm.eventFlow.collect { event ->
@@ -98,6 +105,8 @@ internal fun AlarmEditorRoute(route: AlarmEditRoute, navController: NavHostContr
                 )
             },
             snackbarHostState = snackbar,
+            leaveRequested = unsaved.leaveRequested,
+            onLeaveAnswer = { discard -> if (!unsaved.answer(discard) && discard) navController.popBackStack() },
         )
     }
 }

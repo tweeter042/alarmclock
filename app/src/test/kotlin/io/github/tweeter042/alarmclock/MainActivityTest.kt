@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.LocaleList
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -14,8 +15,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.compose.ui.semantics.SemanticsActions
@@ -256,6 +259,94 @@ class MainActivityTest {
         editorOf("8:45 AM").assertDoesNotExist()
         activity.onBackPressedDispatcher.onBackPressed()
         compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    /** Opens alarm 7 ("Wake up") in the editor and changes its label without saving. */
+    private fun editAlarmWithoutSaving(): FakeAlarmRepository {
+        val graph = TestAppGraph(FakeSettingsRepository(onboarded))
+        val alarms = graph.alarms as FakeAlarmRepository
+        alarms.alarmsState.value = listOf(Alarm(id = 7, time = AlarmTime(6, 15), label = "Wake up"))
+        launch(graph, MainIntents.openAlarm(app, 7))
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR_LIST).performScrollToIndex(2)
+        compose.onNode(hasSetTextAction() and hasText("Wake up")).performTextReplacement("Run")
+        compose.waitForIdle()
+        return alarms
+    }
+
+    @Test
+    fun aDeepLinkAsksBeforeClosingAnEditorWithUnsavedChanges() {
+        editAlarmWithoutSaving()
+
+        // The running timer's notification.
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
+        compose.waitForIdle()
+
+        // The editor's own dialog (a dialog window: checked through semantics).
+        compose.onNodeWithText("Discard changes?").assertExists()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertDoesNotExist()
+        compose.onNodeWithText("Keep editing").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+
+        // The link is dropped; the editor keeps the change.
+        compose.onNodeWithText("Discard changes?").assertDoesNotExist()
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
+        compose.onNode(hasSetTextAction() and hasText("Run")).assertExists()
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertDoesNotExist()
+        // Back still asks, as before.
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.waitForIdle()
+        compose.onNodeWithText("Discard changes?").assertExists()
+    }
+
+    @Test
+    fun discardingTheChangesOpensTheLinkedScreen() {
+        val alarms = editAlarmWithoutSaving()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
+        compose.waitForIdle()
+        compose.onNodeWithText("Discard").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+        tab("Timer").assertIsSelected()
+        compose.onNodeWithText("Discard changes?").assertDoesNotExist()
+        assertEquals("nothing saved", "Wake up", alarms.alarmsState.value.single().label)
+        activity.onBackPressedDispatcher.onBackPressed()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+    }
+
+    @Test
+    fun anEditorWithUnsavedChangesUnderAnotherScreenIsBroughtBackToAsk() {
+        editAlarmWithoutSaving()
+        // Settings opens above the editor (nothing is closed)...
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_SETTINGS))
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertIsDisplayed()
+
+        // ...then the alarm list from the widget would close both.
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_ALARMS))
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertDoesNotExist()
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
+        compose.onNodeWithText("Discard changes?").assertExists()
+        compose.onNodeWithText("Discard").performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        compose.onNodeWithTag(AlarmsTestTags.LIST).assertIsDisplayed()
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertTrue("only the list was left", activity.isFinishing)
+    }
+
+    @Test
+    fun aDeepLinkClosesAnEditorWithoutChangesAtOnce() {
+        val graph = TestAppGraph(FakeSettingsRepository(onboarded))
+        (graph.alarms as FakeAlarmRepository).alarmsState.value = listOf(Alarm(id = 7, time = AlarmTime(6, 15), label = "Wake up"))
+        launch(graph, MainIntents.openAlarm(app, 7))
+        compose.onNodeWithTag(AlarmsTestTags.EDITOR).assertIsDisplayed()
+
+        controller!!.newIntent(MainIntents.openRoute(app, MainIntents.ROUTE_TIMER))
+
+        compose.onNodeWithTag(ClockTestTags.TIMER).assertIsDisplayed()
+        compose.onNodeWithText("Discard changes?").assertDoesNotExist()
     }
 
     @Test

@@ -110,6 +110,12 @@ AppButton(text, onClick = requester::request)
   Tab destinations (`TopLevelRoutes.all`) are switched to like a tab, never stacked twice; the
   others open on top. The values are stored in PendingIntents and pinned shortcuts: never rename
   one. `EXTRA_OPEN_ALARM_ID` wins over the route; unknown values just open the app.
+- Unsaved work (`navigation/UnsavedWork.kt`): a screen that must not lose work to such a link
+  calls `val work = rememberUnsavedWork(entry, unsaved = isDirty)` with its back stack entry, shows
+  its own discard dialog while `work.leaveRequested` and passes the choice to `work.answer(discard)`
+  (false returned for a discard: nothing waits any more, close the screen yourself). The app shell
+  provides `LocalLeaveRequests`: before a link closes such a screen it brings it back and asks;
+  Discard opens the link, keeping the work drops it. The alarm editor uses it.
 
 ## Other composables
 
