@@ -103,7 +103,7 @@ private fun SwitchVisual(checked: Boolean, enabled: Boolean) {
             ) {
                 Text(
                     text = if (checked) label else "[$label]",
-                    style = tokens.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    style = tokens.typography.labelLarge.forText(label).copy(fontWeight = FontWeight.Bold),
                     color = (if (checked) c.onPrimary else c.onSurfaceVariant).dim(alpha),
                     textAlign = TextAlign.Center,
                     maxLines = 1,

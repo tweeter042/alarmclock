@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppIconButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -131,7 +132,7 @@ private fun CalendarHeader(
                 .semantics(mergeDescendants = true) { heading() },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, style = tokens.typography.titleMedium, color = tokens.colors.onSurface)
+            Text(title, style = tokens.typography.titleMedium.forText(title), color = tokens.colors.onSurface)
             Icon(
                 if (choosingYear) AppIcons.ExpandLess else AppIcons.ExpandMore,
                 contentDescription = null,
@@ -170,9 +171,10 @@ private fun MonthGrid(state: DatePickerState, month: YearMonth, today: LocalDate
         Row(Modifier.fillMaxWidth().padding(vertical = tokens.spacing.xs)) {
             week.forEach { iso ->
                 val long = formatters.days.long(iso)
+                val narrow = formatters.days.narrow(iso)
                 Text(
-                    formatters.days.narrow(iso),
-                    style = tokens.typography.labelMedium,
+                    narrow,
+                    style = tokens.typography.labelMedium.forText(narrow),
                     color = tokens.colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = long },
@@ -243,7 +245,7 @@ private fun DayCell(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = tokens.typography.bodyLarge, color = content, textAlign = TextAlign.Center)
+        Text(label, style = tokens.typography.bodyLarge.forText(label), color = content, textAlign = TextAlign.Center)
     }
 }
 
@@ -286,7 +288,7 @@ private fun YearList(years: List<Int>, shownYear: Int, thisYear: Int, label: (In
                     .semantics { this.selected = selected },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text, style = tokens.typography.bodyLarge, color = content)
+                Text(text, style = tokens.typography.bodyLarge.forText(text), color = content)
             }
         }
     }

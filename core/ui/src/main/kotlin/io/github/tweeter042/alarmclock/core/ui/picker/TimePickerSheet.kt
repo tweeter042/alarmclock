@@ -27,6 +27,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppBottomShee
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppIconButton
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.component.readableAccent
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -122,7 +123,7 @@ internal fun TimePickerSheetContent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = title,
-                style = AppTheme.typography.titleLarge,
+                style = AppTheme.typography.titleLarge.forText(title),
                 color = AppTheme.colors.onSurface,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
@@ -157,7 +158,7 @@ internal fun TimePickerSheetContent(
             Spacer(Modifier.height(spacing.md))
             Text(
                 text = supportingText,
-                style = AppTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium.forText(supportingText),
                 color = readableAccent(),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

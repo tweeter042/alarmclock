@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.ui.R
 import io.github.tweeter042.alarmclock.core.ui.format.rememberTimeFormatter
@@ -98,6 +99,6 @@ fun DurationPicker(
 
 @Composable
 private fun UnitLabel(text: String, style: androidx.compose.ui.text.TextStyle) {
-    Text(text = text, style = style, modifier = Modifier.clearAndSetSemantics { })
+    Text(text = text, style = style.forText(text), modifier = Modifier.clearAndSetSemantics { })
     Spacer(Modifier.width(4.dp))
 }

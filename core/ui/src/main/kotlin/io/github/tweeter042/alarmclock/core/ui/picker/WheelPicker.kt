@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
@@ -158,7 +159,8 @@ internal fun WheelColumn(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(text = label(index), style = textStyle, color = color, textAlign = TextAlign.Center, maxLines = 1)
+                val text = label(index)
+                Text(text = text, style = textStyle.forText(text), color = color, textAlign = TextAlign.Center, maxLines = 1)
             }
         }
     }
@@ -199,7 +201,7 @@ internal fun rememberWheelWidth(labels: List<String>, style: TextStyle, padding:
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(labels, style, density) {
-        val widest = labels.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0
+        val widest = labels.maxOfOrNull { measurer.measure(it, style.forText(it), maxLines = 1).size.width } ?: 0
         with(density) { widest.toDp() } + padding * 2
     }
 }

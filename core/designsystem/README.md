@@ -44,7 +44,8 @@ Loops (pulsing, blinking) must check `AppTheme.motion.ambientEnabled`.
 Thai is never letter-spaced or slanted, yet labels are tracked (Paper 0.12 em, Analog 0.1 em).
 Text you draw yourself with a theme style goes through `TextStyle.forText(text)` (package
 `component`), which drops the tracking and slant when the text has Thai:
-`Text(label, style = AppTheme.typography.labelLarge.forText(label))`.
+`Text(label, style = AppTheme.typography.labelLarge.forText(label))`. Every component here and in
+core:ui does so for the text it draws or measures, Thai numerals on clocks and pickers included.
 
 ### Category colours
 
@@ -199,6 +200,9 @@ so infinite animations cannot stall the test clock; `AnimatedClockTest` covers t
 (`ButtonsOnCardsTest` checks their contrast in every palette).
 `ClockLargeTextScreenshotTest`, `SegmentedScreenshotTest` and `ListsScreenshotTest` cover 200 %
 text (English and Thai), `CategoricalScreenshotTest` the category colours of every theme.
+`ThaiLabelsScreenshotTest` shows Thai in the tracked label styles (field label, overline, slider
+value, day letters, FAB, snackbar action, Terminal's text switch) in Paper, Analog and Terminal at
+100 and 200 %.
 `HoverCardScreenshotTest` shows `AppHoverCard` in all 12 themes (light and dark), folded to
 "+N more", in Thai at 200 %, and as a real popup over a list: popups are separate windows, so it
 uses `captureScreenRoboImage` (every window) instead of capturing the compose root.

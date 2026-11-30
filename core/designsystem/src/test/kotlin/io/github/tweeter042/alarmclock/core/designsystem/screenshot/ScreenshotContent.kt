@@ -276,7 +276,8 @@ internal fun OverlaysSheet(s: Sample) {
     }
 }
 
-private class FakeSnackbar(message: String, action: String) : SnackbarData {
+/** A shown snackbar with an action, for rendering [AppSnackbar] without a host. */
+internal class FakeSnackbar(message: String, action: String) : SnackbarData {
     override val visuals: SnackbarVisuals = object : SnackbarVisuals {
         override val message = message
         override val actionLabel = action

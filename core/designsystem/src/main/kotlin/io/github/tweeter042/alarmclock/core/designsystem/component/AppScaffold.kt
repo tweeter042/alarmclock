@@ -196,7 +196,7 @@ private fun CollapsingHeader(
                     if (navigationIcon != null) navigationIcon() else Spacer(Modifier.width(tokens.spacing.screen - 4.dp))
                     Text(
                         text = barTitle(title, tokens),
-                        style = tokens.typography.barTitle,
+                        style = tokens.typography.barTitle.forText(title),
                         color = c.onBackground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -291,7 +291,7 @@ private fun LargeTitle(
                 SubtitleHover(subtitleHoverCard, subtitleHoverEnabled) {
                     Text(
                         text = subtitle,
-                        style = tokens.typography.bodyLarge,
+                        style = tokens.typography.bodyLarge.forText(subtitle),
                         color = c.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -360,7 +360,7 @@ fun AppTopBar(
             if (navigationIcon != null) navigationIcon() else Spacer(Modifier.width(tokens.spacing.screen - 4.dp))
             Text(
                 text = barTitle(title, tokens),
-                style = tokens.typography.barTitle,
+                style = tokens.typography.barTitle.forText(title),
                 color = c.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

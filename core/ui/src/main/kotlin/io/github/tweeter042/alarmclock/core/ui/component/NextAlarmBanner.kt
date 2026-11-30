@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCardVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.alarm.NextAlarm
@@ -46,14 +47,16 @@ fun NextAlarmBanner(
     if (next == null) {
         BannerCard(onClick, AppCardVariant.Default, modifier) {
             BannerRow(AppIcons.AlarmOff) {
+                val title = stringResource(R.string.ui_no_alarms_title)
+                val body = stringResource(R.string.ui_no_alarms_body)
                 Text(
-                    text = stringResource(R.string.ui_no_alarms_title),
-                    style = AppTheme.typography.titleMedium,
+                    text = title,
+                    style = AppTheme.typography.titleMedium.forText(title),
                     color = LocalContentColor.current,
                 )
                 Text(
-                    text = stringResource(R.string.ui_no_alarms_body),
-                    style = AppTheme.typography.bodyMedium,
+                    text = body,
+                    style = AppTheme.typography.bodyMedium.forText(body),
                     color = LocalContentColor.current.copy(alpha = 0.8f),
                 )
             }
@@ -75,12 +78,12 @@ fun NextAlarmBanner(
         BannerRow(next.kind.icon()) {
             Text(
                 text = title,
-                style = AppTheme.typography.labelLarge,
+                style = AppTheme.typography.labelLarge.forText(title),
                 color = LocalContentColor.current.copy(alpha = 0.8f),
             )
             Text(
                 text = dayAndTime,
-                style = AppTheme.typography.titleLarge,
+                style = AppTheme.typography.titleLarge.forText(dayAndTime),
                 color = LocalContentColor.current,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -88,13 +91,13 @@ fun NextAlarmBanner(
             Spacer(Modifier.height(AppTheme.spacing.xxs))
             Text(
                 text = ringsIn,
-                style = AppTheme.typography.bodyMedium,
+                style = AppTheme.typography.bodyMedium.forText(ringsIn),
                 color = LocalContentColor.current,
             )
             if (next.label.isNotBlank()) {
                 Text(
                     text = next.label,
-                    style = AppTheme.typography.bodyMedium,
+                    style = AppTheme.typography.bodyMedium.forText(next.label),
                     color = LocalContentColor.current.copy(alpha = 0.8f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

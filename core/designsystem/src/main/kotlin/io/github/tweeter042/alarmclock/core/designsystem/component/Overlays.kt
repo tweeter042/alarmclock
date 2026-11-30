@@ -108,7 +108,7 @@ internal fun DialogContainer(
             }
             Text(
                 text = if (tokens.traits.bracketedLabels) "> $title" else title,
-                style = tokens.typography.headlineSmall,
+                style = tokens.typography.headlineSmall.forText(title),
                 color = c.onSurface,
                 textAlign = if (icon != null) TextAlign.Center else TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
@@ -119,7 +119,7 @@ internal fun DialogContainer(
             }
             if (text != null) {
                 Spacer(Modifier.height(12.dp))
-                Text(text, style = tokens.typography.bodyMedium, color = c.onSurfaceVariant)
+                Text(text, style = tokens.typography.bodyMedium.forText(text), color = c.onSurfaceVariant)
             }
             if (content != null) {
                 Spacer(Modifier.height(16.dp))

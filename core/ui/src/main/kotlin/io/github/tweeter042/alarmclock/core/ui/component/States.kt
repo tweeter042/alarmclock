@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppLinearProgress
 import io.github.tweeter042.alarmclock.core.designsystem.component.EmptyState
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
@@ -42,7 +43,7 @@ fun LoadingState(modifier: Modifier = Modifier, message: String? = null) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AppLinearProgress(progress = null, modifier = Modifier.width(160.dp))
             Spacer(Modifier.height(AppTheme.spacing.md))
-            Text(text, style = AppTheme.typography.bodyMedium, color = AppTheme.colors.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(text, style = AppTheme.typography.bodyMedium.forText(text), color = AppTheme.colors.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

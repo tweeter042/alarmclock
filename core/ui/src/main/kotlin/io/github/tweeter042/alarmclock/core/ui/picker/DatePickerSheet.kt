@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppBottomSheet
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
@@ -98,13 +99,14 @@ internal fun DatePickerSheetContent(
         Column(Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.xl), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
             Text(
                 text = title,
-                style = AppTheme.typography.titleMedium,
+                style = AppTheme.typography.titleMedium.forText(title),
                 color = AppTheme.colors.onSurfaceVariant,
                 modifier = Modifier.semantics { heading() },
             )
+            val shown = selected?.let { formatters.time.dateLong(it) } ?: stringResource(R.string.ui_date_picker_no_selection)
             Text(
-                text = selected?.let { formatters.time.dateLong(it) } ?: stringResource(R.string.ui_date_picker_no_selection),
-                style = AppTheme.typography.headlineSmall,
+                text = shown,
+                style = AppTheme.typography.headlineSmall.forText(shown),
                 color = AppTheme.colors.onSurface,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )

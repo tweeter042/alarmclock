@@ -114,7 +114,7 @@ fun AppBadge(modifier: Modifier = Modifier, count: Int? = null, text: String? = 
             .padding(horizontal = 5.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, style = tokens.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 14.sp), color = c.onError, maxLines = 1)
+        Text(label, style = tokens.typography.labelSmall.forText(label).copy(fontWeight = FontWeight.Bold, fontSize = 11.sp, lineHeight = 14.sp), color = c.onError, maxLines = 1)
     }
 }
 

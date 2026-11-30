@@ -80,7 +80,7 @@ fun AppTextField(
         if (label != null) {
             Text(
                 text = label,
-                style = tokens.typography.labelLarge,
+                style = tokens.typography.labelLarge.forText(label),
                 color = if (isError) c.error else if (focused) c.primary else c.onSurfaceVariant,
                 modifier = Modifier.padding(start = if (underlineOnly) 0.dp else 4.dp, bottom = 6.dp),
             )
@@ -125,7 +125,7 @@ fun AppTextField(
                 .semantics { if (errorText != null) error(errorText) },
             enabled = enabled,
             readOnly = readOnly,
-            textStyle = textStyle,
+            textStyle = textStyle.forText(value),
             keyboardOptions = keyboardOptions,
             keyboardActions = keyboardActions,
             singleLine = singleLine,
@@ -150,7 +150,7 @@ fun AppTextField(
                     }
                     Box(Modifier.weight(1f)) {
                         if (value.isEmpty() && placeholder != null) {
-                            Text(placeholder, style = textStyle, color = c.onSurfaceVariant.copy(alpha = 0.8f), maxLines = 1)
+                            Text(placeholder, style = textStyle.forText(placeholder), color = c.onSurfaceVariant.copy(alpha = 0.8f), maxLines = 1)
                         }
                         inner()
                     }
@@ -165,7 +165,7 @@ fun AppTextField(
         if (helper != null) {
             Text(
                 text = helper,
-                style = tokens.typography.bodySmall,
+                style = tokens.typography.bodySmall.forText(helper),
                 color = if (isError) c.error else c.onSurfaceVariant,
                 modifier = Modifier.padding(start = if (underlineOnly) 0.dp else 4.dp, top = 4.dp),
             )

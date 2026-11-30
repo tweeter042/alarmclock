@@ -244,7 +244,7 @@ fun DayOfWeekSelector(
             ) {
                 Text(
                     text = narrow[index],
-                    style = tokens.typography.labelLarge.copy(
+                    style = tokens.typography.labelLarge.forText(narrow[index]).copy(
                         fontWeight = if (selected) FontWeight.Bold else tokens.typography.labelLarge.fontWeight,
                         fontSize = 15.sp,
                     ),

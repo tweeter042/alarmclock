@@ -27,6 +27,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCardVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.LeadingIcon
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.ui.R
@@ -79,8 +80,8 @@ internal fun NotificationPermissionCardContent(title: String, body: String, onTu
             LeadingIcon(AppIcons.NotificationsOff)
             Spacer(Modifier.width(AppTheme.spacing.lg))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.xs)) {
-                Text(title, style = AppTheme.typography.titleMedium, color = LocalContentColor.current)
-                Text(body, style = AppTheme.typography.bodyMedium, color = LocalContentColor.current.copy(alpha = 0.85f))
+                Text(title, style = AppTheme.typography.titleMedium.forText(title), color = LocalContentColor.current)
+                Text(body, style = AppTheme.typography.bodyMedium.forText(body), color = LocalContentColor.current.copy(alpha = 0.85f))
             }
         }
         Spacer(Modifier.height(AppTheme.spacing.md))

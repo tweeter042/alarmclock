@@ -77,7 +77,7 @@ fun EmptyState(
         Spacer(Modifier.height(tokens.spacing.xl))
         Text(
             text = title,
-            style = tokens.typography.titleLarge,
+            style = tokens.typography.titleLarge.forText(title),
             color = c.onBackground,
             textAlign = TextAlign.Center,
         )
@@ -85,7 +85,7 @@ fun EmptyState(
             Spacer(Modifier.height(tokens.spacing.sm))
             Text(
                 text = body,
-                style = tokens.typography.bodyMedium,
+                style = tokens.typography.bodyMedium.forText(body),
                 color = c.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.widthIn(max = 360.dp),
@@ -135,9 +135,10 @@ fun AppSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        val message = data.visuals.message
         Text(
-            text = data.visuals.message,
-            style = tokens.typography.bodyMedium,
+            text = message,
+            style = tokens.typography.bodyMedium.forText(message),
             color = content,
             modifier = Modifier.weight(1f).padding(vertical = 8.dp),
         )
@@ -145,7 +146,7 @@ fun AppSnackbar(data: SnackbarData, modifier: Modifier = Modifier) {
         if (label != null) {
             Text(
                 text = label.let { if (tokens.traits.uppercaseLabels) it.uppercase(currentLocale) else it },
-                style = tokens.typography.labelLarge,
+                style = tokens.typography.labelLarge.forText(label),
                 color = action,
                 modifier = Modifier
                     .clickable(role = Role.Button) { data.performAction() }

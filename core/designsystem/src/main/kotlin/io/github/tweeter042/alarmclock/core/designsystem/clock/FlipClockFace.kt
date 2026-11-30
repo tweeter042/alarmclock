@@ -37,6 +37,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.mix
 import kotlin.math.PI
@@ -132,10 +133,10 @@ private fun FlipCard(
     }
     val heightPx = with(density) { height.toPx() }
     val fontStyle = style.copy(fontSize = with(density) { (heightPx * FONT_IN_CARD).toSp() }, lineHeight = with(density) { (heightPx * FONT_IN_CARD).toSp() })
-    val newLayout = remember(shown, fontStyle) { measurer.measure(shown, fontStyle, maxLines = 1, softWrap = false) }
-    val oldLayout = remember(previous, fontStyle) { measurer.measure(previous, fontStyle, maxLines = 1, softWrap = false) }
+    val newLayout = remember(shown, fontStyle) { measurer.measure(shown, fontStyle.forText(shown), maxLines = 1, softWrap = false) }
+    val oldLayout = remember(previous, fontStyle) { measurer.measure(previous, fontStyle.forText(previous), maxLines = 1, softWrap = false) }
     val cornerLayout = remember(corner, heightPx) {
-        corner?.let { measurer.measure(it, cornerStyle.copy(fontSize = with(density) { (heightPx * 0.11f).toSp() }), maxLines = 1) }
+        corner?.let { measurer.measure(it, cornerStyle.copy(fontSize = with(density) { (heightPx * 0.11f).toSp() }).forText(it), maxLines = 1) }
     }
     val radius = height * 0.09f
     Canvas(

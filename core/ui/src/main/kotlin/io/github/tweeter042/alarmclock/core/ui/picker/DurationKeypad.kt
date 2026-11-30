@@ -35,6 +35,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppButton
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonVariant
 import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBorder
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
@@ -112,7 +113,7 @@ internal fun DurationKeypadDisplay(digits: DurationDigits, modifier: Modifier = 
     }
     Text(
         text = text,
-        style = digitStyle,
+        style = digitStyle.forText(text.text),
         maxLines = 1,
         modifier = modifier.clearAndSetSemantics {
             contentDescription = spoken

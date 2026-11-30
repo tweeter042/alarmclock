@@ -198,7 +198,7 @@ private fun DrawScope.drawDial(
             when (style) {
                 DialStyle.Numerals -> {
                     val label = LocalizedFormat.digits((if (hour == 0) 12 else hour).toString(), numerals)
-                    drawCentered(measurer.measure(label, numeralStyle), center + dir * (r * 0.66f))
+                    drawCentered(measurer.measure(label, numeralStyle.forText(label)), center + dir * (r * 0.66f))
                 }
                 DialStyle.Roman -> {
                     val layout = measurer.measure(ROMAN[hour], numeralStyle.copy(fontSize = (numeralPx * 0.8f).toSp()))
@@ -218,7 +218,8 @@ private fun DrawScope.drawDial(
                 }
                 DialStyle.Minimal -> {
                     if (hour == 0) {
-                        drawCentered(measurer.measure(LocalizedFormat.digits("12", numerals), numeralStyle), center + dir * (r * 0.68f))
+                        val twelve = LocalizedFormat.digits("12", numerals)
+                        drawCentered(measurer.measure(twelve, numeralStyle.forText(twelve)), center + dir * (r * 0.68f))
                     } else {
                         drawCircle(ink, radius = r * (if (hour % 3 == 0) 0.03f else 0.018f), center = center + dir * (r * 0.78f))
                     }

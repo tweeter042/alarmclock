@@ -231,7 +231,7 @@ private fun PlainClockFace(digits: String, amPm: String?, size: ClockSize, modif
         size = size,
         modifier = modifier,
         widthAt = { px, m ->
-            m.widthOf(digits, style, px, density) +
+            m.widthOf(digits, style.forText(digits), px, density) +
                 if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
     ) { _, px ->
@@ -259,7 +259,7 @@ internal fun ClockWithLabel(
 ) {
     val density = LocalDensity.current
     val fontSize = with(density) { digitPx.toSp() }
-    val digitStyle = style.copy(fontSize = fontSize, lineHeight = fontSize)
+    val digitStyle = style.copy(fontSize = fontSize, lineHeight = fontSize).forText(digits)
     if (amPm == null) {
         digitsDecoration(digits, digitStyle)
         return
@@ -292,7 +292,7 @@ private fun SerifClockFace(digits: String, amPm: String?, size: ClockSize, modif
         size = size,
         modifier = modifier,
         widthAt = { px, m ->
-            m.widthOf(digits, style, px, density) +
+            m.widthOf(digits, style.forText(digits), px, density) +
                 if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
     ) { _, px ->
@@ -332,7 +332,7 @@ private fun TerminalClockFace(digits: String, amPm: String?, size: ClockSize, mo
     FittedClock(
         size = size,
         modifier = modifier,
-        widthAt = { px, m -> m.widthOf(line, style, px, density) + if (big) px * 0.62f else 0f },
+        widthAt = { px, m -> m.widthOf(line, style.forText(digits), px, density) + if (big) px * 0.62f else 0f },
     ) { fontSize, px ->
         Column(horizontalAlignment = Alignment.Start) {
             if (big) {
@@ -348,7 +348,7 @@ private fun TerminalClockFace(digits: String, amPm: String?, size: ClockSize, mo
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = digits,
-                    style = style.copy(fontSize = fontSize, lineHeight = fontSize),
+                    style = style.copy(fontSize = fontSize, lineHeight = fontSize).forText(digits),
                     color = ink,
                     maxLines = 1,
                     softWrap = false,
@@ -412,7 +412,7 @@ private fun NeonClockFace(digits: String, amPm: String?, size: ClockSize, modifi
         size = size,
         modifier = modifier,
         widthAt = { px, m ->
-            m.widthOf(digits, style, px, density) * 1.06f +
+            m.widthOf(digits, style.forText(digits), px, density) * 1.06f +
                 if (amPm != null && !above) m.widthOf(amPm, density.clockLabelStyle(labelStyle, px, size, amPm)) + px * 0.12f else 0f
         },
     ) { _, px ->

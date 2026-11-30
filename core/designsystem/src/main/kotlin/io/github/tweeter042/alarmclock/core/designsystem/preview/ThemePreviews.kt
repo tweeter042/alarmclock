@@ -61,6 +61,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppButtonSize
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppSwitch
 import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AlarmClockTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
@@ -163,7 +164,7 @@ fun ThemePreviewCard(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = themeName,
-                style = AppTheme.typography.labelLarge,
+                style = AppTheme.typography.labelLarge.forText(themeName),
                 color = if (selected) outer.primary else outer.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -176,7 +177,7 @@ fun ThemePreviewCard(
             )
             Text(
                 text = paletteName,
-                style = AppTheme.typography.labelSmall,
+                style = AppTheme.typography.labelSmall.forText(paletteName),
                 color = outer.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -193,7 +194,7 @@ private fun MiniScreen(themeName: String, paletteName: String, time: LocalTime) 
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp)) {
             Text(
                 themeName,
-                style = tokens.typography.headlineMedium,
+                style = tokens.typography.headlineMedium.forText(themeName),
                 color = tokens.colors.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -313,7 +314,7 @@ fun PaletteSwatches(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = name,
-                    style = AppTheme.typography.labelSmall,
+                    style = AppTheme.typography.labelSmall.forText(name),
                     color = if (selected) outer.primary else outer.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

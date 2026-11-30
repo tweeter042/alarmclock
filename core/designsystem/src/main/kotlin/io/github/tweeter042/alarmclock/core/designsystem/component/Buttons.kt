@@ -390,7 +390,7 @@ fun AppFab(
         tokens.themeId == ThemeId.MATERIAL_YOU -> ShadowSpec.Soft(8.dp, 3.dp, Color.Black.copy(alpha = if (c.isDark) 0.5f else 0.22f))
         else -> ShadowSpec.None
     }
-    val showText = text != null && expanded
+    val label = text?.takeIf { expanded }
     Box(
         modifier = modifier
             .height(60.dp)
@@ -402,16 +402,16 @@ fun AppFab(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(horizontal = if (showText) 20.dp else 0.dp),
+            .padding(horizontal = if (label != null) 20.dp else 0.dp),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, contentDescription = if (showText) null else contentDescription, tint = content, modifier = Modifier.size(26.dp))
-            if (showText) {
+            Icon(icon, contentDescription = if (label != null) null else contentDescription, tint = content, modifier = Modifier.size(26.dp))
+            if (label != null) {
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    text = if (tokens.traits.uppercaseLabels) text!!.uppercase(currentLocale) else text!!,
-                    style = tokens.typography.button,
+                    text = if (tokens.traits.uppercaseLabels) label.uppercase(currentLocale) else label,
+                    style = tokens.typography.button.forText(label),
                     color = content,
                     maxLines = 1,
                 )

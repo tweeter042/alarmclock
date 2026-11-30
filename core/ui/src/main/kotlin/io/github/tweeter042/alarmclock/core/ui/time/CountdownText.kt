@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.ui.format.DurationFormatter
 import io.github.tweeter042.alarmclock.core.ui.format.DurationRounding
@@ -68,7 +69,7 @@ fun CountdownText(
     }
     Text(
         text = text,
-        style = textStyle,
+        style = textStyle.forText(text),
         color = color,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,

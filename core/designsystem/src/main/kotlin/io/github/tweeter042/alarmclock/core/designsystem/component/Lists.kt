@@ -131,7 +131,7 @@ private fun ListRowLayout(
             if (overline != null) {
                 Text(
                     text = overline.let { if (tokens.traits.uppercaseLabels) it.uppercase(LocalConfiguration.current.locales[0]) else it },
-                    style = tokens.typography.labelMedium,
+                    style = tokens.typography.labelMedium.forText(overline),
                     color = c.onSurfaceVariant.dim(alpha),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -139,7 +139,7 @@ private fun ListRowLayout(
             }
             Text(
                 text = headline,
-                style = tokens.typography.titleMedium,
+                style = tokens.typography.titleMedium.forText(headline),
                 color = content.dim(alpha),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -147,7 +147,7 @@ private fun ListRowLayout(
             if (supporting != null) {
                 Text(
                     text = supporting,
-                    style = tokens.typography.bodyMedium,
+                    style = tokens.typography.bodyMedium.forText(supporting),
                     color = supportingColor.copy(alpha = supportingColor.alpha * alpha),
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
@@ -479,7 +479,7 @@ fun SettingsNavRow(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (trailingText != null) {
-                    Text(trailingText, style = tokens.typography.bodyMedium, color = tokens.colors.onSurfaceVariant, maxLines = 1)
+                    Text(trailingText, style = tokens.typography.bodyMedium.forText(trailingText), color = tokens.colors.onSurfaceVariant, maxLines = 1)
                     Spacer(Modifier.width(4.dp))
                 }
                 if (tokens.traits.bracketedLabels) {

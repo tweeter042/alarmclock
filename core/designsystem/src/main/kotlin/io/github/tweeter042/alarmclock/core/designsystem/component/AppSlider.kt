@@ -69,7 +69,7 @@ fun AppSlider(
                 if (label != null) {
                     Text(
                         text = label,
-                        style = tokens.typography.titleMedium,
+                        style = tokens.typography.titleMedium.forText(label),
                         color = if (enabled) c.onSurface else c.disabledContent,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -79,9 +79,10 @@ fun AppSlider(
                     Spacer(Modifier.weight(1f))
                 }
                 if (valueLabel != null) {
+                    val valueText = valueLabel(value)
                     Text(
-                        text = valueLabel(value),
-                        style = tokens.typography.labelLarge,
+                        text = valueText,
+                        style = tokens.typography.labelLarge.forText(valueText),
                         color = if (enabled) c.primary else c.disabledContent,
                         maxLines = 1,
                     )
