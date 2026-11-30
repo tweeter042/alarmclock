@@ -280,6 +280,60 @@ class FakeNewsProvider(var result: Result<List<NewsHeadline>> = Result.success(e
     }
 }
 
+/** Alarms kept in memory; [updates] counts the writes. */
+class FakeAlarmRepository(initial: List<Alarm> = emptyList()) : AlarmRepository {
+    val state = MutableStateFlow(initial)
+    var updates = 0
+        private set
+    override fun observeAlarms(): Flow<List<Alarm>> = state
+    override fun observeAlarm(id: Long): Flow<Alarm?> = state.map { list -> list.firstOrNull { it.id == id } }
+    override suspend fun getAlarm(id: Long): Alarm? = state.value.firstOrNull { it.id == id }
+    override suspend fun getAlarms(): List<Alarm> = state.value
+    override suspend fun upsert(alarm: Alarm): Long {
+        updates++
+        val id = if (alarm.id == 0L) (state.value.maxOfOrNull { it.id } ?: 0L) + 1 else alarm.id
+        state.update { list -> list.filterNot { it.id == id } + alarm.copy(id = id) }
+        return id
+    }
+    override suspend fun delete(id: Long) = state.update { list -> list.filterNot { it.id == id } }
+    override suspend fun setEnabled(id: Long, enabled: Boolean) = update(id) { it.copy(enabled = enabled) }
+    override suspend fun update(id: Long, transform: (Alarm) -> Alarm) {
+        updates++
+        state.update { list -> list.map { if (it.id == id) transform(it) else it } }
+    }
+    override fun observeGroups(): Flow<List<AlarmGroup>> = flowOf(emptyList())
+    override suspend fun getGroups(): List<AlarmGroup> = emptyList()
+    override suspend fun upsertGroup(group: AlarmGroup): Long = 0L
+    override suspend fun deleteGroup(id: Long) = Unit
+    override suspend fun setGroupEnabled(id: Long, enabled: Boolean) = Unit
+}
+
+/** Calendar alarm rules kept in memory. */
+class FakeCalendarRuleRepository(initial: List<CalendarAlarmRule> = emptyList()) : CalendarRuleRepository {
+    val state = MutableStateFlow(initial)
+    override fun observe(): Flow<List<CalendarAlarmRule>> = state
+    override suspend fun getAll(): List<CalendarAlarmRule> = state.value
+    override suspend fun get(id: Long): CalendarAlarmRule? = state.value.firstOrNull { it.id == id }
+    override suspend fun upsert(rule: CalendarAlarmRule): Long {
+        state.update { list -> list.filterNot { it.id == rule.id } + rule }
+        return rule.id
+    }
+    override suspend fun delete(id: Long) = state.update { list -> list.filterNot { it.id == id } }
+}
+
+/** Location alarms kept in memory. */
+class FakeLocationAlarmRepository(initial: List<LocationAlarm> = emptyList()) : LocationAlarmRepository {
+    val state = MutableStateFlow(initial)
+    override fun observe(): Flow<List<LocationAlarm>> = state
+    override suspend fun getAll(): List<LocationAlarm> = state.value
+    override suspend fun get(id: Long): LocationAlarm? = state.value.firstOrNull { it.id == id }
+    override suspend fun upsert(alarm: LocationAlarm): Long {
+        state.update { list -> list.filterNot { it.id == alarm.id } + alarm }
+        return alarm.id
+    }
+    override suspend fun delete(id: Long) = state.update { list -> list.filterNot { it.id == id } }
+}
+
 /** SmartThings whose [connection] the test sets (not set up by default). */
 class FakeSmartHome(initial: SmartHomeConnection = SmartHomeConnection.NOT_SET_UP) : SmartHomeController {
     override val connection = MutableStateFlow(initial)
@@ -303,6 +357,9 @@ class FakeAppGraph(
     override val appIcons: FakeAppIcons = FakeAppIcons(),
     override val changelog: ChangelogRepository = FakeChangelog(),
     override val news: NewsProvider = FakeNewsProvider(),
+    override val alarms: FakeAlarmRepository = FakeAlarmRepository(),
+    override val calendarRules: FakeCalendarRuleRepository = FakeCalendarRuleRepository(),
+    override val locationAlarms: FakeLocationAlarmRepository = FakeLocationAlarmRepository(),
     override val smartHome: FakeSmartHome = FakeSmartHome(),
 ) : AppGraph {
     override val buildInfo = SampleBuild.info
@@ -311,21 +368,6 @@ class FakeAppGraph(
     override val secrets: SecretStore = object : SecretStore {
         override suspend fun get(key: String): String? = null
         override suspend fun put(key: String, value: String?) = Unit
-    }
-    override val alarms: AlarmRepository = object : AlarmRepository {
-        override fun observeAlarms(): Flow<List<Alarm>> = flowOf(emptyList())
-        override fun observeAlarm(id: Long): Flow<Alarm?> = flowOf(null)
-        override suspend fun getAlarm(id: Long): Alarm? = null
-        override suspend fun getAlarms(): List<Alarm> = emptyList()
-        override suspend fun upsert(alarm: Alarm): Long = 0L
-        override suspend fun delete(id: Long) = Unit
-        override suspend fun setEnabled(id: Long, enabled: Boolean) = Unit
-        override suspend fun update(id: Long, transform: (Alarm) -> Alarm) = Unit
-        override fun observeGroups(): Flow<List<AlarmGroup>> = flowOf(emptyList())
-        override suspend fun getGroups(): List<AlarmGroup> = emptyList()
-        override suspend fun upsertGroup(group: AlarmGroup): Long = 0L
-        override suspend fun deleteGroup(id: Long) = Unit
-        override suspend fun setGroupEnabled(id: Long, enabled: Boolean) = Unit
     }
     override val holidays: HolidayRepository = object : HolidayRepository {
         override fun observeAll(): Flow<List<Holiday>> = flowOf(emptyList())
@@ -372,20 +414,6 @@ class FakeAppGraph(
         override suspend fun getPhotoTargets(ids: List<Long>): List<PhotoTarget> = emptyList()
         override suspend fun upsertPhotoTarget(target: PhotoTarget): Long = 0L
         override suspend fun deletePhotoTarget(id: Long) = Unit
-    }
-    override val calendarRules: CalendarRuleRepository = object : CalendarRuleRepository {
-        override fun observe(): Flow<List<CalendarAlarmRule>> = flowOf(emptyList())
-        override suspend fun getAll(): List<CalendarAlarmRule> = emptyList()
-        override suspend fun get(id: Long): CalendarAlarmRule? = null
-        override suspend fun upsert(rule: CalendarAlarmRule): Long = 0L
-        override suspend fun delete(id: Long) = Unit
-    }
-    override val locationAlarms: LocationAlarmRepository = object : LocationAlarmRepository {
-        override fun observe(): Flow<List<LocationAlarm>> = flowOf(emptyList())
-        override suspend fun getAll(): List<LocationAlarm> = emptyList()
-        override suspend fun get(id: Long): LocationAlarm? = null
-        override suspend fun upsert(alarm: LocationAlarm): Long = 0L
-        override suspend fun delete(id: Long) = Unit
     }
     override val weather: WeatherProvider = object : WeatherProvider {
         override val latest: Flow<WeatherSnapshot?> = flowOf(null)

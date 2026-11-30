@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.settings.appearance
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.designsystem.theme.PaletteRules
@@ -9,6 +10,8 @@ import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteKey
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.with
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -31,13 +35,16 @@ data class PaletteEditorState(
     /** Rules the light colours break (empty for dark-only themes). */
     val lightProblems: List<PaletteRules.Problem> = emptyList(),
     val darkProblems: List<PaletteRules.Problem> = emptyList(),
+    /** Saved or deleted: the editor is closing, and neither can happen again. */
+    val finishing: Boolean = false,
 ) {
     val isNew: Boolean get() = original == null
     val supportsLight: Boolean get() = draft?.let { ThemeCatalog.theme(it.themeId).supportsLight } ?: true
 
     /** The areas to fix, light and dark together, in a stable order. */
     val problemAreas: List<PaletteRules.Area> get() = (lightProblems + darkProblems).map { it.area }.distinct().sorted()
-    val canSave: Boolean get() = draft != null && draft.name.isNotBlank() && lightProblems.isEmpty() && darkProblems.isEmpty()
+    val canSave: Boolean get() = !finishing && draft != null && draft.name.isNotBlank() && lightProblems.isEmpty() && darkProblems.isEmpty()
+    val canDelete: Boolean get() = !finishing && original != null
 }
 
 /** One-off results of the editor. */
@@ -47,16 +54,21 @@ enum class PaletteEditorEvent { SAVED, DELETED }
  * Settings › Appearance › Create / Edit palette: a name and the theme's key colours
  * ([CustomPalettes.keysFor]) for light and dark; the theme's builder derives the rest and
  * [PaletteRules] (the rules every built-in palette keeps) decides whether it may be saved. Saving
- * selects it for its theme; the settings that used the old version follow it
- * ([AppearanceAction.SavePalette]).
+ * selects it for its theme; whatever used the old version follows it: the settings
+ * ([AppearanceAction.SavePalette]), the alarm defaults and, through [users], the alarms and the
+ * calendar and location templates whose own ring look uses it. Deleting returns all of them to
+ * the theme's default palette. Save and delete each happen once ([PaletteEditorState.finishing]);
+ * once started they complete even if the screen closes meanwhile.
  *
  * @param paletteId a user palette to edit, or blank for a new one from the current palette.
  * @param newName the name a new palette starts with (localized by the screen).
+ * @param users the alarms that can use the palette; null: only the settings follow.
  */
 class PaletteEditorViewModel(
     private val settings: SettingsRepository,
     paletteId: String,
     newName: String,
+    private val users: PaletteUsers? = null,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PaletteEditorState())
@@ -94,24 +106,61 @@ class PaletteEditorViewModel(
     fun save() {
         val current = _state.value
         val draft = current.draft?.takeIf { current.canSave } ?: return
-        viewModelScope.launch {
+        val palette = draft.copy(name = draft.name.trim())
+        // The id carries the colours and the name: a changed palette has a new one.
+        val previousId = current.original?.id?.takeIf { it != palette.id }
+        finish(PaletteEditorEvent.SAVED) {
             settings.update { s ->
-                s.copy(appearance = AppearanceReducer.reduce(s.appearance, AppearanceAction.SavePalette(current.original?.id, draft.copy(name = draft.name.trim()))))
+                s.copy(
+                    appearance = AppearanceReducer.reduce(s.appearance, AppearanceAction.SavePalette(current.original?.id, palette)),
+                    alarmDefaults = previousId?.let { s.alarmDefaults.followPalette(it, palette.id) } ?: s.alarmDefaults,
+                )
             }
-            _events.send(PaletteEditorEvent.SAVED)
+            if (previousId != null) moveUsers(previousId, palette.id)
         }
     }
 
     fun delete() {
-        val original = _state.value.original ?: return
+        val current = _state.value
+        val original = current.original?.takeIf { current.canDelete } ?: return
+        finish(PaletteEditorEvent.DELETED) {
+            settings.update { s ->
+                s.copy(
+                    appearance = AppearanceReducer.reduce(s.appearance, AppearanceAction.DeletePalette(original.id)),
+                    alarmDefaults = s.alarmDefaults.followPalette(original.id, null),
+                )
+            }
+            moveUsers(original.id, null)
+        }
+    }
+
+    /**
+     * Runs [write] once ([PaletteEditorState.finishing] blocks a second save or delete, e.g. a
+     * double tap while the screen closes) and then reports [event]. The writes complete even if
+     * the screen is closed meanwhile (which cancels this ViewModel's scope).
+     */
+    private fun finish(event: PaletteEditorEvent, write: suspend () -> Unit) {
+        _state.update { it.copy(finishing = true) }
         viewModelScope.launch {
-            settings.update { s -> s.copy(appearance = AppearanceReducer.reduce(s.appearance, AppearanceAction.DeletePalette(original.id))) }
-            _events.send(PaletteEditorEvent.DELETED)
+            withContext(NonCancellable) { write() }
+            _events.send(event)
+        }
+    }
+
+    /** Moves the alarms that use [previousId]; a failure leaves them as they are (they still ring). */
+    private suspend fun moveUsers(previousId: String, newId: String?) {
+        val users = users ?: return
+        try {
+            users.replace(previousId, newId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Alarms using a changed palette were not updated (${e.javaClass.simpleName})")
         }
     }
 
     private fun edit(transform: (CustomPalette) -> CustomPalette) {
-        _state.update { state -> state.draft?.let { evaluate(state.copy(draft = transform(it))) } ?: state }
+        _state.update { state -> state.draft?.takeUnless { state.finishing }?.let { evaluate(state.copy(draft = transform(it))) } ?: state }
     }
 
     private fun evaluate(state: PaletteEditorState): PaletteEditorState {
@@ -122,6 +171,7 @@ class PaletteEditorViewModel(
     }
 
     private companion object {
+        const val TAG = "AlarmClock/Settings"
         const val OPAQUE = 0xFF000000L
 
         /** "My palette", then "My palette 2", … */

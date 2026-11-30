@@ -1,5 +1,7 @@
 package io.github.tweeter042.alarmclock.feature.settings
 
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -39,33 +41,46 @@ import io.github.tweeter042.alarmclock.feature.settings.samsung.SamsungSetupRout
 
 /** Registers every destination owned by :feature:settings. Called from the app's NavHost. */
 fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
-    val back: () -> Unit = { navController.popBackStack() }
     val open: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
 
-    composable<SettingsRoute> { SettingsHubRoute(onBack = back, onNavigate = open) }
-    composable<AppearanceRoute> { AppearanceScreenRoute(onBack = back, onEditPalette = { id -> open(PaletteEditorRoute(id)) }) }
-    composable<PaletteEditorRoute> { entry -> PaletteEditorScreenRoute(entry.toRoute<PaletteEditorRoute>().paletteId, onBack = back) }
-    composable<LanguageRegionRoute> { LanguageRegionScreenRoute(onBack = back) }
-    composable<AlarmDefaultsRoute> { AlarmDefaultsScreenRoute(onBack = back) }
+    composable<SettingsRoute> { SettingsHubRoute(onBack = back(navController), onNavigate = open) }
+    composable<AppearanceRoute> { AppearanceScreenRoute(onBack = back(navController), onEditPalette = { id -> open(PaletteEditorRoute(id)) }) }
+    composable<PaletteEditorRoute> { entry ->
+        PaletteEditorScreenRoute(
+            entry.toRoute<PaletteEditorRoute>().paletteId,
+            onBack = back(navController),
+            // Saved or deleted: close this editor, once (a second request finds it gone).
+            onFinished = { if (navController.currentBackStackEntry?.id == entry.id) navController.popBackStack() },
+        )
+    }
+    composable<LanguageRegionRoute> { LanguageRegionScreenRoute(onBack = back(navController)) }
+    composable<AlarmDefaultsRoute> { AlarmDefaultsScreenRoute(onBack = back(navController)) }
     composable<ReliabilityRoute> {
         ReliabilityScreenRoute(
-            onBack = back,
+            onBack = back(navController),
             onOpenWatch = { open(WatchRoute) },
             onOpenSmartThings = { open(SmartThingsRoute) },
             onOpenSamsungSetup = { open(SamsungSetupRoute) },
         )
     }
-    composable<SamsungSetupRoute> { SamsungSetupScreenRoute(onBack = back, onOpenWatch = { open(WatchRoute) }) }
-    composable<BackupRoute> { BackupScreenRoute(onBack = back) }
-    composable<AccessibilityRoute> { AccessibilityScreenRoute(onBack = back) }
-    composable<MorningRoutineSettingsRoute> { MorningRoutineRoute(onBack = back) }
-    composable<IntegrationsRoute> { IntegrationsScreenRoute(onBack = back, onNavigate = open) }
+    composable<SamsungSetupRoute> { SamsungSetupScreenRoute(onBack = back(navController), onOpenWatch = { open(WatchRoute) }) }
+    composable<BackupRoute> { BackupScreenRoute(onBack = back(navController)) }
+    composable<AccessibilityRoute> { AccessibilityScreenRoute(onBack = back(navController)) }
+    composable<MorningRoutineSettingsRoute> { MorningRoutineRoute(onBack = back(navController)) }
+    composable<IntegrationsRoute> { IntegrationsScreenRoute(onBack = back(navController), onNavigate = open) }
     composable<AboutRoute> {
-        AboutScreenRoute(onBack = back, onChangelog = { open(ChangelogRoute) }, onLicenses = { open(LicensesRoute) })
+        AboutScreenRoute(onBack = back(navController), onChangelog = { open(ChangelogRoute) }, onLicenses = { open(LicensesRoute) })
     }
-    composable<ChangelogRoute> { ChangelogScreenRoute(onBack = back) }
-    composable<LicensesRoute> { LicensesScreenRoute(onBack = back) }
+    composable<ChangelogRoute> { ChangelogScreenRoute(onBack = back(navController)) }
+    composable<LicensesRoute> { LicensesScreenRoute(onBack = back(navController)) }
     composable<OnboardingRoute> {
         OnboardingScreenRoute(onSamsungSetup = { open(SamsungSetupRoute) }, onWatchSetup = { open(WatchRoute) })
     }
 }
+
+/**
+ * Back for the screen being composed: only while it is the resumed screen, so a double tap (or a
+ * tap during the closing animation) leaves one screen, not two.
+ */
+@Composable
+private fun back(navController: NavHostController): () -> Unit = dropUnlessResumed { navController.popBackStack() }

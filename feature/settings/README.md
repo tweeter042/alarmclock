@@ -37,7 +37,7 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 |---|---|---|
 | `SettingsRoute` | Hub: grouped entries, the health score and a banner for critical issues | settings, reliability, routine, buildInfo |
 | `AppearanceRoute` | Theme gallery, palette (built-in and the user's own), dark mode, fonts (incl. imported), text size, ring screen, app icon | settings, appIcons |
-| `PaletteEditorRoute(paletteId)` | Create (blank id: from the current palette) or edit a user palette: name, the theme's key colours for light and dark with a colour picker, live previews, contrast check (`PaletteRules`); saving selects it, deleting returns to the theme's default | settings |
+| `PaletteEditorRoute(paletteId)` | Create (blank id: from the current palette) or edit a user palette: name, the theme's key colours for light and dark with a colour picker, live previews, contrast check (`PaletteRules`); saving selects it and moves whatever used the old version (the app and ring-screen palettes, the alarm defaults, and through `PaletteUsers` every alarm and calendar or location template whose own ring look uses it), deleting returns all of them to the theme's default palette; save and delete run once and close only the editor | settings, alarms, calendarRules, locationAlarms |
 | `LanguageRegionRoute` | Language, time format, first day, year style, numerals, temperature | settings |
 | `AlarmDefaultsRoute` | Template for new alarms, with tone / vibration previews and a test ring | settings, engine |
 | `ReliabilityRoute` | Health check, fixes, test alarm, integrity report, guard, notices | reliability, engine, settings |
@@ -50,6 +50,10 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 | `ChangelogRoute` | Every version, newest first | changelog, buildInfo |
 | `LicensesRoute` | Open-source licences (texts from `assets/licenses/settings/`) | — |
 | `OnboardingRoute` | Language, theme, permissions, Samsung, watch, done | settings, reliability |
+
+Every screen's `onBack` (its back arrow) acts only while that screen is the resumed one
+(`dropUnlessResumed`), so a double tap or a tap during the closing animation leaves one screen,
+not two; the palette editor closes itself after Save / Delete only while it is still on top.
 
 Links out of the module: Reliability and the Samsung wizard open `WatchRoute`; Reliability's
 SmartThings item opens `SmartThingsRoute`; the hub's Sleep entry opens `BedtimeSettingsRoute`; its

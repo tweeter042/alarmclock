@@ -1,17 +1,27 @@
 package io.github.tweeter042.alarmclock.feature.settings.appearance
 
 import io.github.tweeter042.alarmclock.core.designsystem.theme.PaletteRules
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RingAppearance
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.LocationAlarm
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteKey
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAlarmRepository
+import io.github.tweeter042.alarmclock.feature.settings.testing.FakeCalendarRuleRepository
+import io.github.tweeter042.alarmclock.feature.settings.testing.FakeLocationAlarmRepository
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -111,6 +121,105 @@ class CustomPalettesTest {
         assertTrue(appearance.customPalettes.isEmpty())
         assertEquals(ThemeCatalog.theme(ThemeId.BRUTAL).defaultPaletteId, appearance.paletteIdFor(ThemeId.BRUTAL))
         assertNull(appearance.ringPaletteId)
+    }
+
+    /** "Night red" for Brutal, used by the app, the alarm defaults, an alarm, a calendar and a location template. */
+    private inner class PaletteInUse {
+        val nightRed = CustomPalettes.startFrom(ThemeId.BRUTAL, null, "Night red")
+        val other = CustomPalettes.startFrom(ThemeId.BRUTAL, "pink_black", "Other")
+        private val look = RingAppearance(themeId = ThemeId.BRUTAL, paletteId = nightRed.id)
+        val settings = FakeSettingsRepository(
+            AppSettings(
+                appearance = brutal.copy(customPalettes = listOf(nightRed, other), paletteByTheme = mapOf(ThemeId.BRUTAL to nightRed.id)),
+                alarmDefaults = Alarm(appearance = look),
+            ),
+        )
+        val alarms = FakeAlarmRepository(
+            listOf(
+                Alarm(id = 1, label = "Work", appearance = look),
+                Alarm(id = 2, label = "Gym", appearance = look.copy(paletteId = other.id)),
+                Alarm(id = 3, label = "App look"),
+            ),
+        )
+        val calendarRules = FakeCalendarRuleRepository(listOf(CalendarAlarmRule(id = 7, template = Alarm(label = "", appearance = look))))
+        val locationAlarms = FakeLocationAlarmRepository(listOf(LocationAlarm(id = 9, latitude = 13.7, longitude = 100.5, template = Alarm(appearance = look))))
+        val users = PaletteUsers(alarms, calendarRules, locationAlarms)
+
+        fun alarm(id: Long) = alarms.state.value.single { it.id == id }.appearance
+    }
+
+    @Test
+    fun editingMovesTheAlarmsWhoseRingLookUsesThePalette() {
+        val world = PaletteInUse()
+        val vm = PaletteEditorViewModel(world.settings, paletteId = world.nightRed.id, newName = "unused", users = world.users)
+        vm.setName("Night crimson")
+        vm.setColor(dark = true, key = PaletteKey.ACCENT, argb = 0xFFFFC400)
+        assertTrue(vm.state.value.canSave)
+        vm.save()
+
+        val edited = world.settings.state.value.appearance.customPalettes.first { it.name == "Night crimson" }
+        val crimson = RingAppearance(themeId = ThemeId.BRUTAL, paletteId = edited.id)
+        assertEquals("the alarm rings with the new version", crimson, world.alarm(1))
+        assertEquals(0xFFFFC400, ThemeCatalog.palette(ThemeId.BRUTAL, world.alarm(1).paletteId).dark.accent)
+        assertEquals("another palette's alarm is left alone", world.other.id, world.alarm(2).paletteId)
+        assertEquals("an alarm with the app's look is left alone", RingAppearance(), world.alarm(3))
+        assertEquals(crimson, world.calendarRules.state.value.single().template.appearance)
+        assertEquals(crimson, world.locationAlarms.state.value.single().template.appearance)
+        assertEquals(crimson, world.settings.state.value.alarmDefaults.appearance)
+        assertEquals("only the alarm that used it was written", 1, world.alarms.updates)
+    }
+
+    @Test
+    fun deletingReturnsThoseAlarmsToTheThemesDefaultPalette() {
+        val world = PaletteInUse()
+        val vm = PaletteEditorViewModel(world.settings, paletteId = world.nightRed.id, newName = "unused", users = world.users)
+        vm.delete()
+
+        val default = RingAppearance(themeId = ThemeId.BRUTAL, paletteId = null)
+        assertEquals("keeps its theme, with the theme's default palette", default, world.alarm(1))
+        assertEquals(ThemeCatalog.theme(ThemeId.BRUTAL).defaultPaletteId, ThemeCatalog.palette(ThemeId.BRUTAL, world.alarm(1).paletteId).id)
+        assertEquals(world.other.id, world.alarm(2).paletteId)
+        assertEquals(default, world.calendarRules.state.value.single().template.appearance)
+        assertEquals(default, world.locationAlarms.state.value.single().template.appearance)
+        assertEquals(default, world.settings.state.value.alarmDefaults.appearance)
+        assertEquals(listOf(world.other), world.settings.state.value.appearance.customPalettes)
+    }
+
+    @Test
+    fun savingWithoutChangesMovesNothing() {
+        val world = PaletteInUse()
+        val vm = PaletteEditorViewModel(world.settings, paletteId = world.nightRed.id, newName = "unused", users = world.users)
+        vm.save()
+        assertEquals(world.nightRed.id, world.alarm(1).paletteId)
+        assertEquals(0, world.alarms.updates)
+    }
+
+    @Test
+    fun saveAndDeleteHappenOnce() = runTest {
+        val world = PaletteInUse()
+        val vm = PaletteEditorViewModel(world.settings, paletteId = world.nightRed.id, newName = "unused", users = world.users)
+        val events = mutableListOf<PaletteEditorEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.toList(events) }
+        vm.setName("Night crimson")
+        vm.save()
+        vm.save()
+        assertEquals("one write", 1, world.settings.updates)
+        assertEquals(listOf(PaletteEditorEvent.SAVED), events)
+        assertTrue(vm.state.value.finishing)
+        assertFalse(vm.state.value.canSave)
+        assertFalse(vm.state.value.canDelete)
+
+        // A stray Delete after Save (or Save after Delete) changes nothing either.
+        vm.delete()
+        assertEquals(1, world.settings.updates)
+        assertEquals(listOf(PaletteEditorEvent.SAVED), events)
+
+        val other = PaletteInUse()
+        val deleting = PaletteEditorViewModel(other.settings, paletteId = other.nightRed.id, newName = "unused", users = other.users)
+        deleting.delete()
+        deleting.save()
+        assertFalse("the deleted palette is not added back", other.settings.state.value.appearance.customPalettes.any { it.name == "Night red" })
+        assertEquals(1, other.settings.updates)
     }
 
     @Test

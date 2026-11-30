@@ -1,23 +1,30 @@
 package io.github.tweeter042.alarmclock.feature.settings
 
 import androidx.compose.material3.Text
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
+import io.github.tweeter042.alarmclock.core.model.alarm.RingAppearance
 import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
 import io.github.tweeter042.alarmclock.core.model.engine.HealthStatus
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.ui.navigation.AppearanceRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.HandwritingModelsRoute
@@ -25,6 +32,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SettingsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SmartThingsRoute
+import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAlarmRepository
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeAppGraph
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeReliabilityChecker
 import io.github.tweeter042.alarmclock.feature.settings.testing.FakeSettingsRepository
@@ -150,6 +158,77 @@ class SettingsFlowTest {
         // Selected, it can be edited.
         compose.onNodeWithTag(SettingsTestTags.APPEARANCE).performScrollToNode(hasText("Edit palette", ignoreCase = true))
         compose.onNodeWithText("Edit palette", ignoreCase = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun aDoubleTapOnSaveClosesOnlyThePaletteEditor() {
+        val settings = FakeSettingsRepository(sampleSettings(ThemeId.BRUTAL))
+        val graph = FakeAppGraph(settings = settings)
+        launch(SettingsRoute, graph)
+        compose.onNodeWithText("Appearance").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).performScrollToNode(hasText("Create palette", ignoreCase = true))
+        compose.onNodeWithText("Create palette", ignoreCase = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performScrollToNode(hasText("Save palette", ignoreCase = true))
+
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("Save palette", ignoreCase = true).performClick()
+        compose.mainClock.advanceTimeBy(150)
+        // The editor is still there while it slides away; a second tap must not close Appearance too.
+        compose.onNodeWithText("Save palette", ignoreCase = true).assertIsNotEnabled().performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertDoesNotExist()
+        assertEquals(1, settings.state.value.appearance.customPalettes.size)
+    }
+
+    @Test
+    fun aDoubleTapOnBackLeavesOneScreen() {
+        val graph = FakeAppGraph(settings = FakeSettingsRepository(sampleSettings()))
+        launch(SettingsRoute, graph)
+        compose.onNodeWithText("Appearance").performClick()
+        compose.waitForIdle()
+
+        // Appearance's back arrow (the hub below is not composed now).
+        val appearanceBack = compose.onNodeWithContentDescription("Navigate up").fetchSemanticsNode().id
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithContentDescription("Navigate up").performClick()
+        compose.mainClock.advanceTimeBy(150)
+        // Appearance is still there while it slides away: a second tap on its arrow must not close the hub too.
+        compose.onNode(SemanticsMatcher("Appearance's back arrow") { it.id == appearanceBack }).performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(SettingsTestTags.HUB).assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertDoesNotExist()
+    }
+
+    @Test
+    fun editingAPaletteMovesTheAlarmsThatUseIt() {
+        val nightRed = CustomPalettes.startFrom(ThemeId.BRUTAL, null, "Night red")
+        val settings = FakeSettingsRepository(
+            sampleSettings(ThemeId.BRUTAL).let {
+                it.copy(appearance = it.appearance.copy(customPalettes = listOf(nightRed), paletteByTheme = mapOf(ThemeId.BRUTAL to nightRed.id)))
+            },
+        )
+        val alarms = FakeAlarmRepository(listOf(Alarm(id = 1, label = "Work", appearance = RingAppearance(ThemeId.BRUTAL, nightRed.id))))
+        val graph = FakeAppGraph(settings = settings, alarms = alarms)
+        launch(AppearanceRoute, graph)
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).performScrollToNode(hasText("Edit palette", ignoreCase = true))
+        compose.onNodeWithText("Edit palette", ignoreCase = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Night red").performTextReplacement("Night crimson")
+        compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performScrollToNode(hasText("Save palette", ignoreCase = true))
+        compose.onNodeWithText("Save palette", ignoreCase = true).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+        val crimson = settings.state.value.appearance.customPalettes.single()
+        assertEquals("Night crimson", crimson.name)
+        assertEquals("the alarm's own ring look follows", crimson.id, alarms.state.value.single().appearance.paletteId)
     }
 
     @Test

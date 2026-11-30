@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,13 +70,20 @@ import io.github.tweeter042.alarmclock.feature.settings.ui.SettingsScaffold
 import io.github.tweeter042.alarmclock.feature.settings.ui.rememberSheetCloser
 import io.github.tweeter042.alarmclock.core.designsystem.R as DsR
 
-/** Settings › Appearance › Create palette / Edit palette ([paletteId] blank = a new one). */
+/**
+ * Settings › Appearance › Create palette / Edit palette ([paletteId] blank = a new one).
+ * [onFinished] closes the editor once the palette was saved or deleted (it must close this screen
+ * only, also if called again); [onBack] is the back arrow.
+ */
 @Composable
-internal fun PaletteEditorRoute(paletteId: String, onBack: () -> Unit) {
+internal fun PaletteEditorRoute(paletteId: String, onBack: () -> Unit, onFinished: () -> Unit = onBack) {
     val newName = stringResource(R.string.settings_palette_default_name)
-    val vm = appViewModel(key = "palette:$paletteId") { g -> PaletteEditorViewModel(g.settings, paletteId, newName) }
+    val vm = appViewModel(key = "palette:$paletteId") { g ->
+        PaletteEditorViewModel(g.settings, paletteId, newName, PaletteUsers(g.alarms, g.calendarRules, g.locationAlarms))
+    }
     val state by vm.state.collectAsStateWithLifecycle()
-    LaunchedEffect(vm) { vm.events.collect { onBack() } }
+    val finished by rememberUpdatedState(onFinished)
+    LaunchedEffect(vm) { vm.events.collect { finished() } }
     if (!state.loaded) {
         LoadingState()
         return
@@ -186,6 +194,7 @@ internal fun PaletteEditorScreen(
                     AppButton(
                         text = stringResource(R.string.settings_palette_delete),
                         onClick = { confirmDelete = true },
+                        enabled = state.canDelete,
                         variant = AppButtonVariant.Danger,
                         leadingIcon = AppIcons.Delete,
                         modifier = Modifier.fillMaxWidth(),
@@ -213,7 +222,10 @@ internal fun PaletteEditorScreen(
             title = stringResource(R.string.settings_palette_delete_title, (state.original ?: draft).name),
             message = stringResource(R.string.settings_palette_delete_message),
             confirmLabel = stringResource(R.string.settings_palette_delete),
-            onConfirm = onDelete,
+            onConfirm = {
+                confirmDelete = false
+                onDelete()
+            },
             onDismiss = { confirmDelete = false },
             destructive = true,
             icon = AppIcons.Delete,
