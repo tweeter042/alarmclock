@@ -10,8 +10,12 @@ enum class FontPurpose { BODY, CLOCK }
 
 enum class FontOptionKind { THEME_DEFAULT, SYSTEM, BUNDLED, IMPORTED }
 
-/** A font the user imported (CustomFonts in core:designsystem). */
-data class ImportedFont(val id: String, val displayName: String, val sizeBytes: Long = 0L)
+/**
+ * A font the user imported (CustomFonts in core:designsystem). Without Thai letters
+ * ([supportsThai] false) its Thai text is set in the theme's Thai font
+ * (`FontFamilies.importedThaiFontId`).
+ */
+data class ImportedFont(val id: String, val displayName: String, val sizeBytes: Long = 0L, val supportsThai: Boolean = false)
 
 /** One row of the font picker. */
 data class FontOption(
@@ -39,7 +43,8 @@ object FontOptions {
     /**
      * The picker rows: the theme font and the system font first, then the catalog fonts for
      * [purpose] (sorted by name), then imported fonts. [category] null = all categories (imported
-     * fonts have no category and only appear under "All"); [thaiOnly] keeps fonts with Thai letters.
+     * fonts have no category and only appear under "All"); [thaiOnly] keeps fonts with Thai letters
+     * (imported ones too).
      */
     fun options(
         purpose: FontPurpose,
@@ -57,9 +62,10 @@ object FontOptions {
             .filter { !thaiOnly || it.supportsThai }
             .sortedBy { it.displayName.lowercase() }
             .map { FontOption(it.id, FontOptionKind.BUNDLED, it.displayName, it.category, it.supportsThai) }
-        val custom = if (category == null && !thaiOnly) {
-            imported.sortedBy { it.displayName.lowercase() }
-                .map { FontOption(it.id, FontOptionKind.IMPORTED, it.displayName, null, supportsThai = false) }
+        val custom = if (category == null) {
+            imported.filter { !thaiOnly || it.supportsThai }
+                .sortedBy { it.displayName.lowercase() }
+                .map { FontOption(it.id, FontOptionKind.IMPORTED, it.displayName, null, it.supportsThai) }
         } else {
             emptyList()
         }

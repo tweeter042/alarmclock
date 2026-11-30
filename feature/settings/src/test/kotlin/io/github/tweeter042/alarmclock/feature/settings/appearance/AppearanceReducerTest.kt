@@ -132,6 +132,20 @@ class AppearanceReducerTest {
 
         val thai = FontOptions.options(FontPurpose.CLOCK, imported, thaiOnly = true)
         assertTrue(thai.drop(2).all { it.supportsThai && it.kind == FontOptionKind.BUNDLED })
+        // An imported font with Thai letters is a Thai font too.
+        val withThai = imported + ImportedFont("custom:sarabun_copy.ttf", "Sarabun copy", supportsThai = true)
+        assertEquals(
+            listOf("custom:sarabun_copy.ttf"),
+            FontOptions.options(FontPurpose.BODY, withThai, thaiOnly = true).filter { it.kind == FontOptionKind.IMPORTED }.map { it.id },
+        )
+
+        // Fonts without Thai letters name the font that sets their Thai text.
+        val latinImport = all.single { it.id == "custom:alpha.ttf" }
+        assertEquals("Prompt", thaiFontNameFor(latinImport, themeDefault = "prompt"))
+        assertEquals("IBM Plex Sans Thai Looped", thaiFontNameFor(latinImport, themeDefault = "jetbrains_mono"))
+        assertEquals("IBM Plex Sans Thai", thaiFontNameFor(all.single { it.id == "inter" }, themeDefault = "prompt"))
+        assertEquals(null, thaiFontNameFor(all.single { it.id == "kanit" }, themeDefault = "prompt"))
+        assertEquals(null, thaiFontNameFor(FontOption("custom:t.ttf", FontOptionKind.IMPORTED, "T", null, supportsThai = true), "prompt"))
 
         assertTrue(FontOptions.categories(FontPurpose.CLOCK).isNotEmpty())
         assertEquals(FontOptionKind.IMPORTED, FontOptions.kindOf("custom:x.ttf"))

@@ -29,6 +29,8 @@ import android.graphics.fonts.FontStyle as PlatformFontStyle
  *
  * Latin-only families get a stylistically matching Thai partner font appended as a per-glyph
  * fallback (Typeface.CustomFallbackBuilder), so Thai text never drops to a random system font.
+ * Imported fonts get the theme's Thai font the same way ([importedThaiFontId]): letters the file
+ * lacks — Thai in a Latin-only font — come from it, in every weight the theme asks for.
  */
 object FontFamilies {
 
@@ -73,6 +75,19 @@ object FontFamilies {
     /** The bundled Thai partner family of a Latin-only font, or null. */
     fun thaiPartner(id: String): FontFamily? = thaiPartners[id]?.let { bundled(it) }
 
+    /** Thai font for imported fonts when the theme font has no Thai partner either. */
+    const val DEFAULT_THAI_FONT_ID: String = "noto_sans_thai"
+
+    /**
+     * The bundled family that sets Thai next to an imported font, in a theme (or font slot) whose
+     * default font is [themeDefaultId]: that font itself when it has Thai letters, else its Thai
+     * partner, else [DEFAULT_THAI_FONT_ID]. Shown in the font picker ("Thai: …").
+     */
+    fun importedThaiFontId(themeDefaultId: String): String = when {
+        FontCatalog.byId(themeDefaultId)?.supportsThai == true && isBundled(themeDefaultId) -> themeDefaultId
+        else -> thaiPartners[themeDefaultId]?.takeIf { isBundled(it) } ?: DEFAULT_THAI_FONT_ID
+    }
+
     private val cache = ConcurrentHashMap<String, FontFamily>()
 
     /** Ids of every bundled family (equals the FontCatalog ids). */
@@ -91,7 +106,7 @@ object FontFamilies {
     fun resolve(context: Context?, id: String, themeDefaultId: String): FontFamily = when {
         id == FontIds.SYSTEM -> FontFamily.Default
         id == FontIds.THEME_DEFAULT -> bundled(themeDefaultId) ?: FontFamily.Default
-        id.startsWith(FontIds.CUSTOM_PREFIX) -> custom(context, id) ?: resolve(context, FontIds.THEME_DEFAULT, themeDefaultId)
+        id.startsWith(FontIds.CUSTOM_PREFIX) -> custom(context, id, importedThaiFontId(themeDefaultId)) ?: resolve(context, FontIds.THEME_DEFAULT, themeDefaultId)
         else -> bundled(id) ?: resolve(context, FontIds.THEME_DEFAULT, themeDefaultId)
     }
 
@@ -120,16 +135,37 @@ object FontFamilies {
         return cache.putIfAbsent(id, family) ?: family
     }
 
-    private fun custom(context: Context?, id: String): FontFamily? {
+    /**
+     * An imported font with [thaiFontId]'s files as per-glyph fallback. The file has one weight;
+     * the family offers [IMPORTED_WEIGHTS] so bold text gets the bold Thai font (the imported
+     * glyphs are emboldened by the platform), and Thai letters the file has stay its own.
+     */
+    private fun custom(context: Context?, id: String, thaiFontId: String): FontFamily? {
         val file: File = CustomFonts.fileFor(context, id) ?: return null
         if (!file.exists()) return null
-        return cache.getOrPut(id) { FontFamily(Font(file, FontWeight.Normal)) }
+        val thai = BundledFontFiles.byFamily[thaiFontId].orEmpty().map { it.resId to it.weight }
+        // Keyed by the file too: a family must never point at another file of the same name.
+        return cache.getOrPut("$id$FILE_SEPARATOR${file.path}$PARTNER_SEPARATOR$thaiFontId") {
+            if (thai.isEmpty()) {
+                FontFamily(Font(file, FontWeight.Normal))
+            } else {
+                FontFamily(IMPORTED_WEIGHTS.map { ImportedPairedFont(file, FontWeight(it), thai) })
+            }
+        }
     }
 
     /** Forgets cached families (after a custom font was deleted or replaced). */
     fun invalidate(id: String) {
         cache.remove(id)
+        cache.keys.removeAll { it.startsWith("$id$FILE_SEPARATOR") }
+        ImportedTypefaceLoader.forget(id)
     }
+
+    private const val FILE_SEPARATOR = "|file="
+    private const val PARTNER_SEPARATOR = "|thai="
+
+    /** Weights an imported family offers (the usual UI weights; others resolve to the nearest). */
+    private val IMPORTED_WEIGHTS = listOf(300, 400, 500, 600, 700)
 
     /**
      * A bundled Latin font plus its Thai partner as per-glyph fallback, loaded synchronously like a
@@ -148,6 +184,67 @@ object FontFamilies {
         override fun hashCode(): Int = (resId * 31 + weight.hashCode()) * 31 + partner.hashCode()
 
         override fun toString(): String = "PairedFont(resId=$resId, weight=$weight)"
+    }
+
+    /**
+     * An imported font file plus a bundled Thai family ([thai]: resource id to weight) as
+     * per-glyph fallback, asked for at [weight].
+     */
+    private class ImportedPairedFont(
+        val file: File,
+        override val weight: FontWeight,
+        val thai: List<Pair<Int, Int>>,
+    ) : AndroidFont(FontLoadingStrategy.Blocking, ImportedTypefaceLoader, FontVariation.Settings()) {
+        override val style: FontStyle = FontStyle.Normal
+
+        override fun equals(other: Any?): Boolean =
+            other is ImportedPairedFont && other.file == file && other.weight == weight && other.thai == thai
+
+        override fun hashCode(): Int = (file.hashCode() * 31 + weight.hashCode()) * 31 + thai.hashCode()
+
+        override fun toString(): String = "ImportedPairedFont(file=${file.name}, weight=$weight)"
+    }
+
+    private object ImportedTypefaceLoader : AndroidFont.TypefaceLoader {
+        private data class Key(val path: String, val modified: Long, val weight: Int, val thai: List<Pair<Int, Int>>)
+
+        private val typefaces = ConcurrentHashMap<Key, Typeface>()
+
+        fun forget(id: String) {
+            val name = CustomFonts.fileNameOf(id) ?: return
+            typefaces.keys.removeAll { File(it.path).name == name }
+        }
+
+        override fun loadBlocking(context: Context, font: AndroidFont): Typeface? {
+            val imported = font as? ImportedPairedFont ?: return null
+            val key = Key(imported.file.path, imported.file.lastModified(), imported.weight.weight, imported.thai)
+            typefaces[key]?.let { return it }
+            return try {
+                build(context.resources, imported).also { typefaces[key] = it }
+            } catch (e: Exception) {
+                // The font alone (Thai from the system font) rather than no font at all.
+                Log.w(TAG, "Could not pair an imported font with its Thai font", e)
+                runCatching { Typeface.Builder(imported.file).build() }.getOrNull()
+            }
+        }
+
+        override suspend fun awaitLoad(context: Context, font: AndroidFont): Typeface? =
+            loadBlocking(context, font)
+
+        private fun build(res: Resources, font: ImportedPairedFont): Typeface {
+            // The file's own weight and slant (OS/2 table); the requested weight is the style below.
+            val own = PlatformFontFamily.Builder(PlatformFont.Builder(font.file).build()).build()
+            var thai: PlatformFontFamily.Builder? = null
+            for ((resId, weight) in font.thai) {
+                val f = PlatformFont.Builder(res, resId).setWeight(weight).build()
+                thai = thai?.apply { addFont(f) } ?: PlatformFontFamily.Builder(f)
+            }
+            return Typeface.CustomFallbackBuilder(own)
+                .apply { thai?.let { addCustomFallback(it.build()) } }
+                .setSystemFallback("sans-serif")
+                .setStyle(PlatformFontStyle(font.weight.weight, PlatformFontStyle.FONT_SLANT_UPRIGHT))
+                .build()
+        }
     }
 
     private object PairedTypefaceLoader : AndroidFont.TypefaceLoader {

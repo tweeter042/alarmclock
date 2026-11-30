@@ -40,11 +40,11 @@ internal class CustomFontStore(context: Context) : FontStore {
     private val app = context.applicationContext ?: context
 
     override suspend fun list(): List<ImportedFont> =
-        CustomFonts.list(app).map { ImportedFont(it.id, it.displayName, it.sizeBytes) }
+        CustomFonts.list(app).map { ImportedFont(it.id, it.displayName, it.sizeBytes, it.supportsThai) }
 
     override suspend fun import(uri: String): Result<ImportedFont> =
         CustomFonts.import(app, uri.toUri())
-            .map { ImportedFont(it.id, it.displayName, it.sizeBytes) }
+            .map { ImportedFont(it.id, it.displayName, it.sizeBytes, it.supportsThai) }
             .recoverCatching { error -> throw FontImportError(messageFor(error), error) }
 
     override suspend fun delete(id: String): Boolean = CustomFonts.delete(app, id)

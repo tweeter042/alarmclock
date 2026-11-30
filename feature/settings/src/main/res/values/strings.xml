@@ -469,6 +469,10 @@
     <string name="settings_font_all">All</string>
     <string name="settings_font_thai_filter">Thai letters</string>
     <string name="settings_font_thai_supported">Thai supported</string>
+    <!-- %1$s = the Thai font that shows Thai text for a font without Thai letters, e.g. "Prompt" -->
+    <string name="settings_font_thai_partner">Thai: %1$s</string>
+    <!-- Two details of a font, e.g. "Sans serif · Thai: IBM Plex Sans Thai" -->
+    <string name="settings_font_detail">%1$s · %2$s</string>
     <string name="settings_font_imported">Imported font</string>
     <string name="settings_font_sample_en" translatable="false">Good morning, it\'s 07:30</string>
     <string name="settings_font_sample_th" translatable="false">อรุณสวัสดิ์ ตื่นนอนได้แล้ว</string>

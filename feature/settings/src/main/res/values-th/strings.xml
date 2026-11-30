@@ -463,6 +463,10 @@
     <string name="settings_font_all">ทั้งหมด</string>
     <string name="settings_font_thai_filter">มีตัวอักษรไทย</string>
     <string name="settings_font_thai_supported">รองรับภาษาไทย</string>
+    <!-- %1$s = ฟอนต์ที่ใช้แสดงภาษาไทยแทนฟอนต์ที่ไม่มีตัวอักษรไทย เช่น "Prompt" -->
+    <string name="settings_font_thai_partner">ภาษาไทยใช้ %1$s</string>
+    <!-- รายละเอียดสองอย่างของฟอนต์ เช่น "ไม่มีเชิง · ภาษาไทยใช้ IBM Plex Sans Thai" -->
+    <string name="settings_font_detail">%1$s · %2$s</string>
     <string name="settings_font_imported">ฟอนต์ที่นำเข้า</string>
     <string name="settings_font_imported_title">ฟอนต์ของคุณ</string>
     <string name="settings_font_imported_none">ยังไม่ได้นำเข้าฟอนต์</string>

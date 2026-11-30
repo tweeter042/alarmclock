@@ -32,6 +32,11 @@ object CustomFonts {
         /** Human-readable name derived from the original file name. */
         val displayName: String,
         val sizeBytes: Long,
+        /**
+         * The file has Thai letters. Without them Thai text is set in the theme's Thai font
+         * ([FontFamilies.importedThaiFontId]).
+         */
+        val supportsThai: Boolean = false,
     )
 
     /** Why an import failed (map to a localized message in the UI). */
@@ -82,7 +87,7 @@ object CustomFonts {
                 if (!temp.renameTo(target)) {
                     temp.copyTo(target, overwrite = false)
                 }
-                CustomFont(idFor(target.name), target.name, displayName(target.name), copied)
+                CustomFont(idFor(target.name), target.name, displayName(target.name), copied, FontCoverage.supportsThai(target) == true)
             } finally {
                 temp.delete()
             }
@@ -94,7 +99,7 @@ object CustomFonts {
         directory(context).listFiles()
             .orEmpty()
             .filter { it.isFile && isSafeName(it.name) && (it.name.endsWith(".ttf") || it.name.endsWith(".otf")) }
-            .map { CustomFont(idFor(it.name), it.name, displayName(it.name), it.length()) }
+            .map { CustomFont(idFor(it.name), it.name, displayName(it.name), it.length(), FontCoverage.supportsThai(it) == true) }
             .sortedBy { it.displayName.lowercase(Locale.ROOT) }
     }
 

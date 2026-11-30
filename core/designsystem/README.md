@@ -147,6 +147,11 @@ it). Clocks need no font-scale wrapper; keep new face code in pixels too.
   (`FontFamilies.thaiPartners`) as per-glyph fallback.
 - `CustomFonts.import(context, uri)` / `list` / `delete` manage user .ttf/.otf files in
   `filesDir/fonts`. Map `CustomFonts.ImportException` to `ds_font_import_*` strings.
+  `CustomFont.supportsThai` tells from the file's own character map whether it has Thai letters
+  (`Paint.hasGlyph` cannot: it counts the system fallback). Imported fonts get the theme's Thai
+  font as per-glyph fallback in every weight, like the bundled Latin fonts:
+  `FontFamilies.importedThaiFontId(themeDefaultId)` — the theme font itself when it has Thai, else
+  its partner, else Noto Sans Thai; the font picker shows it ("Thai: …").
 
 ## Appearance gallery
 

@@ -54,6 +54,21 @@ internal fun themeDefaultFontId(themeId: ThemeId, purpose: FontPurpose): String 
     return if (purpose == FontPurpose.CLOCK) theme.defaultClockFontId else theme.defaultBodyFontId
 }
 
+/**
+ * The font that sets Thai text next to [option] when it has no Thai letters: a bundled Latin
+ * font's partner, or for an imported font the theme's Thai font ([themeDefault] is the theme's
+ * own font for the picker's purpose). Null when the font has Thai letters or needs no partner.
+ */
+internal fun thaiFontNameFor(option: FontOption, themeDefault: String): String? {
+    if (option.supportsThai) return null
+    val thaiId = when (option.kind) {
+        FontOptionKind.IMPORTED -> FontFamilies.importedThaiFontId(themeDefault)
+        FontOptionKind.BUNDLED -> FontFamilies.thaiPartners[option.id]
+        else -> null
+    }
+    return thaiId?.let { FontCatalog.byId(it)?.displayName }
+}
+
 /** The display name of a font setting ("Theme font", "System font", "Kanit", an imported font). */
 @Composable
 internal fun fontName(fontId: String, imported: List<ImportedFont>): String = when (FontOptions.kindOf(fontId)) {
@@ -129,11 +144,17 @@ private fun FontOptionRow(option: FontOption, purpose: FontPurpose, themeId: The
         FontOptionKind.SYSTEM -> stringResource(DsR.string.ds_font_system)
         else -> option.name.orEmpty()
     }
-    val detail = when (option.kind) {
+    val kind = when (option.kind) {
         FontOptionKind.THEME_DEFAULT -> FontCatalog.byId(themeDefault)?.displayName
         FontOptionKind.IMPORTED -> stringResource(R.string.settings_font_imported)
         FontOptionKind.BUNDLED -> option.category?.let { stringResource(it.labelRes()) }
         FontOptionKind.SYSTEM -> null
+    }
+    // Fonts without Thai letters say which font sets their Thai text.
+    val thai = thaiFontNameFor(option, themeDefault)?.let { stringResource(R.string.settings_font_thai_partner, it) }
+    val detail = when {
+        kind != null && thai != null -> stringResource(R.string.settings_font_detail, kind, thai)
+        else -> kind ?: thai
     }
     Row(
         modifier = Modifier
@@ -155,7 +176,7 @@ private fun FontOptionRow(option: FontOption, purpose: FontPurpose, themeId: The
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (option.kind == FontOptionKind.BUNDLED && option.supportsThai) {
+                if ((option.kind == FontOptionKind.BUNDLED || option.kind == FontOptionKind.IMPORTED) && option.supportsThai) {
                     Spacer(Modifier.width(tokens.spacing.sm))
                     StatusPill(stringResource(R.string.settings_font_thai_supported), StatusTone.NEUTRAL)
                 }

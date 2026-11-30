@@ -51,6 +51,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.preview.ThemePreviewCar
 import io.github.tweeter042.alarmclock.core.designsystem.preview.localizedDescription
 import io.github.tweeter042.alarmclock.core.designsystem.preview.localizedName
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
+import io.github.tweeter042.alarmclock.core.model.font.FontCatalog
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
 import io.github.tweeter042.alarmclock.core.model.theme.AppIconVariant
@@ -393,13 +394,21 @@ private fun ImportedFonts(state: AppearanceUiState, onImport: () -> Unit, onDele
         if (state.imported.isEmpty()) {
             HelpText(stringResource(R.string.settings_font_imported_none), Modifier.padding(vertical = AppTheme.spacing.sm))
         }
+        // Thai text of fonts without Thai letters comes from the theme's Thai font (text font slot).
+        val thaiFont = FontCatalog.byId(FontFamilies.importedThaiFontId(themeDefaultFontId(state.appearance.themeId, FontPurpose.BODY)))?.displayName
         state.imported.forEach { font ->
+            val size = stringResource(
+                R.string.settings_font_imported_size,
+                formatters.time.localize(android.text.format.Formatter.formatShortFileSize(LocalContext.current, font.sizeBytes)),
+            )
+            val thai = when {
+                font.supportsThai -> stringResource(R.string.settings_font_thai_supported)
+                thaiFont != null -> stringResource(R.string.settings_font_thai_partner, thaiFont)
+                else -> null
+            }
             AppListItem(
                 headline = font.displayName,
-                supporting = stringResource(
-                    R.string.settings_font_imported_size,
-                    formatters.time.localize(android.text.format.Formatter.formatShortFileSize(LocalContext.current, font.sizeBytes)),
-                ),
+                supporting = if (thai == null) size else stringResource(R.string.settings_font_detail, size, thai),
                 leadingIcon = AppIcons.Font,
                 trailing = {
                     AppIconButton(
