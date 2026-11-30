@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 
 /** Plain JVM tests of the pickers' pure logic. */
 class PickerLogicTest {
@@ -116,6 +117,35 @@ class PickerLogicTest {
         val withOldInitial = DateBounds.of(min = today, max = today.plusYears(1), initial = LocalDate.of(2020, 1, 1), today = today)
         assertEquals(2020..2027, withOldInitial.years)
         assertEquals(today.plusYears(1), withOldInitial.clamp(today.plusYears(3)))
+    }
+
+    @Test
+    fun theShownMonthAlwaysHasADayThatCanBeChosen() {
+        val today = LocalDate.of(2026, 11, 30)
+        val bounds = DateBounds.of(min = today, max = null, initial = LocalDate.of(2025, 5, 15), today = today)
+        assertEquals(YearMonth.of(2026, 11), bounds.firstMonth)
+        assertEquals(YearMonth.of(2100, 12), bounds.lastMonth)
+        // A passed date, a year pick before the first month, last year's date: the first month.
+        assertEquals(LocalDate.of(2026, 11, 1), bounds.firstDayOfShownMonth(LocalDate.of(2026, 10, 15)))
+        assertEquals(YearMonth.of(2026, 11), bounds.clampMonth(YearMonth.of(2026, 2)))
+        assertEquals(YearMonth.of(2026, 11), bounds.clampMonth(YearMonth.of(2025, 5)))
+        assertEquals(YearMonth.of(2027, 2), bounds.clampMonth(YearMonth.of(2027, 2)))
+        assertNull(bounds.previousMonth(YearMonth.of(2026, 11)))
+        assertEquals(YearMonth.of(2026, 12), bounds.nextMonth(YearMonth.of(2026, 11)))
+        assertEquals(YearMonth.of(2026, 11), bounds.previousMonth(YearMonth.of(2026, 12)))
+
+        val capped = DateBounds.of(min = null, max = LocalDate.of(2027, 3, 15), initial = null, today = today)
+        assertEquals(YearMonth.of(1900, 1), capped.firstMonth)
+        assertEquals(YearMonth.of(2027, 3), capped.clampMonth(YearMonth.of(2027, 11)))
+        assertNull(capped.nextMonth(YearMonth.of(2027, 3)))
+        assertNull("not before the year range", capped.previousMonth(YearMonth.of(1900, 1)))
+
+        // No day to choose at all (min after max): still a month of the year range, no way on.
+        val empty = DateBounds.of(min = LocalDate.of(2030, 1, 1), max = LocalDate.of(2029, 1, 1), initial = null, today = today)
+        assertTrue(empty.clampMonth(YearMonth.of(2026, 11)).year in empty.years)
+        assertTrue(empty.clampMonth(YearMonth.of(2031, 1)).year in empty.years)
+        assertNull(empty.nextMonth(YearMonth.of(2026, 11)))
+        assertNull(empty.previousMonth(YearMonth.of(2026, 11)))
     }
 
     @Test

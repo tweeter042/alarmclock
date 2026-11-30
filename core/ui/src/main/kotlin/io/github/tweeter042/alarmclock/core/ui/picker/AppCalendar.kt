@@ -60,19 +60,27 @@ import java.time.YearMonth
  * day numbers their numerals, the week starts on their first day. Material's own calendar labels
  * its year list with Gregorian years and offers no way to change that.
  *
- * Tapping the month title switches to the year list; choosing a year goes back to its month.
+ * Tapping the month title switches to the year list; choosing a year goes back to its month (the
+ * nearest month of that year with a day that can be chosen).
+ *
+ * Only months with a day that can be chosen are shown ([DateBounds.clampMonth]): the state's own
+ * month is brought into range, so neither a passed initial date nor a year pick can leave the user
+ * on a month of disabled days with both arrows off.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppCalendar(state: DatePickerState, formatters: UiFormatters, modifier: Modifier = Modifier) {
     var choosingYear by rememberSaveable { mutableStateOf(false) }
-    val shown = remember(state.displayedMonthMillis) { YearMonth.from(utcMillisToDate(state.displayedMonthMillis)) }
+    val bounds = remember(state.selectableDates, state.yearRange) {
+        (state.selectableDates as? BoundedSelectableDates)?.bounds ?: DateBounds(min = null, max = null, years = state.yearRange)
+    }
+    val shown = remember(state.displayedMonthMillis, bounds) { bounds.clampMonth(YearMonth.from(utcMillisToDate(state.displayedMonthMillis))) }
     val zone = rememberZone()
     val clock = LocalUiClock.current
     val today = remember(zone, clock) { Instant.ofEpochMilli(clock.now()).atZone(zone).toLocalDate() }
     val years = remember(state.yearRange, state.selectableDates) { state.yearRange.filter(state.selectableDates::isSelectableYear) }
     fun show(month: YearMonth) {
-        state.displayedMonthMillis = month.atDay(1).toUtcMillis()
+        state.displayedMonthMillis = bounds.clampMonth(month).atDay(1).toUtcMillis()
     }
 
     Column(modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.md)) {
@@ -81,8 +89,8 @@ internal fun AppCalendar(state: DatePickerState, formatters: UiFormatters, modif
             choosingYear = choosingYear,
             onTitle = { choosingYear = !choosingYear },
             // A neighbouring month is offered when it has a day that can be chosen.
-            previous = shown.minusMonths(1).takeIf { it.year in years && state.selectableDates.isSelectableDate(it.atEndOfMonth().toUtcMillis()) },
-            next = shown.plusMonths(1).takeIf { it.year in years && state.selectableDates.isSelectableDate(it.atDay(1).toUtcMillis()) },
+            previous = bounds.previousMonth(shown),
+            next = bounds.nextMonth(shown),
             onShow = ::show,
         )
         if (choosingYear) {

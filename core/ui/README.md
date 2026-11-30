@@ -68,7 +68,11 @@ f.days.short(1) / narrow(1) / long(1)   // "Mon" / "M" / "Monday"; f.days.week =
   the design system (`picker/AppCalendar`) on Material's `DatePickerState`: the headline, the
   month title and the year list (tap the month title) in the user's year style (Buddhist years),
   Thai numerals and first day of the week. Material's own calendar was dropped because its year
-  list can only show Gregorian years.
+  list can only show Gregorian years. The calendar only shows months with a day that can be
+  chosen: it opens on `initialDate`'s month brought into `minDate..maxDate` (a one-time alarm
+  whose date has passed opens on this month), a year from the year list keeps the month when it
+  can and otherwise takes the nearest allowed one, and `initialDate` is preselected only when it is
+  allowed (a passed date cannot be confirmed again).
 
 Sheets call exactly one of `onConfirm` / `onDismiss`, after they have closed.
 

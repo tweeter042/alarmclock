@@ -32,11 +32,13 @@ import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.ui.R
 import io.github.tweeter042.alarmclock.core.ui.format.UiFormatters
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
+import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.core.ui.time.rememberZone
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneOffset
 import java.util.Locale
 
@@ -118,13 +120,19 @@ internal fun DatePickerSheetContent(
 /**
  * A [DatePickerState] in the user's language, numerals and first day of the week, limited to
  * [minDate]..[maxDate]. The selection survives configuration changes.
+ *
+ * It opens on the month of [initialDate] (else today) brought into the allowed range, so the
+ * calendar always shows a month with a day that can be chosen: a one-time alarm whose date has
+ * passed opens on this month, with today choosable. [initialDate] is selected only when it is
+ * allowed; a passed date is not, so it cannot be confirmed again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberAppDatePickerState(initialDate: LocalDate?, minDate: LocalDate? = null, maxDate: LocalDate? = null): DatePickerState {
     val formatters = rememberUiFormatters()
     val zone = rememberZone()
-    val today = remember(zone) { LocalDate.now(zone) }
+    val clock = LocalUiClock.current
+    val today = remember(zone, clock) { Instant.ofEpochMilli(clock.now()).atZone(zone).toLocalDate() }
     val locale = remember(formatters) { calendarLocale(formatters) }
     val bounds = remember(minDate, maxDate, initialDate, today) { DateBounds.of(minDate, maxDate, initialDate, today) }
     val selectable = remember(bounds) { BoundedSelectableDates(bounds) }
@@ -134,8 +142,8 @@ fun rememberAppDatePickerState(initialDate: LocalDate?, minDate: LocalDate? = nu
             restore = { saved ->
                 DatePickerState(
                     locale = locale,
-                    initialSelectedDateMillis = saved[0],
-                    initialDisplayedMonthMillis = saved[1],
+                    initialSelectedDateMillis = saved[0]?.takeIf { bounds.contains(utcMillisToDate(it)) },
+                    initialDisplayedMonthMillis = (saved[1]?.let(::utcMillisToDate) ?: today).let(bounds::firstDayOfShownMonth).toUtcMillis(),
                     yearRange = bounds.years,
                     initialDisplayMode = DisplayMode.Picker,
                     selectableDates = selectable,
@@ -144,11 +152,10 @@ fun rememberAppDatePickerState(initialDate: LocalDate?, minDate: LocalDate? = nu
         )
     }
     return rememberSaveable(locale, bounds, saver = saver) {
-        val initialMillis = initialDate?.toUtcMillis()
         DatePickerState(
             locale = locale,
-            initialSelectedDateMillis = initialMillis,
-            initialDisplayedMonthMillis = initialMillis ?: (bounds.clamp(today)).toUtcMillis(),
+            initialSelectedDateMillis = initialDate?.takeIf(bounds::contains)?.toUtcMillis(),
+            initialDisplayedMonthMillis = bounds.firstDayOfShownMonth(initialDate ?: today).toUtcMillis(),
             yearRange = bounds.years,
             initialDisplayMode = DisplayMode.Picker,
             selectableDates = selectable,
@@ -160,7 +167,14 @@ fun rememberAppDatePickerState(initialDate: LocalDate?, minDate: LocalDate? = nu
 @OptIn(ExperimentalMaterial3Api::class)
 fun DatePickerState.selectedDate(): LocalDate? = selectedDateMillis?.let(::utcMillisToDate)
 
-/** Allowed range of a date picker. Pure and unit tested. */
+/**
+ * Allowed range of a date picker. Pure and unit tested.
+ *
+ * The calendar shows only months from [firstMonth] to [lastMonth], each of which has a day that can
+ * be chosen (the range is one stretch of days), so checking the neighbouring month is enough for the
+ * previous / next buttons ([previousMonth], [nextMonth]) and nothing can leave the user on a month
+ * without a choosable day and both buttons off.
+ */
 @Immutable
 internal data class DateBounds(val min: LocalDate?, val max: LocalDate?, val years: IntRange) {
     fun contains(date: LocalDate): Boolean = (min == null || !date.isBefore(min)) && (max == null || !date.isAfter(max))
@@ -170,6 +184,37 @@ internal data class DateBounds(val min: LocalDate?, val max: LocalDate?, val yea
         max != null && date.isAfter(max) -> max
         else -> date
     }
+
+    /** The first month with a day that can be chosen (not before [years], which the picker requires). */
+    val firstMonth: YearMonth
+        get() = maxOf(min?.let(YearMonth::from) ?: yearsStart, yearsStart)
+
+    /** The last month with a day that can be chosen (not after [years]). */
+    val lastMonth: YearMonth
+        get() = minOf(max?.let(YearMonth::from) ?: yearsEnd, yearsEnd)
+
+    private val yearsStart: YearMonth get() = YearMonth.of(years.first, 1)
+    private val yearsEnd: YearMonth get() = YearMonth.of(years.last, 12)
+
+    /**
+     * [month] brought into [firstMonth]..[lastMonth]; always a month of [years] (with no day to
+     * choose at all, [min] after [max], only that).
+     */
+    fun clampMonth(month: YearMonth): YearMonth {
+        val inYears = month.coerceIn(yearsStart, yearsEnd)
+        val first = firstMonth
+        val last = lastMonth
+        return if (first <= last) inYears.coerceIn(first, last) else inYears
+    }
+
+    /** The month before [month], if it has a day that can be chosen. */
+    fun previousMonth(month: YearMonth): YearMonth? = month.minusMonths(1).takeIf { it >= firstMonth && it <= lastMonth }
+
+    /** The month after [month], if it has a day that can be chosen. */
+    fun nextMonth(month: YearMonth): YearMonth? = month.plusMonths(1).takeIf { it >= firstMonth && it <= lastMonth }
+
+    /** The first day of the month the calendar shows for [date] (its month, brought into range). */
+    fun firstDayOfShownMonth(date: LocalDate): LocalDate = clampMonth(YearMonth.from(date)).atDay(1)
 
     companion object {
         /** Same as Material's `DatePickerDefaults.YearRange`. */
@@ -184,8 +229,9 @@ internal data class DateBounds(val min: LocalDate?, val max: LocalDate?, val yea
     }
 }
 
+/** The days of [bounds]; [AppCalendar] reads the bounds to keep its month in range. */
 @OptIn(ExperimentalMaterial3Api::class)
-private class BoundedSelectableDates(private val bounds: DateBounds) : SelectableDates {
+internal class BoundedSelectableDates(val bounds: DateBounds) : SelectableDates {
     override fun isSelectableDate(utcTimeMillis: Long): Boolean = bounds.contains(utcMillisToDate(utcTimeMillis))
 
     override fun isSelectableYear(year: Int): Boolean = year in bounds.years &&
