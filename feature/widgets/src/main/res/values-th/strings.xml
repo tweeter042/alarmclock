@@ -9,7 +9,7 @@
     <string name="widget_toggles_description">เปิดหรือปิดการปลุกได้สูงสุด 6 รายการ</string>
     <string name="widget_nap_name">งีบ</string>
     <string name="widget_nap_description">เริ่มงีบ 10, 20 หรือ 30 นาที</string>
-    <string name="widget_timers_name">ตัวจับเวลาที่บันทึกไว้</string>
+    <string name="widget_timers_name">ตัวจับเวลาด่วน</string>
     <string name="widget_timers_description">เริ่มตัวจับเวลาที่บันทึกไว้ได้ในแตะเดียว</string>
 
     <!-- วิดเจ็ตปลุกครั้งถัดไป -->
@@ -53,9 +53,9 @@
     <string name="widget_timers_title">ตัวจับเวลา</string>
     <string name="widget_open_timers_cd">เปิดตัวจับเวลา</string>
     <plurals name="widget_timers_more">
-        <item quantity="other">+อีก %d</item>
+        <item quantity="other">อีก %d ตัว</item>
     </plurals>
-    <string name="widget_timers_empty">ยังไม่มีตัวจับเวลาที่บันทึกไว้ เพิ่มได้ที่แท็บตัวจับเวลา</string>
+    <string name="widget_timers_empty">ยังไม่มีตัวจับเวลาด่วน เพิ่มได้ที่แท็บตัวจับเวลา</string>
     <!-- %1$s = "ชงชา, 3 นาที" -->
     <string name="widget_timer_start_cd">เริ่มจับเวลา: %1$s</string>
     <string name="widget_timer_ringing">หมดเวลา</string>

@@ -3,7 +3,7 @@
     <string name="app_name">นาฬิกาปลุก</string>
 
     <!-- แถบนำทางด้านล่าง -->
-    <string name="app_nav_alarms">ปลุก</string>
+    <string name="app_nav_alarms">การปลุก</string>
     <string name="app_nav_world_clock">นาฬิกาโลก</string>
     <string name="app_nav_timer">ตัวจับเวลา</string>
     <string name="app_nav_stopwatch">นาฬิกาจับเวลา</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ทั่วไป -->
-    <string name="settings_done">เสร็จ</string>
+    <string name="settings_done">เสร็จสิ้น</string>
     <string name="settings_off">ปิด</string>
     <string name="settings_expand">แสดงรายละเอียด</string>
     <string name="settings_collapse">ซ่อนรายละเอียด</string>
@@ -160,7 +160,7 @@
 
     <string name="settings_health_watch_title">Galaxy Watch</string>
     <string name="settings_health_watch_ok">นาฬิกาของคุณเชื่อมต่ออยู่</string>
-    <string name="settings_health_watch_problem">ไม่พบนาฬิกาที่ติดตั้งนาฬิกาปลุกไว้</string>
+    <string name="settings_health_watch_problem">ไม่พบนาฬิกาที่ติดตั้งแอปนาฬิกาปลุกไว้</string>
     <string name="settings_health_watch_why">ไม่บังคับ ถ้าติดตั้งแอปบนนาฬิกา การปลุกจะสั่นที่ข้อมือด้วย และกดเลื่อนหรือปิดปลุกจากนาฬิกาได้</string>
 
     <string name="settings_health_smartthings_title">SmartThings</string>
@@ -280,7 +280,7 @@
     <string name="settings_samsung_watch_why">ไม่บังคับ ถ้ามีนาฬิกาปลุกบน Galaxy Watch การปลุกจะสั่นที่ข้อมือด้วย และกดเลื่อนหรือปิดปลุกจากนาฬิกาได้ แม้โทรศัพท์จะวางอยู่อีกฝั่งของห้อง</string>
     <string-array name="settings_samsung_watch_steps">
         <item>แตะ การตั้งค่านาฬิกา เพื่อดูว่านาฬิกาเชื่อมต่ออยู่หรือไม่</item>
-        <item>ถ้ายังไม่ได้ติดตั้งนาฬิกาปลุกบนนาฬิกา ดูวิธีติดตั้งได้ในหน้าการตั้งค่านาฬิกา</item>
+        <item>ถ้ายังไม่ได้ติดตั้งแอปนาฬิกาปลุกบนนาฬิกา ดูวิธีติดตั้งได้ในหน้าการตั้งค่านาฬิกา</item>
         <item>ให้นาฬิกาเชื่อมต่อกับโทรศัพท์เครื่องนี้ไว้ในแอป Galaxy Wearable</item>
     </string-array>
     <string name="settings_samsung_auto_blocker_title">การอัปเดตแอป</string>
@@ -701,7 +701,7 @@
     <!-- %1$s = อุณหภูมิ, %2$s = สภาพอากาศ, %3$s = สถานที่ -->
     <string name="settings_integrations_weather_now_place">%1$s · %2$s · %3$s</string>
     <string name="settings_integrations_holidays">วันหยุดนักขัตฤกษ์</string>
-    <string name="settings_integrations_holidays_thai">วันหยุดราชการไทย</string>
+    <string name="settings_integrations_holidays_thai">วันหยุดนักขัตฤกษ์ไทย</string>
     <plurals name="settings_integrations_holiday_calendars">
         <item quantity="other">ปฏิทิน %1$s รายการ</item>
     </plurals>
@@ -764,7 +764,7 @@
     <string name="settings_changelog_version">เวอร์ชัน %1$s</string>
     <!-- %1$s = วันที่ -->
     <string name="settings_changelog_released">เผยแพร่เมื่อ %1$s</string>
-    <string name="settings_changelog_current">ที่ติดตั้งอยู่</string>
+    <string name="settings_changelog_current">ติดตั้งอยู่</string>
     <string name="settings_changelog_new">ใหม่</string>
     <string name="settings_changelog_improved">ปรับปรุง</string>
     <string name="settings_changelog_fixed">แก้ไข</string>

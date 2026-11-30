@@ -124,7 +124,7 @@ class NotificationTextTest {
         assertEquals("กำลังดัง · ๐๖:๓๐", notification.text())
         assertEquals(listOf("เลื่อนปลุก", "ปิดปลุก"), notification.actions.map { it.title.toString() })
         val guard = notifier.guard(null, settings)
-        assertEquals("ตัวป้องกันการปลุกทำงานอยู่", guard.title())
+        assertEquals("ตัวเฝ้าการปลุกทำงานอยู่", guard.title())
         assertEquals("ยังไม่ได้ตั้งปลุก", guard.text())
     }
 }
