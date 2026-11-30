@@ -57,7 +57,7 @@ class SmartThingsHealthTest {
 
     private class FakeSmartHome(
         private val configured: suspend () -> Boolean = { true },
-        private val connection: suspend () -> Result<Unit> = { Result.success(Unit) },
+        private val testResult: suspend () -> Result<Unit> = { Result.success(Unit) },
     ) : SmartHomeController {
         var setupReads = 0
         var connectionTests = 0
@@ -69,7 +69,7 @@ class SmartThingsHealthTest {
 
         override suspend fun testConnection(): Result<Unit> {
             connectionTests++
-            return connection()
+            return testResult()
         }
 
         override suspend fun devices(): Result<List<SmartDevice>> = Result.success(emptyList())
@@ -145,13 +145,13 @@ class SmartThingsHealthTest {
     fun credentialsSmartThingsNoLongerAcceptsAreAnError() {
         // The morning after a personal token expired: the lights stay off, the check says why.
         smartThings(SmartThingsSettings(enabled = true))
-        val expired = check(FakeSmartHome(connection = { Result.failure(Rejected()) }))
+        val expired = check(FakeSmartHome(testResult = { Result.failure(Rejected()) }))
         assertEquals(HealthStatus.ERROR, expired.status)
         assertEquals("SmartThings UNAUTHORIZED (HTTP 401); mode=PERSONAL_TOKEN", expired.detail)
 
         // A refused OAuth renewal, with the access token's expiry in the detail.
         smartThings(SmartThingsSettings(enabled = true, authMode = SmartThingsAuthMode.OAUTH, accessTokenExpiresAt = 1_800_000_000_000L))
-        val signIn = check(FakeSmartHome(connection = { Result.failure(Rejected()) }))
+        val signIn = check(FakeSmartHome(testResult = { Result.failure(Rejected()) }))
         assertEquals(HealthStatus.ERROR, signIn.status)
         assertTrue(signIn.detail.orEmpty(), signIn.detail.orEmpty().endsWith("mode=OAUTH expiresAt=1800000000000"))
     }
@@ -160,12 +160,12 @@ class SmartThingsHealthTest {
     fun aConnectionThatMayRecoverIsAWarning() {
         smartThings(SmartThingsSettings(enabled = true))
 
-        val offline = check(FakeSmartHome(connection = { Result.failure(IOException("offline")) }))
+        val offline = check(FakeSmartHome(testResult = { Result.failure(IOException("offline")) }))
         assertEquals(HealthStatus.WARNING, offline.status)
         assertEquals("offline; mode=PERSONAL_TOKEN", offline.detail)
 
         // A controller that throws instead of returning a failure costs only this item.
-        val broken = check(FakeSmartHome(connection = { throw IllegalStateException("bug") }))
+        val broken = check(FakeSmartHome(testResult = { throw IllegalStateException("bug") }))
         assertEquals(HealthStatus.WARNING, broken.status)
         assertEquals("check failed; mode=PERSONAL_TOKEN", broken.detail)
     }
@@ -177,7 +177,7 @@ class SmartThingsHealthTest {
         smartThings(SmartThingsSettings(enabled = true))
         val asked = CompletableDeferred<Unit>()
         val smartHome = FakeSmartHome(
-            connection = {
+            testResult = {
                 asked.complete(Unit)
                 Result.success(Unit)
             },
