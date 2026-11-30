@@ -158,6 +158,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   feature:sleep calls it at bedtime.
 - `BedtimeSettings.fallAsleepMinutes = 15` (0–60, `validFallAsleepMinutes`), backed up with the
   settings.
+- Smart wake uses the Galaxy Watch only: an enabled `SmartWakeConfig` always means the watch.
+  `SmartWakeSource.PHONE` is no longer offered and stays only so that alarms and backups saved
+  with it still decode (treated like `WATCH`; the editor saves `WATCH`).
 - User palettes: `AppearanceSettings.customPalettes = emptyList()` of `CustomPalette` (theme, name,
   `PaletteKeyColors` for light and dark; core:model `theme/CustomPalettes.kt`). A user palette's id
   (`custom:…`) carries the palette, so `ThemeCatalog.palette(themeId, paletteId)` resolves it in
@@ -260,10 +263,14 @@ with the other device away), publishes them after every change and shows the oth
 screen ("On phone" / "On watch"), counting down from their wall-clock end — "Not connected" while
 the owner is out of reach or a running one is a minute past its end without news. Requests
 (pause, resume, +1 min, reset, delete, stop) go to the owner, which applies them like its own
-buttons (engine scheduling, notifications, rings) and publishes the result. A timer that is up
-rings on its owner only; the other device shows it ringing with Stop and +1 min (the watch with
-one notification and one vibration). The stopwatch is one for both: last writer wins by
-`updatedAt`, ties go to the phone. Watch sync off (Settings › Galaxy Watch) turns all of it off.
+buttons (engine scheduling, notifications, rings) and publishes the result. The watch sends no
+reset: it lists only the phone's running, paused and ringing timers, so a reset one would vanish.
+A timer that is up rings on its owner only; the other device shows it ringing with Stop and "+1
+min" (the watch with one notification and one vibration). Exception: with WATCH_ONLY as the alarm
+defaults' watch mode, the watch rings a phone timer and the phone starts silent, as for a
+WATCH_ONLY alarm (§6; `WearRingPayload.ringsOnWatch()`). The stopwatch is one for both: last
+writer wins by `updatedAt`, ties go to the phone. Watch sync off (Settings › Integrations ›
+Galaxy Watch › *Sync with the watch*) turns all of it off.
 
 ## 5. Engineering conventions
 
