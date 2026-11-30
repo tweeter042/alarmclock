@@ -70,9 +70,10 @@ import io.github.tweeter042.alarmclock.whatsnew.WhatsNewHost
  *
  * While an alarm or timer needs its ring screen (`RingScreens.wantsScreen`: ringing, a mission,
  * the "Are you awake?" prompt; not a snoozed ring), a "Ringing · <label or time> — Open" banner
- * sits above the bottom bar on every screen and opens the ring screen: RingActivity is not in
- * Recents, so after Home the banner (and the ring notification) is the way back. It follows
- * `engine.activeRing` and goes away when the ring ends; a failing engine shows no banner.
+ * is shown on every screen, above the bottom bar (at the bottom edge of screens without it), and
+ * opens the ring screen: RingActivity is not in Recents, so after Home the banner (and the ring
+ * notification) is the way back. It follows `engine.activeRing` and goes away when the ring ends;
+ * a failing engine shows no banner.
  *
  * Onboarding gate: the start destination is [OnboardingRoute] until
  * `settings.onboardingCompleted`; when that becomes true the start destination switches to
