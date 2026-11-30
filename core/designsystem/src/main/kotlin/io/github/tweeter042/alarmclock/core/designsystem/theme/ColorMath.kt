@@ -28,19 +28,24 @@ object ColorContrast {
 
     /**
      * Returns [preferred] if it reaches [minRatio] on [background]; otherwise moves it towards
-     * black or white (whichever helps) until it does. Keeps the hue as long as possible.
+     * black or white — whichever contrasts more with [background] — until it does. Keeps the hue
+     * as long as possible. If even that end cannot reach [minRatio], the better of [preferred] and
+     * the end is returned, never a colour with less contrast than [preferred].
      */
     fun ensure(preferred: Color, background: Color, minRatio: Float = 4.5f): Color {
-        if (ratio(preferred, background) >= minRatio) return preferred
-        val target = if (background.luminance() > 0.4f) Color.Black else Color.White
+        val start = ratio(preferred, background)
+        if (start >= minRatio) return preferred
+        // Not a fixed luminance threshold: on a mid-tone (luminance about 0.18..0.4, e.g. the Game
+        // Boy palette's green) black contrasts more than white.
+        val target = if (ratio(Color.Black, background) >= ratio(Color.White, background)) Color.Black else Color.White
         var t = 0f
-        var candidate = preferred
+        var candidate: Color
         while (t < 1f) {
             t += 0.05f
             candidate = lerp(preferred, target, t.coerceAtMost(1f))
             if (ratio(candidate, background) >= minRatio) return candidate
         }
-        return target
+        return if (ratio(target, background) > start) target else preferred
     }
 }
 
