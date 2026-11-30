@@ -32,7 +32,11 @@ import java.util.TimeZone
 
 private const val OUT = "build/screenshots-out"
 
-/** The shell's "Ringing · … — Open" banner above the bottom bar, and at the bottom of a pushed screen. */
+/**
+ * The shell's "Ringing · … — Open" banner above the bottom bar, and at the bottom of a pushed screen.
+ * Paper (0.12 em) and Analog (0.1 em) track their labels widely: in Thai the banner's texts must
+ * still come out without letter spacing, at 100 % and 200 % text.
+ */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], application = TestApplication::class, qualifiers = "w411dp-h891dp-xxhdpi")
@@ -41,7 +45,8 @@ class RingingBannerScreenshotTest(private val themeId: ThemeId) {
     companion object {
         @JvmStatic
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun themes(): List<Array<Any>> = listOf(ThemeId.MINIMAL, ThemeId.BRUTAL, ThemeId.NEON).map { arrayOf(it) }
+        fun themes(): List<Array<Any>> =
+            listOf(ThemeId.MINIMAL, ThemeId.BRUTAL, ThemeId.NEON, ThemeId.PAPER, ThemeId.ANALOG).map { arrayOf(it) }
     }
 
     private val slug = themeId.name.lowercase(Locale.ROOT)
@@ -84,6 +89,14 @@ class RingingBannerScreenshotTest(private val themeId: ThemeId) {
         // A screen without the bottom bar: the banner is the bottom edge.
         captureRoboImage("$OUT/shell_ringing_pushed_$slug.png") {
             AlarmClockAppRoot(graph("")) { AppShell(pendingDestination = SettingsRoute, onPendingHandled = {}) }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "+th")
+    fun bannerThai() {
+        captureRoboImage("$OUT/shell_ringing_th_$slug.png") {
+            AlarmClockAppRoot(graph("ประชุมทีมตอนเช้า", AppLanguage.THAI)) { AppShell(pendingDestination = null, onPendingHandled = {}) }
         }
     }
 

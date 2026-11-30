@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tweeter042.alarmclock.R
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCard
 import io.github.tweeter042.alarmclock.core.designsystem.component.AppCardVariant
+import io.github.tweeter042.alarmclock.core.designsystem.component.forText
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.model.AppGraph
@@ -142,15 +143,18 @@ internal fun RingingBanner(state: RingingBannerState, onOpen: () -> Unit, modifi
         ) {
             BannerIcon(icon)
             Spacer(Modifier.width(tokens.spacing.md))
+            // Thai is never letter-spaced (forText): Paper and Analog track their labels widely.
+            val text = stringResource(R.string.app_ring_banner_text, title, what)
             Text(
-                text = stringResource(R.string.app_ring_banner_text, title, what),
-                style = tokens.typography.titleSmall,
+                text = text,
+                style = tokens.typography.titleSmall.forText(text),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(tokens.spacing.sm))
-            Text(stringResource(R.string.app_ring_banner_open), style = tokens.typography.labelLarge, maxLines = 1)
+            val open = stringResource(R.string.app_ring_banner_open)
+            Text(open, style = tokens.typography.labelLarge.forText(open), maxLines = 1)
             BannerIcon(AppIcons.ChevronRight, Modifier.padding(start = tokens.spacing.xxs))
         }
     }
