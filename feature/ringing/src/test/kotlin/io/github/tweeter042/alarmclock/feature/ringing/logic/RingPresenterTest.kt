@@ -18,6 +18,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.model.settings.TemperatureUnit
 import io.github.tweeter042.alarmclock.core.model.settings.WeatherSettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.feature.ringing.RingScreens
 import io.github.tweeter042.alarmclock.feature.ringing.support.Samples
 import io.github.tweeter042.alarmclock.feature.ringing.support.Samples.MINUTE
 import io.github.tweeter042.alarmclock.feature.ringing.support.Samples.NOW
@@ -491,5 +492,15 @@ class RingPresenterTest {
         assertFalse(Samples.ring(state = RingState.AWAKE_CHECK).isSounding)
         assertFalse(Samples.ring(state = RingState.SNOOZED).isSounding)
         assertFalse(Samples.ring(state = RingState.FINISHED).isSounding)
+    }
+
+    @Test
+    fun `the public rule for the app's Ringing banner is the screen's own`() {
+        RingState.entries.forEach { state ->
+            listOf(false, true).forEach { prompt ->
+                val ring = Samples.ring(state = state, awakePromptShowing = prompt)
+                assertEquals("$state prompt=$prompt", ring.isSounding, RingScreens.wantsScreen(ring))
+            }
+        }
     }
 }

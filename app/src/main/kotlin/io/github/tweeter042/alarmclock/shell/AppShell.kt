@@ -17,14 +17,18 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
@@ -39,6 +43,7 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.AppNavigation
 import io.github.tweeter042.alarmclock.core.designsystem.component.ThemedBackground
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.MotionSpec
+import io.github.tweeter042.alarmclock.core.ui.LocalAppGraph
 import io.github.tweeter042.alarmclock.core.ui.LocalAppSettings
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ChangelogRoute
@@ -63,6 +68,12 @@ import io.github.tweeter042.alarmclock.whatsnew.WhatsNewHost
  * The phone app's UI: the navigation graph of every feature, the bottom bar on the top-level
  * screens, the onboarding gate and the "What's new" sheet. Must run inside `AlarmClockAppRoot`.
  *
+ * While an alarm or timer needs its ring screen (`RingScreens.wantsScreen`: ringing, a mission,
+ * the "Are you awake?" prompt; not a snoozed ring), a "Ringing · <label or time> — Open" banner
+ * sits above the bottom bar on every screen and opens the ring screen: RingActivity is not in
+ * Recents, so after Home the banner (and the ring notification) is the way back. It follows
+ * `engine.activeRing` and goes away when the ring ends; a failing engine shows no banner.
+ *
  * Onboarding gate: the start destination is [OnboardingRoute] until
  * `settings.onboardingCompleted`; when that becomes true the start destination switches to
  * [AlarmsRoute], which also resets the back stack (the onboarding screens are gone).
@@ -82,6 +93,8 @@ internal fun AppShell(
 ) {
     val onboarded = LocalAppSettings.current.onboardingCompleted
     val startDestination: Any = if (onboarded) AlarmsRoute else OnboardingRoute
+    val ringing = rememberRingingBanner(LocalAppGraph.current)
+    val context = LocalContext.current
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
     // Before the NavHost attaches its graph there is no entry yet: the start destination
@@ -120,10 +133,27 @@ internal fun AppShell(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        // The bar below handles the navigation-bar inset; screens must not add it again.
-                        .then(if (showBottomBar) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+                        // The bar or banner below handles the navigation-bar inset; screens must not add it again.
+                        .then(if (showBottomBar || ringing != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
                 ) {
                     AppNavHost(navController, startDestination, motion)
+                }
+                // Keeps showing the last ring while the banner leaves.
+                var shownRing by remember { mutableStateOf(ringing) }
+                if (ringing != null) shownRing = ringing
+                AnimatedVisibility(
+                    visible = ringing != null,
+                    enter = expandVertically(motion.spec(), expandFrom = Alignment.Bottom) + fadeIn(motion.fade()),
+                    exit = shrinkVertically(motion.spec(), shrinkTowards = Alignment.Bottom) + fadeOut(motion.fade()),
+                ) {
+                    shownRing?.let { ring ->
+                        RingingBanner(
+                            state = ring,
+                            onOpen = { context.openRingScreen(ring.ringId) },
+                            // Without the bar below, the banner is the bottom edge.
+                            modifier = if (showBottomBar) Modifier else Modifier.navigationBarsPadding(),
+                        )
+                    }
                 }
                 AnimatedVisibility(
                     visible = showBottomBar,

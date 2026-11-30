@@ -18,4 +18,13 @@
     <!-- %1$s = ชื่อโมเดล AI ที่ใช้พัฒนาแอป (จากการตั้งค่าตอน build) -->
     <string name="app_ai_disclaimer">แอปนี้พัฒนาโดยใช้ AI ช่วย (โมเดล: %1$s)</string>
     <string name="app_ai_model_not_specified">ไม่ได้ระบุ</string>
+    <string name="app_ring_banner_ringing">กำลังดัง</string>
+    <string name="app_ring_banner_times_up">หมดเวลาแล้ว</string>
+    <string name="app_ring_banner_awake">ตื่นแล้วหรือยัง</string>
+    <string name="app_ring_banner_text">%1$s · %2$s</string>
+    <string name="app_ring_banner_open">เปิด</string>
+    <string name="app_ring_banner_spoken_alarm">นาฬิกาปลุกกำลังดัง: %1$s</string>
+    <string name="app_ring_banner_spoken_timer">ตัวจับเวลาหมดเวลาแล้ว: %1$s</string>
+    <string name="app_ring_banner_spoken_awake">ตรวจว่าตื่นแล้วหรือยัง: %1$s</string>
+    <string name="app_ring_banner_open_action">เปิดหน้าจอปลุก</string>
 </resources>

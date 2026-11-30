@@ -18,4 +18,17 @@
     <!-- %1$s = name of the AI model used to build the app (from the build configuration) -->
     <string name="app_ai_disclaimer">This app was developed with the assistance of AI (model: %1$s).</string>
     <string name="app_ai_model_not_specified">not specified</string>
+    <!-- The banner above the bottom bar while an alarm or timer needs its ring screen. -->
+    <string name="app_ring_banner_ringing">Ringing</string>
+    <string name="app_ring_banner_times_up">Time\'s up</string>
+    <string name="app_ring_banner_awake">Are you awake?</string>
+    <!-- %1$s = "Ringing" (or "Time's up", "Are you awake?"), %2$s = the alarm's name, or its time -->
+    <string name="app_ring_banner_text">%1$s · %2$s</string>
+    <string name="app_ring_banner_open">Open</string>
+    <!-- TalkBack. %1$s = the alarm's or timer's name, or its time -->
+    <string name="app_ring_banner_spoken_alarm">Alarm ringing: %1$s</string>
+    <string name="app_ring_banner_spoken_timer">Timer is up: %1$s</string>
+    <string name="app_ring_banner_spoken_awake">Awake check: %1$s</string>
+    <!-- TalkBack: "Double-tap to open the ring screen" -->
+    <string name="app_ring_banner_open_action">open the ring screen</string>
 </resources>

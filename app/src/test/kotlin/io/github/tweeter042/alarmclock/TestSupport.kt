@@ -175,6 +175,7 @@ class TestAppGraph(
     versionName: String = "1.0.0",
     aiModelName: String = "",
     appIcons: AppIconController? = null,
+    override val engine: AlarmEngine = NoOpAlarmEngine(),
 ) : AppGraph {
     override val buildInfo = BuildInfo(
         applicationId = "io.github.tweeter042.alarmclock",
@@ -190,7 +191,6 @@ class TestAppGraph(
 
     override val appIcons: AppIconController = appIcons ?: FakeAppIconController()
     override val alarms: AlarmRepository = FakeAlarmRepository()
-    override val engine: AlarmEngine = NoOpAlarmEngine()
     override val reliability: ReliabilityChecker = NoOpReliabilityChecker()
     override val weather: WeatherProvider = NoOpWeatherProvider()
     override val holidayProvider: HolidayProvider = NoOpHolidayProvider()

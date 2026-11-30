@@ -22,9 +22,15 @@ import kotlinx.coroutines.flow.asStateFlow
  * real ones (core:alarm, wired by AppGraphFactory).
  */
 
-/** Nothing rings and nothing is scheduled: no active ring, no next alarm, every call a no-op. */
-internal class NoOpAlarmEngine(private val clock: () -> Long = System::currentTimeMillis) : AlarmEngine {
-    override val activeRing: StateFlow<ActiveRing?> = MutableStateFlow<ActiveRing?>(null).asStateFlow()
+/**
+ * Nothing is scheduled and every call is a no-op: no next alarm, and no active ring unless a test
+ * puts one into [ring].
+ */
+internal class NoOpAlarmEngine(
+    private val clock: () -> Long = System::currentTimeMillis,
+    val ring: MutableStateFlow<ActiveRing?> = MutableStateFlow(null),
+) : AlarmEngine {
+    override val activeRing: StateFlow<ActiveRing?> = ring.asStateFlow()
     override val nextAlarm: StateFlow<NextAlarm?> = MutableStateFlow<NextAlarm?>(null).asStateFlow()
 
     override suspend fun rescheduleAll(reason: String) = Unit

@@ -9,11 +9,15 @@ alarms, timers, the "Are you awake?" check and the morning screen after dismissi
 ```kotlin
 RingScreens.ringIntent(context, ringId)                    // explicit intent to RingActivity
 RingScreens.sunriseIntent(context, alarmId, occurrenceAt)  // explicit intent to SunriseActivity
+RingScreens.wantsScreen(ring)                              // ringing, mission or awake prompt: the screen has it
 ```
 
 The app's `RingUiLauncher` returns these; core:alarm wraps them in full-screen notifications
 (it adds `FLAG_ACTIVITY_NEW_TASK`). Each intent has its own identifier (`ring:<id>`,
 `sunrise:<alarm>:<time>`), so PendingIntents of different rings never share extras.
+`wantsScreen` (added after the first release) is the screen's own rule (`logic/RingSession`
+`isSounding`): the app shell shows its "Ringing · … — Open" banner while it holds, because
+RingActivity is not in Recents and the user may have left it with Home.
 
 ## RingActivity
 
