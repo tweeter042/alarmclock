@@ -106,7 +106,7 @@ class NotificationTextTest {
         notifier.showAutoStopped(ring(Alarm(label = "")), thai)
         val posted = shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.single()
         assertEquals("นาฬิกาปลุกหยุดเองอัตโนมัติ", posted.title())
-        assertEquals("ดังอยู่ ๑๐ นาทีโดยไม่มีใครตอบ", posted.text())
+        assertEquals("ดังนาน ๑๐ นาทีโดยไม่มีใครกดปิด", posted.text())
     }
 
     @Test fun theAutoStoppedNoticeKeepsArabicNumeralsByDefault() {

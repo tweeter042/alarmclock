@@ -79,6 +79,6 @@ class WidgetNumeralsTest {
                 TimerPresetsContent(TimerWidgetMapper.map(running, WidgetSamples.presets(context)), settings, Board.now, android.os.SystemClock.elapsedRealtime())
             },
         )
-        assertEquals("+อีก ๑", shown.single { it.startsWith("+อีก") })
+        assertEquals("อีก ๑ ตัว", shown.single { it.startsWith("อีก ") })
     }
 }
