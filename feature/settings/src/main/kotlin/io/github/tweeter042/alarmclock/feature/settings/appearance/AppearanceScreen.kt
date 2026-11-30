@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.feature.settings.appearance
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -153,9 +154,11 @@ internal fun AppearanceScreen(
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.md),
                 )
                 // Your own palettes: a new one starts from the selected palette; a selected one can be edited.
-                Row(
+                // The buttons wrap onto a second line when both do not fit (large text, all-caps labels).
+                FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
                     horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm),
                 ) {
                     if (CustomPalettes.parse(selectedPalette)?.themeId == appearance.themeId) {
                         AppButton(
