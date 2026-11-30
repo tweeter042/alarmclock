@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.model.alarm.RingKind
+import io.github.tweeter042.alarmclock.core.model.settings.NumeralStyle
 import io.github.tweeter042.alarmclock.core.model.settings.RegionSettings
 import io.github.tweeter042.alarmclock.core.model.settings.TimeFormatPref
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -106,5 +107,24 @@ class ThaiTextsTest {
         assertEquals("งีบ 20 นาที", TileTexts.nap(context, f, null, clock.zone).label)
         assertEquals("ตั้งปลุกแล้ว: พรุ่งนี้ เวลา 07:00", AlarmClockTexts(context, f, clock.zone, clock.now).text(AlarmClockMessage.AlarmSet(1, AlarmTime(7, 0), tomorrow7, false)))
         assertEquals("ปิดการปลุก 4 รายการแล้ว", AutomationTexts(context, f, clock.zone, clock.now).text(AutomationResult.AllAlarmsChanged(false, 4)))
+    }
+}
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35], qualifiers = "th", application = TestWidgetsApplication::class)
+class ThaiNumeralsTextsTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val f = UiFormatters.from(context, RegionSettings(timeFormat = TimeFormatPref.H24, numerals = NumeralStyle.THAI))
+
+    @Test
+    fun `counts use the numerals of the times`() {
+        val automation = AutomationTexts(context, f, clock.zone, clock.now)
+        assertEquals("ปิดการปลุก ๔ รายการแล้ว", automation.text(AutomationResult.AllAlarmsChanged(false, 4)))
+        assertEquals("เปิดการปลุก ๑๒ รายการแล้ว", automation.text(AutomationResult.AllAlarmsChanged(true, 12)))
+        assertEquals("ตั้งงีบแล้ว จะปลุกเวลา ๒๒:๕๐", automation.text(AutomationResult.NapStarted(20, clock.now + 20 * 60_000L)))
+        val replies = AlarmClockTexts(context, f, clock.zone, clock.now)
+        assertEquals("ปิดการปลุก ๓ รายการแล้ว", replies.text(AlarmClockMessage.AlarmsDismissed(3, null)))
+        assertEquals("หยุดตัวจับเวลา ๒ รายการแล้ว", replies.text(AlarmClockMessage.TimersDismissed(2)))
+        assertEquals("ตั้งปลุกแล้ว: พรุ่งนี้ เวลา ๐๗:๐๐", replies.text(AlarmClockMessage.AlarmSet(1, AlarmTime(7, 0), tomorrow7, false)))
     }
 }

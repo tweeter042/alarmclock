@@ -29,7 +29,8 @@ internal class AlarmClockTexts(
         is AlarmClockMessage.AlarmsDismissed -> when {
             message.count == 1 && message.time != null ->
                 context.getString(R.string.widget_msg_alarm_dismissed, formatters.time.time(message.time))
-            else -> context.resources.getQuantityString(R.plurals.widget_msg_alarms_dismissed, message.count, message.count)
+            // Counts in the user's numerals, like the times in the other messages.
+            else -> formatters.time.localize(context.resources.getQuantityString(R.plurals.widget_msg_alarms_dismissed, message.count, message.count))
         }
         AlarmClockMessage.NothingToDismiss -> context.getString(R.string.widget_msg_nothing_to_dismiss)
         is AlarmClockMessage.ChooseAlarm -> context.getString(R.string.widget_msg_choose_alarm)
@@ -41,7 +42,7 @@ internal class AlarmClockTexts(
         AlarmClockMessage.NothingToSnooze -> context.getString(R.string.widget_msg_nothing_ringing)
         AlarmClockMessage.SnoozeNotAllowed -> context.getString(R.string.widget_msg_snooze_not_allowed)
         is AlarmClockMessage.TimersDismissed ->
-            context.resources.getQuantityString(R.plurals.widget_msg_timers_stopped, message.count, message.count)
+            formatters.time.localize(context.resources.getQuantityString(R.plurals.widget_msg_timers_stopped, message.count, message.count))
         AlarmClockMessage.NoTimerRinging -> context.getString(R.string.widget_msg_no_timer_ringing)
         is AlarmClockMessage.Invalid -> context.getString(
             when (message.reason) {

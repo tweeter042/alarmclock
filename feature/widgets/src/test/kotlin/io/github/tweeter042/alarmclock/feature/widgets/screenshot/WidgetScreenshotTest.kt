@@ -163,6 +163,7 @@ class WidgetThaiScreenshotTest {
     fun thaiNumerals() {
         val settings = Board.settings(ThemeId.PAPER, dark = false, use24h = true, numerals = NumeralStyle.THAI)
         board("widget_alarms_paper_th_numerals", settings, Board::alarmShots)
+        board("widget_quick_paper_th_numerals", settings, Board::quickShots)
     }
 }
 

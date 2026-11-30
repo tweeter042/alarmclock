@@ -176,7 +176,7 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
                 if (more > 0) {
                     Box(GlanceModifier.fillMaxWidth().padding(top = 2.dp).clickable(openAppAction(context)), contentAlignment = Alignment.Center) {
                         WidgetLabel(
-                            context.resources.getQuantityString(R.plurals.widget_toggles_more, more, more),
+                            f.time.localize(context.resources.getQuantityString(R.plurals.widget_toggles_more, more, more)),
                             WidgetText.Caption,
                             colors.accent,
                             align = TextAlign.Center,

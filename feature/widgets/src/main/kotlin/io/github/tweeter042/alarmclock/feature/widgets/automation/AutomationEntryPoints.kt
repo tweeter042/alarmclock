@@ -93,8 +93,9 @@ internal class AutomationTexts(
         is AutomationResult.AllAlarmsChanged -> when {
             result.count == 0 && result.enabled -> context.getString(R.string.widget_msg_none_to_turn_on)
             result.count == 0 -> context.getString(R.string.widget_msg_all_already_off)
-            result.enabled -> context.resources.getQuantityString(R.plurals.widget_msg_alarms_turned_on, result.count, result.count)
-            else -> context.resources.getQuantityString(R.plurals.widget_msg_alarms_turned_off, result.count, result.count)
+            // Counts in the user's numerals, like the times in the other messages.
+            result.enabled -> formatters.time.localize(context.resources.getQuantityString(R.plurals.widget_msg_alarms_turned_on, result.count, result.count))
+            else -> formatters.time.localize(context.resources.getQuantityString(R.plurals.widget_msg_alarms_turned_off, result.count, result.count))
         }
         is AutomationResult.NapStarted -> context.getString(R.string.widget_msg_nap_started, formatters.time.time(result.ringsAt, zone))
         is AutomationResult.Skipped -> {

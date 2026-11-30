@@ -150,7 +150,8 @@ internal fun TimerPresetsContent(state: TimerWidgetState, settings: AppSettings,
                 Spacer(GlanceModifier.width(6.dp))
                 WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
                 if (state.activeHidden > 0) {
-                    WidgetLabel(context.resources.getQuantityString(R.plurals.widget_timers_more, state.activeHidden, state.activeHidden), WidgetText.Caption, colors.muted)
+                    val more = context.resources.getQuantityString(R.plurals.widget_timers_more, state.activeHidden, state.activeHidden)
+                    WidgetLabel(f.time.localize(more), WidgetText.Caption, colors.muted)
                 }
             }
             state.active.forEach { timer -> ActiveTimerRow(timer, f, now, elapsedRealtime) }
