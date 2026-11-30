@@ -88,6 +88,23 @@ class ChangelogRepositoryTest {
         }
     }
 
+    @Test
+    fun everyShippedEntryIsInEnglishAndThai() = runTest {
+        // A line without Thai would make the repository skip its whole entry (see malformedEntriesAreSkipped).
+        val raw = Regex("\"versionCode\"\\s*:\\s*(\\d+)").findAll(assetFile.readText()).map { it.groupValues[1].toInt() }.toList()
+        val entries = AssetChangelogRepository({ assetFile.inputStream() }).entries()
+        assertEquals("every entry parses", raw.sortedDescending(), entries.map { it.versionCode })
+        entries.forEach { entry ->
+            val lines = entry.highlights + entry.new + entry.improved + entry.fixed
+            assertTrue("${entry.versionName} lists nothing", lines.isNotEmpty())
+            lines.forEach { text ->
+                assertTrue("${entry.versionName}: blank English text", text.en.isNotBlank())
+                assertTrue("${entry.versionName}: Thai text must be Thai: '${text.th}'", text.th.any { it in '฀'..'๿' })
+                assertTrue("${entry.versionName}: untranslated item '${text.en}'", text.en != text.th)
+            }
+        }
+    }
+
     // --- parsing behaviour -------------------------------------------------------------------
 
     @Test

@@ -1,5 +1,98 @@
 [
   {
+    "versionName": "1.1.1",
+    "versionCode": 3,
+    "date": "2026-11-30",
+    "highlights": [
+      {
+        "en": "Left a ringing alarm or timer with Home? A “Ringing” banner at the bottom of the app takes you back to the ring screen.",
+        "th": "ถ้าออกจากหน้าจอปลุกด้วยปุ่มหน้าหลักขณะที่นาฬิกาปลุกหรือตัวจับเวลายังดังอยู่ แถบ “กำลังดัง” ที่ด้านล่างของแอปจะพาคุณกลับไปที่หน้าจอปลุก"
+      },
+      {
+        "en": "On a new phone, calendar alarms and holiday calendars find their calendars again by account and name, after a backup file, Smart Switch or Google's backup made with this version or later.",
+        "th": "เมื่อย้ายไปโทรศัพท์เครื่องใหม่ ปลุกตามปฏิทินและปฏิทินวันหยุดจะหาปฏิทินเดิมเจออีกครั้งจากบัญชีและชื่อปฏิทิน ไม่ว่าจะกู้คืนจากไฟล์สำรองข้อมูล หรือย้ายด้วย Smart Switch หรือการสำรองข้อมูลของ Google ที่สร้างจากเวอร์ชันนี้ขึ้นไป"
+      },
+      {
+        "en": "Alarms that ring in a palette you made now follow it when you edit or delete it.",
+        "th": "การปลุกที่ใช้ชุดสีที่คุณสร้างเองจะเปลี่ยนตามเมื่อคุณแก้ไขหรือลบชุดสีนั้น"
+      }
+    ],
+    "new": [
+      {
+        "en": "The “Ringing” banner sits at the bottom of every screen of the app and shows the alarm's name or time (“Time's up” for a timer, “Are you awake?” for the awake check); Open goes back to the ring screen.",
+        "th": "แถบ “กำลังดัง” จะอยู่ด้านล่างของทุกหน้าในแอป และแสดงชื่อหรือเวลาของการปลุก (“หมดเวลาแล้ว” สำหรับตัวจับเวลา และ “ตื่นแล้วหรือยัง” สำหรับการตรวจว่าตื่นแล้ว) แตะ เปิด เพื่อกลับไปที่หน้าจอปลุก"
+      },
+      {
+        "en": "On the watch, the app's first screen starts with “Ringing – open” while something rings: one tap back to the ring screen.",
+        "th": "บนนาฬิกา หน้าแรกของแอปจะมีปุ่ม “กำลังดัง – เปิด” อยู่บนสุดขณะที่มีการปลุกดัง แตะครั้งเดียวก็กลับไปที่หน้าจอปลุกได้"
+      },
+      {
+        "en": "Once the handwriting model is downloaded, the S Pen mission's settings offer Manage, which opens Settings › Handwriting recognition.",
+        "th": "เมื่อดาวน์โหลดโมเดลลายมือแล้ว การตั้งค่าภารกิจ S Pen จะมีปุ่ม จัดการ ซึ่งเปิดหน้า การตั้งค่า › ระบบอ่านลายมือ"
+      }
+    ],
+    "improved": [
+      {
+        "en": "Restored calendar choices are looked for as soon as the app can read your calendar, also when you allow calendar access later in the phone's settings. Choices made with an earlier version learn their calendars' account and name when the app starts, so backups made from now on can find them too.",
+        "th": "แอปจะค้นหาปฏิทินที่กู้คืนมาทันทีที่อ่านปฏิทินได้ รวมถึงเมื่อคุณอนุญาตให้เข้าถึงปฏิทินภายหลังในการตั้งค่าของโทรศัพท์ ส่วนปฏิทินที่เลือกไว้ในเวอร์ชันก่อนจะได้รับข้อมูลบัญชีและชื่อปฏิทินเมื่อเปิดแอป ข้อมูลสำรองที่สร้างหลังจากนี้จึงหาปฏิทินเจอได้เช่นกัน"
+      },
+      {
+        "en": "A calendar alarm whose calendars aren't on the new phone uses every calendar meanwhile, so it still rings, and Calendar alarms, the alarm's editor and Holidays show “Choose calendars again”. Holidays restored with your data stay until then.",
+        "th": "ปลุกตามปฏิทินที่ไม่พบปฏิทินเดิมในโทรศัพท์เครื่องใหม่จะใช้ทุกปฏิทินไปก่อน จึงยังปลุกได้ตามปกติ และหน้าปลุกตามปฏิทิน หน้าแก้ไข และหน้าวันหยุดจะแสดง “เลือกปฏิทินอีกครั้ง” ส่วนวันหยุดที่กู้คืนมาจะยังอยู่จนกว่าคุณจะเลือกใหม่"
+      },
+      {
+        "en": "A calendar alarm whose calendars were removed from the phone says “Choose calendars again” instead of quietly setting no alarms.",
+        "th": "หากปฏิทินที่เลือกไว้สำหรับปลุกตามปฏิทินถูกลบออกจากโทรศัพท์ไปแล้ว จะมีข้อความ “เลือกปฏิทินอีกครั้ง” แจ้งไว้ แทนที่จะไม่ตั้งปลุกโดยไม่บอกอะไรเลย"
+      },
+      {
+        "en": "Pixel theme: the math mission's backspace key is pixel art like the other icons.",
+        "th": "ธีมพิกเซล: ปุ่มลบตัวเลขในภารกิจโจทย์เลขเป็นภาพพิกเซลเหมือนไอคอนอื่น ๆ แล้ว"
+      }
+    ],
+    "fixed": [
+      {
+        "en": "Calendar alarms moved with Smart Switch or Google's backup no longer read another calendar, or none, and stop ringing.",
+        "th": "แก้ปัญหาปลุกตามปฏิทินที่ย้ายมาด้วย Smart Switch หรือการสำรองข้อมูลของ Google ไปอ่านปฏิทินผิดอันหรือหาปฏิทินไม่เจอ จนไม่ปลุก"
+      },
+      {
+        "en": "Editing or deleting a palette you made also changes the alarms that use it, calendar and location alarms and the defaults for new alarms included (they kept the old colours); after a delete they use the theme's default palette.",
+        "th": "เมื่อแก้ไขหรือลบชุดสีที่สร้างเอง การปลุกที่ใช้ชุดสีนั้นจะเปลี่ยนตามด้วย รวมถึงปลุกตามปฏิทิน ปลุกตามสถานที่ และค่าเริ่มต้นของการปลุกใหม่ (ก่อนหน้านี้ยังใช้สีเดิม) และถ้าลบชุดสี การปลุกเหล่านั้นจะกลับไปใช้ชุดสีเริ่มต้นของธีม"
+      },
+      {
+        "en": "A quick second tap on Save palette, Delete palette or a settings screen's back arrow no longer closes two screens.",
+        "th": "การแตะ บันทึกชุดสี ลบชุดสี หรือปุ่มย้อนกลับในหน้าการตั้งค่าซ้ำเร็ว ๆ จะไม่ปิดสองหน้าพร้อมกันอีก"
+      },
+      {
+        "en": "With large text, Edit palette and Create palette move onto two lines instead of cutting a label short.",
+        "th": "เมื่อใช้ตัวอักษรขนาดใหญ่ ปุ่ม แก้ไขชุดสี และ สร้างชุดสี จะแยกเป็นสองบรรทัดแทนการตัดข้อความให้สั้นลง"
+      },
+      {
+        "en": "The date picker of a one-time alarm whose date has passed opens on a month with days to choose instead of a month of greyed-out days, and picking a year goes to its nearest month with days to choose.",
+        "th": "ตัวเลือกวันที่ของปลุกครั้งเดียวที่เลยวันไปแล้วจะเปิดที่เดือนที่มีวันให้เลือก แทนเดือนที่ทุกวันเป็นสีเทา และเมื่อเลือกปี จะไปที่เดือนที่ใกล้ที่สุดซึ่งมีวันให้เลือก"
+      },
+      {
+        "en": "The S Pen mission's settings notice when the handwriting model was deleted meanwhile, instead of still saying “Downloaded and ready”.",
+        "th": "การตั้งค่าภารกิจ S Pen จะรู้ว่าโมเดลลายมือถูกลบไปแล้ว และไม่แสดงว่า “ดาวน์โหลดแล้ว พร้อมใช้งาน” อีก"
+      },
+      {
+        "en": "Settings › Integrations no longer says SmartThings is Connected after SmartThings refused the sign-in, or Not connected while it is paused: it shows Connected, Paused, Not connected or New sign-in needed, like the SmartThings screen.",
+        "th": "หน้า การตั้งค่า › การเชื่อมต่อ จะไม่แสดง SmartThings ว่า “เชื่อมต่อแล้ว” หลัง SmartThings ปฏิเสธการลงชื่อเข้าใช้ หรือ “ยังไม่ได้เชื่อมต่อ” ขณะที่หยุดไว้ชั่วคราวอีก โดยจะแสดง เชื่อมต่อแล้ว หยุดไว้ชั่วคราว ยังไม่ได้เชื่อมต่อ หรือ ต้องลงชื่อเข้าใช้ใหม่ ตรงกับหน้า SmartThings"
+      },
+      {
+        "en": "Watch: a ring notification swiped away while the alarm still rings comes back, so Snooze and Dismiss stay at hand.",
+        "th": "นาฬิกา: หากปัดการแจ้งเตือนปลุกทิ้งขณะที่ยังดังอยู่ การแจ้งเตือนจะกลับมาใหม่ จึงกดเลื่อนปลุกหรือปิดปลุกได้เสมอ"
+      },
+      {
+        "en": "Watch: a watch that was off when a nap rang on the phone no longer rings that nap hours later once it is on again.",
+        "th": "นาฬิกา: หากนาฬิกาปิดอยู่ตอนที่งีบดังบนโทรศัพท์ เมื่อเปิดนาฬิกาอีกครั้งจะไม่ดังงีบนั้นย้อนหลังหลายชั่วโมงอีก"
+      },
+      {
+        "en": "Watch: with watch sync off, a nap set on the watch rings once, on the watch, instead of on the phone and then again on the watch.",
+        "th": "นาฬิกา: เมื่อปิดการซิงก์กับนาฬิกา งีบที่ตั้งจากนาฬิกาจะดังครั้งเดียวบนนาฬิกา แทนที่จะดังบนโทรศัพท์แล้วดังซ้ำบนนาฬิกา"
+      }
+    ]
+  },
+  {
     "versionName": "1.1.0",
     "versionCode": 2,
     "date": "2026-11-30",

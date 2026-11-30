@@ -50,6 +50,19 @@ class ChangelogAssetTest {
             assertTrue("Thai for ${line.getString("en")}", line.getString("th").any { it in '฀'..'๿' })
         }
         val highlights = current!!.lines("highlights").joinToString("\n") { it.getString("en") }.lowercase()
+        // 1.1.1: the shell's way back to the ring screen, calendar choices after a move, palettes.
+        assertTrue(highlights, "“ringing” banner" in highlights)
+        assertTrue(highlights, "calendar alarms and holiday calendars find their calendars again" in highlights)
+        assertTrue(highlights, "palette you made" in highlights)
+    }
+
+    @Test
+    fun earlierReleasesKeepTheirEntries() {
+        val byCode = entries().associateBy { it.getInt("versionCode") }
+        assertEquals("1.0.0", byCode.getValue(1).getString("versionName"))
+        val previous = byCode.getValue(2)
+        assertEquals("1.1.0", previous.getString("versionName"))
+        val highlights = previous.lines("highlights").joinToString("\n") { it.getString("en") }.lowercase()
         // Merged after the first release candidate: the S Pen hover card and the phone ⇄ watch sync.
         assertTrue(highlights, "hover the s pen" in highlights)
         assertTrue(highlights, "timers and the stopwatch are shared between phone and watch" in highlights)
