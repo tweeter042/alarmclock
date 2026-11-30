@@ -147,6 +147,7 @@
     <string name="integ_holidays_builtin_summary">วันหยุดที่ตรงกับวันที่เดิมทุกปี มีอยู่ในแอปแล้ว</string>
     <string name="integ_holidays_calendars">ปฏิทินวันหยุด</string>
     <string name="integ_holidays_calendars_none">ยังไม่ได้เลือก</string>
+    <string name="integ_holidays_calendars_not_found">ไม่พบปฏิทินวันหยุดที่เคยเลือกไว้ในโทรศัพท์เครื่องนี้ เลือกใหม่อีกครั้งเพื่อนำเข้าวันหยุดต่อ</string>
     <plurals name="integ_holidays_calendars_count">
         <item quantity="other">ปฏิทิน %1$s รายการ</item>
     </plurals>
@@ -210,6 +211,9 @@
     <string name="integ_calendar_rule_section_events">นัดหมาย</string>
     <string name="integ_calendar_rule_calendars">ปฏิทิน</string>
     <string name="integ_calendar_rule_all_calendars">ทุกปฏิทิน</string>
+    <string name="integ_calendars_choose_again">เลือกปฏิทินอีกครั้ง</string>
+    <string name="integ_calendar_rule_not_found">ไม่พบปฏิทินที่เลือกไว้สำหรับปลุกตามปฏิทินนี้ในโทรศัพท์เครื่องนี้ ระหว่างนี้จะใช้ทุกปฏิทินไปก่อนจนกว่าคุณจะเลือกใหม่ จึงยังปลุกได้ตามปกติ</string>
+    <string name="integ_calendar_rule_gone">ปฏิทินที่เลือกไว้สำหรับปลุกตามปฏิทินนี้ไม่มีในโทรศัพท์เครื่องนี้แล้ว จึงจะไม่ตั้งปลุกจนกว่าคุณจะเลือกใหม่</string>
     <string name="integ_calendar_rule_keyword">เฉพาะนัดที่มีคำว่า</string>
     <string name="integ_calendar_rule_keyword_placeholder">เช่น ประชุม</string>
     <string name="integ_calendar_rule_keyword_help">เว้นว่างไว้เพื่อใช้กับทุกนัด</string>

@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,9 @@ import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
 import io.github.tweeter042.alarmclock.core.ui.time.rememberNow
 import io.github.tweeter042.alarmclock.feature.integrations.R
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.DayPlan
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.calendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.ui.BottomActionBar
 import io.github.tweeter042.alarmclock.feature.integrations.ui.CalendarChooserSheet
 import io.github.tweeter042.alarmclock.feature.integrations.ui.FieldLabel
@@ -65,6 +68,8 @@ import io.github.tweeter042.alarmclock.feature.integrations.ui.Group
 import io.github.tweeter042.alarmclock.feature.integrations.ui.GroupDivider
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
 import io.github.tweeter042.alarmclock.feature.integrations.ui.OptionalTimeRow
+import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusLine
+import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.integrations.ui.TemplatePickerSheet
 import io.github.tweeter042.alarmclock.feature.integrations.ui.groupContentPadding
 import io.github.tweeter042.alarmclock.feature.integrations.ui.templateSummary
@@ -79,6 +84,8 @@ internal class RuleEditActions(
     val onCopyTemplate: (io.github.tweeter042.alarmclock.core.model.alarm.Alarm) -> Unit = {},
     val onUseDefaults: () -> Unit = {},
     val onAllowCalendar: () -> Unit = {},
+    /** The calendars ticked in the chooser (empty = all). */
+    val onChooseCalendars: (Set<Long>) -> Unit = {},
 )
 
 @Composable
@@ -117,6 +124,7 @@ internal fun CalendarRuleEditRoute(route: CalendarRuleEditRoute, navController: 
             onCopyTemplate = vm::copyTemplateFrom,
             onUseDefaults = vm::useDefaults,
             onAllowCalendar = requester::request,
+            onChooseCalendars = vm::chooseCalendars,
         ),
     )
     if (confirmDiscard) {
@@ -231,17 +239,29 @@ internal fun CalendarRuleEditScreen(state: RuleEditUiState, clock: UiClock, acti
         }
         item(key = "events") {
             Group(title = stringResource(R.string.integ_calendar_rule_section_events)) {
-                val names = state.calendars.filter { it.id in rule.calendarIds }.map { it.name }
+                val choice = rule.calendarChoice
+                val names = CalendarChoices.names(choice, state.calendars)
+                val chooseAgain = CalendarChoices.chooseAgain(choice, state.calendars, readable = state.permission)
                 SettingsValueRow(
                     title = stringResource(R.string.integ_calendar_rule_calendars),
-                    value = if (rule.calendarIds.isEmpty() || names.isEmpty()) {
-                        stringResource(R.string.integ_calendar_rule_all_calendars)
-                    } else {
-                        names.joinToString(stringResource(R.string.integ_list_separator))
+                    value = when {
+                        chooseAgain != null -> stringResource(R.string.integ_calendars_choose_again)
+                        names.isNotEmpty() -> names.joinToString(stringResource(R.string.integ_list_separator))
+                        // Chosen, but their names are not known (no calendar access yet).
+                        choice.ids.isNotEmpty() -> pluralStringResource(R.plurals.integ_holidays_calendars_count, choice.ids.size, f.time.number(choice.ids.size))
+                        else -> stringResource(R.string.integ_calendar_rule_all_calendars)
                     },
                     onClick = { if (state.permission) pickCalendars = true else actions.onAllowCalendar() },
                     icon = AppIcons.Calendar,
                 )
+                if (chooseAgain != null) {
+                    StatusLine(
+                        text = stringResource(
+                            if (chooseAgain == CalendarChoices.ChooseAgain.GONE) R.string.integ_calendar_rule_gone else R.string.integ_calendar_rule_not_found,
+                        ),
+                        tone = StatusTone.WARNING,
+                    )
+                }
                 GroupDivider()
                 AppTextField(
                     value = rule.keyword,
@@ -306,7 +326,7 @@ internal fun CalendarRuleEditScreen(state: RuleEditUiState, clock: UiClock, acti
             highlightHolidays = false,
             onConfirm = { ids ->
                 pickCalendars = false
-                actions.onUpdate { it.copy(calendarIds = ids.sorted()) }
+                actions.onChooseCalendars(ids)
             },
             onDismiss = { pickCalendars = false },
         )

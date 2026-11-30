@@ -2,6 +2,7 @@ package io.github.tweeter042.alarmclock
 
 import android.content.Context
 import android.util.Log
+import io.github.tweeter042.alarmclock.backup.RestoredData
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.alarm.EngineDependencies
 import io.github.tweeter042.alarmclock.core.alarm.reliability.DefaultReliabilityChecker
@@ -88,7 +89,16 @@ object AppGraphFactory {
         val data = DataGraph(app, buildInfo.versionName)
         val appScope = newAppScope()
         // Direct Boot safe: its caches live in device-protected storage. Started by the Application.
-        val integrations = IntegrationServices(app, data.settings, data.holidays, data.locationAlarms, appScope)
+        val integrations = IntegrationServices(
+            app,
+            data.settings,
+            data.holidays,
+            data.locationAlarms,
+            appScope,
+            calendarRules = data.calendarRules,
+            // Restored data not handled yet (backup/RestoredData) may carry another phone's calendar ids.
+            calendarIdsAreThisPhones = { !RestoredData.isMarked(app) },
+        )
         // The engine, the health check and the watch payloads get stand-ins (LazyIntegrations.kt):
         // each creates its real member on first use, never while the graph is built.
         val holidayProvider = LazyHolidayProvider { integrations.holidayProvider }

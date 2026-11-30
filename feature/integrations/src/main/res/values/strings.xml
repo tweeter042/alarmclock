@@ -149,6 +149,7 @@
     <string name="integ_holidays_builtin_summary">Fixed-date holidays, built into the app</string>
     <string name="integ_holidays_calendars">Holiday calendars</string>
     <string name="integ_holidays_calendars_none">None chosen</string>
+    <string name="integ_holidays_calendars_not_found">The holiday calendars chosen before weren’t found on this phone. Choose them again to keep importing holidays.</string>
     <plurals name="integ_holidays_calendars_count">
         <item quantity="one">%1$s calendar</item>
         <item quantity="other">%1$s calendars</item>
@@ -214,6 +215,9 @@
     <string name="integ_calendar_rule_section_events">Events</string>
     <string name="integ_calendar_rule_calendars">Calendars</string>
     <string name="integ_calendar_rule_all_calendars">All calendars</string>
+    <string name="integ_calendars_choose_again">Choose calendars again</string>
+    <string name="integ_calendar_rule_not_found">The calendars chosen for this calendar alarm weren’t found on this phone. Until you choose again, it uses all calendars, so it still rings.</string>
+    <string name="integ_calendar_rule_gone">The calendars chosen for this calendar alarm aren’t on this phone any more, so it sets no alarms until you choose again.</string>
     <string name="integ_calendar_rule_keyword">Only events containing</string>
     <string name="integ_calendar_rule_keyword_placeholder">e.g. Meeting</string>
     <string name="integ_calendar_rule_keyword_help">Leave empty to use any event.</string>

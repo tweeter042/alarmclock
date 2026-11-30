@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngineHooks
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
+import io.github.tweeter042.alarmclock.core.model.repository.CalendarRuleRepository
 import io.github.tweeter042.alarmclock.core.model.repository.HolidayRepository
 import io.github.tweeter042.alarmclock.core.model.repository.LocationAlarmRepository
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
@@ -19,6 +21,7 @@ import io.github.tweeter042.alarmclock.core.model.service.WeatherProvider
 import io.github.tweeter042.alarmclock.feature.integrations.background.IntegrationsWork
 import io.github.tweeter042.alarmclock.feature.integrations.briefing.DefaultBriefingComposer
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CachedEvents
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoiceKeeper
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarEventCache
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarUnreadableException
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.ContentCalendarSource
@@ -44,8 +47,13 @@ import io.github.tweeter042.alarmclock.feature.integrations.weather.GeocoderPlac
 import io.github.tweeter042.alarmclock.feature.integrations.weather.OpenMeteoWeatherProvider
 import io.github.tweeter042.alarmclock.feature.integrations.weather.WeatherCache
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -66,6 +74,13 @@ class IntegrationServices(
     private val holidays: HolidayRepository,
     private val locationAlarms: LocationAlarmRepository,
     private val appScope: CoroutineScope,
+    /** The calendar alarm rules, whose restored calendars are found again on this phone ([calendarChoices]). */
+    private val calendarRules: CalendarRuleRepository? = null,
+    /**
+     * False while data Android's backup restored waits to be handled (:app): its calendar ids may
+     * be another phone's, so no identities are recorded for them yet.
+     */
+    private val calendarIdsAreThisPhones: () -> Boolean = { true },
 ) {
     private val app: Context = context.applicationContext ?: context
     private val log = IntegLog.integrations
@@ -77,8 +92,18 @@ class IntegrationServices(
     private val calendarSource by lazy { ContentCalendarSource(app) }
     private val calendarCache by lazy { CalendarEventCache(JsonFileStore(IntegrationStorage.file(app, "calendar_events.json"), CachedEvents.serializer())) }
     private val holidayProviderImpl by lazy {
-        DefaultHolidayProvider(settings, holidays, calendarSource, ThaiHolidayGenerator(ResourceHolidayNames(app)), clock)
+        DefaultHolidayProvider(settings, holidays, calendarSource, ThaiHolidayGenerator(ResourceHolidayNames(app)), clock) {
+            calendarChoices.updateHolidays()
+        }
     }
+
+    /**
+     * Keeps calendar choices (calendar alarm rules, holiday calendars) on this phone's calendars:
+     * restored ones are found again by their identities (at start, after a restore while the app
+     * runs, and when the calendar screens refresh); identities are recorded for choices saved
+     * before they were kept.
+     */
+    val calendarChoices: CalendarChoiceKeeper by lazy { CalendarChoiceKeeper(settings, calendarRules, calendarSource) }
 
     /** Open-Meteo weather with a device-protected cache. */
     val weather: WeatherProvider by lazy {
@@ -162,13 +187,32 @@ class IntegrationServices(
                 }
         }
         appScope.launch {
+            // Restored calendar choices are found again first: the holiday import waits for them
+            // (it would read another phone's calendars, or none, and replace the restored holidays).
+            orNull(log, "Calendar choices") { calendarChoices.update(backfill = calendarIdsAreThisPhones()) }
             orNull(log, "Holiday import") {
                 val prefs = settings.current().holidays
-                if (HolidayMerge.importDue(prefs.lastCalendarImportAt, prefs.calendarIds, clock.now()) && calendarSource.hasPermission()) {
+                if (prefs.calendarState == CalendarChoiceState.OK &&
+                    HolidayMerge.importDue(prefs.lastCalendarImportAt, prefs.calendarIds, clock.now()) &&
+                    calendarSource.hasPermission()
+                ) {
                     holidayProviderImpl.importFromCalendars()
                 }
             }
+            // A backup restored while the app runs: its calendar choices are found again at once.
+            restoredCalendarChoices().drop(1).collect { restored ->
+                if (restored) orNull(log, "Calendar choices") { calendarChoices.update() }
+            }
         }
+    }
+
+    /** Whether a calendar choice waits to be found again on this phone (CalendarChoiceState.RESTORED). */
+    private fun restoredCalendarChoices(): Flow<Boolean> {
+        val holidaysRestored = settings.settings.map { it.holidays.calendarState == CalendarChoiceState.RESTORED }
+        val rulesRestored = calendarRules?.observe()?.map { rules -> rules.any { it.calendarState == CalendarChoiceState.RESTORED } } ?: flowOf(false)
+        return combine(holidaysRestored, rulesRestored) { holidays, rules -> holidays || rules }
+            .catch { emit(false) }
+            .distinctUntilChanged()
     }
 
     private fun waitForUnlock() {

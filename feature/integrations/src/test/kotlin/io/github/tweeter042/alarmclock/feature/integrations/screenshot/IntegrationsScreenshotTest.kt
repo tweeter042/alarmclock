@@ -118,6 +118,25 @@ abstract class IntegrationsScreens {
     }
 
     @Test
+    fun calendarRulesChooseAgain() {
+        show { CalendarRulesScreen(states.calendarRulesChooseAgain(), CalendarRulesActions()) }
+        capture("calendar_rules_choose_again")
+    }
+
+    @Test
+    fun calendarRuleEditChooseAgain() {
+        show { CalendarRuleEditScreen(states.ruleEditChooseAgain(), io.github.tweeter042.alarmclock.core.ui.time.FixedUiClock(TestTime.NOW_MILLIS, TestTime.ZONE), RuleEditActions()) }
+        scrollTo(CalendarTestTags.EDIT, 3)
+        capture("calendar_rule_edit_choose_again")
+    }
+
+    @Test
+    fun holidaysChooseAgain() {
+        show { HolidaysScreen(states.holidaysChooseAgain(context), HolidaysActions()) }
+        capture("holidays_choose_again")
+    }
+
+    @Test
     fun locationAlarms() {
         show {
             LocationAlarmsScreen(

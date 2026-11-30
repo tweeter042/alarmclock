@@ -24,6 +24,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarIdentity
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.LocationAlarm
@@ -410,6 +412,7 @@ class BackupManagerTest {
         assertEquals(ThemeId.RETRO_LCD, newSettings.current().appearance.themeId)
         val rule = RoomCalendarRuleRepository(newPhone).getAll().single { it.name == "Work meetings" }
         assertEquals(emptyList<Long>(), rule.calendarIds)
+        assertEquals("saved without identities: chosen again there", CalendarChoiceState.CHOOSE_AGAIN, rule.calendarState)
         assertTrue(rule.enabled)
         assertEquals(
             "the holidays imported on the old phone stay",
@@ -431,7 +434,45 @@ class BackupManagerTest {
                 "calendarRules":[{"id":4,"name":"Older","calendarIds":[3]}]}""",
         ).getOrThrow()
         assertEquals(listOf(2L), settings.current().holidays.calendarIds)
-        assertEquals(emptyList<Long>(), RoomCalendarRuleRepository(db).getAll().single().calendarIds)
+        // Matches every calendar (its alarms still ring) and asks to have its calendars chosen again.
+        val rule = RoomCalendarRuleRepository(db).getAll().single()
+        assertEquals(emptyList<Long>(), rule.calendarIds)
+        assertEquals(CalendarChoiceState.CHOOSE_AGAIN, rule.calendarState)
+    }
+
+    @Test
+    fun calendarChoicesAreBackedUpWithIdentitiesAndFoundAgainElsewhere() = runTest {
+        val work = CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")
+        val thaiHolidays = CalendarIdentity(9, "com.google", "me@gmail.com", "en.th#holiday@group.v.calendar.google.com", "Holidays in Thailand")
+        settings.update { it.copy(holidays = it.holidays.copy(calendarIds = listOf(9L), calendars = listOf(thaiHolidays))) }
+        RoomCalendarRuleRepository(db).upsert(CalendarAlarmRule(name = "Work meetings", calendarIds = listOf(7L), calendars = listOf(work)))
+        val bytes = exportBytes()
+
+        // Another phone: not used until found again there (feature:integrations), identities kept.
+        val newPhone = freshDatabase()
+        val newSettings = FakeSettingsRepository()
+        import(bytes, replace = true, manager = managerFor(newPhone, newSettings, device = OTHER_PHONE)).getOrThrow()
+        val rule = RoomCalendarRuleRepository(newPhone).getAll().single()
+        assertEquals(emptyList<Long>(), rule.calendarIds)
+        assertEquals(listOf(work), rule.calendars)
+        assertEquals(CalendarChoiceState.RESTORED, rule.calendarState)
+        val holidays = newSettings.current().holidays
+        assertEquals(emptyList<Long>(), holidays.calendarIds)
+        assertEquals(listOf(thaiHolidays), holidays.calendars)
+        assertEquals(CalendarChoiceState.RESTORED, holidays.calendarState)
+
+        // Merged on another phone: the same.
+        val third = freshDatabase()
+        import(bytes, replace = false, manager = managerFor(third, FakeSettingsRepository(), device = OTHER_PHONE)).getOrThrow()
+        assertEquals(CalendarChoiceState.RESTORED, RoomCalendarRuleRepository(third).getAll().single().calendarState)
+
+        // The same phone: its ids are used while they are checked.
+        import(bytes, replace = true).getOrThrow()
+        val same = RoomCalendarRuleRepository(db).getAll().single()
+        assertEquals(listOf(7L), same.calendarIds)
+        assertEquals(CalendarChoiceState.RESTORED, same.calendarState)
+        assertEquals(listOf(9L), settings.current().holidays.calendarIds)
+        assertEquals(CalendarChoiceState.RESTORED, settings.current().holidays.calendarState)
     }
 
     // --- merge ---------------------------------------------------------------------------------

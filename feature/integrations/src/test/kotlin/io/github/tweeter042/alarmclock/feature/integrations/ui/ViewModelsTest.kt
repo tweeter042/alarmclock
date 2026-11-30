@@ -6,6 +6,10 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarIdentity
+import io.github.tweeter042.alarmclock.core.model.entity.restoredFrom
+import io.github.tweeter042.alarmclock.core.model.settings.HolidaySettings
 import io.github.tweeter042.alarmclock.core.model.entity.GeofenceTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.LocationAlarm
@@ -204,6 +208,33 @@ class HolidaysViewModelTest {
         assertEquals(TestTime.NOW_MILLIS, settings.state.value.holidays.lastCalendarImportAt)
         assertFalse(vm.state.value.importing)
         assertEquals(listOf("Holidays in Thailand"), vm.state.value.chosenCalendarNames)
+        // Kept with what finds them again after a restore on another phone.
+        assertEquals(listOf(CalendarIdentity(3, accountName = "x", displayName = "Holidays in Thailand")), settings.state.value.holidays.calendars)
+        assertEquals(CalendarChoiceState.OK, settings.state.value.holidays.calendarState)
+    }
+
+    @Test
+    fun `restored holiday calendars are found again when the screen can read the calendars`() = runTest {
+        val restored = HolidaySettings(calendarIds = listOf(9), calendars = listOf(CalendarIdentity(9, accountName = "x", displayName = "Holidays in Thailand")))
+            .restoredFrom(samePhone = false)
+        settings.state.value = AppSettings(holidays = restored)
+        calendar.permission = false
+        val vm = vm()
+        assertEquals("the names they had", listOf("Holidays in Thailand"), vm.state.value.chosenCalendarNames)
+        assertFalse(vm.state.value.chooseCalendarsAgain)
+
+        calendar.permission = true
+        vm.refreshCalendars()
+        assertEquals(listOf(3L), settings.state.value.holidays.calendarIds)
+        assertEquals(CalendarChoiceState.OK, settings.state.value.holidays.calendarState)
+
+        // Not on this phone: to be chosen again.
+        settings.state.value = AppSettings(holidays = restored.copy(calendars = listOf(CalendarIdentity(9, accountName = "x", displayName = "Holidays in Laos"))))
+        vm.refreshCalendars()
+        assertEquals(CalendarChoiceState.CHOOSE_AGAIN, settings.state.value.holidays.calendarState)
+        assertTrue(vm.state.value.chooseCalendarsAgain)
+        vm.chooseCalendars(setOf(3L))
+        assertFalse(vm.state.value.chooseCalendarsAgain)
     }
 }
 
@@ -253,6 +284,44 @@ class CalendarRulesViewModelTest {
         val saved = rules.rows.value.last()
         assertEquals("Early meetings", saved.name)
         assertEquals(90, saved.minutesBefore)
+    }
+
+    @Test
+    fun `restored rules are found again on this phone's calendars`() = runTest {
+        calendar.calendarList = listOf(CalendarInfo(12, "Work", "me@gmail.com", 0, looksLikeHolidays = false, accountType = "com.google", ownerAccount = "team@group.calendar.google.com"))
+        val identity = CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")
+        rules.rows.value = listOf(
+            CalendarAlarmRule(id = 1, name = "Work", calendarIds = listOf(7), calendars = listOf(identity)).restoredFrom(samePhone = false),
+            CalendarAlarmRule(id = 2, name = "Gym", calendarIds = listOf(30)).restoredFrom(samePhone = false),
+        )
+        val vm = CalendarRulesViewModel(rules, calendar, clock)
+        assertEquals(listOf(12L), rules.rows.value.first().calendarIds)
+        assertEquals(CalendarChoiceState.OK, rules.rows.value.first().calendarState)
+        // Saved without identities: it matches every calendar and asks to be chosen again.
+        assertEquals(emptyList<Long>(), rules.rows.value[1].calendarIds)
+        assertEquals(CalendarChoiceState.CHOOSE_AGAIN, vm.state.value.rules[1].calendarState)
+
+        // The editor: a confirmed choice is kept with its identities and asks no more.
+        val editor = CalendarRuleEditViewModel(2L, SavedStateHandle(), rules, FakeAlarmRepository(), FakeSettingsRepository(), calendar, clock)
+        assertEquals(CalendarChoiceState.CHOOSE_AGAIN, editor.state.value.rule.calendarState)
+        editor.chooseCalendars(setOf(12L))
+        assertEquals(listOf(12L), editor.state.value.rule.calendarIds)
+        assertEquals(listOf(identity.copy(id = 12)), editor.state.value.rule.calendars)
+        assertEquals(CalendarChoiceState.OK, editor.state.value.rule.calendarState)
+        // "All calendars" confirmed is a choice too.
+        editor.chooseCalendars(emptySet())
+        assertEquals(CalendarChoiceState.OK, editor.state.value.rule.calendarState)
+        assertEquals(emptyList<Long>(), editor.state.value.rule.calendarIds)
+    }
+
+    @Test
+    fun `the editor shows a restored rule as found once it can read the calendars, without a change to discard`() = runTest {
+        val identity = CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")
+        rules.rows.value = listOf(CalendarAlarmRule(id = 1, name = "Work", calendarIds = listOf(7), calendars = listOf(identity)).restoredFrom(samePhone = false))
+        calendar.calendarList = listOf(CalendarInfo(12, "Work", "me@gmail.com", 0, looksLikeHolidays = false, accountType = "com.google", ownerAccount = "team@group.calendar.google.com"))
+        val editor = CalendarRuleEditViewModel(1L, SavedStateHandle(), rules, FakeAlarmRepository(), FakeSettingsRepository(), calendar, clock)
+        assertEquals(listOf(12L), editor.state.value.rule.calendarIds)
+        assertFalse(editor.state.value.dirty)
     }
 
     @Test

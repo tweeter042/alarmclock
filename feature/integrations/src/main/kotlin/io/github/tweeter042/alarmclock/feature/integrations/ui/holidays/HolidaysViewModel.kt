@@ -2,6 +2,7 @@ package io.github.tweeter042.alarmclock.feature.integrations.ui.holidays
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.repository.HolidayRepository
@@ -12,6 +13,10 @@ import io.github.tweeter042.alarmclock.core.model.service.HolidayProvider
 import io.github.tweeter042.alarmclock.core.model.settings.AppLanguage
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.calendarChoice
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveHolidayCalendars
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.withCalendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.holiday.HolidayCalendarHeuristics
 import io.github.tweeter042.alarmclock.feature.integrations.holiday.setHolidayEnabled
 import kotlinx.coroutines.CancellationException
@@ -46,8 +51,14 @@ internal data class HolidaysUiState(
     val canGoBack: Boolean get() = year > currentYear - YEARS_BACK
     val canGoForward: Boolean get() = year < currentYear + YEARS_AHEAD
 
-    /** Names of the chosen holiday calendars that still exist. */
-    val chosenCalendarNames: List<String> get() = calendars.filter { it.id in calendarIds }.map { it.name }
+    /**
+     * Names of the chosen holiday calendars: this phone's names, else the names they had when
+     * chosen (a restored choice not found here yet).
+     */
+    val chosenCalendarNames: List<String> get() = CalendarChoices.names(settings.holidays.calendarChoice, calendars)
+
+    /** The holiday calendars must be chosen again (not found on this phone after a restore, or gone). */
+    val chooseCalendarsAgain: Boolean get() = CalendarChoices.chooseAgain(settings.holidays.calendarChoice, calendars, calendarPermission) != null
 
     companion object {
         const val YEARS_BACK = 5
@@ -97,7 +108,11 @@ internal class HolidaysViewModel(
         emptyList()
     }
 
-    /** Re-reads the calendars and the permission (on start, on resume, after the permission dialog). */
+    /**
+     * Re-reads the calendars and the permission (on start, on resume, after the permission dialog).
+     * Holiday calendars restored from another install are found again on them as soon as they can
+     * be read.
+     */
     fun refreshCalendars() {
         viewModelScope.launch {
             val permitted = calendar.hasPermission()
@@ -113,6 +128,15 @@ internal class HolidaysViewModel(
                 emptyList()
             }
             _state.update { it.copy(calendarPermission = permitted, calendars = sortForHolidays(list)) }
+            if (permitted && list.isNotEmpty() && settings.current().holidays.calendarState != CalendarChoiceState.OK) {
+                try {
+                    settings.resolveHolidayCalendars(list)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Tried again at the next refresh or start.
+                }
+            }
         }
     }
 
@@ -158,9 +182,11 @@ internal class HolidaysViewModel(
         viewModelScope.launch { repository.delete(holiday.id) }
     }
 
+    /** The calendars the user ticked, with their identities (found again after a restore on another phone). */
     fun chooseCalendars(ids: Set<Long>) {
+        val chosen = CalendarChoices.chosen(ids, _state.value.calendars)
         viewModelScope.launch {
-            settings.update { it.copy(holidays = it.holidays.copy(calendarIds = ids.sorted())) }
+            settings.update { it.copy(holidays = it.holidays.withCalendarChoice(chosen)) }
             importNow()
         }
     }

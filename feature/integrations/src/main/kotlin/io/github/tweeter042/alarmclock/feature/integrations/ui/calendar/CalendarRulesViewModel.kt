@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
 import io.github.tweeter042.alarmclock.core.model.repository.AlarmRepository
 import io.github.tweeter042.alarmclock.core.model.repository.CalendarRuleRepository
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
@@ -13,9 +14,12 @@ import io.github.tweeter042.alarmclock.core.model.service.CalendarInfo
 import io.github.tweeter042.alarmclock.core.model.service.CalendarSource
 import io.github.tweeter042.alarmclock.core.model.util.ModelJson
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarOccurrence
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarRulePlanner
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.DayPlan
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveCalendarChoices
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.withCalendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.ui.Templates
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -41,6 +45,9 @@ internal class CalendarSnapshot(
     val allEvents: List<CalendarEvent>,
 ) {
     fun eventsFor(rule: CalendarAlarmRule): List<CalendarEvent> = if (rule.calendarIds.isEmpty()) visibleEvents else allEvents
+
+    /** This phone's calendars, when they could be read (restored choices are found again in them). */
+    val readableCalendars: List<CalendarInfo>? get() = calendars.takeIf { permission && it.isNotEmpty() }
 
     companion object {
         val NONE = CalendarSnapshot(false, emptyList(), emptyList(), emptyList())
@@ -87,6 +94,7 @@ internal class CalendarRulesViewModel(
             repository.observe().catch { emit(emptyList()) }.collect { rules ->
                 _state.update { it.copy(loaded = true, rules = rules) }
                 recompute()
+                findRestoredCalendars()
             }
         }
         refresh()
@@ -98,7 +106,26 @@ internal class CalendarRulesViewModel(
             snapshot = calendar.snapshot(clock.now(), clock)
             _state.update { it.copy(permission = snapshot.permission, calendars = snapshot.calendars) }
             recompute()
+            findRestoredCalendars()
         }
+    }
+
+    /**
+     * Rules restored from another install are found again on this phone's calendars as soon as
+     * they can be read (written to the repository, which the engine follows).
+     */
+    private suspend fun findRestoredCalendars() {
+        val calendars = snapshot.readableCalendars ?: return
+        if (_state.value.rules.none { it.calendarState != CalendarChoiceState.OK }) return
+        safe { repository.resolveCalendarChoices(calendars) }
+    }
+
+    private suspend fun <T> safe(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     private fun recompute() {
@@ -171,7 +198,7 @@ internal class CalendarRuleEditViewModel(
                 runCatching { ModelJson.decodeFromString(CalendarAlarmRule.serializer(), json) }.getOrNull()
             } ?: baseline
             _state.update {
-                it.copy(loaded = true, isNew = stored == null, rule = draft, baseline = baseline, defaults = defaults)
+                it.copy(loaded = true, isNew = stored == null, rule = draft, baseline = baseline, defaults = defaults).withRestoredCalendarsFound()
             }
         }
         viewModelScope.launch {
@@ -185,14 +212,28 @@ internal class CalendarRuleEditViewModel(
     fun refreshCalendar() {
         viewModelScope.launch {
             val snapshot = calendar.snapshot(clock.now(), clock)
-            _state.update { it.copy(permission = snapshot.permission, calendars = snapshot.calendars, calendarData = snapshot) }
+            _state.update { it.copy(permission = snapshot.permission, calendars = snapshot.calendars, calendarData = snapshot).withRestoredCalendarsFound() }
         }
+    }
+
+    /**
+     * A rule restored from another install, shown as found on this phone's calendars once they can
+     * be read (the rule list writes the same into the repository): draft and baseline alike, so
+     * this alone never makes the draft "changed".
+     */
+    private fun RuleEditUiState.withRestoredCalendarsFound(): RuleEditUiState {
+        val calendars = calendarData.readableCalendars ?: return this
+        if (!loaded) return this
+        return copy(rule = CalendarChoices.resolve(rule, calendars), baseline = CalendarChoices.resolve(baseline, calendars))
     }
 
     fun update(transform: (CalendarAlarmRule) -> CalendarAlarmRule) {
         _state.update { it.copy(rule = transform(it.rule)) }
         savedState[KEY_DRAFT] = ModelJson.encodeToString(CalendarAlarmRule.serializer(), _state.value.rule)
     }
+
+    /** The calendars the user ticked ([ids], empty = all) with their identities: confirmed, so asked for no more. */
+    fun chooseCalendars(ids: Set<Long>) = update { it.withCalendarChoice(CalendarChoices.chosen(ids, _state.value.calendars)) }
 
     fun copyTemplateFrom(alarm: Alarm) = update { it.copy(template = Templates.fromAlarm(alarm)) }
 

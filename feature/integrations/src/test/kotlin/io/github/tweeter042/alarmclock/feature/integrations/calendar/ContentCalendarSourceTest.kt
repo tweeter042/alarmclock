@@ -12,6 +12,7 @@ import android.provider.CalendarContract
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.model.service.CalendarEvent
+import io.github.tweeter042.alarmclock.core.model.service.CalendarInfo
 import io.github.tweeter042.alarmclock.feature.integrations.testing.FakeCalendarSource
 import io.github.tweeter042.alarmclock.feature.integrations.testing.TestTime
 import kotlinx.coroutines.test.runTest
@@ -78,6 +79,19 @@ class ContentCalendarSourceTest {
         allowCalendar()
         provider()
         assertEquals(emptyList<CalendarEvent>(), source.readEvents(from, to))
+    }
+
+    @Test
+    fun `calendars are listed with what finds them again after a restore`() = runTest {
+        allowCalendar()
+        // In the source's projection order: id, display name, name, account, owner, colour, visible, account type.
+        provider().rows = listOf(
+            arrayOf<Any?>(12L, "Work", "work", "me@gmail.com", "team@group.calendar.google.com", 0xFF3366, 1, "com.google"),
+            arrayOf<Any?>(4L, null, "Gym", "My calendar", null, null, 0, null),
+        )
+        val (work, gym) = source.calendars()
+        assertEquals(CalendarInfo(12L, "Work", "me@gmail.com", 0xFF3366, looksLikeHolidays = false, accountType = "com.google", ownerAccount = "team@group.calendar.google.com"), work)
+        assertEquals(CalendarInfo(4L, "Gym", "My calendar", 0, looksLikeHolidays = false), gym)
     }
 
     @Test

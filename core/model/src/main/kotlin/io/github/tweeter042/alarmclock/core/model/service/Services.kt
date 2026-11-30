@@ -91,6 +91,10 @@ data class CalendarInfo(
     val color: Int,
     /** Heuristic: looks like a public-holiday calendar. */
     val looksLikeHolidays: Boolean,
+    /** The account's type, e.g. "com.google" (CalendarContract ACCOUNT_TYPE; blank when unknown). */
+    val accountType: String = "",
+    /** The owner account: a Google calendar's own address (blank when unknown). */
+    val ownerAccount: String = "",
 )
 
 @Serializable

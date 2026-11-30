@@ -44,7 +44,10 @@ class ContentCalendarSource(context: Context) : CalendarSource, CalendarReader, 
 
     override suspend fun calendars(): List<CalendarInfo> = calendarDetails().map { it.info }
 
-    /** Every calendar on the device with its account details, visible ones first. */
+    /**
+     * Every calendar on the device with its account details (account type and owner too: what
+     * finds a chosen calendar again after a restore), visible ones first.
+     */
     suspend fun calendarDetails(): List<CalendarDetails> = withContext(Dispatchers.IO) {
         if (!hasPermission()) return@withContext emptyList()
         val projection = arrayOf(
@@ -55,6 +58,7 @@ class ContentCalendarSource(context: Context) : CalendarSource, CalendarReader, 
             CalendarContract.Calendars.OWNER_ACCOUNT,
             CalendarContract.Calendars.CALENDAR_COLOR,
             CalendarContract.Calendars.VISIBLE,
+            CalendarContract.Calendars.ACCOUNT_TYPE,
         )
         query("calendars", open = {
             appContext.contentResolver.query(CalendarContract.Calendars.CONTENT_URI, projection, null, null, null)
@@ -70,6 +74,8 @@ class ContentCalendarSource(context: Context) : CalendarSource, CalendarReader, 
                     accountName = account,
                     color = if (cursor.isNull(5)) 0 else cursor.getInt(5),
                     looksLikeHolidays = HolidayCalendarHeuristics.looksLikeHolidays(displayName, account, owner),
+                    accountType = cursor.getStringOrNull(7).orEmpty(),
+                    ownerAccount = owner.orEmpty(),
                 ),
                 ownerAccount = owner,
                 visible = cursor.isNull(6) || cursor.getInt(6) != 0,

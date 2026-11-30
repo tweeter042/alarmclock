@@ -6,6 +6,8 @@ import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.alarm.WeatherCondition
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarIdentity
 import io.github.tweeter042.alarmclock.core.model.entity.GeofenceTrigger
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
@@ -145,6 +147,36 @@ internal class ScreenshotStates(private val settings: AppSettings) {
         calendars = calendars(),
         next = mapOf(1L to CalendarRulePlanner.nextOccurrence(workRule, events, TestTime.NOW_MILLIS, TestTime.ZONE)!!),
     )
+
+    /** The work rule restored on a phone without its work calendar: it asks to have its calendars chosen again. */
+    private val restoredWorkRule = workRule.copy(
+        calendarIds = emptyList(),
+        calendars = listOf(CalendarIdentity(1L, "com.google", "pim@company.example", "pim@company.example", t("Work", "งาน"))),
+        calendarState = CalendarChoiceState.CHOOSE_AGAIN,
+    )
+
+    fun calendarRulesChooseAgain(): CalendarRulesUiState = calendarRules().copy(
+        rules = listOf(restoredWorkRule, flightRule),
+        calendars = calendars().filter { it.id != 1L },
+        next = mapOf(1L to CalendarRulePlanner.nextOccurrence(restoredWorkRule, events, TestTime.NOW_MILLIS, TestTime.ZONE)!!),
+    )
+
+    fun ruleEditChooseAgain(): RuleEditUiState = ruleEdit().copy(
+        rule = restoredWorkRule,
+        baseline = restoredWorkRule,
+        calendars = calendars().filter { it.id != 1L },
+    )
+
+    fun holidaysChooseAgain(context: Context): HolidaysUiState = holidays(context).let { state ->
+        state.copy(
+            settings = state.settings.copy(
+                holidays = HolidaySettings(
+                    calendars = listOf(CalendarIdentity(3L, "com.google", "pim@example.com", "en.th#holiday@group.v.calendar.google.com", t("Holidays in Thailand", "วันหยุดในประเทศไทย"))),
+                    calendarState = CalendarChoiceState.CHOOSE_AGAIN,
+                ),
+            ),
+        )
+    }
 
     fun ruleEdit(): RuleEditUiState = RuleEditUiState(
         loaded = true,

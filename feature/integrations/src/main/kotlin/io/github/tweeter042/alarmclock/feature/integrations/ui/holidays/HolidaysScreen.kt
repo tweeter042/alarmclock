@@ -77,6 +77,8 @@ import io.github.tweeter042.alarmclock.feature.integrations.ui.CalendarChooserSh
 import io.github.tweeter042.alarmclock.feature.integrations.ui.Group
 import io.github.tweeter042.alarmclock.feature.integrations.ui.GroupDivider
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
+import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusLine
+import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.integrations.ui.groupContentPadding
 import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded
 import io.github.tweeter042.alarmclock.feature.integrations.ui.thaiSafe
@@ -248,13 +250,17 @@ private fun Sources(state: HolidaysUiState, f: UiFormatters, actions: HolidaysAc
         SettingsValueRow(
             title = stringResource(R.string.integ_holidays_calendars),
             value = when {
+                state.chooseCalendarsAgain -> stringResource(R.string.integ_calendars_choose_again)
+                names.isNotEmpty() -> names.joinToString(stringResource(R.string.integ_list_separator))
                 state.calendarIds.isEmpty() -> stringResource(R.string.integ_holidays_calendars_none)
-                names.isEmpty() -> pluralStringResource(R.plurals.integ_holidays_calendars_count, state.calendarIds.size, f.time.number(state.calendarIds.size))
-                else -> names.joinToString(stringResource(R.string.integ_list_separator))
+                else -> pluralStringResource(R.plurals.integ_holidays_calendars_count, state.calendarIds.size, f.time.number(state.calendarIds.size))
             },
             onClick = actions.onChooseCalendars,
             icon = AppIcons.Calendar,
         )
+        if (state.chooseCalendarsAgain) {
+            StatusLine(stringResource(R.string.integ_holidays_calendars_not_found), StatusTone.WARNING)
+        }
         if (state.calendarIds.isNotEmpty()) {
             GroupDivider()
             val now = rememberNow(60_000L)

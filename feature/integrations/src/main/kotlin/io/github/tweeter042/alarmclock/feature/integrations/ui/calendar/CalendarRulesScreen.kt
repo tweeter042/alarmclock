@@ -6,15 +6,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -40,11 +43,15 @@ import io.github.tweeter042.alarmclock.core.ui.permission.rememberPermissionRequ
 import io.github.tweeter042.alarmclock.core.ui.time.LocalUiClock
 import io.github.tweeter042.alarmclock.core.ui.time.rememberNow
 import io.github.tweeter042.alarmclock.feature.integrations.R
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarOccurrence
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.calendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.ui.IntegScaffold
 import io.github.tweeter042.alarmclock.feature.integrations.ui.InfoCard
+import io.github.tweeter042.alarmclock.feature.integrations.ui.StatusTone
 import io.github.tweeter042.alarmclock.feature.integrations.ui.rememberFabExpanded
 import io.github.tweeter042.alarmclock.feature.integrations.ui.thaiSafe
+import io.github.tweeter042.alarmclock.feature.integrations.ui.toneColor
 
 internal object CalendarTestTags {
     const val RULES = "integ_calendar_rules"
@@ -136,12 +143,16 @@ internal fun CalendarRulesScreen(state: CalendarRulesUiState, actions: CalendarR
                 )
             }
         }
-        items(state.rules, key = { it.id }) { rule -> RuleCard(rule, state.next[rule.id], f, actions) }
+        items(state.rules, key = { it.id }) { rule ->
+            val chooseAgain = CalendarChoices.chooseAgain(rule.calendarChoice, state.calendars, readable = state.permission) != null
+            RuleCard(rule, state.next[rule.id], chooseAgain, f, actions)
+        }
     }
 }
 
+/** [chooseAgain]: its calendars must be chosen again (not found on this phone after a restore, or gone). */
 @Composable
-private fun RuleCard(rule: CalendarAlarmRule, next: CalendarOccurrence?, f: UiFormatters, actions: CalendarRulesActions) {
+private fun RuleCard(rule: CalendarAlarmRule, next: CalendarOccurrence?, chooseAgain: Boolean, f: UiFormatters, actions: CalendarRulesActions) {
     val tokens = AppTheme.tokens
     val title = rule.name.trim().ifEmpty { stringResource(R.string.integ_calendar_rule_untitled) }
     AppCard(onClick = { actions.onOpen(rule) }, modifier = Modifier.fillMaxWidth(), onClickLabel = title) {
@@ -152,6 +163,14 @@ private fun RuleCard(rule: CalendarAlarmRule, next: CalendarOccurrence?, f: UiFo
                 Text(title, style = tokens.typography.titleMedium.thaiSafe(title), color = tokens.colors.onSurface)
                 ruleSummaryLines(rule, f).forEach { line ->
                     Text(line, style = tokens.typography.bodyMedium.thaiSafe(line), color = tokens.colors.onSurfaceVariant)
+                }
+                if (chooseAgain) {
+                    val text = stringResource(R.string.integ_calendars_choose_again)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(AppIcons.Warning, contentDescription = null, tint = toneColor(StatusTone.WARNING), modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(tokens.spacing.xs))
+                        Text(text, style = tokens.typography.bodyMedium.thaiSafe(text), color = tokens.colors.onSurface)
+                    }
                 }
                 val status = nextText(rule, next, f)
                 Text(status, style = tokens.typography.bodyMedium.thaiSafe(status), color = if (rule.enabled && next != null) readableAccent() else tokens.colors.onSurfaceVariant)

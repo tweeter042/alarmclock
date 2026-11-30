@@ -1,5 +1,6 @@
 package io.github.tweeter042.alarmclock.feature.integrations.holiday
 
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.repository.HolidayRepository
@@ -34,6 +35,8 @@ class DefaultHolidayProvider(
     private val events: HolidayEventSource,
     private val generator: ThaiHolidayGenerator,
     private val clock: IntegrationClock = IntegrationClock.System,
+    /** Finds restored holiday calendars again on this phone (CalendarChoiceKeeper) before an import. */
+    private val beforeImport: suspend () -> Unit = {},
 ) : HolidayProvider {
     private val log = IntegLog.holidays
     private val importLock = Mutex()
@@ -51,9 +54,21 @@ class DefaultHolidayProvider(
         return HolidayMerge.list(from, to, builtIn, generator, repository.between(from, to))
     }
 
+    /**
+     * Imports the chosen calendars' holidays. Holiday calendars restored from another install wait
+     * until they are found again on this phone ([beforeImport]; `CalendarChoiceState`): until
+     * then, or while they must be chosen again, nothing is imported and the restored CALENDAR
+     * holidays stay as they are (0).
+     */
     override suspend fun importFromCalendars(): Result<Int> = integrationResult {
         importLock.withLock {
-            val calendarIds = settings.current().holidays.calendarIds
+            beforeImport()
+            val chosen = settings.current().holidays
+            if (chosen.calendarState != CalendarChoiceState.OK) {
+                log.i("Holiday import waits: the holiday calendars are not found on this phone (${chosen.calendarState})")
+                return@withLock 0
+            }
+            val calendarIds = chosen.calendarIds
             val now = clock.now()
             val imported = if (calendarIds.isEmpty()) {
                 repository.replaceSource(HolidaySource.CALENDAR, emptyList())

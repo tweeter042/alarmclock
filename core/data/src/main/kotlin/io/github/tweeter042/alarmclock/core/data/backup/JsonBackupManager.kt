@@ -12,7 +12,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionConfig
 import io.github.tweeter042.alarmclock.core.model.alarm.MissionType
 import io.github.tweeter042.alarmclock.core.model.entity.AlarmGroup
-import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.restoredFrom
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
 import io.github.tweeter042.alarmclock.core.model.entity.MorningRoutineItem
@@ -24,6 +24,7 @@ import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
 import io.github.tweeter042.alarmclock.core.model.service.BackupManager
 import io.github.tweeter042.alarmclock.core.model.service.BackupSummary
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
+import io.github.tweeter042.alarmclock.core.model.settings.HolidaySettings
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,11 +55,15 @@ import kotlin.coroutines.cancellation.CancellationException
  *   for. Settings are left untouched.
  *
  * Calendar ids are row ids of the calendar provider of the phone that made the backup, so they
- * only come back on that phone ([BackupDocument.deviceId]). Restored on another phone (or from a
- * backup that does not say), the holiday import keeps this phone's calendars — the backup's
- * CALENDAR holidays are restored as they are, and no other calendar's events become holidays —
- * and a calendar alarm rule limited to some calendars matches every calendar until calendars are
- * chosen again: its alarms still ring, never for another calendar of the same number alone.
+ * only come back on that phone ([BackupDocument.deviceId]). Every restored calendar choice with
+ * identities (calendar alarm rules, the holiday calendars) is found again by them on this phone
+ * (core:model `CalendarChoiceState.RESTORED`, feature:integrations `CalendarChoices`, as soon as the
+ * calendar can be read). Until then — and for good when a choice was saved without identities —
+ * the ids of another phone (or of a backup that does not say) are not used: a calendar alarm rule
+ * limited to some calendars matches every calendar, so its alarms still ring (and it asks to have
+ * its calendars chosen again when they cannot be found), and the holiday import waits — the
+ * backup's CALENDAR holidays are restored as they are, and no other calendar's events become
+ * holidays. Holiday calendars without identities from another phone leave this phone's choice.
  *
  * In both modes references that point nowhere (deleted groups, unknown mission targets) are dropped,
  * and timers are restored as IDLE. The input is fully validated before anything is changed, so a
@@ -185,7 +190,7 @@ internal class JsonBackupManager(
             doc.timerPresets.forEach { db.timerPresets().insert(it.toEntity()) }
             doc.worldClocks.forEach { db.worldClocks().insert(it.toEntity()) }
             doc.routineItems.forEach { db.routineItems().insert(it.toEntity()) }
-            doc.calendarRules.forEach { db.calendarRules().insert(it.forDevice(madeHere).copy(template = refs.alarm(it.template)).toEntity()) }
+            doc.calendarRules.forEach { db.calendarRules().insert(it.restoredFrom(samePhone = madeHere).copy(template = refs.alarm(it.template)).toEntity()) }
             doc.locationAlarms.forEach { db.locationAlarms().insert(it.copy(template = refs.alarm(it.template)).toEntity()) }
             refs
         }
@@ -240,7 +245,7 @@ internal class JsonBackupManager(
                 db.routineItems().insert(item.copy(id = 0L, sortOrder = routineBase + index).toEntity())
             }
             doc.calendarRules.forEach { rule ->
-                db.calendarRules().insert(rule.forDevice(madeHere).copy(id = 0L, template = refs.alarm(rule.template)).toEntity())
+                db.calendarRules().insert(rule.restoredFrom(samePhone = madeHere).copy(id = 0L, template = refs.alarm(rule.template)).toEntity())
             }
             doc.locationAlarms.forEach { location ->
                 db.locationAlarms().insert(location.copy(id = 0L, template = refs.alarm(location.template)).toEntity())
@@ -336,13 +341,6 @@ internal class References(
     }
 }
 
-/**
- * A restored calendar alarm rule: as backed up on the phone that made the backup ([madeHere]);
- * elsewhere its calendar ids name other calendars, so the rule matches every calendar (an empty
- * choice) until calendars are chosen again — its alarms still ring.
- */
-internal fun CalendarAlarmRule.forDevice(madeHere: Boolean): CalendarAlarmRule = if (madeHere) this else copy(calendarIds = emptyList())
-
 /** A timer as it is backed up and restored: stopped, full duration remaining. */
 internal fun TimerModel.asIdle(): TimerModel = copy(state = TimerState.IDLE, endAt = null, remainingMs = durationMs)
 
@@ -351,9 +349,11 @@ internal fun TimerModel.asIdle(): TimerModel = copy(state = TimerState.IDLE, end
  * the backup destination (its SAF permission is per install), Samsung settings the user confirmed
  * on this phone and the last self-test, the per-app language (LocaleManager is the source of
  * truth), token expiry (tokens are never backed up), onboarding and "What's new" state, the last
- * calendar import time, and — unless [calendarsOfThisPhone] — the calendars holidays are imported
- * from: another phone's calendar ids name other calendars here (its birthdays could become
- * holidays that "skip holidays" alarms skip).
+ * calendar import time. The calendars holidays are imported
+ * from are found again by their identities ([HolidaySettings.restoredFrom]; [calendarsOfThisPhone]:
+ * the backup was made here). Another phone's calendar ids without identities name other calendars
+ * here (its birthdays could become holidays that "skip holidays" alarms skip): this phone's choice
+ * stays then.
  */
 internal fun AppSettings.keepingDeviceStateOf(current: AppSettings, calendarsOfThisPhone: Boolean = true): AppSettings = copy(
     region = region.copy(language = current.region.language),
@@ -362,15 +362,22 @@ internal fun AppSettings.keepingDeviceStateOf(current: AppSettings, calendarsOfT
         lastTestAt = current.reliability.lastTestAt,
         lastTestOk = current.reliability.lastTestOk,
     ),
-    holidays = holidays.copy(
+    holidays = holidays.restoredCalendars(current.holidays, calendarsOfThisPhone).copy(
         lastCalendarImportAt = current.holidays.lastCalendarImportAt,
-        calendarIds = if (calendarsOfThisPhone) holidays.calendarIds else current.holidays.calendarIds,
     ),
     smartThings = smartThings.copy(accessTokenExpiresAt = current.smartThings.accessTokenExpiresAt),
     backup = current.backup,
     onboardingCompleted = current.onboardingCompleted,
     lastSeenVersionCode = current.lastSeenVersionCode,
 )
+
+/** The backup's holiday calendars on this phone (see [keepingDeviceStateOf]). */
+private fun HolidaySettings.restoredCalendars(current: HolidaySettings, samePhone: Boolean): HolidaySettings =
+    if (samePhone || calendars.isNotEmpty()) {
+        restoredFrom(samePhone)
+    } else {
+        copy(calendarIds = current.calendarIds, calendars = current.calendars, calendarState = current.calendarState)
+    }
 
 private const val BYTE_ORDER_MARK = "\uFEFF"
 

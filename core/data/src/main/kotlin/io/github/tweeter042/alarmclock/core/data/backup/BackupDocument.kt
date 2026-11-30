@@ -58,16 +58,17 @@ internal data class BackupDocument(
     val registeredCodes: List<RegisteredCode> = emptyList(),
     val photoTargets: List<PhotoTarget> = emptyList(),
     /**
-     * Their calendar ids are the calendar row ids of the phone the backup was made on ([deviceId]):
-     * restored on another phone, a rule matches the events of every calendar (an empty choice)
-     * until calendars are chosen again there.
+     * Their calendar ids are the calendar row ids of the phone the backup was made on ([deviceId]);
+     * their calendar identities (`CalendarAlarmRule.calendars`) find them again on the phone they
+     * are restored on. Until then (and for rules saved without identities, for good) a rule
+     * restored on another phone matches the events of every calendar (an empty choice).
      */
     val calendarRules: List<CalendarAlarmRule> = emptyList(),
     val locationAlarms: List<LocationAlarm> = emptyList(),
     /**
      * The phone the backup was made on ([BackupDeviceId], a hash; blank in older backups): the
      * device-local ids in it (calendar ids of the holiday import and of calendar alarm rules) are
-     * only restored on that phone.
+     * only used on that phone; elsewhere their calendars are found again by their identities.
      */
     val deviceId: String = "",
 ) {

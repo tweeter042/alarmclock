@@ -46,7 +46,7 @@ data class CalendarAlarmRule(
     val id: Long = 0L,
     val enabled: Boolean = true,
     val name: String = "",
-    /** Empty = all visible calendars. */
+    /** Empty = all visible calendars. This phone's calendar ids (see [calendarState]). */
     val calendarIds: List<Long> = emptyList(),
     val minutesBefore: Int = 60,
     val days: Set<Int> = IsoDays.ALL,
@@ -59,6 +59,13 @@ data class CalendarAlarmRule(
     val ignoreAllDayEvents: Boolean = true,
     /** Sound, missions etc. for generated alarms (time/repeat/id are ignored). */
     val template: Alarm = Alarm(label = ""),
+    /**
+     * The chosen calendars as they can be found again after a restore on another phone (empty for
+     * every calendar, and in rules saved before identities were kept).
+     */
+    val calendars: List<CalendarIdentity> = emptyList(),
+    /** Whether [calendarIds] are this phone's (see [CalendarChoiceState]; [restoredFrom]). */
+    val calendarState: CalendarChoiceState = CalendarChoiceState.OK,
 )
 
 @Serializable

@@ -7,7 +7,11 @@ text-to-speech, the spoken morning briefing, quotes and news headlines — the s
 ## Wiring (:app)
 
 ```kotlin
-val integrations = IntegrationServices(app, data.settings, data.holidays, data.locationAlarms, appScope)
+val integrations = IntegrationServices(
+    app, data.settings, data.holidays, data.locationAlarms, appScope,
+    calendarRules = data.calendarRules,                          // restored calendar choices
+    calendarIdsAreThisPhones = { !RestoredData.isMarked(app) },  // :app backup/RestoredData
+)
 
 // AppGraph
 weather = integrations.weather            // WeatherProvider
@@ -74,9 +78,40 @@ Failures are `Result.failure(IntegrationException)`; every `IntegrationException
   give one holiday with both names; Google "Observance" events are imported switched off; the user's
   switches survive re-imports. Holiday-looking calendars are recognised by
   `HolidayCalendarHeuristics` (`#holiday@group.v.calendar.google.com`, "holiday", "วันหยุด", …).
-  Calendar ids are per phone: a JSON backup restored on another phone keeps that phone's chosen
-  calendars (and its calendar alarm rules match every calendar until calendars are chosen again);
-  see core:data `JsonBackupManager`.
+  Holiday calendars restored from another install are imported only once they are found again on
+  this phone (see *Calendar choices after a restore*): until then, and while they must be chosen
+  again, `importFromCalendars` imports nothing and the restored CALENDAR holidays stay.
+
+## Calendar choices after a restore
+
+Calendar ids (`CalendarContract.Calendars._ID`) are numbered by each phone's calendar provider, so
+the chosen calendars of calendar alarm rules and of the holiday import are kept with their
+identity (core:model `CalendarIdentity`: account type and name, owner account, display name), and
+a restored choice carries a `CalendarChoiceState`:
+
+- Restored (core:data JSON restore; core:model `restoredFrom`): with identities `RESTORED` — on another phone (or
+  from data that does not say which phone made it) its ids are not used meanwhile, so a rule matches
+  every calendar and the holiday import waits; on the same phone the ids stay while they are
+  checked. Saved without identities (before 1.1.1): kept on the same phone, otherwise
+  `CHOOSE_AGAIN` with no ids.
+- `CalendarChoices.find` looks a calendar up by the same account and owner account (a Google
+  calendar's own address, so a renamed calendar is found), else the same account and name where an
+  owner is unknown, else the same owner address in another account of the same kind (a public
+  holiday calendar subscribed there); among several only the same name, else the same id, counts.
+  All found → `OK` with this phone's ids; any missing → `CHOOSE_AGAIN`: a rule matches every calendar
+  (its alarms still ring), no holidays are imported, and the identities stay for a later try (an
+  account that syncs later).
+- `CalendarChoiceKeeper` (`IntegrationServices.calendarChoices`) runs it as soon as the calendar can
+  be read: at every start after unlock (before the start-up holiday import), when a restore while
+  the app runs leaves a `RESTORED` choice, before every holiday import, and when the rule list, a
+  rule's editor or the holidays screen read the calendars. Without READ_CALENDAR, or while the
+  provider lists no calendars, nothing changes. Never on the ring path.
+- Picking calendars stores their identities (`CalendarChoices.chosen`); the start-up run also
+  records identities for choices saved before they were kept, unless data Android restored still
+  waits to be handled (`calendarIdsAreThisPhones`, from :app).
+- The rule list and editor and the holidays screen show *Choose calendars again* (with why, in the
+  editor) for `CHOOSE_AGAIN`, and for a rule none of whose calendars is on this phone any more
+  (deleted; it reads no events) — until the user confirms a choice in the chooser.
 
 ## Calendar alarms
 

@@ -174,6 +174,18 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   `smartHome` (:app passes a stand-in that creates SmartThings on first use).
 - core:alarm `ToneUris.builtIn(context, toneId)` — stable `android.resource://<pkg>/raw/tone_<id>`
   URIs of the bundled tones; core:alarm keeps `@raw/tone_*` from resource shrinking.
+- Calendar choices that survive a restore (calendar ids are numbered by each phone's calendar
+  provider; feature/integrations/README.md *Calendar choices after a restore*):
+  - core:model `entity/CalendarChoice.kt`: `CalendarIdentity` (id, account type and name, owner
+    account, display name), `CalendarChoiceState` (`OK`, `RESTORED`, `CHOOSE_AGAIN`) and
+    `CalendarAlarmRule.restoredFrom(samePhone)`; `CalendarAlarmRule.calendars = emptyList()` /
+    `calendarState = OK`, `HolidaySettings.calendars` / `calendarState` (+ `restoredFrom`). A rule
+    in `RESTORED` from another phone or in `CHOOSE_AGAIN` has no calendar ids (every calendar), so
+    the engine needs nothing new; holidays are imported only in `OK`.
+  - `CalendarInfo.accountType` / `ownerAccount` (default blank).
+  - feature:integrations: `IntegrationServices(…, calendarRules = null, calendarIdsAreThisPhones =
+    { true })` and its `calendarChoices` (`CalendarChoiceKeeper`); `DefaultHolidayProvider(…,
+    beforeImport = {})`.
 - shared:wearprotocol: `WearAlarm.upcomingOccurrences` (≤ 7 within 14 days), `missionConfigs`
   (`WearMission`: type, difficulty, count) on `WearAlarm` and `WearRingPayload`,
   `WearAlarm.autoAction` + snooze settings (`snoozeConfig()`, `autoSnoozeMinutes(count)`),

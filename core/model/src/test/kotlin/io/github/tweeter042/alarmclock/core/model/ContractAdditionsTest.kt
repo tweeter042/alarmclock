@@ -9,10 +9,15 @@ import io.github.tweeter042.alarmclock.core.model.alarm.RingState
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngine
 import io.github.tweeter042.alarmclock.core.model.engine.AlarmEngineHooks
 import io.github.tweeter042.alarmclock.core.model.engine.IntegrityReport
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarAlarmRule
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
+import io.github.tweeter042.alarmclock.core.model.entity.CalendarIdentity
 import io.github.tweeter042.alarmclock.core.model.entity.StopwatchState
+import io.github.tweeter042.alarmclock.core.model.entity.restoredFrom
 import io.github.tweeter042.alarmclock.core.model.entity.TimerModel
 import io.github.tweeter042.alarmclock.core.model.entity.TimerState
 import io.github.tweeter042.alarmclock.core.model.service.Briefing
+import io.github.tweeter042.alarmclock.core.model.service.CalendarInfo
 import io.github.tweeter042.alarmclock.core.model.service.PhoneClockControl
 import io.github.tweeter042.alarmclock.core.model.service.RemoteTimerAction
 import io.github.tweeter042.alarmclock.core.model.service.WatchTimers
@@ -20,6 +25,7 @@ import io.github.tweeter042.alarmclock.core.model.service.WearBridge
 import io.github.tweeter042.alarmclock.core.model.service.WearNode
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.model.settings.BedtimeSettings
+import io.github.tweeter042.alarmclock.core.model.settings.HolidaySettings
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.model.util.LocalizedError
 import io.github.tweeter042.alarmclock.core.model.util.ModelJson
@@ -52,6 +58,43 @@ class ContractAdditionsTest {
         val oneShot = alarm.copy(deleteAfterDismiss = true)
         assertEquals(oneShot, ModelJson.decodeFromString(Alarm.serializer(), ModelJson.encodeToString(Alarm.serializer(), oneShot)))
         assertFalse("templates never delete themselves", AppSettings().alarmDefaults.deleteAfterDismiss)
+    }
+
+    @Test fun calendarChoicesStoredByOlderBuildsAreThisPhonesWithoutIdentities() {
+        val rule = ModelJson.decodeFromString(CalendarAlarmRule.serializer(), """{"id":4,"name":"Work","calendarIds":[7]}""")
+        assertEquals(listOf(7L), rule.calendarIds)
+        assertEquals(emptyList<CalendarIdentity>(), rule.calendars)
+        assertEquals(CalendarChoiceState.OK, rule.calendarState)
+        val settings = ModelJson.decodeFromString(AppSettings.serializer(), """{"holidays":{"calendarIds":[9],"lastCalendarImportAt":5}}""")
+        assertEquals(listOf(9L), settings.holidays.calendarIds)
+        assertEquals(CalendarChoiceState.OK, settings.holidays.calendarState)
+
+        val withIdentity = rule.copy(calendars = listOf(CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")))
+        assertEquals(withIdentity, ModelJson.decodeFromString(CalendarAlarmRule.serializer(), ModelJson.encodeToString(CalendarAlarmRule.serializer(), withIdentity)))
+    }
+
+    @Test fun restoredCalendarChoicesAreFoundAgainOrMatchEveryCalendar() {
+        val identity = CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")
+        val rule = CalendarAlarmRule(id = 1, calendarIds = listOf(7), calendars = listOf(identity))
+        // Another phone (or one that does not say): its ids are not used until found again.
+        assertEquals(rule.copy(calendarIds = emptyList(), calendarState = CalendarChoiceState.RESTORED), rule.restoredFrom(samePhone = false))
+        assertEquals(rule.copy(calendarState = CalendarChoiceState.RESTORED), rule.restoredFrom(samePhone = true))
+        // Saved without identities: only its own phone knows what the ids name.
+        val legacy = CalendarAlarmRule(id = 2, calendarIds = listOf(7))
+        assertEquals(legacy.copy(calendarIds = emptyList(), calendarState = CalendarChoiceState.CHOOSE_AGAIN), legacy.restoredFrom(samePhone = false))
+        assertEquals(legacy, legacy.restoredFrom(samePhone = true))
+        assertEquals(CalendarAlarmRule(id = 3), CalendarAlarmRule(id = 3).restoredFrom(samePhone = false))
+
+        val holidays = HolidaySettings(calendarIds = listOf(9), calendars = listOf(identity.copy(id = 9)))
+        assertEquals(holidays.copy(calendarIds = emptyList(), calendarState = CalendarChoiceState.RESTORED), holidays.restoredFrom(samePhone = false))
+        assertEquals(HolidaySettings(calendarState = CalendarChoiceState.CHOOSE_AGAIN), HolidaySettings(calendarIds = listOf(9)).restoredFrom(samePhone = false))
+        assertEquals(HolidaySettings(), HolidaySettings().restoredFrom(samePhone = false))
+    }
+
+    @Test fun calendarsListedByOlderSourcesHaveNoAccountDetails() {
+        val info = CalendarInfo(1, "Work", "me@gmail.com", 0, looksLikeHolidays = false)
+        assertEquals("", info.accountType)
+        assertEquals("", info.ownerAccount)
     }
 
     @Test fun theFallAsleepTimeIsPartOfTheSettingsDocument() {
