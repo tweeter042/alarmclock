@@ -26,7 +26,7 @@
     <string name="alarms_card_more">ตัวเลือกเพิ่มเติมของการปลุก %1$s</string>
     <string name="alarms_card_edit">แก้ไข</string>
     <string name="alarms_card_select">เลือก</string>
-    <string name="alarms_card_deselect">เลิกเลือก</string>
+    <string name="alarms_card_deselect">ยกเลิกการเลือก</string>
     <string name="alarms_feature_missions">ภารกิจปลุก</string>
     <string name="alarms_feature_smart_wake">ปลุกอัจฉริยะ</string>
     <string name="alarms_feature_sunrise">แสงรุ่งอรุณ</string>
