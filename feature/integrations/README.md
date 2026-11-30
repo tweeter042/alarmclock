@@ -89,7 +89,8 @@ the chosen calendars of calendar alarm rules and of the holiday import are kept 
 identity (core:model `CalendarIdentity`: account type and name, owner account, display name), and
 a restored choice carries a `CalendarChoiceState`:
 
-- Restored (core:data JSON restore; core:model `restoredFrom`): with identities `RESTORED` — on another phone (or
+- Restored (core:data JSON restore, :app `backup/RestoredData` after Android's cloud backup or
+  device transfer; core:model `restoredFrom`): with identities `RESTORED` — on another phone (or
   from data that does not say which phone made it) its ids are not used meanwhile, so a rule matches
   every calendar and the holiday import waits; on the same phone the ids stay while they are
   checked. Saved without identities (before 1.1.1): kept on the same phone, otherwise

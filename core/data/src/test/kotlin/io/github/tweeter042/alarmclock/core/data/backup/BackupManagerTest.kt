@@ -305,6 +305,7 @@ class BackupManagerTest {
                 reliability = it.reliability.copy(manualChecks = emptyMap()),
                 smartThings = it.smartThings.copy(accessTokenExpiresAt = 99L),
                 onboardingCompleted = false,
+                deviceId = "new-phone",
             )
         }
         settings.update { newPhone }
@@ -313,6 +314,7 @@ class BackupManagerTest {
 
         val restored = settings.current()
         assertEquals(ThemeId.RETRO_LCD, restored.appearance.themeId)
+        assertEquals("never another phone's", "new-phone", restored.deviceId)
         assertEquals("content://new-phone/tree/y", restored.backup.treeUri)
         assertEquals(emptyMap<String, Boolean>(), restored.reliability.manualChecks)
         assertNull(restored.reliability.lastTestAt)

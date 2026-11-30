@@ -349,7 +349,7 @@ internal fun TimerModel.asIdle(): TimerModel = copy(state = TimerState.IDLE, end
  * the backup destination (its SAF permission is per install), Samsung settings the user confirmed
  * on this phone and the last self-test, the per-app language (LocaleManager is the source of
  * truth), token expiry (tokens are never backed up), onboarding and "What's new" state, the last
- * calendar import time. The calendars holidays are imported
+ * calendar import time and the phone's [AppSettings.deviceId]. The calendars holidays are imported
  * from are found again by their identities ([HolidaySettings.restoredFrom]; [calendarsOfThisPhone]:
  * the backup was made here). Another phone's calendar ids without identities name other calendars
  * here (its birthdays could become holidays that "skip holidays" alarms skip): this phone's choice
@@ -369,6 +369,7 @@ internal fun AppSettings.keepingDeviceStateOf(current: AppSettings, calendarsOfT
     backup = current.backup,
     onboardingCompleted = current.onboardingCompleted,
     lastSeenVersionCode = current.lastSeenVersionCode,
+    deviceId = current.deviceId,
 )
 
 /** The backup's holiday calendars on this phone (see [keepingDeviceStateOf]). */

@@ -34,6 +34,12 @@ data class AppSettings(
     /** versionCode for which "What's new" was last shown. */
     val lastSeenVersionCode: Int = 0,
     val showWhatsNewOnUpdate: Boolean = true,
+    /**
+     * The phone these settings are used on (core:data `BackupDeviceId`, a hash; written at every
+     * start, blank before): data restored by Android's backup tells by it whether it was made on
+     * this phone, whose calendar ids it carries. Device state: a JSON restore keeps this phone's.
+     */
+    val deviceId: String = "",
 )
 
 @Serializable

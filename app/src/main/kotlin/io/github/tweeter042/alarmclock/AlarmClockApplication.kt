@@ -7,6 +7,7 @@ import io.github.tweeter042.alarmclock.backup.RestoredData
 import io.github.tweeter042.alarmclock.core.alarm.AlarmEngineHost
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.data.DeviceStorage
+import io.github.tweeter042.alarmclock.core.data.backup.BackupDeviceId
 import io.github.tweeter042.alarmclock.core.model.AppGraph
 import io.github.tweeter042.alarmclock.core.model.AppGraphProvider
 import io.github.tweeter042.alarmclock.core.ui.locale.AppLocales
@@ -61,12 +62,21 @@ class AlarmClockApplication :
 
     override fun onCreate() {
         super.onCreate()
-        // Direct Boot safe (device-protected settings): after Android restored the app's data (a
-        // new phone, a reinstall), forget the other install's device state before anything reads it.
+        // Direct Boot safe (device-protected settings and database): after Android restored the
+        // app's data (a new phone, a reinstall), forget the other install's device state and mark
+        // its calendar choices to be found again here, before anything reads them.
         try {
-            RestoredData.resetIfRestored(this, appGraph.settings)
+            RestoredData.resetIfRestored(this, appGraph.settings, appGraph.calendarRules) { BackupDeviceId.of(this) }
         } catch (e: Exception) {
             Log.e(TAG, "Restored data check failed", e)
+        }
+        // Afterwards (never over the restored settings' phone): later backups say where they were made.
+        appGraph.appScope.launch {
+            try {
+                RestoredData.rememberThisPhone(this@AlarmClockApplication, appGraph.settings, BackupDeviceId.of(this@AlarmClockApplication))
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not record this phone (${e.javaClass.simpleName})")
+            }
         }
         // Direct Boot safe and returns immediately: restores rings, reschedules, repairs.
         alarmEngine.start()

@@ -258,6 +258,10 @@ see [docs/AUTOMATION.md](docs/AUTOMATION.md) for the actions, extras, examples a
 - **Settings › Backup & restore**: export to a file and import it again (merge or replace), and
   automatic backups to a folder you choose. Pick a Google Drive folder in the folder picker to keep
   backups off the phone. Secrets (SmartThings tokens) are never included.
+- **A new phone** (a backup file, Smart Switch or Google's backup): calendar alarms and holiday
+  calendars find their calendars again by account and name once calendar access is allowed. A
+  calendar that is not there makes the calendar alarm use every calendar (so it still rings) and
+  ask you to *Choose calendars again*; the holiday import waits until you have.
 - **Update**: build the new version with the same key, turn Auto Blocker off, install the new APK
   over the old one (`adb install -r …` or open it), turn Auto Blocker on again. Alarms and settings
   stay; *What's new* appears once. Update the watch app the same way.

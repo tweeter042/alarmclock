@@ -12,9 +12,11 @@ import java.security.MessageDigest
  *
  * A hash of ANDROID_ID, which is per app signing key, user and device: the same after a reinstall
  * of the app (like the calendar provider's ids), different on another phone or after a factory
- * reset. Only the hash is written into backups. Blank when it cannot be read.
+ * reset. Only the hash is written into backups (JSON backups, and `AppSettings.deviceId`, which
+ * :app writes at every start so that data restored by Android's backup says where it was made).
+ * Blank when it cannot be read.
  */
-internal object BackupDeviceId {
+object BackupDeviceId {
 
     @SuppressLint("HardwareIds") // Never sent anywhere: only compared with the phone a backup is restored on.
     fun of(context: Context): String {

@@ -68,6 +68,7 @@ class ContractAdditionsTest {
         val settings = ModelJson.decodeFromString(AppSettings.serializer(), """{"holidays":{"calendarIds":[9],"lastCalendarImportAt":5}}""")
         assertEquals(listOf(9L), settings.holidays.calendarIds)
         assertEquals(CalendarChoiceState.OK, settings.holidays.calendarState)
+        assertEquals("", settings.deviceId)
 
         val withIdentity = rule.copy(calendars = listOf(CalendarIdentity(7, "com.google", "me@gmail.com", "team@group.calendar.google.com", "Work")))
         assertEquals(withIdentity, ModelJson.decodeFromString(CalendarAlarmRule.serializer(), ModelJson.encodeToString(CalendarAlarmRule.serializer(), withIdentity)))
