@@ -19,15 +19,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Handles the platform's AlarmClock intents (SET_ALARM, SET_TIMER, SHOW_ALARMS, SHOW_TIMERS,
- * DISMISS_ALARM, SNOOZE_ALARM, DISMISS_TIMER), e.g. from Google Assistant or other apps.
+ * Handles the platform's AlarmClock intents that change alarms or timers (SET_ALARM, SET_TIMER,
+ * DISMISS_ALARM, SNOOZE_ALARM, DISMISS_TIMER: [AlarmClockApi.PROTECTED_ACTIONS]), e.g. from
+ * Google Assistant or other apps. Its manifest entry requires the caller to hold
+ * `com.android.alarm.permission.SET_ALARM`; SHOW_ALARMS and SHOW_TIMERS, which need no
+ * permission, are [ShowAlarmClockScreens]'s.
  *
  * Translucent and without UI of its own: it parses the request ([AlarmClockIntentParser]),
  * carries it out ([AlarmClockCommandHandler]), answers with a toast (or the voice assistant's
  * reply in voice interaction mode) and, unless EXTRA_SKIP_UI asked otherwise, opens the alarm
- * editor, the alarm list or the timer screen through [MainIntents]. The state-changing actions
- * require the caller to hold `com.android.alarm.permission.SET_ALARM` (manifest); showing
- * screens does not.
+ * editor, the alarm list or the timer screen through [MainIntents].
+ *
+ * Only a launch of this very component runs a request: an activity-alias pointing here would not
+ * carry this activity's permission (Android does not copy it), so whatever reaches it through
+ * another component name is ignored.
  */
 class AlarmClockIntentActivity : ComponentActivity() {
 
@@ -35,6 +40,11 @@ class AlarmClockIntentActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // A recreated instance (configuration change) must not repeat the request.
         if (savedInstanceState != null) {
+            finish()
+            return
+        }
+        if (!launchedDirectly(intent)) {
+            WidgetLog.w("AlarmClock request through ${intent?.component?.shortClassName} ignored")
             finish()
             return
         }
@@ -58,6 +68,14 @@ class AlarmClockIntentActivity : ComponentActivity() {
             result.open?.let { Feedback.start(this@AlarmClockIntentActivity, it.intent(this@AlarmClockIntentActivity)) }
             finish()
         }
+    }
+
+    internal companion object {
+        /**
+         * True if [intent] was addressed to this activity itself. For a launch through an
+         * activity-alias the intent names the alias (its target is only the class that runs).
+         */
+        fun launchedDirectly(intent: Intent?): Boolean = intent?.component?.className == AlarmClockIntentActivity::class.java.name
     }
 }
 

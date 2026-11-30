@@ -68,10 +68,14 @@ alarm group that switches it on or off (`AppShortcuts`). **Integration:** every 
 ## AlarmClock intents (`intent/`)
 
 `AlarmClockIntentActivity` (translucent): `SET_ALARM`, `SET_TIMER`, `DISMISS_ALARM`,
-`SNOOZE_ALARM`, `DISMISS_TIMER` (caller needs `SET_ALARM`), and through the alias
-`ShowAlarmClockScreens` `SHOW_ALARMS` / `SHOW_TIMERS` (no permission). `AlarmClockIntentParser`
-is pure; `AlarmClockCommandHandler` works on the repositories and the engine; replies are toasts,
-or the voice assistant's answer in voice interaction mode.
+`SNOOZE_ALARM`, `DISMISS_TIMER` (`AlarmClockApi.PROTECTED_ACTIONS`; the caller needs `SET_ALARM`).
+`SHOW_ALARMS` / `SHOW_TIMERS` need no permission and go to their own small activity,
+`ShowAlarmClockScreens`, which only opens the alarm list or the timers and ignores any other
+action. Never point an `<activity-alias>` without a permission at `AlarmClockIntentActivity`: an
+alias does not inherit its target's permission. The activity also refuses requests addressed to
+any other component name, and `EntryPointsTest` checks the manifest. `AlarmClockIntentParser` is
+pure; `AlarmClockCommandHandler` works on the repositories and the engine; replies are toasts, or
+the voice assistant's answer in voice interaction mode.
 
 ## Automation (`automation/`)
 

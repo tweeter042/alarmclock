@@ -35,7 +35,12 @@ object AlarmClockApi {
     const val ALARM_SEARCH_MODE_ALL = "android.all"
     const val ALARM_SEARCH_MODE_LABEL = "android.label"
 
-    /** Actions the caller must hold `com.android.alarm.permission.SET_ALARM` for (enforced by the manifest). */
+    /**
+     * Actions that change alarms or timers: the caller must hold
+     * `com.android.alarm.permission.SET_ALARM`. Only [AlarmClockIntentActivity] handles them, and
+     * its manifest entry requires that permission; SHOW_ALARMS and SHOW_TIMERS need none
+     * ([ShowAlarmClockScreens]).
+     */
     val PROTECTED_ACTIONS: Set<String> = setOf(
         ACTION_SET_ALARM, ACTION_SET_TIMER, ACTION_DISMISS_ALARM, ACTION_SNOOZE_ALARM, ACTION_DISMISS_TIMER,
     )
