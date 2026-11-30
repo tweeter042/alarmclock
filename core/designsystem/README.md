@@ -68,8 +68,8 @@ definitions as `AppTheme.shapes` / `border` / `shadow`, so never repeat these nu
 | `AppScaffold(title, subtitle, navigationIcon, actions, largeTitle, bottomBar, floatingActionButton, snackbarHostState, animatedBackground, subtitleHoverCard) { padding -> }` | One UI large collapsing title (≈30 % of the screen) over `ThemedBackground`. Content must scroll; apply `padding`. `subtitleHoverCard` floats next to the subtitle while an S Pen or mouse hovers over it; any touch on the screen hides the hover cards in it. |
 | `AppTopBar`, `AppBackButton` | Compact bar for sub-screens / full-screen pickers. |
 | `AppNavigationBar { AppNavigationItem(selected, onClick, icon, label, selectedIcon, badgeCount) }` | Handles the navigation-bar inset. |
-| `AppCard(modifier, variant) { }`, `AppCard(onClick, …) { }` | Variants: `Default`, `Emphasis`, `Outlined`. Sets `LocalContentColor`. |
-| `AppButton(text, onClick, variant, size, enabled, leadingIcon, trailingIcon)` | `Primary`, `Secondary`, `Tonal`, `Danger`, `Text`; sizes `Small`…`ExtraLarge` (ring screen). Large-buttons setting bumps one size. |
+| `AppCard(modifier, variant) { }`, `AppCard(onClick, …) { }` | Variants: `Default`, `Emphasis`, `Outlined`. Sets `LocalContentColor` and `LocalContainerColor`. |
+| `AppButton(text, onClick, variant, size, enabled, leadingIcon, trailingIcon)` | `Primary`, `Secondary`, `Tonal`, `Danger`, `Text`; sizes `Small`…`ExtraLarge` (ring screen). Large-buttons setting bumps one size. Buttons (and `AppIconButton`s) adapt to the card they sit on (`LocalContainerColor`): on a primary-filled card (Terminal's Emphasis) the primary button becomes the inverse block, the tonal one an outline and unfilled labels take the card's ink, so nothing melts into the card. |
 | `AppIconButton(icon, contentDescription, onClick, variant)`, `AppFab(icon, contentDescription, onClick, text, expanded)` | |
 | `AppSwitch`, `AppCheckbox`, `AppRadioButton` | Pass `null` callbacks when the whole row toggles. |
 | `AppSlider(value, onValueChange, valueRange, steps, label, valueLabel)` | Haptic tick per step. |
@@ -165,6 +165,8 @@ derive outlines, ghosts and shadows. `PaletteContrastTest` enforces ≥ 4.5:1 fo
 `ThemeScreenshotTest`, `ClockFaceScreenshotTest` and `GalleryScreenshotTest` write PNGs to
 `build/screenshots-out/` (Roborazzi, Robolectric native graphics). They render with reduce motion
 so infinite animations cannot stall the test clock; `AnimatedClockTest` covers the animated paths.
+`ThemeScreenshotTest.buttonsOnCards` shows every button variant on every card variant
+(`ButtonsOnCardsTest` checks their contrast in every palette).
 `ClockLargeTextScreenshotTest`, `SegmentedScreenshotTest` and `ListsScreenshotTest` cover 200 %
 text (English and Thai), `CategoricalScreenshotTest` the category colours of every theme.
 `HoverCardScreenshotTest` shows `AppHoverCard` in all 12 themes (light and dark), folded to

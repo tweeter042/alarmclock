@@ -286,3 +286,43 @@ private class FakeSnackbar(message: String, action: String) : SnackbarData {
     override fun performAction() = Unit
     override fun dismiss() = Unit
 }
+
+/**
+ * Every button variant on every card variant, like a ringing timer card (Stop, +1 min): Terminal's
+ * Emphasis card is filled with the primary colour, so its buttons must not take that colour too.
+ */
+@Composable
+internal fun ButtonsOnCardsSheet(s: Sample) {
+    val spacing = AppTheme.spacing
+    ThemedBackground(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(horizontal = spacing.screen, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppCardVariant.entries.forEach { variant ->
+                AppCard(variant = variant, modifier = Modifier.fillMaxWidth()) {
+                    ClockText("00:00", size = ClockSize.Medium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AppButton(s.snooze, onClick = {}, leadingIcon = AppIcons.Stop)
+                        AppButton(s.add, onClick = {}, variant = AppButtonVariant.Tonal)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AppButton(s.more, onClick = {}, variant = AppButtonVariant.Secondary, size = AppButtonSize.Small)
+                        AppButton(s.cancel, onClick = {}, variant = AppButtonVariant.Text, size = AppButtonSize.Small)
+                        AppButton(s.delete, onClick = {}, variant = AppButtonVariant.Danger, size = AppButtonSize.Small)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        AppIconButton(AppIcons.Edit, s.more, onClick = {}, variant = AppIconButtonVariant.Filled)
+                        AppIconButton(AppIcons.Add, s.add, onClick = {}, variant = AppIconButtonVariant.Tonal)
+                        AppIconButton(AppIcons.Delete, s.delete, onClick = {}, variant = AppIconButtonVariant.Outlined)
+                        AppIconButton(AppIcons.More, s.more, onClick = {}, variant = AppIconButtonVariant.Standard)
+                    }
+                }
+            }
+        }
+    }
+}

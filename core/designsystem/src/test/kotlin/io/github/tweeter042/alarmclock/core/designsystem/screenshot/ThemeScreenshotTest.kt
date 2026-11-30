@@ -89,6 +89,13 @@ class ThemeScreenshotTest(private val themeId: ThemeId) {
     }
 
     @Test
+    fun buttonsOnCards() {
+        modes.forEach { dark ->
+            captureThemed("buttons_on_cards_${themeId.slug()}_${mode(dark)}", themeId, dark) { ButtonsOnCardsSheet(Sample.English) }
+        }
+    }
+
+    @Test
     fun overlays() {
         modes.forEach { dark ->
             captureThemed("overlays_${themeId.slug()}_${mode(dark)}", themeId, dark) { OverlaysSheet(Sample.English) }

@@ -40,7 +40,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
+import io.github.tweeter042.alarmclock.core.designsystem.theme.BorderStyle
 import io.github.tweeter042.alarmclock.core.designsystem.theme.CardFill
+import io.github.tweeter042.alarmclock.core.designsystem.theme.ColorContrast
 import io.github.tweeter042.alarmclock.core.designsystem.theme.HeaderDecor
 import io.github.tweeter042.alarmclock.core.designsystem.theme.PixelCornerShape
 import io.github.tweeter042.alarmclock.core.designsystem.theme.SelectionStyle
@@ -152,7 +154,7 @@ fun AppButton(
                             } else {
                                 null
                             },
-                            shadow = if (traits.textGlow && variant != AppButtonVariant.Primary) glowShadow(style.content) else null,
+                            shadow = if (traits.textGlow && style.glow && variant != AppButtonVariant.Primary) glowShadow(style.content) else null,
                         ),
                     ),
                     color = style.content,
@@ -174,10 +176,23 @@ fun AppButton(
     }
 }
 
-internal data class ButtonColors(val fill: Brush?, val content: Color, val border: ContainerBorder?)
+/** Colours of a control; [glow] = false where the theme's text glow would smudge (dark text on a lit card). */
+internal data class ButtonColors(val fill: Brush?, val content: Color, val border: ContainerBorder?, val glow: Boolean = true)
 
+/**
+ * The colours of [variant] in the current theme, adjusted to the container it sits on
+ * ([LocalContainerColor], see [onBackdrop]): Terminal's Emphasis card is filled with the primary
+ * colour, which a primary button would melt into.
+ */
 @Composable
 internal fun buttonStyle(variant: AppButtonVariant, enabled: Boolean): ButtonColors {
+    val themed = themedButtonStyle(variant, enabled)
+    if (!enabled) return themed
+    return themed.onBackdrop(controlBackdrop(), variant, lineBorders = filledControlBorder() != null, dashed = AppTheme.border.style == BorderStyle.Dashed)
+}
+
+@Composable
+private fun themedButtonStyle(variant: AppButtonVariant, enabled: Boolean): ButtonColors {
     val tokens = AppTheme.tokens
     val c = tokens.colors
     val traits = tokens.traits
@@ -217,6 +232,60 @@ internal fun buttonStyle(variant: AppButtonVariant, enabled: Boolean): ButtonCol
     }
 }
 
+/**
+ * The solid container a control is drawn on ([LocalContainerColor]) with the content colour it
+ * gives its children ([onContainer], readable on it); [isPrimary] when the container is (nearly)
+ * the theme's primary colour, like Terminal's inverse-video Emphasis card.
+ */
+internal data class ControlBackdrop(val color: Color, val onContainer: Color, val isPrimary: Boolean)
+
+/** The current [ControlBackdrop], or null on the page itself or a translucent container (nothing to adjust). */
+@Composable
+internal fun controlBackdrop(): ControlBackdrop? {
+    val container = LocalContainerColor.current
+    if (container == Color.Unspecified || container.alpha < 1f) return null
+    val c = AppTheme.colors
+    val content = LocalContentColor.current.takeIf { it != Color.Unspecified && ColorContrast.ratio(it, container) >= MIN_TEXT_CONTRAST }
+        ?: ColorContrast.bestOn(container, listOf(c.onPrimary, c.onBackground, Color.Black, Color.White))
+    return ControlBackdrop(container, content, ColorContrast.ratio(c.primary, container) < SAME_COLOUR_CONTRAST)
+}
+
+/**
+ * These colours as drawn on [backdrop], so a control never disappears into its container (pure):
+ * - on a primary-coloured container (Terminal's inverse-video Emphasis card) a primary fill
+ *   without a visible edge would be the card itself: the primary button becomes the inverse
+ *   block — the container's content colour, with the container colour as text;
+ * - there, in a theme without line borders, the tonal button steps back to an outline in the
+ *   content colour, so it does not look like that block and the primary action stays the
+ *   strongest;
+ * - the text of an unfilled control that would vanish (Terminal's `[More]` on that card) takes
+ *   the container's content colour.
+ * Themes that outline their filled controls (Brutal, Pixel, Neon) keep a visible edge and stay as
+ * they are. [lineBorders]: the theme draws line borders on filled controls; [dashed]: its borders
+ * are dashed.
+ */
+internal fun ButtonColors.onBackdrop(backdrop: ControlBackdrop?, variant: AppButtonVariant, lineBorders: Boolean, dashed: Boolean): ButtonColors {
+    if (backdrop == null) return this
+    val edgeVisible = border != null && border.width > 0.dp && ColorContrast.ratio(border.color, backdrop.color) >= SAME_COLOUR_CONTRAST
+    return when {
+        variant == AppButtonVariant.Primary && backdrop.isPrimary && fill is SolidColor && !edgeVisible ->
+            ButtonColors(SolidColor(backdrop.onContainer), backdrop.color, null, glow = false)
+        variant == AppButtonVariant.Tonal && backdrop.isPrimary && !lineBorders ->
+            ButtonColors(null, backdrop.onContainer, ContainerBorder(INVERSE_OUTLINE_WIDTH, backdrop.onContainer, dashed), glow = false)
+        fill == null && ColorContrast.ratio(content, backdrop.color) < MIN_TEXT_CONTRAST ->
+            ButtonColors(null, backdrop.onContainer, border?.copy(color = backdrop.onContainer), glow = false)
+        else -> this
+    }
+}
+
+/** Below this contrast a colour (a fill, an edge) does not stand out from its container. */
+private const val SAME_COLOUR_CONTRAST = 1.5f
+
+/** Button labels are large text: WCAG AA 3:1. */
+private const val MIN_TEXT_CONTRAST = 3f
+
+private val INVERSE_OUTLINE_WIDTH = 1.5.dp
+
 /** Icon-only button styles. */
 enum class AppIconButtonVariant { Standard, Filled, Tonal, Outlined }
 
@@ -235,17 +304,29 @@ fun AppIconButton(
     val c = tokens.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by rememberPressFraction(interaction, enabled)
-    val (fill, content, border) = when (variant) {
-        AppIconButtonVariant.Standard -> Triple(null, LocalContentColor.current, null)
+    val themed = when (variant) {
+        AppIconButtonVariant.Standard -> ButtonColors(null, LocalContentColor.current, null)
         AppIconButtonVariant.Filled ->
-            if (tokens.traits.outlinedPrimary) Triple(null, c.primary, ContainerBorder(1.5.dp, c.primary))
-            else Triple(SolidColor(c.primary), c.onPrimary, filledControlBorder())
-        AppIconButtonVariant.Tonal -> Triple(SolidColor(c.secondary), c.onSecondary, filledControlBorder())
-        AppIconButtonVariant.Outlined -> Triple(
+            if (tokens.traits.outlinedPrimary) ButtonColors(null, c.primary, ContainerBorder(1.5.dp, c.primary))
+            else ButtonColors(SolidColor(c.primary), c.onPrimary, filledControlBorder())
+        AppIconButtonVariant.Tonal -> ButtonColors(SolidColor(c.secondary), c.onSecondary, filledControlBorder())
+        AppIconButtonVariant.Outlined -> ButtonColors(
             null,
             c.onSurface,
             ContainerBorder(if (tokens.border.outlineFilledControls) tokens.border.width else 1.dp, if (tokens.border.outlineFilledControls) tokens.border.color else c.outline),
         )
+    }
+    // The same rule as AppButton: never the same colour as the card it sits on (Terminal's Emphasis card).
+    val asButton = when (variant) {
+        AppIconButtonVariant.Standard -> AppButtonVariant.Text
+        AppIconButtonVariant.Filled -> AppButtonVariant.Primary
+        AppIconButtonVariant.Tonal -> AppButtonVariant.Tonal
+        AppIconButtonVariant.Outlined -> AppButtonVariant.Secondary
+    }
+    val (fill, content, border) = if (enabled) {
+        themed.onBackdrop(controlBackdrop(), asButton, lineBorders = filledControlBorder() != null, dashed = tokens.border.style == BorderStyle.Dashed)
+    } else {
+        themed
     }
     val shape = when (tokens.traits.selectionStyle) {
         SelectionStyle.Rounded -> CircleShape
