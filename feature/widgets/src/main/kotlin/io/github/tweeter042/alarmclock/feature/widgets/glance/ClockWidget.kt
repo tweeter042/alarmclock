@@ -231,7 +231,7 @@ private fun NextLine(nextText: String?, open: Action, align: TextAlign?) {
     val context = LocalContext.current
     val colors = widgetColors
     Row(GlanceModifier.clickable(open), verticalAlignment = Alignment.CenterVertically) {
-        WidgetIcon(if (nextText != null) R.drawable.widget_ic_alarm else R.drawable.widget_ic_alarm_off, colors.accent, size = 14.dp)
+        WidgetIcon(if (nextText != null) R.drawable.widget_ic_alarm else R.drawable.widget_ic_alarm_off, colors.readableAccent, size = 14.dp)
         Spacer(GlanceModifier.width(4.dp))
         WidgetLabel(nextText ?: context.getString(UiR.string.ui_no_alarms_title), WidgetText.Caption, colors.muted, align = align)
     }

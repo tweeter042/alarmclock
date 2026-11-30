@@ -219,7 +219,7 @@ internal fun NextAlarmContent(display: NextAlarmDisplay, settings: AppSettings, 
                 Column(GlanceModifier.fillMaxSize()) {
                     if (showHeader) {
                         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            WidgetIcon(if (display.kind == RingKind.NAP) R.drawable.widget_ic_nap else R.drawable.widget_ic_alarm, colors.accent, size = 18.dp)
+                            WidgetIcon(if (display.kind == RingKind.NAP) R.drawable.widget_ic_nap else R.drawable.widget_ic_alarm, colors.readableAccent, size = 18.dp)
                             Spacer(GlanceModifier.width(6.dp))
                             WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
                             if (wide) WidgetLabel(day, WidgetText.Caption, colors.muted, align = TextAlign.End)

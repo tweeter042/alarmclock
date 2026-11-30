@@ -39,6 +39,12 @@ unlock after a reboot.
   the widget updates. Big times are layouts with the theme's bundled clock font
   (`res/layout/widget_time_*`, `widget_textclock_*`), sized by `TimeFit` (measured with the same
   font file).
+- Accent text and icons on the widget (nap time, header icons, "N more") use
+  `WidgetColors.readableAccent`: the palette accent where it reaches WCAG AA (4.5:1; 7:1 in high
+  contrast where the palette allows) on that variant's background — the frosted panel for Glass —
+  otherwise the same hue moved towards black or white (`ColorContrast.ensure`, as the app's own
+  accent text). The raw `accent` is only a fill behind `onAccent` (accent buttons, a ringing
+  timer's row). `WidgetThemeTest` checks every palette, light and dark.
 - Large text (up to 200 %): `glance/WidgetMeasure` measures text, buttons and times at the
   user's font size, and each layout drops what matters least (header, second line, countdown or
   date, a button's label) until the big time is readable; tight buttons lose padding, then text

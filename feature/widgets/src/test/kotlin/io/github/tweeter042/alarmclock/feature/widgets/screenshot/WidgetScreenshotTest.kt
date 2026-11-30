@@ -134,6 +134,18 @@ class WidgetScreenshotTest {
         board("widget_alarms_neon", settings, dark = true, Board::alarmShots)
         board("widget_quick_neon", settings, dark = true, Board::quickShots)
     }
+
+    /**
+     * Brutal Pink / Black: its accent (yellow) is a fill colour that all but vanishes on the pink
+     * background, so accent text and icons (nap time, icons, "N more") use the readable accent.
+     */
+    @Test
+    fun brutalPinkLight() {
+        val plain = Board.settings(ThemeId.BRUTAL, dark = false)
+        val settings = plain.copy(appearance = plain.appearance.copy(paletteByTheme = mapOf(ThemeId.BRUTAL to "pink_black")))
+        board("widget_alarms_brutal_pink", settings, dark = false, Board::alarmShots)
+        board("widget_quick_brutal_pink", settings, dark = false, Board::quickShots)
+    }
 }
 
 @RunWith(AndroidJUnit4::class)

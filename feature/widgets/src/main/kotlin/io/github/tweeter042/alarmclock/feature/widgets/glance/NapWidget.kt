@@ -153,21 +153,21 @@ internal fun NapContent(next: NextAlarm?, settings: AppSettings, now: Long, zone
                         val icon = header == NapHeader.TITLE || 28f + m.textWidth(text, WidgetText.Title) <= innerWidth
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (icon) {
-                                WidgetIcon(R.drawable.widget_ic_nap, colors.accent, size = 20.dp)
+                                WidgetIcon(R.drawable.widget_ic_nap, colors.readableAccent, size = 20.dp)
                                 Spacer(GlanceModifier.width(8.dp))
                             }
-                            WidgetLabel(text, WidgetText.Title, if (header == NapHeader.TITLE) colors.onBackground else colors.accent)
+                            WidgetLabel(text, WidgetText.Title, if (header == NapHeader.TITLE) colors.onBackground else colors.readableAccent)
                         }
                         Spacer(GlanceModifier.height(2.dp))
                     }
-                    if (lines > 0) WidgetLabel(status, WidgetText.Caption, if (pendingAt != null) colors.accent else colors.muted, maxLines = lines)
+                    if (lines > 0) WidgetLabel(status, WidgetText.Caption, if (pendingAt != null) colors.readableAccent else colors.muted, maxLines = lines)
                     Spacer(GlanceModifier.defaultWeight())
                     Buttons(GlanceModifier.fillMaxWidth(), innerWidth, maxHeight = minOf(buttonHeight, innerHeight - above(header, lines)))
                 }
             }
             wide -> Row(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 val buttonsWidth = WIDE_BUTTONS_DP.coerceAtMost(innerWidth - 22f - 16f)
-                WidgetIcon(R.drawable.widget_ic_nap, colors.accent, size = 22.dp)
+                WidgetIcon(R.drawable.widget_ic_nap, colors.readableAccent, size = 22.dp)
                 Spacer(GlanceModifier.width(8.dp))
                 Column(GlanceModifier.defaultWeight()) {
                     // Only the time fits here; TalkBack hears "Rings at …". With large text, one line.
@@ -175,7 +175,7 @@ internal fun NapContent(next: NextAlarm?, settings: AppSettings, now: Long, zone
                     val both = pendingTime != null &&
                         m.textHeight(WidgetText.Title, title) + m.textHeight(WidgetText.Caption, pendingTime) <= innerHeight
                     if (pendingTime == null || both) WidgetLabel(title, WidgetText.Title, colors.onBackground)
-                    if (pendingTime != null) WidgetLabel(pendingTime, WidgetText.Caption, colors.accent)
+                    if (pendingTime != null) WidgetLabel(pendingTime, WidgetText.Caption, colors.readableAccent)
                 }
                 Spacer(GlanceModifier.width(8.dp))
                 Buttons(GlanceModifier.width(buttonsWidth.dp), buttonsWidth, maxHeight = innerHeight)
@@ -183,7 +183,7 @@ internal fun NapContent(next: NextAlarm?, settings: AppSettings, now: Long, zone
             else -> Column(GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 val statusHeight = m.textHeight(WidgetText.Caption, status)
                 val showStatus = pendingAt != null && statusHeight + buttonHeight <= innerHeight
-                if (showStatus) WidgetLabel(status, WidgetText.Caption, colors.accent)
+                if (showStatus) WidgetLabel(status, WidgetText.Caption, colors.readableAccent)
                 Buttons(GlanceModifier.fillMaxWidth(), innerWidth, maxHeight = innerHeight - if (showStatus) statusHeight else 0f)
             }
         }

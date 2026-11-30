@@ -1,6 +1,9 @@
 package io.github.tweeter042.alarmclock.feature.widgets.theme
 
 import androidx.annotation.ColorRes
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import io.github.tweeter042.alarmclock.core.designsystem.theme.ColorContrast
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
@@ -104,8 +107,16 @@ data class WidgetColors(
     /** Secondary buttons. */
     val tonal: WidgetColor,
     val onTonal: WidgetColor,
+    /** A fill (buttons, the ringing timer's row) behind [onAccent] content; never text on the widget itself. */
     val accent: WidgetColor,
     val onAccent: WidgetColor,
+    /**
+     * The accent as text and icons on the widget's own background (titles, the nap time,
+     * "N more"): [accent] where it is readable there, otherwise the same hue moved towards
+     * black or white until it is (WCAG AA 4.5:1, AAA 7:1 in high contrast where the palette
+     * allows), as the app's own accent text is.
+     */
+    val readableAccent: WidgetColor,
     val outline: WidgetColor,
     val shadow: WidgetColor,
     /** Big clock digits. */
@@ -123,6 +134,11 @@ data class WidgetColors(
                 role { it.background }
             }
             val onBackground = role { if (spec.style.frosted) it.onSurface else it.onBackground }
+            // Checked per variant: light against light, dark against dark (frosted Glass: its panel colour).
+            fun readableAccent(palette: PaletteColors): Int {
+                val behind = if (spec.style.frosted) palette.surface else palette.background
+                return ColorContrast.ensure(Color(palette.accent), Color(behind), if (hc) HIGH_CONTRAST_TEXT else TEXT_CONTRAST).toArgb()
+            }
             val outline = when {
                 hc -> onBackground
                 spec.style.frosted -> colorOf(spec.mode, withAlpha(WHITE, GLASS_EDGE_LIGHT), withAlpha(WHITE, GLASS_EDGE_DARK))
@@ -140,6 +156,7 @@ data class WidgetColors(
                 onTonal = role { it.onSecondary },
                 accent = role { it.accent },
                 onAccent = role { it.onAccent },
+                readableAccent = colorOf(spec.mode, readableAccent(spec.light), readableAccent(spec.dark)),
                 outline = outline,
                 shadow = role { it.shadow },
                 clock = role { it.clockDigit },
@@ -162,6 +179,8 @@ data class WidgetColors(
                 onTonal = role(DynamicRole.ON_SECONDARY_CONTAINER),
                 accent = role(DynamicRole.TERTIARY),
                 onAccent = role(DynamicRole.ON_TERTIARY),
+                // Tonal palette tone 600 on 50 (light) and 200 on 800 (dark): readable by design.
+                readableAccent = role(DynamicRole.TERTIARY),
                 outline = if (spec.highContrast) onBackground else role(DynamicRole.OUTLINE),
                 // Material You widgets draw no hard shadow.
                 shadow = WidgetColor.Fixed(BLACK),
@@ -184,6 +203,9 @@ data class WidgetColors(
         private const val GLASS_EDGE_LIGHT = 0.70f
         private const val GLASS_EDGE_DARK = 0.22f
         private const val WHITE = 0xFFFFFFFFL
+        /** WCAG contrast of text, and of text in high contrast (where the palette allows). */
+        private const val TEXT_CONTRAST = 4.5f
+        private const val HIGH_CONTRAST_TEXT = 7f
         private const val BLACK = 0xFF000000.toInt()
     }
 }

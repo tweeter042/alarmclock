@@ -146,7 +146,7 @@ internal fun TimerPresetsContent(state: TimerWidgetState, settings: AppSettings,
                     .semantics { contentDescription = context.getString(R.string.widget_open_timers_cd) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                WidgetIcon(R.drawable.widget_ic_timer, colors.accent, size = 18.dp)
+                WidgetIcon(R.drawable.widget_ic_timer, colors.readableAccent, size = 18.dp)
                 Spacer(GlanceModifier.width(6.dp))
                 WidgetLabel(title, WidgetText.Title, colors.onBackground, modifier = GlanceModifier.defaultWeight())
                 if (state.activeHidden > 0) {

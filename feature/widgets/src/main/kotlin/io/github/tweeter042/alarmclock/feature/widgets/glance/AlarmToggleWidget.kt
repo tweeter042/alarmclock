@@ -135,7 +135,7 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
                     GlanceModifier.defaultWeight().clickable(openAppAction(context)).semantics { contentDescription = context.getString(R.string.widget_open_app_cd) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    WidgetIcon(R.drawable.widget_ic_alarm, colors.accent, size = 18.dp)
+                    WidgetIcon(R.drawable.widget_ic_alarm, colors.readableAccent, size = 18.dp)
                     Spacer(GlanceModifier.width(6.dp))
                     WidgetLabel(title, WidgetText.Title, colors.onBackground)
                 }
@@ -178,7 +178,7 @@ internal fun AlarmToggleContent(list: AlarmToggleList, settings: AppSettings, no
                         WidgetLabel(
                             f.time.localize(context.resources.getQuantityString(R.plurals.widget_toggles_more, more, more)),
                             WidgetText.Caption,
-                            colors.accent,
+                            colors.readableAccent,
                             align = TextAlign.Center,
                         )
                     }
