@@ -61,7 +61,9 @@ android {
             // The release APK is sideloaded on one 64-bit ARM phone (Galaxy S24 Ultra), so it
             // packages only arm64-v8a native code. This drops about 70 MB of ML Kit libraries for
             // other ABIs. Debug builds stay universal so they also run on an x86_64 emulator.
+            // Lint's ChromeOsAbiSupport warning does not apply: the app never runs on ChromeOS.
             ndk {
+                //noinspection ChromeOsAbiSupport
                 abiFilters += "arm64-v8a"
             }
         }
