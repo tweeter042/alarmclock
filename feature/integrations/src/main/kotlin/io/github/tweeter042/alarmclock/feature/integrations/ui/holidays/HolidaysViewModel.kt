@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.tweeter042.alarmclock.core.model.entity.CalendarChoiceState
 import io.github.tweeter042.alarmclock.core.model.entity.Holiday
 import io.github.tweeter042.alarmclock.core.model.entity.HolidaySource
+import io.github.tweeter042.alarmclock.core.model.repository.CalendarRuleRepository
 import io.github.tweeter042.alarmclock.core.model.repository.HolidayRepository
 import io.github.tweeter042.alarmclock.core.model.repository.SettingsRepository
 import io.github.tweeter042.alarmclock.core.model.service.CalendarInfo
@@ -15,6 +16,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
 import io.github.tweeter042.alarmclock.core.ui.time.UiClock
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.calendarChoice
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveCalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveHolidayCalendars
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.withCalendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.holiday.HolidayCalendarHeuristics
@@ -81,6 +83,8 @@ internal class HolidaysViewModel(
     private val provider: HolidayProvider,
     private val calendar: CalendarSource,
     clock: UiClock,
+    /** The calendar alarm rules: their restored calendars are found again too when this screen can read the calendars. */
+    private val rules: CalendarRuleRepository? = null,
 ) : ViewModel() {
 
     private val thisYear = Instant.ofEpochMilli(clock.now()).atZone(clock.zone()).year
@@ -128,9 +132,10 @@ internal class HolidaysViewModel(
                 emptyList()
             }
             _state.update { it.copy(calendarPermission = permitted, calendars = sortForHolidays(list)) }
-            if (permitted && list.isNotEmpty() && settings.current().holidays.calendarState != CalendarChoiceState.OK) {
+            if (permitted && list.isNotEmpty()) {
                 try {
-                    settings.resolveHolidayCalendars(list)
+                    if (settings.current().holidays.calendarState != CalendarChoiceState.OK) settings.resolveHolidayCalendars(list)
+                    rules?.resolveCalendarChoices(list)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

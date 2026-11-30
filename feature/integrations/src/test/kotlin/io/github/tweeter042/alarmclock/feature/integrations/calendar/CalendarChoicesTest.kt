@@ -83,9 +83,15 @@ class CalendarChoicesTest {
         val chosen = local(30, "Gym")
         val newPhone = listOf(local(40, "Family"), local(41, "Gym"))
         assertEquals(41L, CalendarChoices.find(identity(chosen), newPhone)?.id)
-        // Renamed among several of the same owner: only the same id (nothing changed here) says which.
-        assertEquals(30L, CalendarChoices.find(identity(chosen), listOf(local(29, "Family"), local(30, "Workouts")))?.id)
-        assertNull(CalendarChoices.find(identity(chosen), listOf(local(40, "Family"), local(42, "Workouts"))))
+        // Renamed among several of the same owner: only the same id on the same phone says which.
+        val renamed = listOf(local(29, "Family"), local(30, "Workouts"))
+        assertEquals(30L, CalendarChoices.find(identity(chosen), renamed, idsAreThisPhones = true)?.id)
+        assertNull("another phone's id says nothing", CalendarChoices.find(identity(chosen), renamed))
+        assertNull(CalendarChoices.find(identity(chosen), listOf(local(40, "Family"), local(42, "Workouts")), idsAreThisPhones = true))
+        // Resolving a restored choice: by id only when it was restored on its own phone.
+        val gym = CalendarAlarmRule(id = 4, calendarIds = listOf(30), calendars = listOf(identity(chosen)))
+        assertEquals(listOf(30L), CalendarChoices.resolve(gym.restoredFrom(samePhone = true), renamed).calendarIds)
+        assertEquals(CalendarChoiceState.CHOOSE_AGAIN, CalendarChoices.resolve(gym.restoredFrom(samePhone = false), renamed).calendarState)
     }
 
     @Test
@@ -187,6 +193,16 @@ class CalendarChoicesTest {
         assertNull(CalendarChoices.chooseAgain(gone.calendarChoice, emptyList(), readable = true))
         assertNull(CalendarChoices.chooseAgain(gone.calendarChoice, oldPhone, readable = false))
         assertNull(CalendarChoices.chooseAgain(CalendarAlarmRule(calendarIds = listOf(50, 7)).calendarChoice, oldPhone, readable = true))
+    }
+
+    @Test
+    fun `restored choices, and those to be chosen again that may still turn up, are waiting`() {
+        assertTrue(CalendarChoices.waiting(rule.restoredFrom(samePhone = false).calendarChoice))
+        assertTrue(CalendarChoices.waiting(rule.restoredFrom(samePhone = true).calendarChoice))
+        assertTrue(CalendarChoices.waiting(CalendarChoices.resolve(rule.restoredFrom(samePhone = false), emptyList()).calendarChoice))
+        assertFalse("nothing to look for", CalendarChoices.waiting(CalendarAlarmRule(calendarIds = listOf(7)).restoredFrom(samePhone = false).calendarChoice))
+        assertFalse(CalendarChoices.waiting(rule.calendarChoice))
+        assertFalse(CalendarChoices.waiting(HolidaySettings().calendarChoice))
     }
 
     @Test

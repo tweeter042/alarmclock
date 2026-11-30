@@ -187,8 +187,9 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
     compares it with this phone, a JSON restore keeps this phone's.
   - `CalendarInfo.accountType` / `ownerAccount` (default blank).
   - feature:integrations: `IntegrationServices(…, calendarRules = null, calendarIdsAreThisPhones =
-    { true })` and its `calendarChoices` (`CalendarChoiceKeeper`); `DefaultHolidayProvider(…,
-    beforeImport = {})`.
+    { true })`, its `calendarChoices` (`CalendarChoiceKeeper`) and `findRestoredCalendars()` (:app
+    calls it whenever the app comes to the foreground); `DefaultHolidayProvider(…, beforeImport =
+    {})`.
 - shared:wearprotocol: `WearAlarm.upcomingOccurrences` (≤ 7 within 14 days), `missionConfigs`
   (`WearMission`: type, difficulty, count) on `WearAlarm` and `WearRingPayload`,
   `WearAlarm.autoAction` + snooze settings (`snoozeConfig()`, `autoSnoozeMinutes(count)`),

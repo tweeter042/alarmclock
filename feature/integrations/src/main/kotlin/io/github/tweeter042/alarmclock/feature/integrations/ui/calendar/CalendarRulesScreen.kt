@@ -69,7 +69,7 @@ internal class CalendarRulesActions(
 @Composable
 internal fun CalendarRulesRoute(navController: NavHostController) {
     val clock = LocalUiClock.current
-    val vm = appViewModel { graph -> CalendarRulesViewModel(graph.calendarRules, graph.calendar, clock) }
+    val vm = appViewModel { graph -> CalendarRulesViewModel(graph.calendarRules, graph.calendar, clock, graph.settings) }
     val state by vm.state.collectAsStateWithLifecycle()
     val requester = rememberPermissionRequester(listOf(Manifest.permission.READ_CALENDAR)) { vm.refresh() }
     PermissionPrompts(

@@ -22,10 +22,12 @@ import io.github.tweeter042.alarmclock.feature.integrations.background.Integrati
 import io.github.tweeter042.alarmclock.feature.integrations.briefing.DefaultBriefingComposer
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CachedEvents
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoiceKeeper
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarChoices
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarEventCache
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarUnreadableException
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.ContentCalendarSource
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.StrictCalendarSource
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.calendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegLog
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationClock
 import io.github.tweeter042.alarmclock.feature.integrations.common.IntegrationStorage
@@ -205,6 +207,24 @@ class IntegrationServices(
             }
         }
     }
+
+    /**
+     * Finds restored calendar choices again now if one waits (restored, or to be chosen again and
+     * still worth a try) and the calendar can be read: for the app coming to the foreground, as
+     * calendar access may have been allowed in the system settings meanwhile. Returns at once.
+     */
+    fun findRestoredCalendars() {
+        if (!unlockedStarted.get()) return
+        appScope.launch {
+            orNull(log, "Calendar choices") {
+                if (calendarSource.hasPermission() && calendarChoicesWaiting()) calendarChoices.update()
+            }
+        }
+    }
+
+    private suspend fun calendarChoicesWaiting(): Boolean =
+        CalendarChoices.waiting(settings.current().holidays.calendarChoice) ||
+            calendarRules?.getAll().orEmpty().any { CalendarChoices.waiting(it.calendarChoice) }
 
     /** Whether a calendar choice waits to be found again on this phone (CalendarChoiceState.RESTORED). */
     private fun restoredCalendarChoices(): Flow<Boolean> {

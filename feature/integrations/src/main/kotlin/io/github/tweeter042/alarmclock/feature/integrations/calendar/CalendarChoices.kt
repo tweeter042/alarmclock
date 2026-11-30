@@ -55,23 +55,24 @@ internal object CalendarChoices {
      * owner account (a Google calendar's own address, which stays when it is renamed); the same
      * account and name where an owner is unknown; the same owner address in another account of the
      * same kind (the same calendar subscribed there, e.g. a public holiday calendar). Several
-     * candidates: the one with the same name, else the one with the same id (nothing changed on
-     * this phone), else none — a wrong calendar is worse than asking.
+     * candidates: the one with the same name, else — only if [idsAreThisPhones] (restored on the
+     * phone that chose it) — the one with the same id, else none: a wrong calendar is worse than
+     * asking, and another phone's id says nothing.
      */
-    fun find(identity: CalendarIdentity, calendars: List<CalendarInfo>): CalendarInfo? {
+    fun find(identity: CalendarIdentity, calendars: List<CalendarInfo>, idsAreThisPhones: Boolean = false): CalendarInfo? {
         val owner = identity.ownerAccount
         val sameType = calendars.filter { it.accountType.equals(identity.accountType, ignoreCase = true) }
         val sameAccount = sameType.filter { it.accountName.equals(identity.accountName, ignoreCase = true) }
-        if (owner.isNotBlank()) pick(sameAccount.filter { it.ownerAccount.equals(owner, ignoreCase = true) }, identity)?.let { return it }
-        pick(sameAccount.filter { it.name == identity.displayName && (owner.isBlank() || it.ownerAccount.isBlank()) }, identity)?.let { return it }
-        if ('@' in owner) pick(sameType.filter { it.ownerAccount.equals(owner, ignoreCase = true) }, identity)?.let { return it }
+        fun pick(candidates: List<CalendarInfo>): CalendarInfo? = when (candidates.size) {
+            0 -> null
+            1 -> candidates.single()
+            else -> candidates.singleOrNull { it.name == identity.displayName }
+                ?: candidates.takeIf { idsAreThisPhones }?.singleOrNull { it.id == identity.id }
+        }
+        if (owner.isNotBlank()) pick(sameAccount.filter { it.ownerAccount.equals(owner, ignoreCase = true) })?.let { return it }
+        pick(sameAccount.filter { it.name == identity.displayName && (owner.isBlank() || it.ownerAccount.isBlank()) })?.let { return it }
+        if ('@' in owner) pick(sameType.filter { it.ownerAccount.equals(owner, ignoreCase = true) })?.let { return it }
         return null
-    }
-
-    private fun pick(candidates: List<CalendarInfo>, identity: CalendarIdentity): CalendarInfo? = when (candidates.size) {
-        0 -> null
-        1 -> candidates.single()
-        else -> candidates.singleOrNull { it.name == identity.displayName } ?: candidates.singleOrNull { it.id == identity.id }
     }
 
     /**
@@ -88,7 +89,8 @@ internal object CalendarChoices {
     fun resolve(choice: CalendarChoice, calendars: List<CalendarInfo>, backfill: Boolean = false): CalendarChoice = when (choice.state) {
         CalendarChoiceState.OK -> if (backfill) backfilled(choice, calendars) else choice
         CalendarChoiceState.RESTORED, CalendarChoiceState.CHOOSE_AGAIN -> {
-            val found = choice.identities.map { find(it, calendars) }
+            // A restore on the same phone keeps its ids (core:model restoredFrom); another phone's are gone.
+            val found = choice.identities.map { find(it, calendars, idsAreThisPhones = choice.ids.isNotEmpty()) }
             when {
                 choice.identities.isEmpty() -> choice.copy(ids = emptyList(), state = CalendarChoiceState.CHOOSE_AGAIN)
                 found.all { it != null } -> found.filterNotNull().distinctBy { it.id }.sortedBy { it.id }.let { list ->
@@ -142,6 +144,13 @@ internal object CalendarChoices {
     }
 
     enum class ChooseAgain { NOT_FOUND, GONE }
+
+    /**
+     * [choice] waits to be found on this phone: restored, or to be chosen again with identities
+     * that may still turn up (an account that syncs later). One saved without identities cannot.
+     */
+    fun waiting(choice: CalendarChoice): Boolean =
+        choice.state == CalendarChoiceState.RESTORED || (choice.state == CalendarChoiceState.CHOOSE_AGAIN && choice.identities.isNotEmpty())
 }
 
 /**

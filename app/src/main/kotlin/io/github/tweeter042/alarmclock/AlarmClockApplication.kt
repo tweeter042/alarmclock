@@ -1,7 +1,12 @@
 package io.github.tweeter042.alarmclock
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import io.github.tweeter042.alarmclock.backup.RestoredData
 import io.github.tweeter042.alarmclock.core.alarm.AlarmEngineHost
@@ -107,6 +112,19 @@ class AlarmClockApplication :
         step("clock notifications") { ClockNotificationSync(this, appGraph).start() }
         // Notification channels, the Galaxy Watch sync and the SmartThings token keep-alive.
         step("connected devices") { graph.connected.start() }
+        // Restored calendar choices are found again as soon as calendar access is allowed — maybe
+        // in the system settings, so also whenever the app comes to the foreground.
+        step("calendar choices") {
+            Handler(Looper.getMainLooper()).post {
+                runCatching {
+                    ProcessLifecycleOwner.get().lifecycle.addObserver(
+                        object : DefaultLifecycleObserver {
+                            override fun onStart(owner: LifecycleOwner) = graph.integrations.findRestoredCalendars()
+                        },
+                    )
+                }.onFailure { Log.w(TAG, "Foreground observer unavailable (${it.javaClass.simpleName})") }
+            }
+        }
         // Android keeps 512 persisted file grants per app and silently drops the oldest: gives back
         // the alarm sounds' grants nothing uses and takes those in use (and the backup folder's)
         // again — a minute later, once the engine has restored its rings (a snoozed ring plays

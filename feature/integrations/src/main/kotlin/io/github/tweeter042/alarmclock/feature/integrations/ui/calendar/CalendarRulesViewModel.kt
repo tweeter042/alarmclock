@@ -19,6 +19,7 @@ import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarOcc
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.CalendarRulePlanner
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.DayPlan
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveCalendarChoices
+import io.github.tweeter042.alarmclock.feature.integrations.calendar.resolveHolidayCalendars
 import io.github.tweeter042.alarmclock.feature.integrations.calendar.withCalendarChoice
 import io.github.tweeter042.alarmclock.feature.integrations.ui.Templates
 import kotlinx.coroutines.CancellationException
@@ -79,11 +80,15 @@ internal data class CalendarRulesUiState(
     val next: Map<Long, CalendarOccurrence> = emptyMap(),
 )
 
-/** Settings › Calendar alarms: the rules with their next alarm and on/off switches. */
+/**
+ * Settings › Calendar alarms: the rules with their next alarm and on/off switches. [settings]: the
+ * restored holiday calendars are found again too when this screen can read the calendars.
+ */
 internal class CalendarRulesViewModel(
     private val repository: CalendarRuleRepository,
     private val calendar: CalendarSource,
     private val clock: UiClock,
+    private val settings: SettingsRepository? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CalendarRulesUiState())
     val state: StateFlow<CalendarRulesUiState> = _state.asStateFlow()
@@ -116,8 +121,8 @@ internal class CalendarRulesViewModel(
      */
     private suspend fun findRestoredCalendars() {
         val calendars = snapshot.readableCalendars ?: return
-        if (_state.value.rules.none { it.calendarState != CalendarChoiceState.OK }) return
-        safe { repository.resolveCalendarChoices(calendars) }
+        if (_state.value.rules.any { it.calendarState != CalendarChoiceState.OK }) safe { repository.resolveCalendarChoices(calendars) }
+        settings?.let { safe { it.resolveHolidayCalendars(calendars) } }
     }
 
     private suspend fun <T> safe(block: suspend () -> T): T? = try {

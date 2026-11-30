@@ -106,7 +106,7 @@ internal class HolidaysActions(
 @Composable
 internal fun HolidaysRoute(navController: NavHostController) {
     val clock = LocalUiClock.current
-    val vm = appViewModel { graph -> HolidaysViewModel(graph.settings, graph.holidays, graph.holidayProvider, graph.calendar, clock) }
+    val vm = appViewModel { graph -> HolidaysViewModel(graph.settings, graph.holidays, graph.holidayProvider, graph.calendar, clock, graph.calendarRules) }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources by rememberUpdatedState(LocalResources.current)

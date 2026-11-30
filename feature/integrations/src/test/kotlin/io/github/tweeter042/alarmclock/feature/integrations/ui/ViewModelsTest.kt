@@ -236,6 +236,16 @@ class HolidaysViewModelTest {
         vm.chooseCalendars(setOf(3L))
         assertFalse(vm.state.value.chooseCalendarsAgain)
     }
+
+    @Test
+    fun `the holidays screen finds restored calendar alarm rules too`() = runTest {
+        val rules = FakeCalendarRuleRepository(
+            listOf(CalendarAlarmRule(id = 1, calendarIds = listOf(9), calendars = listOf(CalendarIdentity(9, accountName = "me@example.com", displayName = "Work"))).restoredFrom(samePhone = false)),
+        )
+        HolidaysViewModel(settings, repository, provider, calendar, clock, rules)
+        assertEquals(listOf(1L), rules.rows.value.single().calendarIds)
+        assertEquals(CalendarChoiceState.OK, rules.rows.value.single().calendarState)
+    }
 }
 
 class CalendarRulesViewModelTest {
@@ -312,6 +322,16 @@ class CalendarRulesViewModelTest {
         editor.chooseCalendars(emptySet())
         assertEquals(CalendarChoiceState.OK, editor.state.value.rule.calendarState)
         assertEquals(emptyList<Long>(), editor.state.value.rule.calendarIds)
+    }
+
+    @Test
+    fun `the calendar alarms screen finds restored holiday calendars too`() = runTest {
+        calendar.calendarList = listOf(CalendarInfo(33, "Holidays in Thailand", "me@gmail.com", 0, looksLikeHolidays = true, accountType = "com.google", ownerAccount = "en.th#holiday@group.v.calendar.google.com"))
+        val identity = CalendarIdentity(9, "com.google", "me@gmail.com", "en.th#holiday@group.v.calendar.google.com", "Holidays in Thailand")
+        val settings = FakeSettingsRepository(AppSettings(holidays = HolidaySettings(calendarIds = listOf(9), calendars = listOf(identity)).restoredFrom(samePhone = false)))
+        CalendarRulesViewModel(rules, calendar, clock, settings)
+        assertEquals(listOf(33L), settings.state.value.holidays.calendarIds)
+        assertEquals(CalendarChoiceState.OK, settings.state.value.holidays.calendarState)
     }
 
     @Test

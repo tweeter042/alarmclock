@@ -98,15 +98,18 @@ a restored choice carries a `CalendarChoiceState`:
 - `CalendarChoices.find` looks a calendar up by the same account and owner account (a Google
   calendar's own address, so a renamed calendar is found), else the same account and name where an
   owner is unknown, else the same owner address in another account of the same kind (a public
-  holiday calendar subscribed there); among several only the same name, else the same id, counts.
+  holiday calendar subscribed there); among several only the same name counts, or, restored on the
+  phone that chose it, the same id.
   All found → `OK` with this phone's ids; any missing → `CHOOSE_AGAIN`: a rule matches every calendar
   (its alarms still ring), no holidays are imported, and the identities stay for a later try (an
   account that syncs later).
 - `CalendarChoiceKeeper` (`IntegrationServices.calendarChoices`) runs it as soon as the calendar can
   be read: at every start after unlock (before the start-up holiday import), when a restore while
-  the app runs leaves a `RESTORED` choice, before every holiday import, and when the rule list, a
-  rule's editor or the holidays screen read the calendars. Without READ_CALENDAR, or while the
-  provider lists no calendars, nothing changes. Never on the ring path.
+  the app runs leaves a `RESTORED` choice, before every holiday import, when the app comes to the
+  foreground with a choice waiting (`IntegrationServices.findRestoredCalendars`, called by :app:
+  calendar access may have been allowed in the system settings), and when the rule list, a rule's
+  editor or the holidays screen read the calendars (each finds both kinds). Without READ_CALENDAR,
+  or while the provider lists no calendars, nothing changes. Never on the ring path.
 - Picking calendars stores their identities (`CalendarChoices.chosen`); the start-up run also
   records identities for choices saved before they were kept, unless data Android restored still
   waits to be handled (`calendarIdsAreThisPhones`, from :app).
