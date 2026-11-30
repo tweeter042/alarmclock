@@ -44,7 +44,8 @@ server of its own.
   anti-cheat mode.
 - **Ring screen**: full screen over the lock screen, big buttons, time, date, label and weather,
   animated backgrounds that match the theme; a morning screen afterwards with your routine
-  checklist, a quote and news headlines.
+  checklist, a quote and news headlines. Left with Home while it rings, it is one tap away: the
+  *Ringing* banner at the bottom of the app (or the ring notification) brings it back.
 - **Clock tools**: world clock, several timers at once with presets, stopwatch with laps, bedside
   night clock.
 - **Sleep**: bedtime reminder (with Do Not Disturb and a low-battery warning), wake-up times from
@@ -57,21 +58,24 @@ server of its own.
 - **Galaxy Watch5**: alarms vibrate on your wrist, snooze or dismiss on the watch, watch-only
   alarms that don't wake the person next to you, smart wake during light sleep, missions on the
   watch, a tile and a complication, and the watch's own naps, timers and stopwatch. The watch rings
-  on its own when the phone is out of reach. Timers and the stopwatch are synced: each device
+  on its own when the phone is out of reach. A ring notification swiped away on the watch comes
+  back while the alarm rings, and *Ringing – open* at the top of the watch app leads back to the
+  ring screen. Timers and the stopwatch are synced: each device
   shows the other's timers ("On phone" / "On watch") and can pause, resume, add a minute to, stop
   or delete them (the phone can also reset the watch's); a timer that is up rings on the device
   that started it and the other shows it (the watch buzzes once). The stopwatch is one for both:
   start it on the watch, lap on the phone. Switching off *Sync with the watch* (Settings ›
-  Integrations › Galaxy Watch) stops all of it.
+  Integrations › Galaxy Watch) stops all of it; a nap you start on the watch then rings only on
+  the watch.
 - **SmartThings**: lights that brighten slowly before an alarm, scenes when an alarm rings or is
   dismissed, dimming at bedtime. Your alarm always rings, even when SmartThings cannot be reached.
 - **Look and language**: 12 themes (Minimal, Brutal, Retro LCD, Flip Clock, Glass, Material You,
   Terminal, Neon, Paper, Pixel, Analog, AMOLED Black), each with several light and dark palettes
   and a live preview, plus palettes you make yourself (a few colours, the theme works out the rest,
-  checked for readability); separate fonts for the clock and for text (or your own .ttf / .otf,
-  with Thai text in the theme's Thai font); four
-  app icons; English and Thai, Thai numerals and Buddhist-era years; large buttons, high contrast,
-  reduced motion and text up to 200 %.
+  checked for readability; alarms that use one follow it when you edit or delete it); separate
+  fonts for the clock and for text (or your own .ttf / .otf, with Thai text in the theme's Thai
+  font); four app icons; English and Thai, Thai numerals and Buddhist-era years; large buttons,
+  high contrast, reduced motion and text up to 200 %.
 - **Reliability**: exact alarms that survive restarts, updates and time-zone changes, ringing even
   before the first unlock after a restart, a watchdog that repairs the schedule and reports missed
   alarms, an optional alarm guard, a health check with a Samsung setup guide and a real test
@@ -243,7 +247,8 @@ Open **Settings › Integrations › SmartThings** in the app and connect in one
 Then choose lights for the sunrise and scenes per alarm in the alarm editor, and lights to dim in
 the bedtime settings. Tokens and the client secret are stored encrypted on the phone and are never
 part of a backup. If SmartThings fails, the alarm rings as usual and a notification says what did
-not work.
+not work. Settings › Integrations shows whether SmartThings is connected, paused or needs a new
+sign-in.
 
 ## Automation
 
@@ -272,13 +277,14 @@ see [docs/AUTOMATION.md](docs/AUTOMATION.md) for the actions, extras, examples a
 |---|---|
 | An alarm did not ring | Open Settings › Reliability and fix every red item; check Battery *Unrestricted*, *Never auto sleeping apps* and Auto restart; run the test alarm. A notification tells you about alarms that could not ring (for example the phone was off). Don't force-stop the app. |
 | Only a notification, no ring screen | Allow full-screen notifications and keep the *Ringing alarms* notification category allowed to pop up. |
+| The ring screen went away while the alarm still rings | You probably pressed Home: tap the *Ringing* banner at the bottom of the app, or the ring notification. On the watch, open the app: *Ringing – open* is at the top. |
 | "App not installed" or the install is blocked | Turn Auto Blocker off. If Android reports a conflict with the installed app, that one was signed with another key: export a backup, uninstall, install, import the backup. |
 | The watch is not found | Install the phone and watch APKs from the same build (same key), keep the watch connected in Galaxy Wearable with Bluetooth on, open the watch app once, then check Settings › Integrations › Galaxy Watch. |
 | Location alarms don't trigger | Location must be on, with *Precise* and *Allow all the time* for Alarm Clock, and the battery set to Unrestricted. |
-| SmartThings lights stopped working | A personal token has probably expired: create a new one or switch to OAuth. The SmartThings screen shows the last problem. |
+| SmartThings lights stopped working | A personal token has probably expired (Settings › Integrations then says *New sign-in needed*): create a new one or switch to OAuth. The SmartThings screen shows the last problem. |
 | No sleep statistics | Samsung Health must write Sleep to Health Connect and the app must be allowed to read it; data appears after Samsung Health syncs in the morning. |
 | No weather | Needs internet and either approximate location or a place chosen in the weather settings. |
-| Handwriting mission unavailable | The handwriting model is downloaded once (internet needed): the mission editor offers *Download*. |
+| Handwriting mission unavailable | The handwriting model is downloaded once (internet needed): the mission editor offers *Download*. Once it is there, *Manage* opens Settings › Handwriting recognition, where the English and Thai models are downloaded or deleted. |
 
 ---
 

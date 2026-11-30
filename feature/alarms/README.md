@@ -6,7 +6,7 @@ naps. Every destination is registered by `NavGraphBuilder.alarmsGraph(navControl
 | Route | Screen |
 |---|---|
 | `AlarmsRoute` (tab, start destination) | One UI large title "Alarms" with "Next alarm in 7 h 24 min · Mon 06:30" under it, alarms by group (collapsible, a switch per group) then the others; long press = multi-select with a bulk bar; swipe = delete with Undo; "⋮" = actions sheet (edit, skip next / undo skip, duplicate, test ring, delete); top bar: nap, groups, menu (all on/off, select), settings. |
-| `AlarmEditRoute(alarmId, presetHour, presetMinute)` | The editor: time, repeat (days, presets, one date, several dates, shift rotation), label and group, sound (tones, phone sounds, files, playlists, Spotify) and vibration with previews, snooze, dismiss, wake-up missions (`MissionsEditor` from feature:missions), helpers (awake check, smart wake, sunrise, briefing, weather, SmartThings scenes), after dismiss, watch, ring-screen look. `alarmId = 0` creates an alarm. |
+| `AlarmEditRoute(alarmId, presetHour, presetMinute)` | The editor: time, repeat (days, presets, one date, several dates, shift rotation), label and group, sound (tones, phone sounds, files, playlists, Spotify) and vibration with previews, snooze, dismiss, wake-up missions (`MissionsEditor` from feature:missions; the S Pen mission's Manage opens `HandwritingModelsRoute`), helpers (awake check, smart wake, sunrise, briefing, weather, SmartThings scenes), after dismiss, watch, ring-screen look. `alarmId = 0` creates an alarm. |
 | `AlarmGroupsRoute` | Groups: add, rename, colour, reorder, switch on/off, delete (the alarms stay). |
 
 Screens are stateless (`AlarmListScreen(state, actions, …)`, `AlarmEditorScreen(…)`,

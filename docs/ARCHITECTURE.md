@@ -166,6 +166,11 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   (`custom:…`) carries the palette, so `ThemeCatalog.palette(themeId, paletteId)` resolves it in
   every module and on the watch without the settings; the theme's builder derives its roles.
   core:designsystem `PaletteRules` holds the contrast rules (built-in palettes and the editor).
+  An edited palette therefore gets a new id: the palette editor (feature:settings
+  `PaletteEditorViewModel`, `PaletteUsers`) moves every stored use of the old id to it — the
+  appearance settings, the alarm defaults, each alarm's own ring look and the calendar / location
+  alarm templates — or, when the palette is deleted, to the theme's default palette. A new place
+  that stores a palette id must be added there.
 - Health check: `HealthItemId.SMARTTHINGS` (the SmartThings connection, optional; code with an
   exhaustive `when` over `HealthItemId`, like feature:settings `HealthCopy`, names it) and
   `LocalizedError.needsUserAction = false` (true: trying again cannot work until the user acts;
@@ -288,6 +293,12 @@ message and the watch items listed by exact path.
 
 Capabilities: `alarmclock_phone` (phone app), `alarmclock_watch` (watch app).
 
+Naps: a nap set on the watch is asked of the phone (`WearNapRequest`, `ringOnWatch`), which sets
+it and tells the watch when it rings or stops; the watch keeps a backup that rings 90 s after the
+nap's end if that news never came, at most 10 minutes late (a watch that was off meanwhile drops
+it). Without the phone's `/alarmclock/alarms` item (watch sync off, or never synced) the phone
+would send no ring messages, so the watch sends no request: the nap is the watch's alone.
+
 Timers and the stopwatch: each device owns the timers it started (they run and ring there, also
 with the other device away), publishes them after every change and shows the other's in its timer
 screen ("On phone" / "On watch"), counting down from their wall-clock end — "Not connected" while
@@ -309,6 +320,9 @@ Galaxy Watch › *Sync with the watch*) turns all of it off.
 - Use **only `core:designsystem` components and tokens** (`AppTheme.colors`, `AppTheme.shapes`, `AppScaffold`,
   `AppCard`, `AppButton`, `ClockText`, …) so all 12 themes apply everywhere. No hard-coded colours, shapes,
   elevations or font families in feature code.
+- Icons come from `AppIcons` (core:designsystem), which draws each theme's icon style (pixel art in
+  Pixel); add a missing symbol there. No phone module imports `androidx.compose.material.icons`
+  anywhere else (`:app` `ThemedIconsTest` fails otherwise); the watch app has its own UI.
 - One UI ergonomics on a 6.8" screen: large collapsing title header, primary actions in the lower half,
   bottom sheets for pickers, FAB bottom-right. Edge-to-edge with correct insets.
 - Compose state: `collectAsStateWithLifecycle()`, `rememberSaveable` for form state, no blocking I/O on main.

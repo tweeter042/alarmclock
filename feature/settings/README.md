@@ -45,7 +45,7 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 | `BackupRoute` | Export / import (merge or replace), automatic backups to a chosen folder | settings, backup |
 | `AccessibilityRoute` | Larger buttons, high contrast, reduced motion, haptics, text size | settings |
 | `MorningRoutineSettingsRoute` | Routine items (add, rename, reorder), quotes, news feed test | routine, settings, news |
-| `IntegrationsRoute` | Status of weather, holidays, calendar, location, smart home, watch, health, music | settings and those services |
+| `IntegrationsRoute` | Status of weather, holidays, calendar, location, smart home, watch, health, music; SmartThings reads Connected, Paused, Not connected or New sign-in needed (`SmartHomeController.connection`) | settings and those services |
 | `AboutRoute` | Version, AI disclaimer, What's new, links | buildInfo, changelog, appIcons, settings |
 | `ChangelogRoute` | Every version, newest first | changelog, buildInfo |
 | `LicensesRoute` | Open-source licences (texts from `assets/licenses/settings/`) | — |

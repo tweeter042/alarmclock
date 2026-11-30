@@ -69,6 +69,11 @@ SmartThings token keep-alive (WorkManager, every 3 days with network). This modu
 - The health check (Settings › Reliability, core:alarm) calls `testConnection()` while SmartThings
   is connected and switched on: a failure with `needsUserAction` is an error ("connect again"),
   any other a warning; its button opens `SmartThingsRoute`.
+- `SmartHomeController.connection` (core:model) comes from the same status the screen shows
+  (`SmartThingsStatus.connection`, read from what is stored, never a call to SmartThings):
+  `SIGN_IN_AGAIN` once SmartThings refused the token or sign-in (401, 403, expired sign-in) since
+  its last success, else `CONNECTED`; `PAUSED` with credentials kept but switched off; otherwise
+  `NOT_SET_UP`. Settings › Integrations shows it on its SmartThings row.
 
 ## Sunrise lights
 
