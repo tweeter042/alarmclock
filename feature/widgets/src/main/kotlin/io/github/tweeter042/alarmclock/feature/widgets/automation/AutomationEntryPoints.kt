@@ -37,8 +37,11 @@ internal suspend fun runAutomation(context: Context, graph: AppGraph, intent: In
 /**
  * Broadcast entry point for automation apps (Tasker "Send Intent", MacroDroid, Automate, adb):
  * runs the action in the background without any UI. Exported with explicit actions only, and
- * the sender must hold `com.android.alarm.permission.SET_ALARM` (a normal permission that
- * automation apps with alarm features declare), so other apps cannot silently switch alarms off.
+ * the sender must hold `com.android.alarm.permission.SET_ALARM` (manifest). That is a normal
+ * permission: Android grants it at install, without asking, to every app that declares it
+ * (automation apps with alarm features do). It keeps out apps that do not declare it, not apps
+ * that do — the same rule as Android's own AlarmClock intents, which let such apps set and
+ * dismiss alarms in any clock app.
  */
 class AutomationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -52,6 +55,11 @@ class AutomationReceiver : BroadcastReceiver() {
  * Activity entry point for "open an app with an action" automations and the app shortcuts
  * (Nap 20 min, alarm-group shortcuts). Translucent: it runs the action, confirms it with a toast
  * and closes, leaving the user where they were.
+ *
+ * Callers need `com.android.alarm.permission.SET_ALARM` too (manifest), as for
+ * [AutomationReceiver]: any app in the foreground could start an unprotected activity and switch
+ * every alarm off behind a toast. Launchers start the app's own shortcuts (static, dynamic and
+ * pinned) as the app itself, which holds the permission.
  */
 class AutomationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

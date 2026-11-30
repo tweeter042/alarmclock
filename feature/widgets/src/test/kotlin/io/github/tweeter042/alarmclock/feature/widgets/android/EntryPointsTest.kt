@@ -188,6 +188,8 @@ class EntryPointsTest {
         val activities = pm.getPackageInfo(app.packageName, PackageManager.GET_ACTIVITIES).activities.orEmpty()
         val reachingTheHandler = activities.filter { (it.targetActivity ?: it.name) == AlarmClockIntentActivity::class.java.name }
         assertEquals(listOf(AlarmClockIntentActivity::class.java.name), reachingTheHandler.map { it.name })
+        assertEquals(SET_ALARM, pm.getActivityInfo(ComponentName(app, AutomationActivity::class.java), 0).permission)
+        assertEquals(SET_ALARM, pm.getReceiverInfo(ComponentName(app, AutomationReceiver::class.java), 0).permission)
     }
 
     @Test

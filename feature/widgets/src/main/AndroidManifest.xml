@@ -203,7 +203,10 @@
 
         <!-- ===================== Automation (Routines, Tasker, MacroDroid, adb) ===================== -->
 
-        <!-- Background broadcasts: only senders holding SET_ALARM (docs/AUTOMATION.md). -->
+        <!--
+            Background broadcasts: only senders holding SET_ALARM (docs/AUTOMATION.md). A normal
+            permission: it keeps out apps that do not declare it, not apps that do.
+        -->
         <receiver
             android:name=".automation.AutomationReceiver"
             android:exported="true"
@@ -218,12 +221,18 @@
             </intent-filter>
         </receiver>
 
-        <!-- "Open an app with an action" automations and the app shortcuts; confirms with a toast. -->
+        <!--
+            "Open an app with an action" automations and the app shortcuts; confirms with a toast.
+            Callers need SET_ALARM like the receiver's: an activity start is no proof that the user
+            asked (a foreground app can start it). The app's own shortcuts are started as the app,
+            which holds the permission.
+        -->
         <activity
             android:name=".automation.AutomationActivity"
             android:excludeFromRecents="true"
             android:exported="true"
             android:noHistory="true"
+            android:permission="com.android.alarm.permission.SET_ALARM"
             android:taskAffinity=""
             android:theme="@style/Theme.AlarmClock.Widgets.Translucent">
             <intent-filter>

@@ -79,10 +79,12 @@ the voice assistant's answer in voice interaction mode.
 
 ## Automation (`automation/`)
 
-`AutomationReceiver` (broadcasts; sender needs `SET_ALARM`) and `AutomationActivity` (visible,
-confirms with a toast; also the target of the shortcuts) run `AutomationExecutor` after
-`AutomationActionParser` validated the request. `ENABLE_ALL_ALARMS` restores exactly what
-`DISABLE_ALL_ALARMS` switched off (`AutomationMemory`).
+`AutomationReceiver` (broadcasts) and `AutomationActivity` (confirms with a toast; also the
+target of the shortcuts) run `AutomationExecutor` after `AutomationActionParser` validated the
+request. Both require `SET_ALARM` from the caller; the launcher starts the app's own shortcuts as
+the app, which holds it. `SET_ALARM` is a normal permission, so it keeps out apps that do not
+declare it, not apps that do (docs/AUTOMATION.md says so to users). `ENABLE_ALL_ALARMS` restores
+exactly what `DISABLE_ALL_ALARMS` switched off (`AutomationMemory`).
 
 ## Tests
 

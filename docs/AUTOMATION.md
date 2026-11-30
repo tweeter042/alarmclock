@@ -43,15 +43,20 @@ Details:
 
 1. **Broadcast — runs silently in the background.** Use this from automation apps.
    - Component: `io.github.tweeter042.alarmclock/io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationReceiver`
-   - The sending app must hold the permission `com.android.alarm.permission.SET_ALARM`. Automation
-     apps that can set alarms themselves (Tasker, MacroDroid, Automate) normally hold it. It keeps
-     other apps from silently switching your alarms off. If a broadcast seems to do nothing, the
-     sending app lacks the permission: use the activity below instead.
 2. **Activity — confirms with a short toast.** Use this when a tool can only “open an app with an
    intent”, and from `adb`.
    - Component: `io.github.tweeter042.alarmclock/io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationActivity`
-   - No permission needed: starting an activity is visible, and Android does not let apps in the
-     background start activities anyway.
+
+Both need the calling app to hold the permission `com.android.alarm.permission.SET_ALARM`.
+Automation apps that can set alarms themselves (Tasker, MacroDroid, Automate) normally hold it; if
+a request seems to do nothing, the sending app lacks it. The app's own shortcuts always work:
+Android starts them as Alarm Clock itself.
+
+What the permission does and does not do: `SET_ALARM` is a *normal* permission, which Android
+grants without asking to every app that lists it in its manifest. It keeps out apps that do not
+declare it — not apps that do. An app that declares it can control your alarms here, just as it
+can set and dismiss alarms in any clock app through Android's standard alarm intents (below), so
+install automation apps you trust.
 
 ### Tasker
 
@@ -90,7 +95,7 @@ adb shell am start -n io.github.tweeter042.alarmclock/io.github.tweeter042.alarm
   -a io.github.tweeter042.alarmclock.action.SKIP_NEXT
 ```
 
-`adb shell am broadcast` may be refused: the shell user does not necessarily hold `SET_ALARM`.
+The shell user holds `SET_ALARM`, so `adb shell am broadcast` to the receiver works as well.
 
 ### Samsung Modes & Routines — what One UI can and cannot do
 
@@ -167,12 +172,16 @@ Modes & Routines ของ Samsung (เท่าที่ระบบทำไ�
 
 1. **บรอดแคสต์ — ทำงานเงียบ ๆ เบื้องหลัง** เหมาะกับแอปสั่งงานอัตโนมัติ
    - คอมโพเนนต์: `io.github.tweeter042.alarmclock/io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationReceiver`
-   - แอปที่ส่งต้องมีสิทธิ์ `com.android.alarm.permission.SET_ALARM` แอปอัตโนมัติที่ตั้งปลุกเองได้
-     (Tasker, MacroDroid, Automate) มักมีสิทธิ์นี้อยู่แล้ว สิทธิ์นี้ช่วยกันไม่ให้แอปอื่นแอบปิดการปลุกของคุณ
-     ถ้าส่งบรอดแคสต์แล้วไม่เกิดอะไรขึ้น แสดงว่าแอปที่ส่งไม่มีสิทธิ์นี้ ให้ใช้แบบกิจกรรมด้านล่างแทน
 2. **กิจกรรม (activity) — ยืนยันด้วยข้อความสั้น ๆ** ใช้เมื่อเครื่องมือทำได้แค่ “เปิดแอปพร้อม intent” และใช้กับ `adb`
    - คอมโพเนนต์: `io.github.tweeter042.alarmclock/io.github.tweeter042.alarmclock.feature.widgets.automation.AutomationActivity`
-   - ไม่ต้องใช้สิทธิ์ เพราะการเปิดกิจกรรมผู้ใช้มองเห็นได้ และ Android ไม่ยอมให้แอปเบื้องหลังเปิดกิจกรรมอยู่แล้ว
+
+ทั้งสองแบบ แอปที่สั่งต้องมีสิทธิ์ `com.android.alarm.permission.SET_ALARM` แอปอัตโนมัติที่ตั้งปลุกเองได้
+(Tasker, MacroDroid, Automate) มักมีสิทธิ์นี้อยู่แล้ว ถ้าสั่งแล้วไม่เกิดอะไรขึ้น แสดงว่าแอปที่สั่งไม่มีสิทธิ์นี้
+ส่วนทางลัดของแอปเองใช้ได้เสมอ เพราะ Android เปิดทางลัดในนามของนาฬิกาปลุกเอง
+
+สิ่งที่สิทธิ์นี้กันได้และกันไม่ได้: `SET_ALARM` เป็นสิทธิ์ระดับ *ปกติ* ที่ Android ให้แอปทุกแอปที่ประกาศขอไว้ในแมนิเฟสต์โดยไม่ถามคุณ
+จึงกันได้เฉพาะแอปที่ไม่ได้ขอสิทธิ์นี้ แอปที่ขอไว้จะสั่งการปลุกของคุณที่นี่ได้ เช่นเดียวกับที่สั่งตั้งหรือปิดปลุกในแอปนาฬิกาใดก็ได้
+ผ่าน intent มาตรฐานของ Android (ดูด้านล่าง) จึงควรติดตั้งเฉพาะแอปอัตโนมัติที่ไว้ใจได้
 
 ### Tasker
 
@@ -211,7 +220,7 @@ adb shell am start -n io.github.tweeter042.alarmclock/io.github.tweeter042.alarm
   -a io.github.tweeter042.alarmclock.action.SKIP_NEXT
 ```
 
-`adb shell am broadcast` อาจถูกปฏิเสธ เพราะผู้ใช้ shell ไม่จำเป็นต้องมีสิทธิ์ `SET_ALARM`
+ผู้ใช้ shell มีสิทธิ์ `SET_ALARM` จึงใช้ `adb shell am broadcast` ส่งไปยังตัวรับบรอดแคสต์ได้เช่นกัน
 
 ### Modes & Routines ของ Samsung — สิ่งที่ One UI ทำได้และทำไม่ได้
 
