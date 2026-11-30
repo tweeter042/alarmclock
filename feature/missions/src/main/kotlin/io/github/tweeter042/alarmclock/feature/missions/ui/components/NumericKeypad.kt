@@ -11,17 +11,11 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Backspace
-import androidx.compose.material.icons.automirrored.outlined.Backspace
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.automirrored.sharp.Backspace
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -38,7 +32,6 @@ import io.github.tweeter042.alarmclock.core.designsystem.component.ContainerBord
 import io.github.tweeter042.alarmclock.core.designsystem.component.themedContainer
 import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
-import io.github.tweeter042.alarmclock.core.designsystem.theme.IconStyle
 import io.github.tweeter042.alarmclock.core.designsystem.theme.ShadowSpec
 import io.github.tweeter042.alarmclock.core.designsystem.util.rememberAppHaptics
 import io.github.tweeter042.alarmclock.core.ui.format.rememberUiFormatters
@@ -133,19 +126,13 @@ private fun BackspaceKey(enabled: Boolean, size: AppButtonSize, onDelete: () -> 
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            imageVector = backspaceIcon(tokens.iconStyle),
+            // The theme's own symbol: its icon style, pixel art in the Pixel theme.
+            imageVector = AppIcons.Backspace,
             contentDescription = null,
             tint = if (enabled) c.onSurface else c.disabledContent,
             modifier = Modifier.size(effective.iconSize + 4.dp),
         )
     }
-}
-
-private fun backspaceIcon(style: IconStyle): ImageVector = when (style) {
-    IconStyle.Filled -> Icons.AutoMirrored.Filled.Backspace
-    IconStyle.Rounded -> Icons.AutoMirrored.Rounded.Backspace
-    IconStyle.Outlined -> Icons.AutoMirrored.Outlined.Backspace
-    IconStyle.Sharp -> Icons.AutoMirrored.Sharp.Backspace
 }
 
 /** From this font scale on, the submit key shows only its label. */

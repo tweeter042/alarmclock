@@ -94,7 +94,9 @@ matching the theme (sleep sounds and stats: `BarChart`, `Grain`, `BlurOn`, `Grap
 `Air`, `Fireplace`, `Forest`; keypads: `Backspace`). Pixel (`traits.pixelIcons`) draws them as pixel
 art: the sharp symbol rasterised once onto a 16 × 16 grid and redrawn as square cells
 (`icon/PixelArtIcons`, cached per symbol). A stock symbol missing here goes through
-`AppIcons.themed(icon)`. Add missing symbols here rather than picking styles in features. Haptics: `val haptics = rememberAppHaptics()` (`click()`, `toggle(on)`,
+`AppIcons.themed(icon)`. Add missing symbols here rather than picking styles in features: no phone
+module imports `androidx.compose.material.icons` outside `AppIcons` (`:app` `ThemedIconsTest`
+checks). Haptics: `val haptics = rememberAppHaptics()` (`click()`, `toggle(on)`,
 `tick()`, `confirm()`, `reject()`) respects the user's haptics setting.
 
 ## Hover cards (S Pen, mouse)
