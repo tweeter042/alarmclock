@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock
 import android.app.Application
 import android.util.Log
 import androidx.work.Configuration
+import io.github.tweeter042.alarmclock.backup.RestoredData
 import io.github.tweeter042.alarmclock.core.alarm.AlarmEngineHost
 import io.github.tweeter042.alarmclock.core.alarm.DefaultAlarmEngine
 import io.github.tweeter042.alarmclock.core.data.DeviceStorage
@@ -60,6 +61,13 @@ class AlarmClockApplication :
 
     override fun onCreate() {
         super.onCreate()
+        // Direct Boot safe (device-protected settings): after Android restored the app's data (a
+        // new phone, a reinstall), forget the other install's device state before anything reads it.
+        try {
+            RestoredData.resetIfRestored(this, appGraph.settings)
+        } catch (e: Exception) {
+            Log.e(TAG, "Restored data check failed", e)
+        }
         // Direct Boot safe and returns immediately: restores rings, reschedules, repairs.
         alarmEngine.start()
         // Direct Boot safe and returns immediately (waits for the first unlock itself): geofences,

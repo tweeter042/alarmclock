@@ -33,7 +33,14 @@
       transfer has no such limit and copies them.
 
     Never backed up anyway: no_backup/ (weather, calendar and news caches, ML Kit models,
-    WorkManager) and the caches.
+    WorkManager, the restore mark below) and the caches.
+
+    The settings come back with the old install's device state (Samsung settings confirmed there,
+    its test alarm, backup folder, SmartThings token expiry, holiday calendars, onboarding done).
+    The app's backup agent (backup/RestoreMarkerAgent, android:fullBackupOnly keeps this Auto
+    Backup) marks a restore in device-protected no_backup/; the next start resets that state
+    before anything reads it (backup/RestoredData). The engine drops the restored ring state,
+    schedule ledger and running timers by itself (its install marker, see above).
 
     backup_rules.xml repeats the cloud rules for Android 11 and older; BackupRulesTest checks both.
 -->

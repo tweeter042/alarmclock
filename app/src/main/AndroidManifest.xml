@@ -5,10 +5,16 @@
     <!--
         Every component of the app runs in the default process (never set android:process):
         Room and DataStore change notifications are per process.
+
+        Backup: Auto Backup with the rules in res/xml. The backup agent only marks a restore so the
+        next start resets the other install's device state (backup/RestoredData);
+        fullBackupOnly keeps Auto Backup for the data itself.
     -->
     <application
         android:name=".AlarmClockApplication"
         android:allowBackup="true"
+        android:backupAgent=".backup.RestoreMarkerAgent"
+        android:fullBackupOnly="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"

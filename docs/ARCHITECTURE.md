@@ -381,6 +381,11 @@ BootReceiver (LOCKED_BOOT_COMPLETED, BOOT_COMPLETED, MY_PACKAGE_REPLACED, TIME_S
   A database restored by Android's backup (new phone, reinstall) brings another install's ring state,
   ledger and running timers: the first start of an install drops them (the engine's install marker
   is in its prefs, which are never backed up), so nothing rings or is reported missed from them.
+  The restored settings bring that install's device state too (Samsung settings confirmed there,
+  test alarm, backup folder, SmartThings token expiry, holiday calendars, onboarding done): the
+  app's backup agent (`:app` `backup/RestoreMarkerAgent`, `android:fullBackupOnly` keeps Auto
+  Backup) marks a restore and the next start resets that state before the engine runs
+  (`backup/RestoredData`); onboarding runs again.
 
 ## 7. Samsung (One UI) specifics
 
