@@ -147,7 +147,10 @@ the phone's nap is never phone-only, so its RING_STARTED comes here), and the wa
 (`LocalNap.ringsAt`) unless the phone's ring of it reached the watch first — out of Bluetooth
 range, phone flat. A phone RING_STARTED of a nap, or a RING_SNOOZED / STOPPED
 whose source id is its time (how the phone names a nap), within 2 minutes of the backup's end
-releases it; a backup already ringing gives way to the phone's ring, so the nap rings once. The
+releases it; a backup already ringing gives way to the phone's ring, so the nap rings once. Like
+an owned alarm occurrence, the backup rings at most 10 minutes late: a watch that was off or
+restarting for longer drops it at its next change unless it rang (the phone rang that nap;
+`SchedulePlanner.withoutStaleNapBackup`). The watch's own nap rings however late. The
 backup has no notification or Cancel of its own (the phone's nap is the phone's).
 "Sync now" sends MSG_REQUEST_SYNC; "Open on phone" uses RemoteActivityHelper with
 `io.github.tweeter042.alarmclock://open` (needs that deep link on the phone app).

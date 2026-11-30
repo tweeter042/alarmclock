@@ -5,6 +5,7 @@ import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.shared.wear.WearRingStopped
 import io.github.tweeter042.alarmclock.wear.Fixtures
 import io.github.tweeter042.alarmclock.wear.Fixtures.MINUTE
+import io.github.tweeter042.alarmclock.wear.WatchEngine
 import io.github.tweeter042.alarmclock.wear.clock.TimerLogic
 import io.github.tweeter042.alarmclock.wear.data.LocalNap
 import io.github.tweeter042.alarmclock.wear.data.SmartWakeResult
@@ -96,6 +97,28 @@ class SchedulePlannerTest {
         // Past it (the watch was off): it rings now.
         val late = SchedulePlanner.plan(WatchState(nap = backup), backup.ringsAt + MINUTE)
         assertEquals(listOf(TriggerType.NAP), late.dueNow.map { it.type })
+        // Like an owned alarm, at most 10 minutes late: the phone rang that nap long ago.
+        val hoursLate = SchedulePlanner.plan(WatchState(nap = backup), backup.ringsAt + 5 * 60 * MINUTE)
+        assertTrue(hoursLate.dueNow.isEmpty())
+        assertTrue(hoursLate.triggers.isEmpty())
+        // The watch's own nap is the watch's alone: it rings however late.
+        val own = LocalNap(20, now, now + 20 * MINUTE)
+        assertEquals(listOf(TriggerType.NAP), SchedulePlanner.plan(WatchState(nap = own), own.until + 5 * 60 * MINUTE).dueNow.map { it.type })
+    }
+
+    @Test
+    fun `a phone nap's backup long past its time is dropped unless it rang`() {
+        val backup = LocalNap(20, now, now + 20 * MINUTE, phoneNap = true)
+        val state = WatchState(nap = backup)
+        assertEquals(state, SchedulePlanner.withoutStaleNapBackup(state, backup.ringsAt + SchedulePlanner.MISSED_GRACE_MILLIS))
+        assertNull(SchedulePlanner.withoutStaleNapBackup(state, backup.ringsAt + SchedulePlanner.MISSED_GRACE_MILLIS + 1).nap)
+        // It rang (or rings, or snoozed itself): kept, so the phone's late ring can take it over.
+        val rang = RingDecisions.startLocal(RingBook(), RingKey.localNap(backup.until), RingOrigin.LOCAL_NAP, WatchEngine.NAP_SPEC, backup.ringsAt).book
+        val ringing = WatchState(nap = backup, rings = rang)
+        assertEquals(ringing, SchedulePlanner.withoutStaleNapBackup(ringing, backup.ringsAt + 30 * MINUTE))
+        // The watch's own nap always stays.
+        val own = WatchState(nap = LocalNap(20, now, now + 20 * MINUTE))
+        assertEquals(own, SchedulePlanner.withoutStaleNapBackup(own, now + 5 * 60 * MINUTE))
     }
 
     @Test

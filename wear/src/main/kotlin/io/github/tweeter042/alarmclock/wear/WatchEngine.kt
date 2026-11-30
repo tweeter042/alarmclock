@@ -521,7 +521,8 @@ class WatchEngine(
         lateinit var plan: io.github.tweeter042.alarmclock.wear.schedule.SchedulePlan
         val state = lock.withLock {
             store.update { current ->
-                val change = transform(current, now)
+                // A phone nap's backup hours past its time (the watch was off) neither rings nor shows.
+                val change = transform(SchedulePlanner.withoutStaleNapBackup(current, now), now)
                 tells = change.tells
                 val pruned = change.state.copy(rings = RingDecisions.prune(change.state.rings, now))
                 plan = SchedulePlanner.plan(pruned, now)

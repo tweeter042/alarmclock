@@ -337,6 +337,53 @@ class WatchEngineTest {
     }
 
     @Test
+    fun `the backup of a phone nap does not ring hours late when the watch comes back on`() = runTest {
+        syncedWithPhone()
+        commands.nap(30)
+        val backup = store.value.nap!!
+        // The watch's battery dies; the phone rings its nap and it is dismissed there. At 19:00 the
+        // watch is charged and turned on again.
+        clock.nowMillis = backup.until + 5 * 60 * MINUTE
+        engine.systemEvent("boot")
+        assertTrue(store.value.rings.active.isEmpty())
+        assertNull("the Nap screen shows no stale nap", store.value.nap)
+        assertTrue(registrar.registered.none { it.type == TriggerType.NAP })
+        // Even a stale registration that fires rings nothing.
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, backup.until)
+        assertTrue(store.value.rings.active.isEmpty())
+    }
+
+    @Test
+    fun `the backup of a phone nap still rings when the watch is back within minutes`() = runTest {
+        syncedWithPhone()
+        commands.nap(20)
+        val backup = store.value.nap!!
+        clock.nowMillis = backup.ringsAt + 5 * MINUTE
+        engine.systemEvent("boot")
+        assertEquals(RingOrigin.LOCAL_NAP, store.value.rings.sounding!!.origin)
+    }
+
+    @Test
+    fun `a backup that rang and snoozed itself still gives way to the phone's late ring`() = runTest {
+        syncedWithPhone()
+        commands.nap(20)
+        val backup = store.value.nap!!
+        clock.nowMillis = backup.ringsAt
+        engine.triggerFired(TriggerType.NAP, RingKey.LOCAL_NAP_ID, backup.until)
+        val ring = store.value.rings.sounding!!
+        // Nobody answers: it snoozes itself after its ring time, more than 10 minutes after its time.
+        clock.nowMillis = RingDecisions.autoTimeoutAt(ring)
+        engine.autoTimeout(ring.seq)
+        assertEquals(RingPhase.SNOOZED, store.value.rings.bySeq(ring.seq)!!.phase)
+        assertEquals("kept for the phone's ring", backup, store.value.nap)
+
+        // The phone comes back into reach while its nap rings: one ring, the phone's.
+        sync.onMessage(WearPaths.MSG_RING_STARTED, WearCodec.encode(WearRingPayload.serializer(), Fixtures.ring(backup.until, backup.until, ringId = "nap-1", kind = RingKind.NAP)))
+        assertEquals(listOf(RingOrigin.PHONE), store.value.rings.active.map { it.origin })
+        assertNull(store.value.nap)
+    }
+
+    @Test
     fun `timers ring on the watch, add a minute and go away when stopped`() = runTest {
         engine.startTimer(3 * MINUTE)
         val timer = store.value.timers.single()

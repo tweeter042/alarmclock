@@ -74,6 +74,19 @@ object SchedulePlanner {
 
     fun owns(alarm: WearAlarm): Boolean = alarm.enabled && alarm.watchMode != WatchRingMode.PHONE_ONLY && alarm.occurrences().isNotEmpty()
 
+    /**
+     * [state] without the backup of a phone's nap ([LocalNap.phoneNap]) that is more than
+     * [MISSED_GRACE_MILLIS] past its time and never rang here: the phone rang that nap, the watch
+     * was off or restarting when the phone's news of it came, so the backup is over (and the Nap
+     * screen must not show it). A backup that rings or rang keeps its entry, so that the phone's
+     * late ring can still take it over; the watch's own nap always stays.
+     */
+    fun withoutStaleNapBackup(state: WatchState, now: Long): WatchState {
+        val nap = state.nap ?: return state
+        if (!nap.phoneNap || now - nap.ringsAt <= MISSED_GRACE_MILLIS || state.rings.isKnown(RingKey.localNap(nap.until))) return state
+        return state.copy(nap = null)
+    }
+
     fun plan(state: WatchState, now: Long): SchedulePlan {
         val triggers = ArrayList<WatchTrigger>()
         val due = ArrayList<WatchTrigger>()
@@ -96,9 +109,12 @@ object SchedulePlanner {
         book.active.filter { it.phase == RingPhase.SNOOZED && it.snoozedUntil != null }.forEach { snoozed ->
             ring(WatchTrigger(TriggerType.SNOOZE, snoozed.seq, snoozed.snoozedUntil!!, snoozed.occurrenceAt), null, Long.MAX_VALUE)
         }
-        // The watch's own nap at its end; the backup of a phone's nap a little later (LocalNap.ringsAt).
+        // The watch's own nap at its end, however late (it is the watch's alone); the backup of a
+        // phone's nap a little later (LocalNap.ringsAt) and, like an owned alarm occurrence, at most
+        // MISSED_GRACE_MILLIS late: the phone rang that nap, a watch that was off just missed the news.
         state.nap?.let { nap ->
-            ring(WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, nap.ringsAt, nap.until), RingKey.localNap(nap.until), Long.MAX_VALUE)
+            val lateOk = if (nap.phoneNap) MISSED_GRACE_MILLIS else Long.MAX_VALUE
+            ring(WatchTrigger(TriggerType.NAP, RingKey.LOCAL_NAP_ID, nap.ringsAt, nap.until), RingKey.localNap(nap.until), lateOk)
         }
         state.timers.filter { it.status == TimerStatus.RUNNING && it.endAt != null }.forEach { timer ->
             ring(WatchTrigger(TriggerType.TIMER, timer.id, timer.endAt!!), RingKey.localTimer(timer.id, timer.endAt), Long.MAX_VALUE)
