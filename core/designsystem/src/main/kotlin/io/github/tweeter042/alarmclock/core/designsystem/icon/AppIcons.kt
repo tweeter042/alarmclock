@@ -525,6 +525,10 @@ import androidx.compose.material.icons.sharp.Waves
 import androidx.compose.material.icons.sharp.WbCloudy
 import androidx.compose.material.icons.sharp.WbSunny
 import androidx.compose.material.icons.sharp.WbTwilight
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.automirrored.rounded.Backspace
+import androidx.compose.material.icons.automirrored.sharp.Backspace
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -534,7 +538,8 @@ import io.github.tweeter042.alarmclock.core.designsystem.theme.IconStyle
 /**
  * Icons that follow the active design language: each property returns the Filled, Rounded,
  * Outlined or Sharp variant of a Material symbol according to `AppTheme.iconStyle`
- * (e.g. Brutal and Pixel use Sharp, Minimal and Paper use Outlined).
+ * (e.g. Brutal uses Sharp, Minimal and Paper use Outlined). Themes with
+ * `AppTheme.traits.pixelIcons` (Pixel) get that symbol as pixel art on a 16 × 16 grid.
  *
  * ```
  * AppIconButton(icon = AppIcons.Add, contentDescription = stringResource(R.string.alarms_add), onClick = …)
@@ -1087,6 +1092,21 @@ object AppIcons {
             { Icons.Filled.Forest }, { Icons.Rounded.Forest }, { Icons.Outlined.Forest }, { Icons.Sharp.Forest },
         )
 
+    /** Backspace (mirrored in right-to-left layouts), for keypads. */
+    val Backspace: ImageVector
+        @Composable @ReadOnlyComposable get() = pick(
+            { Icons.AutoMirrored.Filled.Backspace }, { Icons.AutoMirrored.Rounded.Backspace },
+            { Icons.AutoMirrored.Outlined.Backspace }, { Icons.AutoMirrored.Sharp.Backspace },
+        )
+
+    /**
+     * [icon] (a stock Material symbol missing here) drawn the theme's way: as pixel art in themes
+     * with `AppTheme.traits.pixelIcons`, else unchanged. Prefer adding the symbol to [AppIcons].
+     */
+    @Composable
+    @ReadOnlyComposable
+    fun themed(icon: ImageVector): ImageVector = if (AppTheme.traits.pixelIcons) PixelArtIcons.of(icon) else icon
+
     @Composable
     @ReadOnlyComposable
     private inline fun pick(
@@ -1094,10 +1114,12 @@ object AppIcons {
         rounded: () -> ImageVector,
         outlined: () -> ImageVector,
         sharp: () -> ImageVector,
-    ): ImageVector = when (AppTheme.iconStyle) {
-        IconStyle.Filled -> filled()
-        IconStyle.Rounded -> rounded()
-        IconStyle.Outlined -> outlined()
-        IconStyle.Sharp -> sharp()
-    }
+    ): ImageVector = themed(
+        when (AppTheme.iconStyle) {
+            IconStyle.Filled -> filled()
+            IconStyle.Rounded -> rounded()
+            IconStyle.Outlined -> outlined()
+            IconStyle.Sharp -> sharp()
+        },
+    )
 }

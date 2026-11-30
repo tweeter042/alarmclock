@@ -198,4 +198,6 @@ data class DesignTraits(
     val outlinedPrimary: Boolean = false,
     /** Progress bars and sliders are drawn as discrete blocks (LCD, Pixel, Terminal). */
     val segmentedProgress: Boolean = false,
+    /** Icons are drawn as pixel art: the icon style's symbols on a 16 × 16 grid (Pixel). */
+    val pixelIcons: Boolean = false,
 )

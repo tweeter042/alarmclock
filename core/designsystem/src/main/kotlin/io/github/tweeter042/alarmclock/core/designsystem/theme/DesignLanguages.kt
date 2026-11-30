@@ -308,7 +308,7 @@ internal object DesignLanguages {
             pressEffect = PressEffect.ShiftIntoShadow, dividerStyle = DividerStyle.Dotted,
             navIndicator = NavIndicator.Block, selectionStyle = SelectionStyle.Pixel,
             headerDecor = HeaderDecor.Pixel, uppercaseLabels = true, labelLetterSpacing = 0.02.em,
-            bevel = true, segmentedProgress = true,
+            bevel = true, segmentedProgress = true, pixelIcons = true,
         ),
     )
 
