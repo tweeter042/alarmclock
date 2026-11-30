@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Alarm Clock</string>
+    <string name="wear_app_name">Alarm Clock</string>
 
     <!-- Home: next alarm and the alarm list -->
     <string name="wear_next_alarm">Next alarm</string>
