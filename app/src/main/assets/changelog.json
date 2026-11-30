@@ -9,8 +9,8 @@
         "th": "ชี้ S Pen (หรือเมาส์ใน DeX) ค้างไว้เหนือการปลุกหรือบรรทัด “ปลุกครั้งถัดไป” เพื่อดูรายละเอียดได้โดยไม่ต้องแตะหน้าจอ"
       },
       {
-        "en": "Timers and the stopwatch are shared between phone and watch: see, pause, resume, add a minute to, reset or stop the other device's timers, with one stopwatch for both.",
-        "th": "ตัวจับเวลาและนาฬิกาจับเวลาซิงก์ระหว่างโทรศัพท์กับนาฬิกา ดู หยุดชั่วคราว เล่นต่อ เพิ่ม 1 นาที รีเซ็ต หรือหยุดตัวจับเวลาของอีกเครื่องได้ และใช้นาฬิกาจับเวลาเรือนเดียวกัน"
+        "en": "Timers and the stopwatch are shared between phone and watch: see the other device's timers and pause, resume, add a minute to, stop or delete them, with one stopwatch for both.",
+        "th": "ตัวจับเวลาและนาฬิกาจับเวลาซิงก์ระหว่างโทรศัพท์กับนาฬิกา ดูตัวจับเวลาของอีกเครื่องได้ พร้อมสั่งหยุดชั่วคราว นับต่อ เพิ่ม 1 นาที หยุด หรือลบ และใช้นาฬิกาจับเวลาเรือนเดียวกันทั้งสองเครื่อง"
       },
       {
         "en": "Make your own colour palette for any theme: pick a few colours and the theme works out the rest, checked to stay easy to read.",
@@ -63,16 +63,68 @@
       {
         "en": "A nap set on the watch rings on the watch even if the phone's alarm never arrives.",
         "th": "งีบที่ตั้งจากนาฬิกาจะดังที่นาฬิกา แม้การปลุกจากโทรศัพท์จะไม่มาถึง"
+      },
+      {
+        "en": "TalkBack and the hover card tell when a snoozed alarm rings again, and TalkBack says which alarms are selected in multi-select.",
+        "th": "TalkBack และการ์ดรายละเอียดบอกเวลาที่การปลุกที่เลื่อนไว้จะดังอีกครั้ง และ TalkBack บอกว่าเลือกการปลุกใดไว้บ้างเมื่อเลือกหลายรายการ"
+      },
+      {
+        "en": "More natural Thai wording throughout the app.",
+        "th": "ปรับถ้อยคำภาษาไทยทั่วทั้งแอปให้เป็นธรรมชาติขึ้น"
       }
     ],
     "fixed": [
+      {
+        "en": "If you don't answer \"Are you awake?\", a one-time alarm now rings again, and a check that had to wait for another alarm gets its full time to answer.",
+        "th": "หากไม่ได้ตอบคำถาม “ตื่นหรือยัง” ปลุกครั้งเดียวจะกลับมาดังอีกครั้ง และคำถามที่ต้องรอการปลุกอื่นก่อนจะได้เวลาตอบเต็มที่"
+      },
+      {
+        "en": "If Spotify stops playing during an alarm, the alarm's own sound comes back after a few seconds.",
+        "th": "หาก Spotify หยุดเล่นระหว่างที่ปลุกดัง เสียงปลุกของแอปจะกลับมาดังภายในไม่กี่วินาที"
+      },
+      {
+        "en": "A ring notification swiped away while the alarm sounds comes back, so Snooze and Dismiss are always at hand.",
+        "th": "หากปัดการแจ้งเตือนปลุกทิ้งขณะที่ปลุกยังดังอยู่ การแจ้งเตือนจะกลับมาใหม่ จึงกดเลื่อนหรือปิดปลุกได้เสมอ"
+      },
+      {
+        "en": "Vibration starts at once, and if the alarm's sound can't be found within 2 seconds (for example a cloud file while offline), the backup tone plays.",
+        "th": "การสั่นเริ่มทันที และหากหาเสียงปลุกไม่พบภายใน 2 วินาที (เช่น ไฟล์บนคลาวด์ขณะออฟไลน์) จะเล่นเสียงสำรองแทน"
+      },
+      {
+        "en": "Watch-only alarms ring on the phone at once while watch sync is off.",
+        "th": "ปลุกเฉพาะนาฬิกาจะดังที่โทรศัพท์ทันทีเมื่อปิดการซิงก์กับนาฬิกา"
+      },
+      {
+        "en": "Undoing Dismiss now (with Undo skip, or by switching a one-time alarm back on) brings that ring back instead of moving on to the next one.",
+        "th": "เมื่อยกเลิก “ปิดปลุกเลย” (ด้วยปุ่มยกเลิกการข้าม หรือเปิดปลุกครั้งเดียวนั้นอีกครั้ง) รอบปลุกนั้นจะกลับมา แทนที่จะข้ามไปรอบถัดไป"
+      },
+      {
+        "en": "On the watch, an alarm with missions can no longer be dismissed from its \"Snoozed until\" notification without doing them.",
+        "th": "บนนาฬิกา การปลุกที่มีภารกิจจะปิดจากการแจ้งเตือน “เลื่อนปลุกถึง…” โดยไม่ทำภารกิจไม่ได้อีกต่อไป"
+      },
+      {
+        "en": "Alarm sounds and the backup folder no longer lose their file access when you use many sound files: a playlist holds up to 100 songs, and access to files no alarm plays any more is given back.",
+        "th": "เสียงปลุกและโฟลเดอร์สำรองข้อมูลจะไม่เสียสิทธิ์เข้าถึงไฟล์อีกแม้ใช้ไฟล์เสียงจำนวนมาก โดยเพลย์ลิสต์หนึ่งมีเพลงได้สูงสุด 100 เพลง และแอปจะคืนสิทธิ์ของไฟล์ที่ไม่มีการปลุกใดใช้แล้ว"
+      },
       {
         "en": "Opening the app from a notification, widget or shortcut no longer throws away an alarm you are editing: it asks first.",
         "th": "การเปิดแอปจากการแจ้งเตือน วิดเจ็ต หรือทางลัด จะไม่ทิ้งการปลุกที่กำลังแก้ไขอยู่อีกต่อไป แอปจะถามก่อน"
       },
       {
-        "en": "After moving to a new phone with Android's backup, setup and the Samsung protection steps run again, and automatic backups ask for their folder again instead of failing.",
-        "th": "หลังย้ายไปเครื่องใหม่ด้วยการสำรองข้อมูลของ Android แอปจะพาตั้งค่าและทำขั้นตอนป้องกันของ Samsung ใหม่ และการสำรองข้อมูลอัตโนมัติจะให้เลือกโฟลเดอร์ใหม่แทนที่จะล้มเหลว"
+        "en": "After moving to a new phone with Android's backup, setup and the Samsung protection steps run again, and automatic backups stay off until you choose their folder again instead of failing.",
+        "th": "หลังย้ายไปเครื่องใหม่ด้วยการสำรองข้อมูลของ Android แอปจะพาตั้งค่าและทำขั้นตอนป้องกันของ Samsung ใหม่ และการสำรองข้อมูลอัตโนมัติจะปิดไว้จนกว่าคุณจะเลือกโฟลเดอร์ใหม่ แทนที่จะล้มเหลวทุกครั้ง"
+      },
+      {
+        "en": "Backups keep the built-in holidays you switched off, and a backup restored on another phone no longer links holidays or calendar alarms to the wrong calendars.",
+        "th": "ข้อมูลสำรองเก็บวันหยุดในตัวแอปที่คุณปิดไว้ด้วย และเมื่อกู้คืนบนโทรศัพท์เครื่องอื่น วันหยุดและปลุกตามปฏิทินจะไม่ไปผูกกับปฏิทินผิดอันอีก"
+      },
+      {
+        "en": "Language and 12/24-hour changes reach the watch at once, and the watch complication's Today / Tomorrow changes after midnight.",
+        "th": "เมื่อเปลี่ยนภาษาหรือรูปแบบเวลา 12/24 ชั่วโมง นาฬิกาจะเปลี่ยนตามทันที และ “วันนี้” / “พรุ่งนี้” บนคอมพลิเคชันจะเปลี่ยนหลังเที่ยงคืน"
+      },
+      {
+        "en": "Thai numerals also show in the counts on widgets, location alarms and notifications.",
+        "th": "ตัวเลขไทยแสดงในจำนวนต่าง ๆ บนวิดเจ็ต ปลุกตามสถานที่ และการแจ้งเตือนด้วย"
       },
       {
         "en": "Terminal theme: buttons on highlighted cards, such as a ringing timer's Stop, can be seen again.",
@@ -81,6 +133,10 @@
       {
         "en": "High contrast keeps text dark and readable on mid-tone palettes such as Game Boy.",
         "th": "โหมดคอนทราสต์สูงทำให้ตัวอักษรยังเข้มและอ่านง่ายบนชุดสีโทนกลาง เช่น เกมบอย"
+      },
+      {
+        "en": "Closed two ways other apps could switch your alarms off without the \"set an alarm\" permission.",
+        "th": "ปิดช่องโหว่สองจุดที่แอปอื่นอาจใช้ปิดการปลุกของคุณได้โดยไม่มีสิทธิ์ “ตั้งปลุก”"
       }
     ]
   },

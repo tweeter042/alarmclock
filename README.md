@@ -27,10 +27,11 @@ server of its own.
   as you approach a stop or station) and weather-aware alarms (earlier when rain or storms are
   forecast).
 - **Sound and vibration**: 18 built-in tones, system ringtones, your own music files or a shuffled
-  playlist, per-alarm volume, fade-in, vibration patterns. Alarms play on the alarm stream (they
-  ring through silent mode and Do Not Disturb) and fall back to a built-in tone if your sound
-  cannot play. Experimental Spotify alarms; open Spotify or YouTube Music after dismissing. A
-  spoken briefing reads the time, weather and today's events.
+  playlist (up to 100 songs), per-alarm volume, fade-in, vibration patterns. Alarms play on the
+  alarm stream (they ring through silent mode and Do Not Disturb) and fall back to a built-in tone
+  if your sound cannot play. Experimental Spotify alarms (the alarm's own sound comes back if
+  Spotify stops); open Spotify or YouTube Music after dismissing. A spoken briefing reads the
+  time, weather and today's events.
 - **Snooze and dismiss**: snooze length and limit, shorter snoozes each time, snooze only after a
   mission, automatic snooze or dismiss after ringing too long, flip to snooze, volume / power /
   S Pen buttons.
@@ -56,10 +57,11 @@ server of its own.
   alarms that don't wake the person next to you, smart wake during light sleep, missions on the
   watch, a tile and a complication, and the watch's own naps, timers and stopwatch. The watch rings
   on its own when the phone is out of reach. Timers and the stopwatch are synced: each device
-  shows the other's timers ("On phone" / "On watch") and can pause, resume, add a minute, reset,
-  delete or stop them; a timer that is up rings on the device that started it and the other shows
-  it (the watch buzzes once). The stopwatch is one for both: start it on the watch, lap on the
-  phone.
+  shows the other's timers ("On phone" / "On watch") and can pause, resume, add a minute to, stop
+  or delete them (the phone can also reset the watch's); a timer that is up rings on the device
+  that started it and the other shows it (the watch buzzes once). The stopwatch is one for both:
+  start it on the watch, lap on the phone. Switching off *Sync with the watch* (Settings ›
+  Integrations › Galaxy Watch) stops all of it.
 - **SmartThings**: lights that brighten slowly before an alarm, scenes when an alarm rings or is
   dismissed, dimming at bedtime. Your alarm always rings, even when SmartThings cannot be reached.
 - **Look and language**: 12 themes (Minimal, Brutal, Retro LCD, Flip Clock, Glass, Material You,
