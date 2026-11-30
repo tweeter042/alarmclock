@@ -24,11 +24,11 @@
       },
       {
         "en": "On the watch, the app's first screen starts with “Ringing – open” while something rings: one tap back to the ring screen.",
-        "th": "บนนาฬิกา หน้าแรกของแอปจะมีปุ่ม “กำลังดัง – เปิด” อยู่บนสุดขณะที่มีการปลุกดัง แตะครั้งเดียวก็กลับไปที่หน้าจอปลุกได้"
+        "th": "บนนาฬิกา หน้าแรกของแอปจะมีปุ่ม “กำลังดัง – เปิด” อยู่บนสุดขณะที่มีการปลุกหรือตัวจับเวลาดังอยู่ แตะครั้งเดียวก็กลับไปที่หน้าจอปลุกได้"
       },
       {
         "en": "Once the handwriting model is downloaded, the S Pen mission's settings offer Manage, which opens Settings › Handwriting recognition.",
-        "th": "เมื่อดาวน์โหลดโมเดลลายมือแล้ว การตั้งค่าภารกิจ S Pen จะมีปุ่ม จัดการ ซึ่งเปิดหน้า การตั้งค่า › ระบบอ่านลายมือ"
+        "th": "เมื่อดาวน์โหลดระบบอ่านลายมือแล้ว การตั้งค่าภารกิจ S Pen จะมีปุ่ม จัดการ ซึ่งเปิดหน้า การตั้งค่า › ระบบอ่านลายมือ"
       }
     ],
     "improved": [
@@ -72,7 +72,7 @@
       },
       {
         "en": "The S Pen mission's settings notice when the handwriting model was deleted meanwhile, instead of still saying “Downloaded and ready”.",
-        "th": "การตั้งค่าภารกิจ S Pen จะรู้ว่าโมเดลลายมือถูกลบไปแล้ว และไม่แสดงว่า “ดาวน์โหลดแล้ว พร้อมใช้งาน” อีก"
+        "th": "การตั้งค่าภารกิจ S Pen จะรู้ว่าระบบอ่านลายมือถูกลบไปแล้ว และไม่แสดงว่า “ดาวน์โหลดแล้ว พร้อมใช้งาน” อีก"
       },
       {
         "en": "Settings › Integrations no longer says SmartThings is Connected after SmartThings refused the sign-in, or Not connected while it is paused: it shows Connected, Paused, Not connected or New sign-in needed, like the SmartThings screen.",
@@ -84,7 +84,7 @@
       },
       {
         "en": "Watch: a watch that was off when a nap rang on the phone no longer rings that nap hours later once it is on again.",
-        "th": "นาฬิกา: หากนาฬิกาปิดอยู่ตอนที่งีบดังบนโทรศัพท์ เมื่อเปิดนาฬิกาอีกครั้งจะไม่ดังงีบนั้นย้อนหลังหลายชั่วโมงอีก"
+        "th": "นาฬิกา: หากนาฬิกาปิดอยู่ตอนที่งีบดังบนโทรศัพท์ เมื่อเปิดนาฬิกาอีกครั้ง งีบนั้นจะไม่ดังย้อนหลังหลายชั่วโมงอีก"
       },
       {
         "en": "Watch: with watch sync off, a nap set on the watch rings once, on the watch, instead of on the phone and then again on the watch.",
@@ -147,11 +147,11 @@
       },
       {
         "en": "At bedtime, SmartThings lights dim slowly instead of all at once.",
-        "th": "เมื่อถึงเวลานอน ไฟ SmartThings จะค่อย ๆ หรี่ลงแทนการหรี่ทันที"
+        "th": "เมื่อถึงเวลาเข้านอน ไฟ SmartThings จะค่อย ๆ หรี่ลงแทนการหรี่ทันที"
       },
       {
         "en": "Smart wake always uses the Galaxy Watch, whose sensors can tell light sleep.",
-        "th": "ปลุกอัจฉริยะใช้ Galaxy Watch เสมอ เพราะเซนเซอร์ของนาฬิกาบอกช่วงหลับตื้นได้"
+        "th": "ปลุกอัจฉริยะใช้ Galaxy Watch เสมอ เพราะเซ็นเซอร์ของนาฬิกาบอกช่วงหลับตื้นได้"
       },
       {
         "en": "A nap set on the watch rings on the watch even if the phone's alarm never arrives.",
@@ -169,7 +169,7 @@
     "fixed": [
       {
         "en": "If you don't answer \"Are you awake?\", a one-time alarm now rings again, and a check that had to wait for another alarm gets its full time to answer.",
-        "th": "หากไม่ได้ตอบคำถาม “ตื่นหรือยัง” ปลุกครั้งเดียวจะกลับมาดังอีกครั้ง และคำถามที่ต้องรอการปลุกอื่นก่อนจะได้เวลาตอบเต็มที่"
+        "th": "หากไม่ได้ตอบคำถาม “ตื่นแล้วหรือยัง” ปลุกครั้งเดียวจะกลับมาดังอีกครั้ง และคำถามที่ต้องรอการปลุกอื่นก่อนจะได้เวลาตอบเต็มที่"
       },
       {
         "en": "If Spotify stops playing during an alarm, the alarm's own sound comes back after a few seconds.",
