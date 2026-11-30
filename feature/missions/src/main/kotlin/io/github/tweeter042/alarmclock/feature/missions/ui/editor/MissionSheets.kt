@@ -377,7 +377,7 @@ private fun InkModelRow(status: InkModelStatus, onDownload: () -> Unit, onManage
                         onClick = onManage,
                         variant = AppButtonVariant.Tonal,
                         size = AppButtonSize.Small,
-                        // "Manage" alone does not say what: TalkBack hears "Manage handwriting models".
+                        // "Manage" alone does not say what: TalkBack hears "Manage handwriting recognition".
                         modifier = Modifier.semantics { contentDescription = manageLabel },
                     )
                 }

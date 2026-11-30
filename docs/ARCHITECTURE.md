@@ -174,6 +174,17 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   `smartHome` (:app passes a stand-in that creates SmartThings on first use).
 - core:alarm `ToneUris.builtIn(context, toneId)` — stable `android.resource://<pkg>/raw/tone_<id>`
   URIs of the bundled tones; core:alarm keeps `@raw/tone_*` from resource shrinking.
+- `SmartHomeController.connection: Flow<SmartHomeConnection>` (core:model `NOT_SET_UP`, `PAUSED`,
+  `CONNECTED`, `SIGN_IN_AGAIN`): the connection as its setup screen shows it, read from what is
+  stored (never a call to the service). Default: from `isConfigured` (CONNECTED / NOT_SET_UP).
+  feature:connected answers it from its SmartThings status; feature:settings' Integrations row
+  shows it.
+- `MissionsEditor(…, onManageHandwriting: (() -> Unit)? = null)` (feature:missions): the S Pen
+  mission's model row offers Manage (opens `HandwritingModelsRoute`) once the model is there;
+  null keeps the old editor. The alarm editor passes it.
+- `RingScreens.wantsScreen(ring)` (feature:ringing): whether a ring has something on the ring
+  screen (ringing, a mission, the "Are you awake?" prompt); the app shell's "Ringing" banner
+  uses it.
 - Calendar choices that survive a restore (calendar ids are numbered by each phone's calendar
   provider; feature/integrations/README.md *Calendar choices after a restore*):
   - core:model `entity/CalendarChoice.kt`: `CalendarIdentity` (id, account type and name, owner
@@ -234,7 +245,10 @@ would close a screen with unsaved work (the alarm editor, `core.ui.navigation.Un
 that screen back and lets it ask "Discard changes?" first.
 Onboarding ends by setting `settings.onboardingCompleted = true` (the shell switches to the alarm
 list). Top-level screens put `TopLevelActions(navController)` in `AppScaffold(actions = …)`; the
-bottom bar belongs to the shell. Launcher entries are `<activity-alias>`es (one per
+bottom bar belongs to the shell, and so does the "Ringing · <label or time> — Open" banner above
+it (on every screen, at the bottom edge where there is no bar) while `engine.activeRing` wants its
+ring screen (`RingScreens.wantsScreen`): RingActivity is not in Recents, so after Home the banner
+and the ring notification lead back to it. Launcher entries are `<activity-alias>`es (one per
 `AppIconVariant`); app shortcuts meta-data goes on every alias. Notification small icon for every
 module: `@drawable/ds_ic_notification` (core:designsystem). core:alarm, which may not depend on the
 design system, uses `@drawable/engine_ic_notification`, which `:app` resolves to
