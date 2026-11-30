@@ -30,6 +30,12 @@ import kotlinx.serialization.Serializable
 // [feature:settings]
 @Serializable data object SettingsRoute
 @Serializable data object AppearanceRoute
+/**
+ * Create or edit a user palette of the current theme. [paletteId] = a user palette id to edit
+ * (`CustomPalettes`, the id carries the palette); empty = a new one, starting from the theme's
+ * current palette.
+ */
+@Serializable data class PaletteEditorRoute(val paletteId: String = "")
 @Serializable data object LanguageRegionRoute
 @Serializable data object AlarmDefaultsRoute
 @Serializable data object ReliabilityRoute

@@ -834,4 +834,48 @@
     </plurals>
     <string name="settings_onboarding_done_tip">เคล็ดลับ: ลองทดสอบการปลุกใน การตั้งค่า › ความพร้อมในการปลุก เพื่อให้มั่นใจว่าทุกอย่างทำงานได้</string>
     <string name="settings_onboarding_finish">เริ่มใช้งาน</string>
+
+    <!-- รูปลักษณ์ › ชุดสีของผู้ใช้ -->
+    <string name="settings_palette_create">สร้างชุดสี</string>
+    <string name="settings_palette_edit">แก้ไขชุดสี</string>
+    <string name="settings_palette_new_title">ชุดสีใหม่</string>
+    <string name="settings_palette_edit_title">แก้ไขชุดสี</string>
+    <!-- %1$s = ชื่อธีม เช่น "Brutal" -->
+    <string name="settings_palette_subtitle">สำหรับธีม %1$s</string>
+    <string name="settings_palette_default_name">ชุดสีของฉัน</string>
+    <string name="settings_palette_name">ชื่อ</string>
+    <string name="settings_palette_name_required">ตั้งชื่อชุดสีก่อน</string>
+    <string name="settings_palette_light">โหมดสว่าง</string>
+    <string name="settings_palette_dark">โหมดมืด</string>
+    <string name="settings_palette_colours">สี</string>
+    <string name="settings_palette_key_background">พื้นหลัง</string>
+    <string name="settings_palette_key_text">ตัวอักษร</string>
+    <string name="settings_palette_key_primary">สีหลัก</string>
+    <string name="settings_palette_key_accent">สีเน้น</string>
+    <string name="settings_palette_footer">ธีมจะคำนวณสีอื่น ๆ ทั้งหมดจากสีเหล่านี้ แบบเดียวกับชุดสีของธีมเอง</string>
+    <string name="settings_palette_ok">อ่านง่ายทั้งโหมดสว่าง โหมดมืด และเมื่อเปิดคอนทราสต์สูง</string>
+    <string name="settings_palette_problems_title">อ่านยาก</string>
+    <!-- %1$s = "โหมดสว่าง" / "โหมดมืด", %2$s = ปัญหา -->
+    <string name="settings_palette_problem_in">%1$s: %2$s</string>
+    <string name="settings_palette_problem_text">ตัวอักษรกับพื้นหลังต่างกันน้อยเกินไป ลองปรับให้อย่างใดอย่างหนึ่งเข้มขึ้นหรืออ่อนลง</string>
+    <string name="settings_palette_problem_primary">สีหลักใกล้เคียงกับพื้นหลังเกินไป</string>
+    <string name="settings_palette_problem_accent">ตัวอักษรบนสีเน้นอ่านยาก</string>
+    <string name="settings_palette_problem_clock">ตัวเลขนาฬิกามองเห็นยากบนพื้นหลังนี้</string>
+    <string name="settings_palette_problem_status">สีแจ้งเตือน เช่น ข้อผิดพลาดและคำเตือน จะไม่เด่นบนพื้นหลังนี้</string>
+    <string name="settings_palette_problem_high_contrast">โหมดคอนทราสต์สูงทำให้ตัวอักษรชัดพอบนพื้นหลังนี้ไม่ได้ ลองเลือกพื้นหลังที่สว่างขึ้นหรือเข้มขึ้น</string>
+    <string name="settings_palette_save">บันทึกชุดสี</string>
+    <string name="settings_palette_delete">ลบชุดสี</string>
+    <!-- %1$s = ชื่อชุดสี -->
+    <string name="settings_palette_delete_title">ลบ %1$s ไหม</string>
+    <string name="settings_palette_delete_message">ทุกส่วนที่ใช้ชุดสีนี้จะกลับไปใช้ชุดสีเริ่มต้นของธีม</string>
+    <string name="settings_color_hue">เฉดสี</string>
+    <string name="settings_color_saturation">ความสดของสี</string>
+    <string name="settings_color_brightness">ความสว่าง</string>
+    <string name="settings_color_hex">รหัสสี</string>
+    <string name="settings_color_hex_invalid">ใส่เลขฐานสิบหก 6 หลัก เช่น #1A73E8</string>
+    <string name="settings_color_suggestions">จากชุดสีของธีม</string>
+    <!-- %1$s = รหัสสี เช่น "#1A73E8" -->
+    <string name="settings_color_swatch_description">สี %1$s</string>
+    <!-- %1$s = ชื่อสี ("พื้นหลัง"), %2$s = รหัสสี -->
+    <string name="settings_color_row_description">%1$s %2$s</string>
 </resources>

@@ -4,6 +4,8 @@ import io.github.tweeter042.alarmclock.core.model.font.FontCatalog
 import io.github.tweeter042.alarmclock.core.model.font.FontIds
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalette
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import kotlin.math.roundToInt
@@ -27,6 +29,16 @@ sealed interface AppearanceAction {
 
     /** An imported font was deleted: settings that used it go back to the theme font. */
     data class CustomFontRemoved(val fontId: String) : AppearanceAction
+
+    /**
+     * A user palette made or changed ([previousId]: the id of the version it replaces; ids carry the
+     * colours, so they change with them). It is selected for its theme, and the settings that used
+     * the previous version use this one.
+     */
+    data class SavePalette(val previousId: String?, val palette: CustomPalette) : AppearanceAction
+
+    /** A user palette deleted: the settings that used it go back to the theme's default palette. */
+    data class DeletePalette(val paletteId: String) : AppearanceAction
     data object Reset : AppearanceAction
 }
 
@@ -61,7 +73,14 @@ object AppearanceReducer {
             bodyFontId = if (state.bodyFontId == action.fontId) FontIds.THEME_DEFAULT else state.bodyFontId,
             clockFontId = if (state.clockFontId == action.fontId) FontIds.THEME_DEFAULT else state.clockFontId,
         )
-        AppearanceAction.Reset -> AppearanceSettings()
+        is AppearanceAction.SavePalette -> savePalette(state, action.previousId, action.palette)
+        is AppearanceAction.DeletePalette -> state.copy(
+            customPalettes = state.customPalettes.filterNot { it.id == action.paletteId },
+            paletteByTheme = state.paletteByTheme.filterValues { it != action.paletteId },
+            ringPaletteId = state.ringPaletteId.takeUnless { it == action.paletteId },
+        )
+        // The user's own palettes are kept (they are things the user made, not choices).
+        AppearanceAction.Reset -> AppearanceSettings(customPalettes = state.customPalettes)
     }
 
     /** Font scale on the slider's 5 % grid, within the supported range. */
@@ -73,7 +92,23 @@ object AppearanceReducer {
     }
 
     fun paletteBelongs(themeId: ThemeId, paletteId: String): Boolean =
-        ThemeCatalog.theme(themeId).palettes.any { it.id == paletteId }
+        ThemeCatalog.theme(themeId).palettes.any { it.id == paletteId } || CustomPalettes.parse(paletteId)?.themeId == themeId
+
+    private fun savePalette(state: AppearanceSettings, previousId: String?, palette: CustomPalette): AppearanceSettings {
+        val id = palette.id
+        val replaced = setOfNotNull(previousId, id)
+        val list = state.customPalettes
+        val at = list.indexOfFirst { it.id in replaced }
+        val palettes = list.filterNot { it.id in replaced }.toMutableList().apply {
+            add(if (at < 0) size else at.coerceAtMost(size), palette)
+        }
+        fun follow(paletteId: String?) = if (paletteId != null && paletteId == previousId) id else paletteId
+        return state.copy(
+            customPalettes = palettes,
+            paletteByTheme = state.paletteByTheme.mapValues { (_, value) -> follow(value)!! } + (palette.themeId to id),
+            ringPaletteId = follow(state.ringPaletteId),
+        )
+    }
 
     /** Theme font, system font, an imported font, or a catalog font meant for this use. */
     fun isValidFont(fontId: String, forClock: Boolean): Boolean = when {
@@ -86,5 +121,5 @@ object AppearanceReducer {
     fun darkModeChoosable(themeId: ThemeId): Boolean = ThemeCatalog.theme(themeId).supportsLight
 
     /** True when anything differs from the defaults (enables "Reset appearance"). */
-    fun isCustomized(state: AppearanceSettings): Boolean = state != AppearanceSettings()
+    fun isCustomized(state: AppearanceSettings): Boolean = state.copy(customPalettes = emptyList()) != AppearanceSettings()
 }

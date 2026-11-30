@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.core.model.settings
 import io.github.tweeter042.alarmclock.core.model.alarm.Alarm
 import io.github.tweeter042.alarmclock.core.model.alarm.WatchRingMode
 import io.github.tweeter042.alarmclock.core.model.font.FontIds
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalette
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.model.time.AlarmTime
@@ -50,6 +51,11 @@ data class AppearanceSettings(
     /** Optional different theme for the ring screen (null = same as app). */
     val ringThemeId: ThemeId? = null,
     val ringPaletteId: String? = null,
+    /**
+     * Palettes the user made (any theme), in the order they were made. Selected like built-in
+     * ones, by id in [paletteByTheme] / [ringPaletteId]: a [CustomPalette.id] carries its colours.
+     */
+    val customPalettes: List<CustomPalette> = emptyList(),
 ) {
     fun paletteIdFor(theme: ThemeId): String =
         paletteByTheme[theme] ?: ThemeCatalog.theme(theme).defaultPaletteId

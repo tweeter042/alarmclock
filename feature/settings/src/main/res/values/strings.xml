@@ -870,4 +870,48 @@
     </plurals>
     <string name="settings_onboarding_done_tip">Tip: run a test alarm in Settings › Reliability to be sure everything works.</string>
     <string name="settings_onboarding_finish">Get started</string>
+
+    <!-- Appearance › your own palettes -->
+    <string name="settings_palette_create">Create palette</string>
+    <string name="settings_palette_edit">Edit palette</string>
+    <string name="settings_palette_new_title">New palette</string>
+    <string name="settings_palette_edit_title">Edit palette</string>
+    <!-- %1$s = theme name, e.g. "Brutal" -->
+    <string name="settings_palette_subtitle">For the %1$s theme</string>
+    <string name="settings_palette_default_name">My palette</string>
+    <string name="settings_palette_name">Name</string>
+    <string name="settings_palette_name_required">Give the palette a name.</string>
+    <string name="settings_palette_light">Light mode</string>
+    <string name="settings_palette_dark">Dark mode</string>
+    <string name="settings_palette_colours">Colours</string>
+    <string name="settings_palette_key_background">Background</string>
+    <string name="settings_palette_key_text">Text</string>
+    <string name="settings_palette_key_primary">Main colour</string>
+    <string name="settings_palette_key_accent">Accent</string>
+    <string name="settings_palette_footer">The theme works out every other colour from these, the same way it does for its own palettes.</string>
+    <string name="settings_palette_ok">Easy to read in light and dark mode and with high contrast.</string>
+    <string name="settings_palette_problems_title">Hard to read</string>
+    <!-- %1$s = "Light mode" / "Dark mode", %2$s = what is wrong -->
+    <string name="settings_palette_problem_in">%1$s: %2$s</string>
+    <string name="settings_palette_problem_text">text does not stand out enough from the background. Make one of them darker or lighter.</string>
+    <string name="settings_palette_problem_primary">the main colour is too close to the background.</string>
+    <string name="settings_palette_problem_accent">text on the accent colour is hard to read.</string>
+    <string name="settings_palette_problem_clock">the clock digits are hard to see on the background.</string>
+    <string name="settings_palette_problem_status">alerts such as errors and warnings would not stand out on the background.</string>
+    <string name="settings_palette_problem_high_contrast">high contrast cannot make text clear enough on this background. Choose a lighter or darker background.</string>
+    <string name="settings_palette_save">Save palette</string>
+    <string name="settings_palette_delete">Delete palette</string>
+    <!-- %1$s = palette name -->
+    <string name="settings_palette_delete_title">Delete %1$s?</string>
+    <string name="settings_palette_delete_message">Everything that uses it goes back to the theme\'s default palette.</string>
+    <string name="settings_color_hue">Hue</string>
+    <string name="settings_color_saturation">Saturation</string>
+    <string name="settings_color_brightness">Brightness</string>
+    <string name="settings_color_hex">Colour code</string>
+    <string name="settings_color_hex_invalid">Use six hex digits, for example #1A73E8.</string>
+    <string name="settings_color_suggestions">From the theme\'s palettes</string>
+    <!-- %1$s = colour code, e.g. "#1A73E8" -->
+    <string name="settings_color_swatch_description">Colour %1$s</string>
+    <!-- %1$s = colour name ("Background"), %2$s = colour code -->
+    <string name="settings_color_row_description">%1$s, %2$s</string>
 </resources>

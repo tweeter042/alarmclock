@@ -65,7 +65,9 @@ import io.github.tweeter042.alarmclock.core.designsystem.icon.AppIcons
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AlarmClockTheme
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppColors
 import io.github.tweeter042.alarmclock.core.designsystem.theme.AppTheme
+import io.github.tweeter042.alarmclock.core.designsystem.theme.LocalCustomPalettes
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.DYNAMIC_PALETTE_ID
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteSpec
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
@@ -242,7 +244,8 @@ private fun SkeletonLine(fraction: Float, color: Color) {
 
 /**
  * The palettes of a theme as swatches (page / primary / accent) with names; the selected one
- * is ringed. Material You's wallpaper palette shows the live wallpaper colours.
+ * is ringed. Material You's wallpaper palette shows the live wallpaper colours. The user's own
+ * palettes of the theme ([LocalCustomPalettes]) follow the built-in ones.
  */
 @Composable
 fun PaletteSwatches(
@@ -255,11 +258,13 @@ fun PaletteSwatches(
     val info = ThemeCatalog.theme(themeId)
     val outer = AppTheme.colors
     val context = LocalContext.current
+    val custom = LocalCustomPalettes.current
+    val palettes = remember(info, custom) { info.palettes + CustomPalettes.of(themeId, custom).map(CustomPalettes::spec) }
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        info.palettes.forEach { palette ->
+        palettes.forEach { palette ->
             val selected = palette.id == selectedPaletteId
             val isDark = dark || !info.supportsLight
             val colors = remember(palette, isDark, context) {

@@ -36,7 +36,8 @@ class AlarmClockApplication : Application(), Configuration.Provider {
 | Route (`core.ui.navigation`) | Screen | `AppGraph` members it reads |
 |---|---|---|
 | `SettingsRoute` | Hub: grouped entries, the health score and a banner for critical issues | settings, reliability, routine, buildInfo |
-| `AppearanceRoute` | Theme gallery, palette, dark mode, fonts (incl. imported), text size, ring screen, app icon | settings, appIcons |
+| `AppearanceRoute` | Theme gallery, palette (built-in and the user's own), dark mode, fonts (incl. imported), text size, ring screen, app icon | settings, appIcons |
+| `PaletteEditorRoute(paletteId)` | Create (blank id: from the current palette) or edit a user palette: name, the theme's key colours for light and dark with a colour picker, live previews, contrast check (`PaletteRules`); saving selects it, deleting returns to the theme's default | settings |
 | `LanguageRegionRoute` | Language, time format, first day, year style, numerals, temperature | settings |
 | `AlarmDefaultsRoute` | Template for new alarms, with tone / vibration previews and a test ring | settings, engine |
 | `ReliabilityRoute` | Health check, fixes, test alarm, integrity report, guard, notices | reliability, engine, settings |

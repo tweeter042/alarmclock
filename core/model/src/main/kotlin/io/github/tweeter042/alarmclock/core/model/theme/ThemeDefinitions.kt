@@ -1170,10 +1170,151 @@ internal object ThemeDefinitions {
     }
 
     // -----------------------------------------------------------------------------------------
+    // USER PALETTES: a few key colours through the design language's own builder (CustomPalettes).
+    // -----------------------------------------------------------------------------------------
+
+    /**
+     * The full palette of a user palette of [themeId] in one mode. The key colours [k] (page, text,
+     * main colour, accent; [CustomPalettes.keysFor] says which a theme uses) go through the theme's
+     * builder like the built-in palettes. Derived roles are nudged until they stay readable (muted
+     * text, on-colours, status colours), so only the key colours themselves can break the contrast
+     * rules — the editor shows which.
+     */
+    fun fromKeys(themeId: ThemeId, k: PaletteKeyColors, dark: Boolean): PaletteColors {
+        val bg = opaque(k.background)
+        val ink = opaque(k.text)
+        val primary = opaque(k.primary)
+        val accent = opaque(k.accent)
+        val surface = mix(bg, WHITE, if (dark) 0.05f else 0.6f)
+        val surfaceVariant = mix(bg, ink, if (dark) 0.10f else 0.07f)
+        val muted = readable(mix(ink, bg, 0.32f), ink, listOf(bg, surface, surfaceVariant), 4.5f)
+        val secondary = mix(bg, ink, if (dark) 0.16f else 0.11f)
+        val onSecondary = bestOn(secondary, ink, bg)
+        val onPrimary = bestOn(primary, bg, ink)
+        val onAccent = bestOn(accent, bg, ink)
+        val built = when (themeId) {
+            ThemeId.MINIMAL -> minimalColors(
+                dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, secondary, onSecondary, accent, onAccent,
+            )
+            ThemeId.BRUTAL -> brutalColors(
+                dark, bg, surface, surfaceVariant, ink, muted, line = ink, primary = primary, onPrimary = onPrimary,
+                secondary = secondary, onSecondary = onSecondary, accent = accent, onAccent = onAccent, clockDigit = ink,
+            )
+            ThemeId.RETRO_LCD -> lcdColors(dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, accent, onAccent, digit = ink)
+            ThemeId.FLIP_CLOCK -> flipColors(
+                dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, accent, onAccent,
+                card = mix(bg, ink, if (dark) 0.14f else 0.10f),
+            )
+            ThemeId.GLASS -> glassColors(
+                dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, secondary, onSecondary, accent, onAccent, glow = accent,
+            )
+            ThemeId.MATERIAL_YOU -> {
+                val container = mix(primary, bg, if (dark) 0.72f else 0.84f)
+                youColors(
+                    dark, background = bg, onBackground = ink, surface = surface, surfaceVariant = surfaceVariant,
+                    onSurfaceVariant = muted, primary = primary, onPrimary = onPrimary, secondary = container,
+                    onSecondary = bestOn(container, ink, bg), accent = accent, onAccent = onAccent, outline = mix(bg, ink, 0.45f),
+                )
+            }
+            ThemeId.TERMINAL -> {
+                // One phosphor colour (the main colour) is the text, the controls and the clock.
+                val variant = mix(bg, primary, 0.10f)
+                val dim = readable(mix(primary, bg, 0.30f), primary, listOf(bg, variant), 4.5f)
+                colors(
+                    dark = true, background = bg, onBackground = primary, surface = mix(bg, primary, 0.045f),
+                    surfaceVariant = variant, onSurfaceVariant = dim,
+                    primary = primary, onPrimary = bestOn(primary, bg, BLACK),
+                    secondary = variant, onSecondary = bestOn(variant, primary, WHITE),
+                    accent = accent, onAccent = bestOn(accent, bg, BLACK),
+                    outline = mix(bg, primary, 0.50f), error = 0xFFFF6E5E, onError = bg,
+                    success = primary, warning = 0xFFFFD166,
+                    clockDigit = primary, clockGhost = withAlpha(primary, 0.08f), shadow = withAlpha(BLACK, 0.6f), glow = primary,
+                )
+            }
+            ThemeId.NEON -> {
+                val tubeSurface = mix(bg, ink, 0.05f)
+                val tubeVariant = mix(bg, ink, 0.09f)
+                colors(
+                    dark = true, background = bg, onBackground = ink, surface = tubeSurface,
+                    surfaceVariant = tubeVariant, onSurfaceVariant = readable(mix(ink, bg, 0.3f), ink, listOf(bg, tubeSurface, tubeVariant), 4.5f),
+                    primary = primary, onPrimary = bestOn(primary, bg, ink),
+                    secondary = tubeVariant, onSecondary = readable(accent, ink, listOf(tubeVariant), 4.5f),
+                    accent = accent, onAccent = bestOn(accent, bg, ink),
+                    outline = mix(bg, primary, 0.55f), error = 0xFFFF5C7A, onError = bg,
+                    success = 0xFF5CFFB0, warning = 0xFFFFD84D,
+                    clockDigit = primary, clockGhost = withAlpha(primary, 0.07f), shadow = withAlpha(primary, 0.55f), glow = primary,
+                )
+            }
+            ThemeId.PAPER -> paperColors(dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, accent, onAccent)
+            ThemeId.PIXEL -> pixelColors(
+                dark, bg, surface, surfaceVariant, ink, muted, line = ink, drop = mix(ink, bg, 0.35f),
+                primary = primary, onPrimary = onPrimary, secondary = secondary, onSecondary = onSecondary,
+                accent = accent, onAccent = onAccent, digit = ink,
+            )
+            ThemeId.ANALOG -> analogColors(dark, bg, surface, surfaceVariant, ink, muted, primary, onPrimary, accent, onAccent)
+            // Pure black and one colour: only the main colour is the user's.
+            ThemeId.AMOLED -> amoledPalette("", "", "", primary).dark
+        }
+        return built.withReadableStatus()
+    }
+
+    /** Error, success and warning stand out on the page (3:1) with readable text on the error colour. */
+    private fun PaletteColors.withReadableStatus(): PaletteColors {
+        val error = readable(error, ensureEnd(background), listOf(background), 3f)
+        return copy(
+            error = error,
+            onError = bestOn(error, onError, background),
+            success = readable(success, ensureEnd(background), listOf(background), 3f),
+            warning = readable(warning, ensureEnd(background), listOf(background), 3f),
+        )
+    }
+
+    /** Relative luminance (WCAG) of an opaque ARGB colour. */
+    internal fun luminance(color: Long): Double {
+        fun channel(shift: Int): Double {
+            val c = ((color shr shift) and 0xFF) / 255.0
+            return if (c <= 0.04045) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
+    }
+
+    /** WCAG contrast ratio of two opaque ARGB colours (1..21). */
+    internal fun contrast(a: Long, b: Long): Double {
+        val la = luminance(a)
+        val lb = luminance(b)
+        return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+    }
+
+    /** Black or white, whichever contrasts more with [background]. */
+    private fun ensureEnd(background: Long): Long = if (contrast(BLACK, background) >= contrast(WHITE, background)) BLACK else WHITE
+
+    /**
+     * [preferred], moved towards [toward] in small steps until it reaches [min] on every colour of
+     * [on]; [toward] itself if no step does (and black or white, whichever is better, if not even that).
+     */
+    private fun readable(preferred: Long, toward: Long, on: List<Long>, min: Float): Long {
+        fun ok(c: Long) = on.all { contrast(c, it) >= min }
+        if (ok(preferred)) return preferred
+        for (step in 1..20) {
+            val candidate = mix(preferred, toward, step / 20f)
+            if (ok(candidate)) return candidate
+        }
+        val end = ensureEnd(on.first())
+        return if (on.minOf { contrast(end, it) } > on.minOf { contrast(toward, it) }) end else toward
+    }
+
+    /** The candidate (or black / white) that contrasts most with [background]. */
+    private fun bestOn(background: Long, vararg candidates: Long): Long =
+        (candidates.toList() + listOf(BLACK, WHITE)).maxBy { contrast(opaque(it), background) }.let(::opaque)
+
+    private fun opaque(color: Long): Long = color or BLACK
+
+    // -----------------------------------------------------------------------------------------
     // Shared builder and colour maths (ARGB longs; no Android/Compose types in core:model).
     // -----------------------------------------------------------------------------------------
 
     private const val BLACK: Long = 0xFF000000
+    private const val WHITE: Long = 0xFFFFFFFF
 
     private fun colors(
         dark: Boolean,

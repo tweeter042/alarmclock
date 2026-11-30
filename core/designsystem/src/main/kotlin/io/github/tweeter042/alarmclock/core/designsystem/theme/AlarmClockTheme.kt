@@ -17,6 +17,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -29,6 +30,7 @@ import io.github.tweeter042.alarmclock.core.model.font.FontIds
 import io.github.tweeter042.alarmclock.core.model.settings.AccessibilitySettings
 import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalette
 import io.github.tweeter042.alarmclock.core.model.theme.DYNAMIC_PALETTE_ID
 import io.github.tweeter042.alarmclock.core.model.theme.PaletteColors
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
@@ -83,8 +85,17 @@ fun AlarmClockTheme(
             thaiUi = thaiUi,
         )
     }
-    ProvideThemeTokens(tokens, appearance.fontScale, content)
+    ProvideThemeTokens(tokens, appearance.fontScale) {
+        CompositionLocalProvider(LocalCustomPalettes provides appearance.customPalettes, content = content)
+    }
 }
+
+/**
+ * The user's own palettes ([AppearanceSettings.customPalettes]), for palette pickers such as
+ * [io.github.tweeter042.alarmclock.core.designsystem.preview.PaletteSwatches]. Provided by
+ * [AlarmClockTheme].
+ */
+val LocalCustomPalettes = staticCompositionLocalOf<List<CustomPalette>> { emptyList() }
 
 /**
  * Provides already-built [tokens] (used by [AlarmClockTheme] and the theme preview gallery).

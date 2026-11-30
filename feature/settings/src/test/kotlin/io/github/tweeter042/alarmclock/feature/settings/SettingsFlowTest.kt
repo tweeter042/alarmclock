@@ -4,6 +4,8 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,6 +18,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
 import io.github.tweeter042.alarmclock.core.model.engine.HealthStatus
 import io.github.tweeter042.alarmclock.core.model.settings.AppSettings
+import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
+import io.github.tweeter042.alarmclock.core.ui.navigation.AppearanceRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.HandwritingModelsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
@@ -28,6 +32,7 @@ import io.github.tweeter042.alarmclock.feature.settings.testing.SampleHealth
 import io.github.tweeter042.alarmclock.feature.settings.testing.ScreenshotHost
 import io.github.tweeter042.alarmclock.feature.settings.testing.TestTime
 import io.github.tweeter042.alarmclock.feature.settings.testing.sampleSettings
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -119,6 +124,32 @@ class SettingsFlowTest {
         compose.onNodeWithText("Appearance").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+    }
+
+    @Test
+    fun appearanceCreatesAPaletteThatIsSelectedOnceSaved() {
+        val settings = FakeSettingsRepository(sampleSettings(ThemeId.BRUTAL))
+        val graph = FakeAppGraph(settings = settings)
+        launch(AppearanceRoute, graph)
+        // Brutal writes button labels in capitals.
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).performScrollToNode(hasText("Create palette", ignoreCase = true))
+        compose.onNodeWithText("Create palette", ignoreCase = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).assertIsDisplayed()
+        compose.onAllNodesWithText("For the Brutal theme", ignoreCase = true).onFirst().assertExists()
+
+        compose.onNodeWithTag(SettingsTestTags.PALETTE_EDITOR).performScrollToNode(hasText("Save palette", ignoreCase = true))
+        compose.onNodeWithText("Save palette", ignoreCase = true).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).assertIsDisplayed()
+        val appearance = settings.state.value.appearance
+        val mine = appearance.customPalettes.single()
+        assertEquals("My palette", mine.name)
+        assertEquals(mine.id, appearance.paletteIdFor(ThemeId.BRUTAL))
+        // Selected, it can be edited.
+        compose.onNodeWithTag(SettingsTestTags.APPEARANCE).performScrollToNode(hasText("Edit palette", ignoreCase = true))
+        compose.onNodeWithText("Edit palette", ignoreCase = true).assertIsDisplayed()
     }
 
     @Test

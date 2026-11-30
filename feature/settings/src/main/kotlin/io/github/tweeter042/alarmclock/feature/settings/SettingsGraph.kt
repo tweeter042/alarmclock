@@ -3,6 +3,7 @@ package io.github.tweeter042.alarmclock.feature.settings
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AboutRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AccessibilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.AlarmDefaultsRoute
@@ -14,6 +15,7 @@ import io.github.tweeter042.alarmclock.core.ui.navigation.LanguageRegionRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.LicensesRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.MorningRoutineSettingsRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.OnboardingRoute
+import io.github.tweeter042.alarmclock.core.ui.navigation.PaletteEditorRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.ReliabilityRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SamsungSetupRoute
 import io.github.tweeter042.alarmclock.core.ui.navigation.SettingsRoute
@@ -24,6 +26,7 @@ import io.github.tweeter042.alarmclock.feature.settings.about.ChangelogRoute as 
 import io.github.tweeter042.alarmclock.feature.settings.about.LicensesRoute as LicensesScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.accessibility.AccessibilityRoute as AccessibilityScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.appearance.AppearanceRoute as AppearanceScreenRoute
+import io.github.tweeter042.alarmclock.feature.settings.appearance.PaletteEditorRoute as PaletteEditorScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.backup.BackupRoute as BackupScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.defaults.AlarmDefaultsRoute as AlarmDefaultsScreenRoute
 import io.github.tweeter042.alarmclock.feature.settings.hub.SettingsHubRoute
@@ -40,7 +43,8 @@ fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     val open: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
 
     composable<SettingsRoute> { SettingsHubRoute(onBack = back, onNavigate = open) }
-    composable<AppearanceRoute> { AppearanceScreenRoute(onBack = back) }
+    composable<AppearanceRoute> { AppearanceScreenRoute(onBack = back, onEditPalette = { id -> open(PaletteEditorRoute(id)) }) }
+    composable<PaletteEditorRoute> { entry -> PaletteEditorScreenRoute(entry.toRoute<PaletteEditorRoute>().paletteId, onBack = back) }
     composable<LanguageRegionRoute> { LanguageRegionScreenRoute(onBack = back) }
     composable<AlarmDefaultsRoute> { AlarmDefaultsScreenRoute(onBack = back) }
     composable<ReliabilityRoute> {

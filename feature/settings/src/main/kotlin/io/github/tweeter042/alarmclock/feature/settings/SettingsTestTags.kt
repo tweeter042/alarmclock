@@ -6,6 +6,7 @@ import io.github.tweeter042.alarmclock.core.model.engine.HealthItemId
 object SettingsTestTags {
     const val HUB = "settings_hub"
     const val APPEARANCE = "settings_appearance"
+    const val PALETTE_EDITOR = "settings_palette_editor"
     const val LANGUAGE_REGION = "settings_language_region"
     const val ALARM_DEFAULTS = "settings_alarm_defaults"
     const val RELIABILITY = "settings_reliability"

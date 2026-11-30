@@ -158,6 +158,11 @@ fields have defaults that reproduce the old behaviour; details in the KDoc and m
   feature:sleep calls it at bedtime.
 - `BedtimeSettings.fallAsleepMinutes = 15` (0–60, `validFallAsleepMinutes`), backed up with the
   settings.
+- User palettes: `AppearanceSettings.customPalettes = emptyList()` of `CustomPalette` (theme, name,
+  `PaletteKeyColors` for light and dark; core:model `theme/CustomPalettes.kt`). A user palette's id
+  (`custom:…`) carries the palette, so `ThemeCatalog.palette(themeId, paletteId)` resolves it in
+  every module and on the watch without the settings; the theme's builder derives its roles.
+  core:designsystem `PaletteRules` holds the contrast rules (built-in palettes and the editor).
 - Health check: `HealthItemId.SMARTTHINGS` (the SmartThings connection, optional; code with an
   exhaustive `when` over `HealthItemId`, like feature:settings `HealthCopy`, names it) and
   `LocalizedError.needsUserAction = false` (true: trying again cannot work until the user acts;

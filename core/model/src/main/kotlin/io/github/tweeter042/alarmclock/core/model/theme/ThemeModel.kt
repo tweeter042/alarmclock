@@ -85,8 +85,14 @@ object ThemeCatalog {
 
     fun theme(id: ThemeId): ThemeInfo = themes.first { it.id == id }
 
+    /**
+     * The palette [paletteId] of [themeId]: a built-in one, a user palette of that theme
+     * ([CustomPalettes]: its id carries its colours), else the theme's default palette.
+     */
     fun palette(themeId: ThemeId, paletteId: String?): PaletteSpec {
         val t = theme(themeId)
-        return t.palettes.firstOrNull { it.id == paletteId } ?: t.palettes.first()
+        t.palettes.firstOrNull { it.id == paletteId }?.let { return it }
+        CustomPalettes.parse(paletteId)?.takeIf { it.themeId == themeId }?.let { return CustomPalettes.spec(it) }
+        return t.palettes.first()
     }
 }

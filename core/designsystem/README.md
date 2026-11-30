@@ -165,8 +165,23 @@ theme; `PaletteSwatches(themeId, selectedPaletteId, dark, onSelect)` lists palet
 ## Adding or changing a palette
 
 Palettes live in `core:model` `ThemeDefinitions.kt` (shared with Wear OS). Per-theme builders
-derive outlines, ghosts and shadows. `PaletteContrastTest` enforces ≥ 4.5:1 for every text pair and
-≥ 3:1 for clock digits; run `./gradlew :core:designsystem:testDebugUnitTest`.
+derive outlines, ghosts and shadows. The contrast rules are `theme/PaletteRules` (≥ 4.5:1 for every
+text pair, ≥ 3:1 for clock digits, icons and status colours on the page, what high contrast must
+reach); `PaletteContrastTest` applies them to the catalogue — run
+`./gradlew :core:designsystem:testDebugUnitTest`.
+
+## User palettes
+
+Users make their own palettes (feature:settings' palette editor): `core:model` `CustomPalette` is a
+theme, a name and key colours for light and dark (`PaletteKeyColors`: page, text, main colour,
+accent; `CustomPalettes.keysFor(theme)` — Terminal has no separate text, AMOLED only its colour),
+stored in `AppearanceSettings.customPalettes`. The theme's own builder derives every other role
+(`ThemeDefinitions.fromKeys`, nudging derived roles until they read well), and the editor refuses
+what `PaletteRules` refuses. A user palette's id (`custom:…`) carries the whole palette, so
+`ThemeCatalog.palette(themeId, id)` resolves it anywhere — `AlarmClockTheme`, `ThemePreviewCard`,
+widgets, notifications, the watch, an alarm's own ring look — without the settings.
+`AlarmClockTheme` provides the list as `LocalCustomPalettes`; `PaletteSwatches` shows a theme's
+user palettes after its built-in ones.
 
 ## Screenshots
 

@@ -24,9 +24,9 @@ private val FONT_MIME_TYPES = arrayOf(
     "application/octet-stream",
 )
 
-/** Settings › Appearance. */
+/** Settings › Appearance. [onEditPalette] opens the palette editor (a user palette id, or "" for a new one). */
 @Composable
-internal fun AppearanceRoute(onBack: () -> Unit) {
+internal fun AppearanceRoute(onBack: () -> Unit, onEditPalette: (String) -> Unit = {}) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val vm = appViewModel { g -> AppearanceViewModel(g.settings, g.appIcons, CustomFontStore(context)) }
@@ -64,6 +64,7 @@ internal fun AppearanceRoute(onBack: () -> Unit) {
             },
             onDeleteFont = vm::deleteFont,
             onSetIcon = vm::setIcon,
+            onEditPalette = onEditPalette,
         ),
     )
 }

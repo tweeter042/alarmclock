@@ -56,6 +56,7 @@ import io.github.tweeter042.alarmclock.core.model.settings.AppearanceSettings
 import io.github.tweeter042.alarmclock.core.model.settings.DarkModePref
 import io.github.tweeter042.alarmclock.core.model.theme.AppIconVariant
 import io.github.tweeter042.alarmclock.core.model.theme.ClockFace
+import io.github.tweeter042.alarmclock.core.model.theme.CustomPalettes
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeCatalog
 import io.github.tweeter042.alarmclock.core.model.theme.ThemeId
 import io.github.tweeter042.alarmclock.core.ui.LocalRegionSettings
@@ -82,6 +83,8 @@ data class AppearanceActions(
     val onImportFont: () -> Unit = {},
     val onDeleteFont: (ImportedFont) -> Unit = {},
     val onSetIcon: (AppIconVariant) -> Unit = {},
+    /** Opens the palette editor: a user palette id to edit, or "" for a new palette. */
+    val onEditPalette: (String) -> Unit = {},
 )
 
 internal fun ClockFace.labelRes(): Int = when (this) {
@@ -141,13 +144,36 @@ internal fun AppearanceScreen(
                 }
                 GroupDivider()
                 FieldLabel(stringResource(R.string.settings_appearance_palette))
+                val selectedPalette = appearance.paletteIdFor(appearance.themeId)
                 PaletteSwatches(
                     themeId = appearance.themeId,
-                    selectedPaletteId = appearance.paletteIdFor(appearance.themeId),
+                    selectedPaletteId = selectedPalette,
                     dark = previewDark,
                     onSelect = { actions.onAction(AppearanceAction.SelectPalette(it)) },
                     modifier = Modifier.padding(horizontal = AppTheme.spacing.md),
                 )
+                // Your own palettes: a new one starts from the selected palette; a selected one can be edited.
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = AppTheme.spacing.lg, vertical = AppTheme.spacing.xs),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.sm, Alignment.End),
+                ) {
+                    if (CustomPalettes.parse(selectedPalette)?.themeId == appearance.themeId) {
+                        AppButton(
+                            text = stringResource(R.string.settings_palette_edit),
+                            onClick = { actions.onEditPalette(selectedPalette) },
+                            variant = AppButtonVariant.Secondary,
+                            size = AppButtonSize.Small,
+                            leadingIcon = AppIcons.Edit,
+                        )
+                    }
+                    AppButton(
+                        text = stringResource(R.string.settings_palette_create),
+                        onClick = { actions.onEditPalette("") },
+                        variant = AppButtonVariant.Tonal,
+                        size = AppButtonSize.Small,
+                        leadingIcon = AppIcons.Add,
+                    )
+                }
                 GroupDivider()
                 FieldLabel(stringResource(R.string.settings_appearance_dark_mode))
                 val modes = DarkModePref.entries

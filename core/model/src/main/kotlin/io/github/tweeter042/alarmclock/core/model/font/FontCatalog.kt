@@ -5,8 +5,8 @@ enum class FontCategory { SANS, SERIF, MONO, DISPLAY, HANDWRITING, PIXEL }
 
 /**
  * A font the user can choose. Files are bundled in core:designsystem `res/font`
- * (see FontFamilies there). [supportsThai] = the font itself contains Thai glyphs; other fonts
- * fall back to the system Thai font for Thai text.
+ * (see FontFamilies there). [supportsThai] = the font itself contains Thai glyphs; the others are
+ * paired with a Thai font that sets their Thai text (FontFamilies.thaiPartners).
  */
 data class FontInfo(
     val id: String,
