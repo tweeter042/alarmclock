@@ -71,8 +71,9 @@ import java.time.LocalTime
  *
  * TalkBack reads the row as one item with the essentials: label, time, repeat, indicators and
  * badges, then its state — on or off, and when it rings next ([nextRingAt], null when it won't;
- * [snoozed]: that is the end of its snooze); in multi-select the state starts with "Selected" or "Not selected", and a double tap is
- * announced as "Select" or "Deselect". The S Pen hover card adds the details for pointer users only.
+ * [snoozed]: that is the end of its snooze). In multi-select the state starts with "Selected" or
+ * "Not selected", and a double tap is announced as "Select" or "Deselect". The S Pen hover card
+ * adds the details for pointer users only.
  */
 @Composable
 internal fun AlarmCard(

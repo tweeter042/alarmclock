@@ -523,7 +523,7 @@ private fun rememberSoundAccess(): AlarmSoundAccess {
     return remember(context, graph) { AlarmSoundAccess(context, graph) }
 }
 
-/** "1 file not added: alarms can use up to 500 sound files in all. …" */
+/** "1 file not added: your alarms can use up to 500 sound files in all. …" */
 @Composable
 private fun soundFilesLimitText(count: Int): String = rememberUiFormatters().time.localize(
     pluralStringResource(R.plurals.alarms_sound_files_limit, count, count, SoundGrants.MAX_HELD),
